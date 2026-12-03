@@ -351,4 +351,52 @@
   <data name="NotEnrolledForSport" xml:space="preserve">
     <value>Deine Mitgliedschaft in dieser Saison umfasst kein {0}. Eine Mitgliedschaft für {0} bekommst du auf der Mitgliedschaftsseite.</value>
   </data>
+  <data name="Court@Table" xml:space="preserve">
+    <value>Tisch</value>
+  </data>
+  <data name="Courts@Table" xml:space="preserve">
+    <value>Tische</value>
+  </data>
+  <data name="CourtNameRequired@Table" xml:space="preserve">
+    <value>Tischname ist verpflichtend</value>
+  </data>
+  <data name="CourtAlias@Table" xml:space="preserve">
+    <value>Tischalias</value>
+  </data>
+  <data name="CourtAliasRequired@Table" xml:space="preserve">
+    <value>Tischalias ist verpflichtend</value>
+  </data>
+  <data name="ChooseCourt@Table" xml:space="preserve">
+    <value>Tisch wählen</value>
+  </data>
+  <data name="BookingCreated@Table" xml:space="preserve">
+    <value>Tisch gebucht – viel Spaß beim Spielen! 🙌</value>
+  </data>
+  <data name="NoBookingsOnDay@Table" xml:space="preserve">
+    <value>Noch keine Buchungen – die Tische gehören dir</value>
+  </data>
+  <data name="CourtsFreeNow@Table" xml:space="preserve">
+    <value>{0} von {1} Tischen gerade frei</value>
+  </data>
+  <data name="PlayersCount@Table" xml:space="preserve">
+    <value>{0} am Tisch</value>
+  </data>
+  <data name="CourtBlocking@Table" xml:space="preserve">
+    <value>Tischsperre</value>
+  </data>
+  <data name="ManageCourtBlockings@Table" xml:space="preserve">
+    <value>Tische sperren</value>
+  </data>
+  <data name="BoughtHintBuyer@Table" xml:space="preserve">
+    <value>Du hast diese Tischzeit gekauft. Gekaufte Buchungen kannst du hier nicht ändern oder stornieren. Wenn etwas dazwischenkommt, wende dich an den Kassier deines Vereins.</value>
+  </data>
+  <data name="BoughtHintManager@Table" xml:space="preserve">
+    <value>Diese Tischzeit wurde gekauft. Sie kann hier nicht geändert werden; storniere sie bei Bedarf auf der Seite Tischverkauf.</value>
+  </data>
+  <data name="BoughtHintOther@Table" xml:space="preserve">
+    <value>Diese Tischzeit wurde gekauft. Nur Kassier oder Admin können sie stornieren.</value>
+  </data>
+  <data name="OpenCourtSales@Table" xml:space="preserve">
+    <value>Tischverkauf öffnen</value>
+  </data>
 </root>

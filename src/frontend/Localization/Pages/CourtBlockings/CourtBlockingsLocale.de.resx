@@ -213,4 +213,46 @@
   <data name="SubmitConfirmOne" xml:space="preserve">
     <value>1 Buchung löschen und sperren</value>
   </data>
+  <data name="Title@Table" xml:space="preserve">
+    <value>Tischsperren</value>
+  </data>
+  <data name="Subtitle@Table" xml:space="preserve">
+    <value>Sperre Tische für ein Turnier, die Wartung oder eine Vereinsveranstaltung. Gesperrte Zeiten können nicht gebucht werden.</value>
+  </data>
+  <data name="Add@Table" xml:space="preserve">
+    <value>Tische sperren</value>
+  </data>
+  <data name="EmptyTitle@Table" xml:space="preserve">
+    <value>Keine Tische gesperrt</value>
+  </data>
+  <data name="EmptyText@Table" xml:space="preserve">
+    <value>Sperre einen oder mehrere Tische für einen Zeitraum, zum Beispiel für die Vereinsmeisterschaft oder das wöchentliche Jugendtraining.</value>
+  </data>
+  <data name="NoAccess@Table" xml:space="preserve">
+    <value>Nur Verwalter, Sportwarte und Admins können Tische sperren.</value>
+  </data>
+  <data name="AllCourts@Table" xml:space="preserve">
+    <value>Alle Tische</value>
+  </data>
+  <data name="DeleteConfirm@Table" xml:space="preserve">
+    <value>Die Sperre „{0}“ aufheben? Die Tische können wieder gebucht werden. Dadurch gelöschte Buchungen werden nicht wiederhergestellt.</value>
+  </data>
+  <data name="Saved@Table" xml:space="preserve">
+    <value>Die Tische sind gesperrt.</value>
+  </data>
+  <data name="NewTitle@Table" xml:space="preserve">
+    <value>Tische sperren</value>
+  </data>
+  <data name="TemplateMaintenance@Table" xml:space="preserve">
+    <value>Wartung</value>
+  </data>
+  <data name="CourtsLabel@Table" xml:space="preserve">
+    <value>Tische</value>
+  </data>
+  <data name="ErrorNoCourt@Table" xml:space="preserve">
+    <value>Wähle mindestens einen Tisch aus.</value>
+  </data>
+  <data name="SubmitCreate@Table" xml:space="preserve">
+    <value>Tische sperren</value>
+  </data>
 </root>

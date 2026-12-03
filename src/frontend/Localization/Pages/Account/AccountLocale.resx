@@ -708,4 +708,34 @@
   <data name="Pitch_Feature_CourtSales_Description" xml:space="preserve">
     <value>Non-members buy free court time online – with prices per court and time.</value>
   </data>
+  <data name="Pitch_Headline@Table" xml:space="preserve">
+    <value>Club management &amp; table booking for every club</value>
+  </data>
+  <data name="Pitch_Lead@Table" xml:space="preserve">
+    <value>Clubnetz brings your whole club together: members book tables online, and the board manages members, seasons and guests in one place – on any device.</value>
+  </data>
+  <data name="Pitch_Feature_Booking@Table" xml:space="preserve">
+    <value>Online table booking</value>
+  </data>
+  <data name="Pitch_Feature_Booking_Description@Table" xml:space="preserve">
+    <value>Book tables in seconds – including recurring bookings.</value>
+  </data>
+  <data name="Pitch_Feature_Statistics_Description@Table" xml:space="preserve">
+    <value>See how busy your tables are and who plays the most.</value>
+  </data>
+  <data name="Login_Subtitle@Table" xml:space="preserve">
+    <value>Log in to book tables and see what's happening in your club.</value>
+  </data>
+  <data name="ConfirmEmail_SuccessText@Table" xml:space="preserve">
+    <value>Your email address is confirmed. Log in to join your club and book your first table.</value>
+  </data>
+  <data name="Notif_Hint_BookingAdded@Table" xml:space="preserve">
+    <value>Somebody books a table with you.</value>
+  </data>
+  <data name="Pitch_Feature_CourtSales@Table" xml:space="preserve">
+    <value>Table sales</value>
+  </data>
+  <data name="Pitch_Feature_CourtSales_Description@Table" xml:space="preserve">
+    <value>Non-members buy free table time online – with prices per table and time.</value>
+  </data>
 </root>

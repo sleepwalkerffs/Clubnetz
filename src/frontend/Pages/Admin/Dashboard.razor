@@ -14,7 +14,7 @@
         <Chips>
             @if (AdminStore.Overview is { } chips)
             {
-                <span class="hero-chip">🎾 @string.Format(L["ClubsChip"], chips.ClubCount)</span>
+                <span class="hero-chip">🏟️ @string.Format(L["ClubsChip"], chips.ClubCount)</span>
                 <span class="hero-chip">👤 @string.Format(L["UsersChip"], chips.UserCount)</span>
                 <span class="hero-chip">📅 @L.Count("BookingsChip", chips.BookingsLast30Days)</span>
             }
@@ -31,7 +31,7 @@
 
         <MudGrid Spacing="3">
             <MudItem xs="6" md="3">
-                <StatTile Icon="@Icons.Material.Filled.SportsTennis" Color="#059669"
+                <StatTile Icon="@Icons.Material.Filled.Stadium" Color="#059669"
                           Value="@overview.ClubCount.ToString()" Label="@L["Clubs"]"
                           Hint="@(overview.ClubsWithoutActiveSeason > 0 ? string.Format(L["Tile_ClubsHint"], overview.ClubsWithoutActiveSeason) : L["Tile_ClubsHintOk"].Value)" />
             </MudItem>
@@ -51,7 +51,7 @@
             </MudItem>
         </MudGrid>
 
-        <SectionCard Emoji="🎾" Title="@L["Clubs"]" Subtitle="@L["ClubsCardSubtitle"]">
+        <SectionCard Emoji="🏟️" Title="@L["Clubs"]" Subtitle="@L["ClubsCardSubtitle"]">
             <Actions>
                 <MudButton Href="/admin/clubs" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ChevronRight">@L["AllClubs"]</MudButton>
             </Actions>

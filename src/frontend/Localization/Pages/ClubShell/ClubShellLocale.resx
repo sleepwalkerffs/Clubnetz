@@ -330,4 +330,7 @@
   <data name="Upcoming" xml:space="preserve">
     <value>Upcoming</value>
   </data>
+  <data name="Court@Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
 </root>

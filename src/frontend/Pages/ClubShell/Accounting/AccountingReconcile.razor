@@ -279,7 +279,7 @@
     private static string SourceIcon(AccountingSource source) => source switch
     {
         AccountingSource.MembershipFees => "🎫",
-        AccountingSource.CourtSales => "🎾",
+        AccountingSource.CourtSales => ClubSport.MainSport.Emoji(),
         AccountingSource.Clubhouse => "🍺",
         _ => "💳",
     };

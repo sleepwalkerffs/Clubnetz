@@ -1,7 +1,7 @@
 @page "/notfound"
 @using Bookennis.Client.Localization.Pages.Errors
 
-<ErrorPage Emoji="🎾" Code="404" Title="@L["NotFound_Title"]" Text="@L["NotFound_Text"]" />
+<ErrorPage Emoji="@ClubSport.MainSport.Emoji()" Code="404" Title="@L["NotFound_Title"]" Text="@L["NotFound_Text"]" />
 
 @code {
     [Inject] private IStringLocalizer<ErrorsLocale> L { get; set; } = null!;

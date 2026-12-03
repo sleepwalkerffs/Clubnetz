@@ -2,6 +2,7 @@ using System.Globalization;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Clubs;
 using Bookennis.Domain.User;
+using CourtTerm = Bookennis.Shared.Controller.Shared.CourtTerm;
 using Bookennis.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,16 +11,20 @@ namespace Bookennis.Api.Business.Clubs;
 /// <summary>
 /// Where a club is: its time zone (the local day, opening hours, events, prices), its country (how dates, times and amounts
 /// are written, see <see cref="RegionalCulture"/>) and its currency. Read it with <see cref="ClubRegionQueries.GetClubRegion"/>
-/// (once per request) instead of assuming Vienna, "de-AT" or euros.
+/// (once per request) instead of assuming Vienna, "de-AT" or euros. It also carries what the club calls its courts
+/// (<see cref="Term"/>: courts or tables, from its main sport), the other half of how the club writes things.
 /// </summary>
-public sealed record ClubRegion(int ClubId, string TimeZoneId, Country Country, string Currency)
+public sealed record ClubRegion(int ClubId, string TimeZoneId, Country Country, string Currency, CourtTerm Term = CourtTerm.Court)
 {
     public TimeZoneInfo TimeZone { get; } = ClubTimeZone.Get(TimeZoneId);
 
     /// <summary>A club in Vienna that charges euros: what every club was before the region was a setting.</summary>
     public static ClubRegion Default(int clubId = 0) => new(clubId, ClubTimeZone.DefaultId, Country.Austria, Club.DefaultCurrency);
 
-    public static ClubRegion Of(Club club) => new(club.Id, club.TimeZoneId, club.Country, club.Currency);
+    public static ClubRegion Of(Club club) => new(club.Id, club.TimeZoneId, club.Country, club.Currency, TermOf(club.MainSport));
+
+    /// <summary>What a club of the main sport calls its courts.</summary>
+    public static CourtTerm TermOf(Bookennis.Domain.Courts.Sport mainSport) => Bookennis.Shared.Controller.Shared.SportFacts.Term((Bookennis.Shared.Controller.Shared.Sport)mainSport);
 
     /// <summary>The local day of the club now (in New York the UTC day starts at 19:00 or 20:00 local time).</summary>
     public DateOnly Today() => ClubTimeZone.Today(TimeZone);
@@ -81,11 +86,11 @@ public static class ClubRegionQueries
         var row = await context.Clubs
             .IgnoreQueryFilters()
             .Where(c => c.Id == clubId)
-            .Select(c => new { c.TimeZoneId, c.Country, c.Currency })
+            .Select(c => new { c.TimeZoneId, c.Country, c.Currency, c.MainSport })
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
-        var region = row is null ? ClubRegion.Default(clubId) : new ClubRegion(clubId, row.TimeZoneId, row.Country, row.Currency);
+        var region = row is null ? ClubRegion.Default(clubId) : new ClubRegion(clubId, row.TimeZoneId, row.Country, row.Currency, ClubRegion.TermOf(row.MainSport));
         context.ClubRegionCache[clubId] = region;
         return region;
     }
@@ -113,12 +118,12 @@ public static class ClubRegionQueries
         }
 
         var rows = await query
-            .Select(c => new { c.Id, c.TimeZoneId, c.Country, c.Currency })
+            .Select(c => new { c.Id, c.TimeZoneId, c.Country, c.Currency, c.MainSport })
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
         foreach (var row in rows)
-            context.ClubRegionCache[row.Id] = new ClubRegion(row.Id, row.TimeZoneId, row.Country, row.Currency);
+            context.ClubRegionCache[row.Id] = new ClubRegion(row.Id, row.TimeZoneId, row.Country, row.Currency, ClubRegion.TermOf(row.MainSport));
 
         var ids = clubIds ?? rows.Select(r => r.Id).ToList();
         return ids.Distinct().ToDictionary(id => id, id => context.ClubRegionCache.TryGetValue(id, out var region) ? region : ClubRegion.Default(id));

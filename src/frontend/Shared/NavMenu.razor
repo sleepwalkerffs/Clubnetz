@@ -122,8 +122,8 @@
 
             // My Club is the start page of a club, it is also served under /clubs/{id}
             var clubItems = isSupport
-                ? new List<NavItem> { new(bookingPlan, Icons.Material.Filled.SportsTennis, Locale["BookingPlan"]) }
-                : [new($"{club}/my-club", Icons.Material.Filled.Home, Locale["MyClub"]), new(bookingPlan, Icons.Material.Filled.SportsTennis, Locale["Book"])];
+                ? new List<NavItem> { new(bookingPlan, SportExtensions.ClubIcon, Locale["BookingPlan"]) }
+                : [new($"{club}/my-club", Icons.Material.Filled.Home, Locale["MyClub"]), new(bookingPlan, SportExtensions.ClubIcon, Locale["Book"])];
             clubItems.Add(new($"{club}/news", Icons.Material.Filled.Campaign, Locale["News"]));
             clubItems.Add(new($"{club}/calendar", Icons.Material.Filled.CalendarMonth, Locale["Calendar"]));
             if (isActive && !isSupport)

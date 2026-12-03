@@ -1035,4 +1035,49 @@
   <data name="DisabledInDemo" xml:space="preserve">
     <value>This is switched off in the demo.</value>
   </data>
+  <data name="CourtInactive@Table" xml:space="preserve">
+    <value>Table is inactive during booked time</value>
+  </data>
+  <data name="CourtOccupied@Table" xml:space="preserve">
+    <value>Table is already occupied during booked time</value>
+  </data>
+  <data name="PermissionGrantResourceInvalid@Table" xml:space="preserve">
+    <value>This permission can't be limited to that table or play mode.</value>
+  </data>
+  <data name="CourtBlocked@Table" xml:space="preserve">
+    <value>The table is blocked at this time: {0}</value>
+  </data>
+  <data name="CourtBlockingCourtRequired@Table" xml:space="preserve">
+    <value>Please select at least one table.</value>
+  </data>
+  <data name="BookingSlotsOverlap@Table" xml:space="preserve">
+    <value>This time slot overlaps selected time slot {0} at the same table.</value>
+  </data>
+  <data name="BookingsToRemoveChanged@Table" xml:space="preserve">
+    <value>The bookings at the selected tables changed in the meantime. Please check the selection again.</value>
+  </data>
+  <data name="CourtSalePlayModeRequired@Table" xml:space="preserve">
+    <value>Choose the play mode of the bought bookings before switching table sales on.</value>
+  </data>
+  <data name="CourtSaleInvalidMaxDaysInAdvance@Table" xml:space="preserve">
+    <value>Slots can be bought between {0} and {1} days in advance.</value>
+  </data>
+  <data name="CourtSalesNotEnabled@Table" xml:space="preserve">
+    <value>The club does not sell table time.</value>
+  </data>
+  <data name="CourtPurchaseTooFarInAdvance@Table" xml:space="preserve">
+    <value>Slots can be bought at most {0} days in advance.</value>
+  </data>
+  <data name="CourtPurchaseRequiresMember@Table" xml:space="preserve">
+    <value>Only members of the club can buy table time.</value>
+  </data>
+  <data name="PlayRequestNoCourts@Table" xml:space="preserve">
+    <value>Choose at least one table.</value>
+  </data>
+  <data name="PlayModeNotAllowedOnCourt@Table" xml:space="preserve">
+    <value>{0} can't be booked at {1}. Choose another table or play mode.</value>
+  </data>
+  <data name="PlayRequestCourtsOfDifferentSports@Table" xml:space="preserve">
+    <value>The tables of a play request must all be for the same sport.</value>
+  </data>
 </root>

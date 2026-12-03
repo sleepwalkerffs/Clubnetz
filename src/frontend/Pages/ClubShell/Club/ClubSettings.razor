@@ -37,7 +37,7 @@ else
                 {
                     <span class="hero-chip">⚡ @string.Format(L["PrimeTimeChip"], RegionalCulture.Current.Time(prime.PrimeTimeHours.From), RegionalCulture.Current.Time(prime.PrimeTimeHours.To))</span>
                 }
-                <span class="hero-chip">🎾 @string.Format(L["CourtsChip"], ClubStore.Courts.Count)</span>
+                <span class="hero-chip">@(ClubSport.MainSport.Emoji()) @string.Format(L["CourtsChip"], ClubStore.Courts.Count)</span>
                 @if (closedCourts > 0)
                 {
                     <span class="hero-chip hero-chip--warn">🚧 @string.Format(L["ClosedCourtsChip"], closedCourts)</span>
@@ -66,7 +66,7 @@ else
         <nav class="club-settings__nav" aria-label="@L["Sections"]">
             <a href="@($"/clubs/{ClubId}/profile#rules")">⏰ @L["RulesTitle"]</a>
             <a href="@($"/clubs/{ClubId}/profile#seasons")">🗓️ @L["SeasonsTitle"]</a>
-            <a href="@($"/clubs/{ClubId}/profile#courts")">🎾 @L["CourtsTitle"]</a>
+            <a href="@($"/clubs/{ClubId}/profile#courts")">@(ClubSport.MainSport.Emoji()) @L["CourtsTitle"]</a>
             <a href="@($"/clubs/{ClubId}/profile#location")">🌦️ @L["LocationTitle"]</a>
             <a href="@($"/clubs/{ClubId}/profile#playmodes")">🏷️ @L["PlayModesTitle"]</a>
             <a href="@($"/clubs/{ClubId}/profile#region")">🌍 @L["RegionTitle"]</a>

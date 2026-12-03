@@ -283,7 +283,7 @@
     <value>Stunden am Platz</value>
   </data>
   <data name="TotalHoursText" xml:space="preserve">
-    <value>Das sind {0} Tage Tennis am Stück</value>
+    <value>Das sind {0} Tage Sport am Stück</value>
   </data>
   <data name="DistinctPlayers" xml:space="preserve">
     <value>Verschiedene Spieler</value>
@@ -506,5 +506,20 @@
   </data>
   <data name="GuestsHintOne" xml:space="preserve">
     <value>+ 1 Gast</value>
+  </data>
+  <data name="CourtOccupancy@Table" xml:space="preserve">
+    <value>Tischauslastung</value>
+  </data>
+  <data name="CourtOccupancySubtitle@Table" xml:space="preserve">
+    <value>Anteil jeder Stunde, in der die Tische gebucht waren – Zelle antippen für Details</value>
+  </data>
+  <data name="TopPlayersSubtitle@Table" xml:space="preserve">
+    <value>Nach Stunden am Tisch</value>
+  </data>
+  <data name="TotalHoursOnCourt@Table" xml:space="preserve">
+    <value>Stunden am Tisch</value>
+  </data>
+  <data name="ViewCourts@Table" xml:space="preserve">
+    <value>Tische</value>
   </data>
 </root>

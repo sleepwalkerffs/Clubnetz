@@ -1,5 +1,8 @@
 @using System.Globalization
 @using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Sports
+@using Bookennis.Client.Localization.Components.Sports
+@using Bookennis.Client.Services
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.ClubSettings
 @using Bookennis.Client.Pages.ClubShell.Club.Dialogs
@@ -9,11 +12,15 @@
 
 @implements IDisposable
 
-<SectionCard Emoji="🎾" Title="@L["CourtsTitle"]" Subtitle="@string.Format(L["CourtsSubtitle"], ClubStore.Courts.Count)">
+<SectionCard Emoji="@ClubSport.MainSport.Emoji()" Title="@L["CourtsTitle"]" Subtitle="@string.Format(L["CourtsSubtitle"], ClubStore.Courts.Count)">
     <Actions>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="Add">@L["Add"]</MudButton>
     </Actions>
     <ChildContent>
+    <div class="courts__main-sport">
+        <MainSportSelect Value="@ClubSport.MainSport" ValueChanged="SetMainSport" HelperText="@SportLocale["MainSport_Hint"]"
+                         Disabled="@ClubStore.IsSaving" Margin="Margin.Dense" />
+    </div>
     @if (ClubStore.Courts.Count == 0)
     {
         <div class="courts__empty">@L["NoCourts"]</div>
@@ -28,7 +35,7 @@
                 var status = StatusOf(court);
                 <div class="court court--@status.Kind">
                     <button type="button" class="court__main" @onclick="() => Edit(court)" title="@SharedLocale["Edit"]">
-                        <span class="court__surface" aria-hidden="true">
+                        <span class="court__surface court__surface--@court.Sport.CssName()" aria-hidden="true">
                             <span class="court__alias">@court.Alias</span>
                         </span>
                         <span class="court__text">
@@ -60,6 +67,8 @@
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<ClubSettingsLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SportLocale> SportLocale { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
 
     private sealed record CourtStatus(string Kind, string Text);
@@ -85,6 +94,29 @@
         }
 
         return new CourtStatus("open", L["CourtOpen"]);
+    }
+
+    /// <summary>
+    /// Saves the club's main sport. The whole app takes its words (courts or tables) and icons from it, so the page loads again
+    /// once it is saved; the courts keep their sports.
+    /// </summary>
+    private async Task SetMainSport(Bookennis.Shared.Controller.Shared.Sport sport)
+    {
+        var details = ClubStore.ClubDetails;
+        var result = await ClubStore.SaveClubDetails(new ClubInformationModel
+        {
+            OpeningHours = details.OpeningHours,
+            PrimeTimeSettings = details.PrimeTimeSettings,
+            BookingGracePeriodInMinutes = details.BookingGracePeriodInMinutes,
+            MainSport = sport,
+        });
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        NavigationManager.Refresh(forceReload: true);
     }
 
     private async Task Add()

@@ -47,7 +47,7 @@ else
                 @if (blockings.Count == 0)
                 {
                     <div class="blockings-empty">
-                        <div class="blockings-empty__emoji" aria-hidden="true">🎾</div>
+                        <div class="blockings-empty__emoji" aria-hidden="true">@(ClubSport.MainSport.Emoji())</div>
                         <div class="blockings-empty__title">@L["EmptyTitle"]</div>
                         <div class="blockings-empty__text">@L["EmptyText"]</div>
                     </div>
@@ -76,7 +76,7 @@ else
                                         </span>
                                     </div>
                                     <div class="blocking__fact">
-                                        <MudIcon Icon="@Icons.Material.Filled.SportsTennis" Class="blocking__icon" />
+                                        <MudIcon Icon="@SportExtensions.ClubIcon" Class="blocking__icon" />
                                         <span>@CourtBlockingHelpers.CourtsText(L, blocking.CourtIds, ClubStore.Courts)</span>
                                     </div>
                                 </div>

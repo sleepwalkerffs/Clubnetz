@@ -196,4 +196,16 @@
   <data name="HoursAndOneMatch" xml:space="preserve">
     <value>{0} Std. am Platz · 1 Spiel</value>
   </data>
+  <data name="HoursAndMatches@Table" xml:space="preserve">
+    <value>{0} Std. am Tisch · {1} Spiele</value>
+  </data>
+  <data name="TopPlayersSubtitle@Table" xml:space="preserve">
+    <value>Die meisten Stunden am Tisch</value>
+  </data>
+  <data name="RankingSubtitle@Table" xml:space="preserve">
+    <value>Top {0} nach Stunden am Tisch, Pfeile zeigen die Veränderung seit letzter Woche</value>
+  </data>
+  <data name="HoursAndOneMatch@Table" xml:space="preserve">
+    <value>{0} Std. am Tisch · 1 Spiel</value>
+  </data>
 </root>

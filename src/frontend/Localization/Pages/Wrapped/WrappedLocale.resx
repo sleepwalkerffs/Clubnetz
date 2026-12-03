@@ -348,4 +348,31 @@
   <data name="MatchesPerSport" xml:space="preserve">
     <value>By sport: {0}</value>
   </data>
+  <data name="NoMatchesText@Table" xml:space="preserve">
+    <value>Not your season at the table – but your club was busy. Here is what happened.</value>
+  </data>
+  <data name="HoursOnCourtAnySport@Table" xml:space="preserve">
+    <value>{0} hours at the table – that's {1} minutes of play</value>
+  </data>
+  <data name="CourtKicker@Table" xml:space="preserve">
+    <value>Your home table</value>
+  </data>
+  <data name="CourtsPlayed@Table" xml:space="preserve">
+    <value>You played at {0} different tables</value>
+  </data>
+  <data name="ClubHours@Table" xml:space="preserve">
+    <value>hours at the table</value>
+  </data>
+  <data name="ClubBusiestCourt@Table" xml:space="preserve">
+    <value>Busiest table: {0}</value>
+  </data>
+  <data name="SummaryCourt@Table" xml:space="preserve">
+    <value>Home table</value>
+  </data>
+  <data name="ShareText@Table" xml:space="preserve">
+    <value>My season {0} at {1}: {2} matches and {3} hours at the table 🙌 Open your own season review:</value>
+  </data>
+  <data name="CourtNumber@Table" xml:space="preserve">
+    <value>Table {0}</value>
+  </data>
 </root>

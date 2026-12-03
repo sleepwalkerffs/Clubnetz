@@ -10,6 +10,7 @@ using Bookennis.Api.Infrastructure;
 using Bookennis.Domain.Clubs.EmailTemplates;
 using Bookennis.Domain.CourtSales;
 using Bookennis.Domain.Members;
+using CourtTerm = Bookennis.Shared.Controller.Shared.CourtTerm;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.CourtSales;
@@ -109,7 +110,7 @@ public class CourtPurchaseNotifier(AppDbContext context, IMediator mediator, App
             var variables = new CourtPurchaseNeedsAttentionEmailVariables(
                 member,
                 details.ToVariables(purchase, culture, url),
-                NotificationTexts.Get(culture, $"CourtPurchase_Reason_{reason}"),
+                NotificationTexts.Get(culture, details.Region.Term, $"CourtPurchase_Reason_{reason}"),
                 details.BuyerName ?? "");
 
             await mediator.Send(new SendClubEmail(purchase.ClubId, ClubEmailType.CourtPurchaseNeedsAttention, recipient.Email!, member.FullName, recipient.Language, variables), cancellationToken);
@@ -117,19 +118,19 @@ public class CourtPurchaseNotifier(AppDbContext context, IMediator mediator, App
     }
 
     public Task Compensated(CourtPurchase purchase, BoughtBookingRemoval removal, CancellationToken cancellationToken)
-        => SendToBuyer(purchase, ClubEmailType.CourtPurchaseCompensated, cancellationToken, (member, variables, culture) =>
+        => SendToBuyer(purchase, ClubEmailType.CourtPurchaseCompensated, cancellationToken, (member, variables, culture, term) =>
         {
             var reason = removal.ReasonFormatArg is null
-                ? NotificationTexts.Get(culture, removal.ReasonKey)
-                : NotificationTexts.Get(culture, removal.ReasonKey, removal.ReasonFormatArg);
-            return new CourtPurchaseCompensatedEmailVariables(member, variables, reason, CourtPurchaseTexts.Credits(purchase.CompensationCredits ?? 0, culture));
+                ? NotificationTexts.Get(culture, term, removal.ReasonKey)
+                : NotificationTexts.Get(culture, term, removal.ReasonKey, removal.ReasonFormatArg);
+            return new CourtPurchaseCompensatedEmailVariables(member, variables, reason, CourtPurchaseTexts.Credits(purchase.CompensationCredits ?? 0, culture, term));
         });
 
     private async Task SendToBuyer(
         CourtPurchase purchase,
         ClubEmailType type,
         CancellationToken cancellationToken,
-        Func<MemberVariables, CourtPurchaseVariables, CultureInfo, ClubEmailVariables>? createVariables = null)
+        Func<MemberVariables, CourtPurchaseVariables, CultureInfo, CourtTerm, ClubEmailVariables>? createVariables = null)
     {
         if (purchase.MemberId is not { } memberId)
             return;
@@ -144,7 +145,7 @@ public class CourtPurchaseNotifier(AppDbContext context, IMediator mediator, App
         var date = details.Region.LocalDate(purchase.Interval.From);
         var url = $"{AppUrl}/clubs/{purchase.ClubId}/booking?date={date:yyyy-MM-dd}";
         var purchaseVariables = details.ToVariables(purchase, culture, url);
-        var variables = createVariables?.Invoke(member, purchaseVariables, culture) ?? new CourtPurchaseEmailVariables(member, purchaseVariables);
+        var variables = createVariables?.Invoke(member, purchaseVariables, culture, details.Region.Term) ?? new CourtPurchaseEmailVariables(member, purchaseVariables);
 
         await mediator.Send(new SendClubEmail(purchase.ClubId, type, recipient.Email, member.FullName, recipient.Language, variables), cancellationToken);
     }
@@ -192,9 +193,9 @@ public class CourtPurchaseNotifier(AppDbContext context, IMediator mediator, App
 public static class CourtPurchaseTexts
 {
     /// <summary>"1 booking credit", "2 booking credits", or that there were none because the court was free.</summary>
-    public static string Credits(int count, CultureInfo culture) => count switch
+    public static string Credits(int count, CultureInfo culture, CourtTerm term = CourtTerm.Court) => count switch
     {
-        0 => NotificationTexts.Get(culture, "CourtPurchase_Credits_None"),
+        0 => NotificationTexts.Get(culture, term, "CourtPurchase_Credits_None"),
         1 => NotificationTexts.Get(culture, "CourtPurchase_Credits_One"),
         _ => NotificationTexts.Get(culture, "CourtPurchase_Credits_Many", count),
     };

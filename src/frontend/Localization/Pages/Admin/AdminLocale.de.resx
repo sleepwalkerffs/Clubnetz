@@ -888,4 +888,34 @@
   <data name="RegionHint" xml:space="preserve">
     <value>Das Land bestimmt, wie Datum, Uhrzeit und Beträge geschrieben werden. Bei der Auswahl werden Zeitzone und Währung vorgeschlagen, beide lassen sich noch ändern.</value>
   </data>
+  <data name="Courts@Table" xml:space="preserve">
+    <value>Tische</value>
+  </data>
+  <data name="AddCourt@Table" xml:space="preserve">
+    <value>Tisch hinzufügen</value>
+  </data>
+  <data name="Court@Table" xml:space="preserve">
+    <value>Tisch</value>
+  </data>
+  <data name="CourtSaved@Table" xml:space="preserve">
+    <value>Tisch gespeichert.</value>
+  </data>
+  <data name="FailedSaveCourt@Table" xml:space="preserve">
+    <value>Tisch konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="DeleteCourtConfirm@Table" xml:space="preserve">
+    <value>Tisch '{0}' löschen?</value>
+  </data>
+  <data name="CourtDeleted@Table" xml:space="preserve">
+    <value>Tisch gelöscht.</value>
+  </data>
+  <data name="FailedDeleteCourt@Table" xml:space="preserve">
+    <value>Tisch konnte nicht gelöscht werden.</value>
+  </data>
+  <data name="CourtsCount@Table" xml:space="preserve">
+    <value>{0} Tische</value>
+  </data>
+  <data name="SupportCardText@Table" xml:space="preserve">
+    <value>Öffnet den Verein mit den Rechten eines Vereins-Admins: Einstellungen, Tische, Saisonen, Mitglieder, Abzeichen, E-Mails, Neuigkeiten und Termine. Ein Banner zeigt, dass du im Support-Modus bist.</value>
+  </data>
 </root>

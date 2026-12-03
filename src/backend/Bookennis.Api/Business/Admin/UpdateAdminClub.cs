@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.Admin;
 
-public record UpdateAdminClub(int ClubId, string Name, TimeOnlyInterval OpeningHours, TimeOnlyInterval PrimeTimeHours, PrimeTimeSettings PrimeTimeSettings, int? BookingGracePeriodInMinutes, bool IsAtpClub, Domain.User.Country? Country = null, string? TimeZoneId = null, string? Currency = null) : ICommand
+public record UpdateAdminClub(int ClubId, string Name, TimeOnlyInterval OpeningHours, TimeOnlyInterval PrimeTimeHours, PrimeTimeSettings PrimeTimeSettings, int? BookingGracePeriodInMinutes, bool IsAtpClub, Domain.User.Country? Country = null, string? TimeZoneId = null, string? Currency = null, Domain.Courts.Sport? MainSport = null) : ICommand
 {
     public class Handler(AppDbContext context) : IRequestHandler<UpdateAdminClub>
     {
@@ -21,6 +21,8 @@ public record UpdateAdminClub(int ClubId, string Name, TimeOnlyInterval OpeningH
                 throw new PreconditionException(Club.RegionErrorCode.ClubCurrencyInUse, "The club has prices or payments in its currency.");
 
             club.SetRegion(request.Country ?? club.Country, request.TimeZoneId ?? club.TimeZoneId, currency);
+            if (request.MainSport is { } mainSport)
+                club.SetMainSport(mainSport);
             await context.SaveChangesAsync(cancellationToken);
             return default;
         }

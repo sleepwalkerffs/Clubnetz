@@ -158,4 +158,17 @@
   <data name="Privacy_Complaint_Body" xml:space="preserve">
     <value>Wenn du der Meinung bist, dass die Verarbeitung deiner Daten gegen das Datenschutzrecht verstößt, kannst du dich bei einer Aufsichtsbehörde beschweren, in Österreich bei der Datenschutzbehörde (Barichgasse 40-42, 1030 Wien, www.dsb.gv.at), oder bei der Behörde des Landes, in dem du lebst.</value>
   </data>
+  <data name="Imprint_Purpose@Table" xml:space="preserve">
+    <value>Clubnetz ist eine kostenlose App, mit der Sportvereine ihre Mitglieder verwalten und Tische buchen. Es handelt sich um kein kommerzielles Angebot, die App enthält keine Werbung.</value>
+  </data>
+  <data name="Privacy_Data_Body@Table" xml:space="preserve">
+    <value>- Konto: Vor- und Nachname, E-Mail-Adresse, Geburtsdatum, Geschlecht, Sprache, Passwort (nur als sicherer Hash gespeichert), optional deine Adresse und ein Profilbild.
+- Vereine: deine Mitgliedschaften, Rollen und Saisonen, deine Buchungen (Datum, Tisch, Spielmodus, Mitspieler*innen, Kommentar), Anmeldungen zu Vereinsveranstaltungen samt deinen Antworten, Abzeichen und die aus deinen Buchungen berechneten Statistiken.
+- Gäste: Gästekarten und die damit gemachten Buchungen.
+- Familie: Profile von Kindern, die Eltern selbst anlegen und verwalten (Name, Geburtsdatum, Geschlecht).
+- Abo-Planer: die Pläne, die du erstellst, einschließlich der Namen der Teilnehmer*innen, die du einträgst.
+- Push-Benachrichtigungen (nur wenn du sie einschaltest): die Adresse deines Geräts beim Push-Dienst deines Browsers und die Schlüssel, mit denen Benachrichtigungen dafür verschlüsselt werden. Beim Ausschalten oder Abmelden werden diese Daten entfernt.
+- Technische Daten: IP-Adresse und Zeitpunkt von Anfragen in den Server-Logs sowie fehlgeschlagene Anmeldeversuche zum Schutz deines Kontos.
+- Mitgliedsbeiträge: der Tarif, den du gewählt hast oder der für dich eingetragen wurde, die Saison, der Betrag, die eingeschlossenen Mitglieder, der Stand der Zahlung sowie wie und wann bezahlt wurde. Karten- und Bankdaten werden nie in Clubnetz gespeichert: du gibst sie auf der Seite des Zahlungsanbieters ein.</value>
+  </data>
 </root>

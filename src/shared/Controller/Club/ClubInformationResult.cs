@@ -15,5 +15,8 @@ public record ClubInformationResult
     /// <summary>Where the courts are; members see the weather forecast when both are set.</summary>
     public decimal? Latitude { get; init; }
     public decimal? Longitude { get; init; }
+
+    /// <summary>What the club is about: new courts, words (courts or tables) and icons.</summary>
+    public Sport MainSport { get; init; }
 };
 

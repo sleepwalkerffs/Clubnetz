@@ -1257,7 +1257,7 @@ Ashburn, VA 20147</value>
     <value>kassier@tc-beispiel.at · tc-beispiel.at</value>
   </data>
   <data name="InvoiceSettings_ContactPlaceholder_Us" xml:space="preserve">
-    <value>treasurer@tennisclub.org · tennisclub.org</value>
+    <value>treasurer@sampleclub.org · sampleclub.org</value>
   </data>
   <data name="InvoiceSettings_AccountHint_Us" xml:space="preserve">
     <value>Its account and routing number are printed on the invoice</value>
@@ -1279,5 +1279,26 @@ Ashburn, VA 20147</value>
   </data>
   <data name="Rules_Hint_Us" xml:space="preserve">
     <value>A line a rule fits gets its category with one click, e.g. “USTA” → USTA and league fees.</value>
+  </data>
+  <data name="Entry_TextPlaceholder@Table" xml:space="preserve">
+    <value>e.g. Hall rent, membership fee Huber</value>
+  </data>
+  <data name="SphereHint_AuxiliaryOperation@Table" xml:space="preserve">
+    <value>Canteen, small club parties, table hire to guests</value>
+  </data>
+  <data name="CostCenters_NamePlaceholder@Table" xml:space="preserve">
+    <value>e.g. Youth, Herren 1, new tables</value>
+  </data>
+  <data name="Proposals_Subtitle@Table" xml:space="preserve">
+    <value>What Clubnetz knows was paid: membership fees, table sales, the clubhouse, Stripe</value>
+  </data>
+  <data name="Proposals_Off@Table" xml:space="preserve">
+    <value>Clubnetz can book membership fees, table sales, the clubhouse and Stripe by itself. Switch it on under “Automatic entries”.</value>
+  </data>
+  <data name="Source_CourtSales@Table" xml:space="preserve">
+    <value>Table sales</value>
+  </data>
+  <data name="SourceHint_CourtSales@Table" xml:space="preserve">
+    <value>Table bookings paid online, refunds</value>
   </data>
 </root>

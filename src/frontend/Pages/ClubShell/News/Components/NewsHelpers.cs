@@ -1,3 +1,5 @@
+using Bookennis.Client.Services;
+using Bookennis.Client.Utils;
 using System.Globalization;
 using Bookennis.Client.Localization.Pages.News;
 using Bookennis.Client.Utils;
@@ -30,7 +32,7 @@ internal static class NewsHelpers
     public static string AudienceEmoji(ClubAnnouncementAudience audience) => audience switch
     {
         ClubAnnouncementAudience.AllMembers => "👥",
-        ClubAnnouncementAudience.ActiveSeasonMembers => "🎾",
+        ClubAnnouncementAudience.ActiveSeasonMembers => ClubSport.MainSport.Emoji(),
         ClubAnnouncementAudience.Youth => "🧒",
         _ => "🏷️",
     };

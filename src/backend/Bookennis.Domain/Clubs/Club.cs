@@ -104,6 +104,14 @@ public class Club : DomainEntity, IAggregateRoot
 
     public void SetIsAtpClub(bool isAtpClub) => IsAtpClub = isAtpClub;
 
+    /// <summary>
+    /// What the club is about: new courts are for it, and the app takes its words (courts or tables) and icons from it, also when some
+    /// courts are for another sport. Which sport a court is for decides the rest (<see cref="Courts.Court.Sport"/>).
+    /// </summary>
+    public Courts.Sport MainSport { get; private set; } = Courts.Sport.Tennis;
+
+    public void SetMainSport(Courts.Sport sport) => MainSport = Courts.Sports.EnsureKnown(sport);
+
     /// <summary>IANA id of the club's time zone: opening hours, prime time, club events and "today" are local times of it.</summary>
     public string TimeZoneId { get; private set; } = ClubTimeZone.DefaultId;
 

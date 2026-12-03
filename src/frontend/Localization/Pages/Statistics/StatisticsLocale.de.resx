@@ -119,7 +119,7 @@
     <value>{0} Saisonen</value>
   </data>
   <data name="AllTimeHeroTitle" xml:space="preserve">
-    <value>Deine Tennis-Karriere</value>
+    <value>Deine Spielerkarriere</value>
   </data>
   <data name="SeasonHeroTitle" xml:space="preserve">
     <value>Deine Saison {0}</value>
@@ -149,7 +149,7 @@
     <value>Wochenend-Held</value>
   </data>
   <data name="PlayerType_WeekendWarrior_Description" xml:space="preserve">
-    <value>Das Wochenende gehört dem Tennis.</value>
+    <value>Das Wochenende gehört dem Sport.</value>
   </data>
   <data name="PlayerType_AllRounder" xml:space="preserve">
     <value>Allrounder</value>
@@ -276,5 +276,17 @@
   </data>
   <data name="SeasonTrendSubtitle" xml:space="preserve">
     <value>Spiele und Stunden pro Saison</value>
+  </data>
+  <data name="CourtUsage@Table" xml:space="preserve">
+    <value>Deine Tische</value>
+  </data>
+  <data name="NoPlayingData@Table" xml:space="preserve">
+    <value>Buche einen Tisch und deine Statistiken erscheinen hier.</value>
+  </data>
+  <data name="HoursOnCourtSentence@Table" xml:space="preserve">
+    <value>{0} Stunden am Tisch</value>
+  </data>
+  <data name="FavouriteCourt@Table" xml:space="preserve">
+    <value>Lieblingstisch</value>
   </data>
 </root>

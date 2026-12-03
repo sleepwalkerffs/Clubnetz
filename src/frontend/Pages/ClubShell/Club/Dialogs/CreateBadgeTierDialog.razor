@@ -18,7 +18,7 @@
             <div>
                 <div class="badge-edit__name">@(string.IsNullOrWhiteSpace(name) ? L["TierNamePlaceholder"] : name)</div>
                 <span class="badge-edit__pill">@string.Format(L["LevelPill"], Level)</span>
-                <div class="badge-edit__rule">@(sport is { } ruleSport ? SportNames.Emoji(ruleSport) : "🎾") @string.Format(L["MatchesRule"], matchesRequired)</div>
+                <div class="badge-edit__rule">@(sport is { } ruleSport ? SportNames.Emoji(ruleSport) : ClubSport.MainSport.Emoji()) @string.Format(L["MatchesRule"], matchesRequired)</div>
             </div>
         </div>
 

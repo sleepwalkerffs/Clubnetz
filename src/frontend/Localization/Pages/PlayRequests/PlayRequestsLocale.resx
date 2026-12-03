@@ -94,4 +94,31 @@
   <data name="Field_Courts_HintSports" xml:space="preserve">
     <value>The first free court of these is booked. All courts are for the same sport: only members enrolled for it can be asked.</value>
   </data>
+  <data name="Page_Subtitle@Table" xml:space="preserve">
+    <value>Ask your people to play. Whoever says yes books the table - it follows all booking rules, and nothing is blocked until then.</value>
+  </data>
+  <data name="Card_Courts@Table" xml:space="preserve">
+    <value>Tables: {0}</value>
+  </data>
+  <data name="State_Filled@Table" xml:space="preserve">
+    <value>Table booked</value>
+  </data>
+  <data name="Mine_Accepted@Table" xml:space="preserve">
+    <value>You said yes. The table is booked as soon as everybody is in.</value>
+  </data>
+  <data name="Accepted_Booked@Table" xml:space="preserve">
+    <value>You're in! The table is booked.</value>
+  </data>
+  <data name="Accepted_Waiting@Table" xml:space="preserve">
+    <value>You're in. The table is booked as soon as everybody has said yes.</value>
+  </data>
+  <data name="Field_Courts@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="Field_Courts_Hint@Table" xml:space="preserve">
+    <value>The first free table of these is booked.</value>
+  </data>
+  <data name="Field_Courts_HintSports@Table" xml:space="preserve">
+    <value>The first free table of these is booked. All tables are for the same sport: only members enrolled for it can be asked.</value>
+  </data>
 </root>

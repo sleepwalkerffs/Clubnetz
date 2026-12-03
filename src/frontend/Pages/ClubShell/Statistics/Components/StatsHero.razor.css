@@ -12,7 +12,7 @@
     box-shadow: 0 10px 30px rgba(6, 78, 59, 0.25);
 }
 
-/* Decorative tennis ball in the corner */
+/* Decorative ball of the club's sport in the corner (--sport-ball, see app.css) */
 .stats-hero::before {
     content: "";
     position: absolute;
@@ -21,7 +21,7 @@
     width: 220px;
     height: 220px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, rgba(217, 249, 157, 0.35), rgba(217, 249, 157, 0.08) 70%);
+    background: radial-gradient(circle at 35% 35%, rgba(var(--sport-ball, 217, 249, 157), 0.35), rgba(var(--sport-ball, 217, 249, 157), 0.08) 70%);
     pointer-events: none;
 }
 

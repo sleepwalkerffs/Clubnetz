@@ -158,4 +158,17 @@
   <data name="Privacy_Complaint_Body" xml:space="preserve">
     <value>If you believe that the processing of your data violates data protection law, you can lodge a complaint with a supervisory authority, in Austria the Austrian Data Protection Authority (Datenschutzbehörde, Barichgasse 40-42, 1030 Vienna, www.dsb.gv.at), or with the authority of the country you live in.</value>
   </data>
+  <data name="Imprint_Purpose@Table" xml:space="preserve">
+    <value>Clubnetz is a free app for sports clubs to manage members and book tables. It is not a commercial offer and contains no advertising.</value>
+  </data>
+  <data name="Privacy_Data_Body@Table" xml:space="preserve">
+    <value>- Account: first and last name, email address, date of birth, gender, language, password (stored only as a secure hash), optionally your address and a profile picture.
+- Clubs: your memberships, roles and seasons, your bookings (date, table, play mode, co-players, comment), registrations for club events including your answers, badges and the statistics calculated from your bookings.
+- Guests: guest cards and the bookings made with them.
+- Family: profiles of children that parents create and manage themselves (name, date of birth, gender).
+- Subscription planner: the plans you create, including the names of the participants you enter.
+- Push notifications (only if you switch them on): the address of your device at the push service of your browser and the keys used to encrypt notifications for it. Switching them off or signing out removes this data.
+- Technical data: the IP address and time of requests in the server logs, and failed login attempts to protect your account.
+- Membership fees: the plan you chose or that was recorded for you, the season, the amount, the members it covers, the state of the payment, how and when it was paid. Card and bank details are never stored in Clubnetz: you enter them on the page of the payment provider.</value>
+  </data>
 </root>

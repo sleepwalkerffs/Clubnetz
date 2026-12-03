@@ -11,4 +11,7 @@ public record CreateClubRequest
     public string TimeZoneId { get; init; } = "Europe/Vienna";
     public Bookennis.Shared.Controller.Shared.Country Country { get; init; }
     public string Currency { get; init; } = "eur";
+
+    /// <summary>What the club is about: its play modes, words (courts or tables) and icons.</summary>
+    public Bookennis.Shared.Controller.Shared.Sport MainSport { get; init; }
 }

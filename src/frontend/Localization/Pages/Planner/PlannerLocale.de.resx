@@ -216,4 +216,22 @@
   <data name="BookingMovedReplacedOne" xml:space="preserve">
     <value>Buchung geändert, 1 Buchung ersetzt</value>
   </data>
+  <data name="Courts@Table" xml:space="preserve">
+    <value>Tische</value>
+  </data>
+  <data name="CourtBlocking@Table" xml:space="preserve">
+    <value>Tischsperre</value>
+  </data>
+  <data name="CourtClosed@Table" xml:space="preserve">
+    <value>Tisch gesperrt</value>
+  </data>
+  <data name="NoCourts@Table" xml:space="preserve">
+    <value>Der Verein hat noch keine Tische.</value>
+  </data>
+  <data name="ReasonBlocked@Table" xml:space="preserve">
+    <value>Tisch gesperrt</value>
+  </data>
+  <data name="ReasonInactive@Table" xml:space="preserve">
+    <value>Tisch geschlossen</value>
+  </data>
 </root>

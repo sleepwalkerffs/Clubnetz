@@ -213,4 +213,46 @@
   <data name="SubmitConfirmOne" xml:space="preserve">
     <value>Delete 1 booking and block</value>
   </data>
+  <data name="Title@Table" xml:space="preserve">
+    <value>Table blockings</value>
+  </data>
+  <data name="Subtitle@Table" xml:space="preserve">
+    <value>Block tables for a tournament, maintenance or a club event. Blocked times can't be booked.</value>
+  </data>
+  <data name="Add@Table" xml:space="preserve">
+    <value>Block tables</value>
+  </data>
+  <data name="EmptyTitle@Table" xml:space="preserve">
+    <value>No tables are blocked</value>
+  </data>
+  <data name="EmptyText@Table" xml:space="preserve">
+    <value>Block one or more tables for a time window, for example for the club championship or the weekly youth training.</value>
+  </data>
+  <data name="NoAccess@Table" xml:space="preserve">
+    <value>Only maintainers, sports directors and admins can block tables.</value>
+  </data>
+  <data name="AllCourts@Table" xml:space="preserve">
+    <value>All tables</value>
+  </data>
+  <data name="DeleteConfirm@Table" xml:space="preserve">
+    <value>Remove the blocking "{0}"? The tables can be booked again. Bookings that were deleted by it are not restored.</value>
+  </data>
+  <data name="Saved@Table" xml:space="preserve">
+    <value>The tables are blocked.</value>
+  </data>
+  <data name="NewTitle@Table" xml:space="preserve">
+    <value>Block tables</value>
+  </data>
+  <data name="TemplateMaintenance@Table" xml:space="preserve">
+    <value>Maintenance</value>
+  </data>
+  <data name="CourtsLabel@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="ErrorNoCourt@Table" xml:space="preserve">
+    <value>Select at least one table.</value>
+  </data>
+  <data name="SubmitCreate@Table" xml:space="preserve">
+    <value>Block tables</value>
+  </data>
 </root>

@@ -29,6 +29,7 @@ public class ClubsController(IMediator mediator) : ControllerBase
                     model.PrimeTimeSettings.RestrictGuests,
                     model.PrimeTimeSettings.ChildAgeThreshold),
                 model.BookingGracePeriodInMinutes,
-                model.BookingsPerWeek),
+                model.BookingsPerWeek,
+                (Domain.Courts.Sport?)model.MainSport),
             cancellationToken);
 }

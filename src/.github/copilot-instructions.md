@@ -240,11 +240,11 @@ Recurring bookings allow members to reserve a court on a repeating weekly schedu
 - **Stripe**: `ConnectPaymentAccount.AccountCountry`: a US club gets a "US" account (card payments + transfers), European accounts card + SEPA debit as before.
 - Statistics, wrapped, badges and leaderboard count days and weeks in the club's time zone with its first day of the week. Tests: `ClubRegionTests` (a New York club next to the Austrian one), `BookingDomainServiceTimeZoneTests`.
 
-## Sports (tennis & padel)
+## Sports
 
 ### Overview
 
-A club can have courts of more than one sport (`Court.Sport`: `Tennis` = 0, `Padel` = 1; enum in `Bookennis.Domain.Courts`, copy in `Bookennis.Shared.Controller.Shared`, same values, stored as numbers). Clubs that charge separately sell memberships per sport: some members play tennis only, some padel only, some both. **A club whose courts all have one sport sees no change**: the FE shows sport controls only when the courts have more than one sport.
+A club can have courts of more than one sport (`Court.Sport`: `Tennis` = 0, `Padel` = 1, `Squash` = 2, `Badminton` = 3, `Pickleball` = 4, `TableTennis` = 5, `Billiards` = 6; enum in `Bookennis.Domain.Courts`, copy in `Bookennis.Shared.Controller.Shared`, same values, stored as numbers, never change them). Clubs that charge separately sell memberships per sport: some members play tennis only, some padel only, some both. **A club whose courts all have one sport sees no change**: the FE shows sport controls only when the courts have more than one sport.
 
 ### Rules
 
@@ -255,7 +255,17 @@ A club can have courts of more than one sport (`Court.Sport`: `Tennis` = 0, `Pad
 - **Court sales**: a member enrolled for tennis buys padel time (and the other way round). `StartCourtPurchase` refuses `AlreadyEnrolled` only when the enrollment covers the sport of the court; `GetCourtSaleOptions` says `AlreadyEnrolled` only when it covers every sport of the club (`ActiveMembership.ClubSports`).
 - **Play requests**: all courts of a request must be of one sport (`PlayRequestCourtsOfDifferentSports`); members enrolled for other sports only can't be asked or accept (`PlayRequestMemberNotEnrolledForSport`, details: names, sport; `PlayRequestBooking.EnrolledForOtherSports`). `GET PlayRequests/candidates?sport=` leaves them out.
 - **What the FE gets**: `CourtResult.Sport`, `GetBookingOptionsResult.EnrolledSports` (a court of another sport is treated like for a member who is not enrolled: bought), `PlayerResult.Sports` (pickers only offer players who can play on the court), `MembershipPlanDto.Sports`.
-- Tests: `BookingDomainServiceSportTests`, `MembershipSportsTests`, `CourtSaleSportTests`, `PlayRequestSportTests`, `CourtSportTests`.
+- **"Every sport" is every sport there is**, also ones added later: pickers offer the club's sports (`SportExtensions.ClubSports`), and ticking all of them saves the empty list (`Normalize(sports, offered)`). Migration `AddClubMainSport` turned lists that spelled out tennis and padel (every sport until then) into empty lists, and `AddedSports` into every sport.
+- Tests: `BookingDomainServiceSportTests`, `MembershipSportsTests`, `CourtSaleSportTests`, `PlayRequestSportTests`, `CourtSportTests`, `MainSportTests`, `CourtTermTextsTests`.
+
+### Main sport, words and icons
+
+Clubnetz books courts and tables of racket and cue sports, not anything: a new sport joins the enum only if members book a fixed court or table for a time slot. Clubs don't name things or upload icons themselves; everything follows from the sport.
+
+- `Club.MainSport` (application admins set it when they create a club and in the club detail, club admins in the courts card of the club settings, `UpdateClubInformation(MainSport)`; `null` keeps it). New clubs get the play modes of the sport (`SportDefaults.PlayModes`: Einzel/Doppel, Padel, Pool/Snooker, in English for clubs in the United States). New courts without a sport are for the main sport and indoors when the sport is played indoors (`IsIndoorSport`: everything but tennis, padel, pickleball).
+- **Words**: courts or tables (`SportFacts.Term`: tables for table tennis and billiards). A text that names the courts has a variant `Key@Table` in English and German next to `Key`; `ClubTermStringLocalizerFactory` (FE, registered in `Program.cs`) and `TermTexts` / `NotificationTexts.Get(culture, term, key)` (BE, the term comes with `ClubRegion.Term`) read it first for clubs of a table sport. Default club email templates do the same with `{Type}.{Language}.Table.md` next to the template (`ClubEmailDefaultTemplates.Get(type, language, term)`); hard-coded texts like the accounting entries pick their word with `ClubRegion.TermOf(MainSport)`. Write whole sentences per term, never put a word into a sentence ("auf Platz 3", "an Tisch 3"). `CourtTermTextsTests` fails for a new text or email template that says court/Platz without a variant: add one, or add the key to its list when "Platz" means a rank or a place at an event. Code names (`Court`, `CourtSales`, routes) stay as they are.
+- **Icons and emojis**: `SportExtensions.Icon` / `ClubIcon` (own SVGs in `SportIcons` for every sport but tennis), `Emoji()`, and `ClubSport.MainSport.Emoji()` where the app showed 🎾. `ClubSport` (FE) holds the open club's main sport, set by `ClubWithStoreLayout` before a club page renders and reset by the layouts outside a club (the club profile also loads on admin pages); switching the main sport reloads the page. Hero backgrounds: court lines or a table (`*-hero__court--<sport>`), balls in the colour of the sport (`sport-<sport>` classes in `app.css`, `--sport-ball`), the mini courts of the courts card in the colours of the sport.
+- Pages outside a club (login, account, admin) use the neutral or tennis look; the brand mark next to "Clubnetz" stays.
 
 ## Permissions (roles & resource grants)
 

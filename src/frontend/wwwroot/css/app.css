@@ -185,3 +185,12 @@
         margin: 0 !important;
     }
 }
+
+/* The ball of the club's main sport (RGB) for decorative backgrounds: class "sport-<sport>" (SportExtensions.CssName) */
+.sport-tennis { --sport-ball: 217, 249, 157; }
+.sport-padel { --sport-ball: 253, 230, 138; }
+.sport-squash { --sport-ball: 253, 224, 71; }
+.sport-badminton { --sport-ball: 255, 255, 255; }
+.sport-pickleball { --sport-ball: 254, 240, 138; }
+.sport-table-tennis { --sport-ball: 255, 237, 213; }
+.sport-billiards { --sport-ball: 255, 255, 255; }

@@ -47,7 +47,7 @@
                 MembershipOrderStatus.AwaitingApproval => new("wait", "✋", string.Format(L["Card_AwaitingApproval"], order.PlanName), L["Card_View"], false, seasonId),
                 MembershipOrderStatus.AwaitingPayment => new("open", "⏳", string.Format(L["Card_AwaitingPayment"], order.PlanName), L["Card_AwaitingPaymentAction"], true, seasonId),
                 MembershipOrderStatus.Failed => new("failed", "⚠️", string.Format(L["Card_Failed"], order.PlanName), L["Card_FailedAction"], true, seasonId),
-                null when !me.IsEnrolled && current.Plans.Count > 0 => new("open", "🎾", string.Format(L["Card_Open"], season), L["Card_OpenAction"], true, seasonId),
+                null when !me.IsEnrolled && current.Plans.Count > 0 => new("open", ClubSport.MainSport.Emoji(), string.Format(L["Card_Open"], season), L["Card_OpenAction"], true, seasonId),
                 _ => null,
             };
         }

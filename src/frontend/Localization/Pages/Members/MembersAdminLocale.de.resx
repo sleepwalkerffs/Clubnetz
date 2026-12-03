@@ -391,4 +391,7 @@
   <data name="MemberNotFound" xml:space="preserve">
     <value>Dieses Mitglied gibt es nicht (mehr).</value>
   </data>
+  <data name="TotalHours@Table" xml:space="preserve">
+    <value>Stunden am Tisch</value>
+  </data>
 </root>

@@ -12,7 +12,7 @@
     box-shadow: 0 10px 30px rgba(6, 78, 59, 0.25);
 }
 
-/* Decorative tennis court lines */
+/* Decorative court lines; tables for table tennis and billiards */
 .admin-hero__court {
     position: absolute;
     inset: -40px -120px -40px auto;
@@ -173,4 +173,38 @@
     .admin-hero__aside {
         flex-basis: 100%;
     }
+}
+
+/* A table tennis table: the centre line and the net, no service line */
+.admin-hero__court--table-tennis {
+    width: 380px;
+}
+
+.admin-hero__court--table-tennis::after {
+    left: 0;
+    right: 0;
+    border-top-width: 2px;
+}
+
+/* A billiards table: a thick cushion, no lines, pockets in the corners and in the middle of the long sides */
+.admin-hero__court--billiards {
+    width: 380px;
+    border-width: 10px;
+    border-radius: 14px;
+}
+
+.admin-hero__court--billiards::before {
+    left: -12px;
+    right: -12px;
+    top: -12px;
+    bottom: -12px;
+    border-left: none;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 6px, transparent 7px), radial-gradient(circle, rgba(255, 255, 255, 0.16) 6px, transparent 7px), radial-gradient(circle, rgba(255, 255, 255, 0.16) 6px, transparent 7px), radial-gradient(circle, rgba(255, 255, 255, 0.16) 6px, transparent 7px), radial-gradient(circle, rgba(255, 255, 255, 0.16) 6px, transparent 7px), radial-gradient(circle, rgba(255, 255, 255, 0.16) 6px, transparent 7px);
+    background-size: 14px 14px;
+    background-repeat: no-repeat;
+    background-position: 0 0, 50% 0, 100% 0, 0 100%, 50% 100%, 100% 100%;
+}
+
+.admin-hero__court--billiards::after {
+    content: none;
 }

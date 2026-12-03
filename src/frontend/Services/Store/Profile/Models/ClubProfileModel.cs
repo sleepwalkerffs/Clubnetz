@@ -24,6 +24,9 @@ public record ClubProfileModel
     /// <summary>ISO 4217 code in lower case, e.g. "eur" or "usd".</summary>
     public string Currency { get; init; } = "eur";
 
+    /// <summary>What the club is about: the app takes its words (courts or tables) and icons from it (see <c>ClubSport</c>).</summary>
+    public Sport MainSport { get; init; }
+
     /// <summary>See <c>GetClubProfileResult.Permissions</c>: what the member may do in the club. A convenience for the UI, the server decides.</summary>
     public List<Bookennis.Shared.Controller.Permissions.Permission> Permissions { get; init; } = [];
 
