@@ -9,7 +9,7 @@
 @using Bookennis.Shared.Controller.Shared
 
 <div class="myclub-hero">
-    <div class="myclub-hero__court" aria-hidden="true"></div>
+    <div class="myclub-hero__court myclub-hero__court--@ClubSport.MainSport.CssName()" aria-hidden="true"></div>
 
     <div class="myclub-hero__profile">
         <UserAvatar FirstName="@Member.FirstName" LastName="@Member.LastName" ProfilePictureUrl="@ProfilePictureUrl"
@@ -42,7 +42,7 @@
                 }
                 @if (PlayingSince is { } since)
                 {
-                    <span class="hero-chip">🎾 @string.Format(Locale["PlayingSinceChip"], since.ToString("MMMM yyyy", CultureInfo.CurrentCulture))</span>
+                    <span class="hero-chip">@(ClubSport.MainSport.Emoji()) @string.Format(Locale["PlayingSinceChip"], since.ToString("MMMM yyyy", CultureInfo.CurrentCulture))</span>
                 }
             </div>
         </div>
@@ -77,10 +77,10 @@
         }
         else
         {
-            <div class="next__empty-emoji" aria-hidden="true">🎾</div>
+            <div class="next__empty-emoji" aria-hidden="true">@(ClubSport.MainSport.Emoji())</div>
             <div class="next__empty">@Locale["NoMatchPlanned"]</div>
             <MudButton Href="@MyClubHelpers.BookingUrl(ClubId)" Variant="Variant.Filled" Size="Size.Small"
-                       StartIcon="@Icons.Material.Filled.SportsTennis" Class="next__book mt-3">
+                       StartIcon="@SportExtensions.ClubIcon" Class="next__book mt-3">
                 @Locale["BookCourt"]
             </MudButton>
         }

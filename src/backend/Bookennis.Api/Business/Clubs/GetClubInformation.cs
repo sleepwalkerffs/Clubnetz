@@ -29,6 +29,7 @@ public record GetClubInformation(int ClubId) : IQuery<ClubInformationResult>
                                             BookingsPerWeek = c.ConcurrentAllowedBookings,
                                             Latitude = c.Latitude,
                                             Longitude = c.Longitude,
+                                            MainSport = (Sport)c.MainSport,
                                         })
                                         .AsNoTracking()
                                         .SingleRequiredAsync(cancellationToken);

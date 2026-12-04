@@ -27,6 +27,6 @@ public class CreateAdminClubTests(TestFixture fixture) : TestBase(fixture)
         club.OpeningHours.Should().Be(openingHours);
         club.PrimeTimeSettings.PrimeTimeHours.Should().Be(primeTimeHours);
         club.BookingGracePeriodInMinutes.Should().Be(15);
-        club.PlayModes.Should().HaveCount(1);
+        club.PlayModes.Select(p => p.Name).Should().Equal("Einzel", "Doppel");
     }
 }

@@ -18,7 +18,7 @@
                     : string.Format(L["Card_AskedBy"], PlayRequestHelpers.FullName(Request.RequesterFirstName, Request.RequesterLastName)))
             </div>
             <div class="request-card__meta">
-                🎾 @Request.PlayModeName
+                @(ClubSport.MainSport.Emoji()) @Request.PlayModeName
                 @if (Request.Courts.Count > 0)
                 {
                     <span> · @string.Format(L["Card_Courts"], string.Join(", ", Request.Courts.Select(c => c.Name)))</span>

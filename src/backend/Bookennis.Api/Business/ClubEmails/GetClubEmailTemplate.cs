@@ -40,7 +40,7 @@ public record GetClubEmailTemplate(int ClubId, ClubEmailType Type) : IQuery<GetC
                     .Select(language =>
                     {
                         var custom = templates.FirstOrDefault(t => t.Language == language);
-                        var defaultTemplate = ClubEmailDefaultTemplates.Get(request.Type, language);
+                        var defaultTemplate = ClubEmailDefaultTemplates.Get(request.Type, language, region.Term);
                         return new ClubEmailTemplateLanguageDto
                         {
                             Language = (SharedLanguage)language,

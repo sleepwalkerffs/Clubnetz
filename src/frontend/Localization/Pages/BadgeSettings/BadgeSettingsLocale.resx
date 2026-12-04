@@ -211,4 +211,7 @@
   <data name="SportHint" xml:space="preserve">
     <value>Only matches on courts of this sport count. Levels are numbered per sport. Can't be changed later.</value>
   </data>
+  <data name="SportHint@Table" xml:space="preserve">
+    <value>Only matches at tables of this sport count. Levels are numbered per sport. Can't be changed later.</value>
+  </data>
 </root>

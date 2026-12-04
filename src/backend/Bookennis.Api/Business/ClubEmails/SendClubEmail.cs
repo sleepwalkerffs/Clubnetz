@@ -1,4 +1,5 @@
 using Bookennis.Api.Business.ClubEmails.EmailViewModels;
+using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Config;
 using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure;
@@ -38,18 +39,22 @@ public record SendClubEmail(
     {
         public async Task<Unit> Handle(SendClubEmail request, CancellationToken cancellationToken)
         {
-            var club = await context.Clubs
+            var clubData = await context.Clubs
                 .IgnoreQueryFilters()
                 .Where(c => c.Id == request.ClubId)
-                .Select(c => new ClubVariables(c.Name, c.WebsiteUrl, c.ReplyToEmail))
+                .Select(c => new { Variables = new ClubVariables(c.Name, c.WebsiteUrl, c.ReplyToEmail), c.MainSport })
                 .SingleOrDefaultAsync(cancellationToken);
 
-            if (club is null)
+            if (clubData is null)
                 return default;
+
+            var club = clubData.Variables;
+            // Clubs that play at tables get the default templates that speak of tables
+            var term = ClubRegion.TermOf(clubData.MainSport);
 
             var variables = request.Variables with { Club = club };
             var template = request.TemplateOverride
-                ?? await ClubEmailTemplateResolver.Resolve(context, request.ClubId, request.Type, request.Language, cancellationToken);
+                ?? await ClubEmailTemplateResolver.Resolve(context, request.ClubId, request.Type, request.Language, term, cancellationToken);
 
             RenderedClubEmail rendered;
             try
@@ -60,7 +65,7 @@ public record SendClubEmail(
             {
                 // A saved template should always render (it is validated on save). Never lose the email because of it.
                 logger.LogWarning(e, "Club email template {Type} of club {ClubId} could not be rendered, falling back to the default template.", request.Type, request.ClubId);
-                rendered = await renderer.Render(ClubEmailDefaultTemplates.Get(request.Type, request.Language), variables);
+                rendered = await renderer.Render(ClubEmailDefaultTemplates.Get(request.Type, request.Language, term), variables);
             }
 
             await mediator.Send(

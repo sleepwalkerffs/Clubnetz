@@ -6,7 +6,7 @@ using Fusonic.Extensions.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.Clubs;
 
-public record UpdateClubInformation(int ClubId, TimeOnlyInterval OpeningHours, PrimeTimeSettings PrimeTimeSettings, int? BookingGracePeriodInMinutes, int? BookingsPerWeek = null) : ICommand
+public record UpdateClubInformation(int ClubId, TimeOnlyInterval OpeningHours, PrimeTimeSettings PrimeTimeSettings, int? BookingGracePeriodInMinutes, int? BookingsPerWeek = null, Domain.Courts.Sport? MainSport = null) : ICommand
 {
     public enum ErrorCode
     {
@@ -27,6 +27,8 @@ public record UpdateClubInformation(int ClubId, TimeOnlyInterval OpeningHours, P
             // Older clients don't send it: the club keeps its value
             if (request.BookingsPerWeek is { } bookingsPerWeek)
                 club.SetBookingsPerWeek(bookingsPerWeek);
+            if (request.MainSport is { } mainSport)
+                club.SetMainSport(mainSport);
 
             await context.SaveChangesAsync(cancellationToken);
             return default;

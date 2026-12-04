@@ -96,4 +96,7 @@
   <data name="IndoorCourt" xml:space="preserve">
     <value>Hallenplatz</value>
   </data>
+  <data name="IndoorCourt@Table" xml:space="preserve">
+    <value>Tisch in der Halle</value>
+  </data>
 </root>

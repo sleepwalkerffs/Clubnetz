@@ -514,4 +514,67 @@
   <data name="CourtSportHint" xml:space="preserve">
     <value>Mitglieder buchen den Platz kostenlos, wenn ihre Mitgliedschaft seine Sportart umfasst. Sobald der Verein Plätze für mehrere Sportarten hat, können Mitgliedschaften pro Sportart verkauft werden.</value>
   </data>
+  <data name="Subtitle@Table" xml:space="preserve">
+    <value>Öffnungszeiten, Saisonen, Tische und Spielmodi deines Vereins</value>
+  </data>
+  <data name="CourtsChip@Table" xml:space="preserve">
+    <value>{0} Tische</value>
+  </data>
+  <data name="RulesSubtitle@Table" xml:space="preserve">
+    <value>Wann gebucht werden kann und wer in der Primetime spielen darf</value>
+  </data>
+  <data name="RestrictGuestsHint@Table" xml:space="preserve">
+    <value>Nicht-Mitglieder können in der Primetime keine Tischzeit kaufen</value>
+  </data>
+  <data name="CourtsTitle@Table" xml:space="preserve">
+    <value>Tische</value>
+  </data>
+  <data name="CourtsSubtitle@Table" xml:space="preserve">
+    <value>{0} Tische – tippe auf einen Tisch, um ihn umzubenennen oder zu sperren</value>
+  </data>
+  <data name="NoCourts@Table" xml:space="preserve">
+    <value>Dieser Verein hat noch keine Tische.</value>
+  </data>
+  <data name="EditCourtTitle@Table" xml:space="preserve">
+    <value>Tisch {0}</value>
+  </data>
+  <data name="AddCourt@Table" xml:space="preserve">
+    <value>Neuer Tisch</value>
+  </data>
+  <data name="CourtClosureHint@Table" xml:space="preserve">
+    <value>Während einer Sperre kann der Tisch nicht gebucht werden, z. B. wegen Instandhaltung</value>
+  </data>
+  <data name="IndoorCourt@Table" xml:space="preserve">
+    <value>Tisch in der Halle</value>
+  </data>
+  <data name="IndoorCourtHint@Table" xml:space="preserve">
+    <value>In einer Halle oder überdacht: Für diesen Tisch wird kein Wetter angezeigt.</value>
+  </data>
+  <data name="LocationText@Table" xml:space="preserve">
+    <value>Gib an, wo eure Tische stehen. Mitglieder sehen dann im Buchungsplan neben den Uhrzeiten die Wettervorhersage für die nächsten 3 Tage. Tipp: In Google Maps mit der rechten Maustaste auf den Ort klicken und die Koordinaten anklicken, um sie zu kopieren.</value>
+  </data>
+  <data name="SectionCourts@Table" xml:space="preserve">
+    <value>Tische</value>
+  </data>
+  <data name="PlayModeCourtsHint@Table" xml:space="preserve">
+    <value>Standardmäßig kann die Spielart an jedem Tisch gebucht werden. Beschränke sie auf einzelne Tische, z. B. Training nur an Tisch 7. Die Beschränkung gilt für alle, auch für Admins.</value>
+  </data>
+  <data name="PlayModeAllCourts@Table" xml:space="preserve">
+    <value>An jedem Tisch buchbar</value>
+  </data>
+  <data name="PlayModeCourts@Table" xml:space="preserve">
+    <value>Nur an diesen Tischen</value>
+  </data>
+  <data name="PlayModeCourtRequired@Table" xml:space="preserve">
+    <value>Wähle mindestens einen Tisch.</value>
+  </data>
+  <data name="PlayModeCourtConflictOne@Table" xml:space="preserve">
+    <value>1 kommende Buchung dieser Spielart liegt an einem anderen Tisch. Sie bleibt bestehen; die Beschränkung gilt nur für neue Buchungen und Änderungen.</value>
+  </data>
+  <data name="PlayModeCourtConflicts@Table" xml:space="preserve">
+    <value>{0} kommende Buchungen dieser Spielart liegen an anderen Tischen. Sie bleiben bestehen; die Beschränkung gilt nur für neue Buchungen und Änderungen.</value>
+  </data>
+  <data name="CourtSportHint@Table" xml:space="preserve">
+    <value>Mitglieder buchen den Tisch kostenlos, wenn ihre Mitgliedschaft seine Sportart umfasst. Sobald der Verein Tische für mehrere Sportarten hat, können Mitgliedschaften pro Sportart verkauft werden.</value>
+  </data>
 </root>

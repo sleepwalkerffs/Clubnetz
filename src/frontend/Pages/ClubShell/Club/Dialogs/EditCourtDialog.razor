@@ -3,6 +3,7 @@
 @using Bookennis.Client.Components.Shared.Pickers
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.ClubSettings
+@using Bookennis.Client.Services
 @using Bookennis.Client.Services.Store.Club
 @using Bookennis.Client.Utils
 @using Bookennis.Global.Intervals
@@ -23,7 +24,7 @@
         </section>
 
         <section>
-            <ChoiceChips TItem="Sport" Label="@SharedLocale["Sport_Label"]" Items="@SportExtensions.All" @bind-Value="sport"
+            <ChoiceChips TItem="Sport" Label="@SharedLocale["Sport_Label"]" Items="@SportExtensions.All" Value="sport" ValueChanged="OnSportChanged"
                          TextFunc="@(s => s.Label(SharedLocale))" />
             <p class="court-edit__hint">@L["CourtSportHint"]</p>
         </section>
@@ -81,8 +82,8 @@
     {
         if (Court is null)
         {
-            // A new court is for the sport most courts of the club are for
-            sport = ClubStore.Courts.GroupBy(c => c.Sport).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
+            // A new court is for the club's main sport, indoors when the sport is played indoors
+            OnSportChanged(ClubSport.MainSport);
             return;
         }
 
@@ -93,6 +94,14 @@
         Alias = Court.Alias;
         isIndoor = Court.IsIndoor;
         sport = Court.Sport;
+    }
+
+    private void OnSportChanged(Sport value)
+    {
+        sport = value;
+        // A new court follows the sport (squash, badminton, table tennis and billiards are played indoors); an existing one keeps what it is
+        if (IsNew)
+            isIndoor = value.IsIndoorSport();
     }
 
     private async Task<DialogResult?> Submit()

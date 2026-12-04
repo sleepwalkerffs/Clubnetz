@@ -32,7 +32,7 @@ else if (Store.Options is not { } options || !loaded)
 else if (options.SeasonId is null || options.SeasonStart is not { } seasonStart || options.SeasonEnd is not { } seasonEnd)
 {
     <div class="my-page">
-        <AdminHero Emoji="🎾" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["My_Title"]" Subtitle="@L["My_NoSeason"]" />
+        <AdminHero Emoji="@ClubSport.MainSport.Emoji()" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["My_Title"]" Subtitle="@L["My_NoSeason"]" />
     </div>
 }
 else
@@ -381,7 +381,7 @@ else
         MyState.AwaitingApproval => "✋",
         MyState.AwaitingPayment => "⏳",
         MyState.Failed => "⚠️",
-        _ => "🎾",
+        _ => ClubSport.MainSport.Emoji(),
     };
 
     /// <summary>What happens next with an order, in a sentence.</summary>

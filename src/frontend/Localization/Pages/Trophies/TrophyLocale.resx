@@ -148,4 +148,7 @@
   <data name="PrivateText" xml:space="preserve">
     <value>{0} keeps the badges to themselves – maybe you will see them on court.</value>
   </data>
+  <data name="PrivateText@Table" xml:space="preserve">
+    <value>{0} keeps the badges to themselves – maybe you will see them at the table.</value>
+  </data>
 </root>

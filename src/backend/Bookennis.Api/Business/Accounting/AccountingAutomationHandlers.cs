@@ -412,13 +412,18 @@ internal sealed class AccountingProposalCollector(AppDbContext context, IStripeG
             select new { purchase.Id, purchase.AmountDueCents, purchase.PaidAt, purchase.Status, purchase.MemberId, purchase.Interval, CourtName = court.Name }
         ).ToListAsync(cancellationToken);
         var names = await context.MemberNames(settings.ClubId, purchases.Select(p => p.MemberId), cancellationToken);
+        // Clubs that play at tables book tables (see ClubRegion.Term)
+        var mainSport = await context.Clubs.IgnoreQueryFilters().Where(c => c.Id == settings.ClubId).Select(c => c.MainSport).SingleAsync(cancellationToken);
+        var booking = Clubs.ClubRegion.TermOf(mainSport) == Bookennis.Shared.Controller.Shared.CourtTerm.Table
+            ? German ? "Tischbuchung" : "Table booking"
+            : German ? "Platzbuchung" : "Court booking";
 
         var candidates = new List<Candidate>();
         foreach (var purchase in purchases)
         {
             var member = purchase.MemberId is { } memberId ? names.GetValueOrDefault(memberId) : null;
             var start = region.LocalTime(purchase.Interval.From);
-            var text = $"{(German ? "Platzbuchung" : "Court booking")} {purchase.CourtName} {Culture.DateAndTime(start)}";
+            var text = $"{booking} {purchase.CourtName} {Culture.DateAndTime(start)}";
             candidates.Add(new Candidate(AccountingProposal.Key("court-purchase", purchase.Id),
                 new AccountingProposal.ProposalData(LocalDate(purchase.PaidAt!.Value), text, AccountingEntryKind.Booking, account, null, source.CategoryId, purchase.AmountDueCents, purchase.MemberId, member)));
 

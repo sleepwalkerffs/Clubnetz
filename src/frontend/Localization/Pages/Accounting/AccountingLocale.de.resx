@@ -1257,7 +1257,7 @@ Ashburn, VA 20147</value>
     <value>kassier@tc-beispiel.at · tc-beispiel.at</value>
   </data>
   <data name="InvoiceSettings_ContactPlaceholder_Us" xml:space="preserve">
-    <value>treasurer@tennisclub.org · tennisclub.org</value>
+    <value>treasurer@sampleclub.org · sampleclub.org</value>
   </data>
   <data name="InvoiceSettings_AccountHint_Us" xml:space="preserve">
     <value>Kontonummer und Routing Number stehen auf der Rechnung</value>
@@ -1279,5 +1279,26 @@ Ashburn, VA 20147</value>
   </data>
   <data name="Rules_Hint_Us" xml:space="preserve">
     <value>Eine Zeile, auf die eine Regel passt, bekommt ihre Kategorie mit einem Klick, z. B. „USTA“ → USTA- und Ligagebühren.</value>
+  </data>
+  <data name="Entry_TextPlaceholder@Table" xml:space="preserve">
+    <value>z. B. Hallenmiete, Mitgliedsbeitrag Huber</value>
+  </data>
+  <data name="SphereHint_AuxiliaryOperation@Table" xml:space="preserve">
+    <value>Kantine, kleine Vereinsfeste, Tischvermietung an Gäste</value>
+  </data>
+  <data name="CostCenters_NamePlaceholder@Table" xml:space="preserve">
+    <value>z. B. Jugend, Herren 1, neue Tische</value>
+  </data>
+  <data name="Proposals_Subtitle@Table" xml:space="preserve">
+    <value>Was laut Clubnetz bezahlt wurde: Mitgliedsbeiträge, Tischverkauf, Clubhaus, Stripe</value>
+  </data>
+  <data name="Proposals_Off@Table" xml:space="preserve">
+    <value>Clubnetz kann Mitgliedsbeiträge, Tischverkauf, Clubhaus und Stripe selbst buchen. Schalte es unter „Automatische Buchungen“ ein.</value>
+  </data>
+  <data name="Source_CourtSales@Table" xml:space="preserve">
+    <value>Tischverkauf</value>
+  </data>
+  <data name="SourceHint_CourtSales@Table" xml:space="preserve">
+    <value>Online bezahlte Tischbuchungen, Rückerstattungen</value>
   </data>
 </root>

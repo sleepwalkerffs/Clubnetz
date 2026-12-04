@@ -24,7 +24,7 @@ public class ClubsController(IMediator mediator) : ControllerBase
 
     [HttpPost]
     public Task<int> CreateClub(CreateClubRequest request, CancellationToken cancellationToken)
-        => mediator.Send(new CreateAdminClub(request.Name, request.OpeningHours, request.PrimeTimeHours, request.BookingGracePeriodInMinutes, (Country)request.Country, request.TimeZoneId, request.Currency), cancellationToken);
+        => mediator.Send(new CreateAdminClub(request.Name, request.OpeningHours, request.PrimeTimeHours, request.BookingGracePeriodInMinutes, (Country)request.Country, request.TimeZoneId, request.Currency, (Domain.Courts.Sport)request.MainSport), cancellationToken);
 
     [HttpPut("{clubId:int}")]
     public Task UpdateClub(int clubId, UpdateAdminClubRequest request, CancellationToken cancellationToken)
@@ -45,7 +45,8 @@ public class ClubsController(IMediator mediator) : ControllerBase
                 request.IsAtpClub,
                 (Country?)request.Country,
                 request.TimeZoneId,
-                request.Currency),
+                request.Currency,
+                (Domain.Courts.Sport?)request.MainSport),
             cancellationToken);
 
     [HttpDelete("{clubId:int}")]

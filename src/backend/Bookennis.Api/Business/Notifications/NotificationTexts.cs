@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Resources;
+using Bookennis.Shared.Controller.Shared;
 using Bookennis.Shared.Utils;
 
 namespace Bookennis.Api.Business.Notifications;
@@ -12,9 +13,12 @@ public static class NotificationTexts
 {
     private static readonly ResourceManager Texts = new("Bookennis.Api.Resources.Localization.Notifications", typeof(NotificationTexts).Assembly);
 
-    public static string Get(CultureInfo culture, string key, params object?[] args)
+    public static string Get(CultureInfo culture, string key, params object?[] args) => Get(culture, CourtTerm.Court, key, args);
+
+    /// <summary>The text in the words of the club: <c>"Key@Table"</c> for a club that plays at tables when there is one (see <see cref="TermTexts"/>).</summary>
+    public static string Get(CultureInfo culture, CourtTerm term, string key, params object?[] args)
     {
-        var text = Texts.GetString(key, culture) ?? key;
+        var text = Texts.GetString(key, culture, term) ?? key;
         return args.Length == 0 ? text : string.Format(culture, text, args);
     }
 

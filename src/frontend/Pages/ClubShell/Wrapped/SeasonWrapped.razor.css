@@ -34,7 +34,7 @@
     }
 }
 
-/* Decorative rings: a tennis ball in the corner of every slide */
+/* Decorative rings: a ball of the club's sport in the corner of every slide (--sport-ball, see app.css) */
 .wrapped__frame::before,
 .wrapped__frame::after {
     content: "";
@@ -48,7 +48,7 @@
     top: -90px;
     width: 280px;
     height: 280px;
-    background: radial-gradient(circle at 35% 35%, rgba(217, 249, 157, 0.35), rgba(217, 249, 157, 0.05) 70%);
+    background: radial-gradient(circle at 35% 35%, rgba(var(--sport-ball, 217, 249, 157), 0.35), rgba(var(--sport-ball, 217, 249, 157), 0.05) 70%);
 }
 
 .wrapped__frame::after {
@@ -418,7 +418,7 @@
     margin-left: -8px;
     border-radius: 50%;
     background: #D9F99D;
-    box-shadow: 0 0 12px rgba(217, 249, 157, 0.9);
+    box-shadow: 0 0 12px rgba(var(--sport-ball, 217, 249, 157), 0.9);
     animation: wrapped-ball 1.8s ease-in-out infinite alternate;
 }
 

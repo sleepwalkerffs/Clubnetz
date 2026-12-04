@@ -52,7 +52,7 @@ else
             @if (enrolled && Sports is not null)
             {
                 <div class="enrollment__sports">
-                    <MultiChoiceChips TItem="Sport" Items="@SportExtensions.All" Values="@SportsOf(seasonId)" ValuesChanged="@(values => SetSports(seasonId, values))"
+                    <MultiChoiceChips TItem="Sport" Items="@ClubSports" Values="@SportsOf(seasonId)" ValuesChanged="@(values => SetSports(seasonId, values))"
                                       TextFunc="@(sport => sport.Label(SharedLocale))" Disabled="@Disabled" Dense="true" Label="@SharedLocale["Sports_Label"]" />
                     @if (SportsOf(seasonId).Count == 0)
                     {
@@ -86,6 +86,9 @@ else
     /// <c>null</c> hides the sports.
     /// </summary>
     [Parameter] public IReadOnlyDictionary<int, IReadOnlyCollection<Sport>>? Sports { get; set; }
+
+    /// <summary>The sports of the club's courts: what an enrollment can be for.</summary>
+    [Parameter] public IReadOnlyCollection<Sport> ClubSports { get; set; } = [];
     [Parameter] public EventCallback<IReadOnlyDictionary<int, IReadOnlyCollection<Sport>>> SportsChanged { get; set; }
 
     [Inject] private IStringLocalizer<MembersAdminLocale> L { get; set; } = null!;

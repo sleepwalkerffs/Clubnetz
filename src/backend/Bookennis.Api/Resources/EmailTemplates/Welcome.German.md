@@ -2,9 +2,9 @@ Willkommen im Verein!
 
 Liebe\*r {{ member.first_name }},
 
-schön, dass du jetzt Teil von {{ club.name }} bist – herzlich willkommen! 🎉 Wir freuen uns sehr, dich in unserem Tennisclub begrüßen zu dürfen und hoffen, dich bald auf unserer Anlage zu sehen.
+schön, dass du jetzt Teil von {{ club.name }} bist – herzlich willkommen! 🎉 Wir freuen uns sehr, dich in unserem Club begrüßen zu dürfen und hoffen, dich bald auf unserer Anlage zu sehen.
 
-**Bei {{ club.name }} geht's nicht nur um Tennis, sondern vor allem um Gemeinschaft, Spaß am Spiel und ein entspanntes Miteinander – egal ob du gerade erst anfängst oder schon länger spielst.**
+**Bei {{ club.name }} geht's nicht nur um den Sport, sondern vor allem um Gemeinschaft, Spaß am Spiel und ein entspanntes Miteinander – egal ob du gerade erst anfängst oder schon länger spielst.**
 
 Deine Mitgliedschaft ist für die Saison {{ season.period }} aktiv.
 
@@ -22,7 +22,7 @@ Wenn dir noch etwas unklar ist oder du noch ein paar Fragen hast, kannst du dich
 
 Am besten lernt man den Club sowieso direkt am Platz kennen 😊
 
-Wir wünschen dir viele schöne Matches, gute Ballwechsel und vor allem viel Freude beim Tennis spielen bei {{ club.name }}!
+Wir wünschen dir viele schöne Matches, gute Ballwechsel und vor allem viel Freude beim Spielen bei {{ club.name }}!
 
 Sportliche Grüße
 

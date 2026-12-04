@@ -285,4 +285,13 @@
   <data name="ImpersonationStopFailed" xml:space="preserve">
     <value>Could not return to your account. Please sign in again.</value>
   </data>
+  <data name="CourtBlockings@Table" xml:space="preserve">
+    <value>Table blockings</value>
+  </data>
+  <data name="Section_CourtsAndPlay@Table" xml:space="preserve">
+    <value>Tables &amp; play</value>
+  </data>
+  <data name="CourtSales@Table" xml:space="preserve">
+    <value>Table sales</value>
+  </data>
 </root>

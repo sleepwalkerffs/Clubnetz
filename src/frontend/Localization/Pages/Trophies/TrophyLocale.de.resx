@@ -148,4 +148,7 @@
   <data name="PrivateText" xml:space="preserve">
     <value>{0} behält die Abzeichen für sich – vielleicht siehst du sie ja am Platz.</value>
   </data>
+  <data name="PrivateText@Table" xml:space="preserve">
+    <value>{0} behält die Abzeichen für sich – vielleicht siehst du sie ja am Tisch.</value>
+  </data>
 </root>

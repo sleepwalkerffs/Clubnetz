@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Bookennis.Client;
 using Bookennis.Client.Infrastructure.Configuration;
+using Bookennis.Client.Localization;
 using Bookennis.Client.Services;
 using Bookennis.Client.Services.AppVersion;
 using Bookennis.Client.Services.Theme;
@@ -8,6 +9,7 @@ using Bookennis.Client.Services.UserAccessor;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.Localization;
 using MudBlazor;
 using MudBlazor.Services;
 
@@ -24,6 +26,9 @@ builder.Services.AddTransient<AppVersionHandler>();
 builder.Services.ConfigureHttpClientDefaults(http => http.AddHttpMessageHandler<AppVersionHandler>());
 builder.Services.ConfigureHttpClients();
 builder.Services.AddLocalization();
+// The texts of the club's term (courts or tables) come first, see ClubTermStringLocalizerFactory
+builder.Services.AddSingleton<ResourceManagerStringLocalizerFactory>();
+builder.Services.AddSingleton<IStringLocalizerFactory, ClubTermStringLocalizerFactory>();
 builder.ConfigureStores();
 builder.Services.AddSingleton<IThemeService, ThemeService>();
 

@@ -96,4 +96,7 @@
   <data name="IndoorCourt" xml:space="preserve">
     <value>Indoor court</value>
   </data>
+  <data name="IndoorCourt@Table" xml:space="preserve">
+    <value>Indoor table</value>
+  </data>
 </root>

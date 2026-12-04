@@ -105,4 +105,25 @@
   <data name="WholeClub" xml:space="preserve"><value>The whole club</value></data>
   <data name="Note" xml:space="preserve"><value>Note (optional)</value></data>
   <data name="AdminHint" xml:space="preserve"><value>Admins always have every permission, extra permissions can't be given to them.</value></data>
+  <data name="Area_Bookings@Table" xml:space="preserve">
+    <value>Tables &amp; bookings</value>
+  </data>
+  <data name="Permission_CourtBlockingsManage@Table" xml:space="preserve">
+    <value>Block tables</value>
+  </data>
+  <data name="PermissionDesc_CourtBlockingsManage@Table" xml:space="preserve">
+    <value>Block tables for tournaments, maintenance or events. Can be limited to single tables for a member.</value>
+  </data>
+  <data name="PermissionDesc_BookingsManageForAnyMember@Table" xml:space="preserve">
+    <value>Book tables for members without playing. All booking rules still apply. Can be limited to single play modes for a member.</value>
+  </data>
+  <data name="Permission_CourtSalesManage@Table" xml:space="preserve">
+    <value>Manage table sales</value>
+  </data>
+  <data name="PermissionDesc_CourtSalesManage@Table" xml:space="preserve">
+    <value>Prices, sales and booking credits for bought table time.</value>
+  </data>
+  <data name="Resource_Court@Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
 </root>

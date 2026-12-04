@@ -44,7 +44,7 @@ else
                     <MudCardContent Class="pt-0">
                         <div class="d-flex flex-wrap gap-2 align-center">
                             <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.Groups">@string.Format(L["ParticipantsCount"], plan.ParticipantCount)</MudChip>
-                            <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.SportsTennis">@string.Format(L["PerWeekCount"], plan.PlayersPerWeek)</MudChip>
+                            <MudChip T="string" Size="Size.Small" Icon="@SportExtensions.ClubIcon">@string.Format(L["PerWeekCount"], plan.PlayersPerWeek)</MudChip>
                             @if (plan.HasSchedule)
                             {
                                 <MudChip T="string" Size="Size.Small" Color="Color.Success" Icon="@Icons.Material.Filled.CheckCircle">@L["ScheduleReady"]</MudChip>

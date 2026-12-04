@@ -6,17 +6,19 @@
 @using Bookennis.Shared.Controller.Shared
 @using Bookennis.Shared.Utils
 @using Bookennis.Client.Utils
+@using Bookennis.Client.Components.Sports
+@using Bookennis.Client.Localization.Components.Sports
 
 @implements IDisposable
 
 <PageTitle>@L["AdminPanel"] - @L["Clubs"]</PageTitle>
 
 <div class="admin-page">
-    <AdminHero Emoji="🎾" Eyebrow="@L["PlatformAdministration"]" Title="@L["Clubs"]" Subtitle="@L["ClubsSubtitle"]">
+    <AdminHero Emoji="🏟️" Eyebrow="@L["PlatformAdministration"]" Title="@L["Clubs"]" Subtitle="@L["ClubsSubtitle"]">
         <Chips>
             @if (AdminStore.ClubsLoaded)
             {
-                <span class="hero-chip">🎾 @string.Format(L["ClubsChip"], AdminStore.Clubs.Count)</span>
+                <span class="hero-chip">🏟️ @string.Format(L["ClubsChip"], AdminStore.Clubs.Count)</span>
                 <span class="hero-chip">👥 @L.Count("MembersCount", AdminStore.Clubs.Sum(c => c.MemberCount))</span>
                 @if (AdminStore.Clubs.Count(c => !c.HasActiveSeason) is > 0 and var withoutSeason)
                 {
@@ -69,6 +71,7 @@
     <DialogContent>
         <div class="d-flex flex-column gap-3">
             <MudTextField @bind-Value="newClubName" Label="@L["ClubName"]" Required="true" Variant="Variant.Outlined" />
+            <MainSportSelect @bind-Value="newMainSport" HelperText="@SportLocale["MainSport_CreateHint"]" />
             <MudSelect T="Country" Label="@SharedLocale["Country"]" Value="newCountry" ValueChanged="OnCountryChanged" Variant="Variant.Outlined"
                        HelperText="@L["RegionHint"]">
                 @foreach (var option in Enum.GetValues<Country>())
@@ -123,6 +126,7 @@
     [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SportLocale> SportLocale { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
 
     private string? searchString;
@@ -133,6 +137,7 @@
     private TimeSpan? primeStart = new TimeSpan(17, 0, 0);
     private TimeSpan? primeEnd = new TimeSpan(21, 0, 0);
     private Country newCountry = Country.Austria;
+    private Sport newMainSport = Sport.Tennis;
     // The hours are entered on the clock of the new club
     private bool NewClubUsesTwelveHourClock => newCountry == Country.UnitedStates;
     private string newTimeZoneId = RegionalCulture.DefaultTimeZoneOf(Country.Austria);
@@ -175,7 +180,8 @@
             PrimeTimeHours = new TimeOnlyInterval(TimeOnly.FromTimeSpan(primeStart.Value), TimeOnly.FromTimeSpan(primeEnd.Value)),
             TimeZoneId = newTimeZoneId,
             Country = newCountry,
-            Currency = newCurrency
+            Currency = newCurrency,
+            MainSport = newMainSport,
         });
 
         if (clubId is not null)

@@ -10,4 +10,7 @@ public record ClubInformationModel
 
     /// <summary>Bookings per week of every member without an own value, and the most a member may get. <c>null</c>: unchanged.</summary>
     public int? BookingsPerWeek { get; init; }
+
+    /// <summary>What the club is about: new courts, words (courts or tables) and icons. <c>null</c>: unchanged.</summary>
+    public Sport? MainSport { get; init; }
 }

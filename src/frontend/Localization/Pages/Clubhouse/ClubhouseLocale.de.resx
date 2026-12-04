@@ -435,4 +435,7 @@
   <data name="Card_OpenOnline" xml:space="preserve">
     <value>{0} offen – bezahle hier in der App oder im Clubhaus.</value>
   </data>
+  <data name="Section_PlayingToday_Hint@Table" xml:space="preserve">
+    <value>Wer gerade spielt, steht vorne</value>
+  </data>
 </root>

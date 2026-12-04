@@ -549,4 +549,76 @@
   <data name="Reason_TakenBack" xml:space="preserve">
     <value>Taken back by the club</value>
   </data>
+  <data name="Page_Title@Table" xml:space="preserve">
+    <value>Table sales</value>
+  </data>
+  <data name="Page_Subtitle@Table" xml:space="preserve">
+    <value>Members who are not enrolled in the season buy free table time – online, with a credit or for free.</value>
+  </data>
+  <data name="NoAccess@Table" xml:space="preserve">
+    <value>Only treasurers and admins can manage the table sales.</value>
+  </data>
+  <data name="AllCourts@Table" xml:space="preserve">
+    <value>All tables</value>
+  </data>
+  <data name="Settings_Enabled@Table" xml:space="preserve">
+    <value>Sell table time</value>
+  </data>
+  <data name="Rules_Subtitle@Table" xml:space="preserve">
+    <value>Price per hour by table, weekday and time. Times without a price can't be bought.</value>
+  </data>
+  <data name="Rule_Courts@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="Rule_SomeCourts@Table" xml:space="preserve">
+    <value>Some tables</value>
+  </data>
+  <data name="Reason_NotEnabled@Table" xml:space="preserve">
+    <value>The club does not sell table time.</value>
+  </data>
+  <data name="Reason_NoMember@Table" xml:space="preserve">
+    <value>Only members of the club can buy table time.</value>
+  </data>
+  <data name="QuoteReason_NotEnabled@Table" xml:space="preserve">
+    <value>The club does not sell table time.</value>
+  </data>
+  <data name="Panel_Title@Table" xml:space="preserve">
+    <value>Book a table – no membership needed</value>
+  </data>
+  <data name="Panel_TitleUnavailable@Table" xml:space="preserve">
+    <value>Buying table time</value>
+  </data>
+  <data name="Panel_Hint@Table" xml:space="preserve">
+    <value>Tap a free slot to buy it. You pay online and the table is yours.</value>
+  </data>
+  <data name="Panel_NotSelling@Table" xml:space="preserve">
+    <value>You are not enrolled in the current season, so you can't book tables.</value>
+  </data>
+  <data name="Buy_Title@Table" xml:space="preserve">
+    <value>Buy table time</value>
+  </data>
+  <data name="Buy_StripeHint@Table" xml:space="preserve">
+    <value>You pay securely with Stripe. The table is held for you for 30 minutes.</value>
+  </data>
+  <data name="Buy_Booked@Table" xml:space="preserve">
+    <value>The table is booked for you</value>
+  </data>
+  <data name="Return_Paid@Table" xml:space="preserve">
+    <value>Paid – the table is booked for you</value>
+  </data>
+  <data name="Return_Processing@Table" xml:space="preserve">
+    <value>Your payment is on its way – the table is booked for you</value>
+  </data>
+  <data name="Return_Pending@Table" xml:space="preserve">
+    <value>The payment hasn't arrived yet. The table stays held for you while it does.</value>
+  </data>
+  <data name="Return_Failed@Table" xml:space="preserve">
+    <value>The payment didn't go through, the table was not booked.</value>
+  </data>
+  <data name="Return_Cancelled@Table" xml:space="preserve">
+    <value>Payment cancelled – the table is free again</value>
+  </data>
+  <data name="Return_PaidAfterAll@Table" xml:space="preserve">
+    <value>The payment arrived after all – the table is booked for you</value>
+  </data>
 </root>

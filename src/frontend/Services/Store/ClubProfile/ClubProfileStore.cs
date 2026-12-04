@@ -57,10 +57,12 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
                     TimeZoneId = memberResponse.Dto.TimeZoneId,
                     Country = memberResponse.Dto.Country,
                     Currency = memberResponse.Dto.Currency,
+                    MainSport = memberResponse.Dto.MainSport,
                 };
 
                 // The whole app runs on the club's clock and formats (see ClubRegion), before anything of the club renders
                 ClubRegion.Apply(jsRuntime, SelectedClub.TimeZoneId, SelectedClub.Country, SelectedClub.Currency);
+                // Its words (courts or tables) and icons are set by ClubWithStoreLayout: the profile also loads on admin pages, which speak of courts
 
                 OnClubProfileChanged?.Invoke();
                 IsClubProfileLoaded = true;

@@ -498,4 +498,19 @@
   <data name="Sports_NoneMeansEvery" xml:space="preserve">
     <value>None selected: every sport.</value>
   </data>
+  <data name="Sport_Squash" xml:space="preserve">
+    <value>Squash</value>
+  </data>
+  <data name="Sport_Badminton" xml:space="preserve">
+    <value>Badminton</value>
+  </data>
+  <data name="Sport_Pickleball" xml:space="preserve">
+    <value>Pickleball</value>
+  </data>
+  <data name="Sport_TableTennis" xml:space="preserve">
+    <value>Table tennis</value>
+  </data>
+  <data name="Sport_Billiards" xml:space="preserve">
+    <value>Billiards</value>
+  </data>
 </root>

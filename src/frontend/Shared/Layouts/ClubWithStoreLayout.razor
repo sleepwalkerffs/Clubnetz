@@ -63,6 +63,10 @@
         if (!ClubProfileStore.IsClubProfileLoaded || ClubProfileStore.SelectedClubId != selectedClubId)
             await ClubProfileStore.LoadClubProfile(selectedClubId);
 
+        // The words and icons of the club, also when the club was loaded before a page outside it reset them
+        if (ClubProfileStore.SelectedClub is { } club)
+            ClubSport.Apply(club.MainSport);
+
 
         await ClubStore.LoadClubDetails();
         isClubLoaded = true;

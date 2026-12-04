@@ -95,7 +95,7 @@
 
         <MudGrid Spacing="3">
             <MudItem xs="6" md="3">
-                <StatTile Icon="@Icons.Material.Filled.SportsTennis" Color="#F97316" Value="@(overview?.TotalBookings.ToString(CultureInfo.CurrentCulture) ?? "–")" Label="@L["TotalMatches"]"
+                <StatTile Icon="@SportExtensions.ClubIcon" Color="#F97316" Value="@(overview?.TotalBookings.ToString(CultureInfo.CurrentCulture) ?? "–")" Label="@L["TotalMatches"]"
                           Hint="@(overview is { UpcomingBookings: > 0 } ? string.Format(L["UpcomingHint"], overview.UpcomingBookings) : null)" />
             </MudItem>
             <MudItem xs="6" md="3">
@@ -117,7 +117,7 @@
                     <SeasonEnrollmentEditor Seasons="@ClubStore.Seasons.OrderByDescending(s => s.StartDate).ToList()" Overview="@overview?.Seasons"
                                             SelectedIds="@selectedSeasonIds" SelectedIdsChanged="@(ids => selectedSeasonIds = ids.ToList())" Disabled="@EditingDisabled"
                                             Enrollments="@member.SeasonEnrollments" PaidSeasonIds="@member.PaidSeasonIds"
-                                            Sports="@(ClubStore.Courts.HasSeveralSports() ? seasonSports : null)" SportsChanged="@(sports => seasonSports = sports)" />
+                                            Sports="@(ClubStore.Courts.HasSeveralSports() ? seasonSports : null)" ClubSports="@ClubStore.Courts.ClubSports()" SportsChanged="@(sports => seasonSports = sports)" />
                 </SectionCard>
             </MudItem>
             <MudItem xs="12" md="5">
@@ -129,7 +129,7 @@
                             <div class="member-page__warning">⚠️ @L["RoleRequired"]</div>
                         }
                     </SectionCard>
-                    <SectionCard Emoji="🎾" Title="@L["BookingsPerWeek"]" Subtitle="@L["BookingsPerWeekHint"]">
+                    <SectionCard Emoji="@ClubSport.MainSport.Emoji()" Title="@L["BookingsPerWeek"]" Subtitle="@L["BookingsPerWeekHint"]">
                         <NumberStepper @bind-Value="bookingsPerWeek" Min="0" Max="@member.MaxBookingsPerWeek" Unit="@L["PerWeek"]" Label="@L["BookingsPerWeek"]" Disabled="@EditingDisabled" />
                     </SectionCard>
                     <SectionCard Emoji="🪪" Title="@L["PersonalData"]">
@@ -209,9 +209,9 @@ else
                                           && (bookingsPerWeek != Detail.BookingsPerWeek || !Detail.AllowedSeasonIds.Order().SequenceEqual(selectedSeasonIds.Order()) || SportsChanged);
 
     private bool SportsChanged => Detail is not null && ClubStore.Courts.HasSeveralSports()
-                                  && selectedSeasonIds.Any(id => !SportsOf(id).SequenceEqual(Detail.SeasonEnrollments.FirstOrDefault(e => e.SeasonId == id)?.Sports.Normalize() ?? []));
+                                  && selectedSeasonIds.Any(id => !SportsOf(id).SequenceEqual(Detail.SeasonEnrollments.FirstOrDefault(e => e.SeasonId == id)?.Sports.Normalize(ClubStore.Courts.ClubSports()) ?? []));
 
-    private List<Sport> SportsOf(int seasonId) => seasonSports.GetValueOrDefault(seasonId)?.Normalize() ?? [];
+    private List<Sport> SportsOf(int seasonId) => seasonSports.GetValueOrDefault(seasonId)?.Normalize(ClubStore.Courts.ClubSports()) ?? [];
 
     private bool IsDirty => RolesChanged || BookingOptionsChanged;
 

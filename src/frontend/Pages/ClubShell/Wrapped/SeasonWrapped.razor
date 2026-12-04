@@ -24,7 +24,7 @@
         var slide = slides[Math.Clamp(index, 0, slides.Count - 1)];
         var isLast = index >= slides.Count - 1;
 
-        <div class="wrapped__frame wrapped__frame--@slide.Theme @(paused ? "wrapped__frame--paused" : "")">
+        <div class="wrapped__frame sport-@ClubSport.MainSport.CssName() wrapped__frame--@slide.Theme @(paused ? "wrapped__frame--paused" : "")">
             <div class="wrapped__progress" aria-hidden="true">
                 @for (var i = 0; i < slides.Count; i++)
                 {
@@ -74,7 +74,7 @@
     }
     else if (WrappedStore.WrappedError is { } error && !WrappedStore.IsLoading)
     {
-        <div class="wrapped__frame wrapped__frame--intro">
+        <div class="wrapped__frame sport-@ClubSport.MainSport.CssName() wrapped__frame--intro">
             <div class="wrapped__top">
                 <span class="wrapped__brand"></span>
                 <button type="button" class="wrapped__icon-button" aria-label="@SharedLocale["Close"]" @onclick="Close">
@@ -91,9 +91,9 @@
     }
     else
     {
-        <div class="wrapped__frame wrapped__frame--intro wrapped__frame--loading">
+        <div class="wrapped__frame sport-@ClubSport.MainSport.CssName() wrapped__frame--intro wrapped__frame--loading">
             <div class="wrapped__slide wrapped__slide--center">
-                <div class="w-emoji wrapped__bounce">🎾</div>
+                <div class="w-emoji wrapped__bounce">@(ClubSport.MainSport.Emoji())</div>
                 <div class="w-text">@L["Loading"]</div>
             </div>
         </div>
@@ -475,7 +475,7 @@
 
     private static string Strong(string value) => $"<strong>{System.Net.WebUtility.HtmlEncode(value)}</strong>";
 
-    private static string RankEmoji(int rank) => rank switch { 1 => "🥇", 2 => "🥈", 3 => "🥉", <= 10 => "🏅", _ => "🎾" };
+    private static string RankEmoji(int rank) => rank switch { 1 => "🥇", 2 => "🥈", 3 => "🥉", <= 10 => "🏅", _ => ClubSport.MainSport.Emoji() };
 
     private static string PlayerTypeEmoji(PlayerType type) => type switch
     {
@@ -483,7 +483,7 @@
         PlayerType.AfternoonAce => "☀️",
         PlayerType.NightOwl => "🦉",
         PlayerType.WeekendWarrior => "🏖️",
-        _ => "🎾",
+        _ => ClubSport.MainSport.Emoji(),
     };
 
     private string ErrorText(Services.HttpClients.HttpResult error)

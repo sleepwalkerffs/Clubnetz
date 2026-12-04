@@ -254,7 +254,7 @@
     private RenderFragment RenderEmptyState() => __builder =>
     {
         <MudPaper Class="stats-empty pa-8" Elevation="0">
-            <div class="stats-empty__emoji">🎾</div>
+            <div class="stats-empty__emoji">@(ClubSport.MainSport.Emoji())</div>
             <MudText Typo="Typo.h6">@Locale["NoPlayingDataTitle"]</MudText>
             <MudText Typo="Typo.body2" Class="mt-1">@Locale["NoPlayingData"]</MudText>
         </MudPaper>

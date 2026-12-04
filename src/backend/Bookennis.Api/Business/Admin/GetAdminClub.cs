@@ -52,6 +52,7 @@ public record GetAdminClub(int ClubId) : IQuery<AdminClubDetailResult>
                 TimeZoneId = club.TimeZoneId,
                 Country = (Country)club.Country,
                 Currency = club.Currency,
+                MainSport = (Bookennis.Shared.Controller.Shared.Sport)club.MainSport,
                 PlayModes = club.PlayModes.OrderBy(p => p.Id).Select(p => new PlayModeDto
                 {
                     Id = p.Id,

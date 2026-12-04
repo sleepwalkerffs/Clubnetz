@@ -126,4 +126,10 @@
   <data name="ReasonCourtBlocked" xml:space="preserve">
     <value>the court being blocked ({0})</value>
   </data>
+  <data name="ReasonCourtInactive@Table" xml:space="preserve">
+    <value>setting the table inactive</value>
+  </data>
+  <data name="ReasonCourtBlocked@Table" xml:space="preserve">
+    <value>the table being blocked ({0})</value>
+  </data>
 </root>

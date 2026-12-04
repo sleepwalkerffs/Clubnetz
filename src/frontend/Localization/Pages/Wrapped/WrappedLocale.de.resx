@@ -348,4 +348,31 @@
   <data name="MatchesPerSport" xml:space="preserve">
     <value>Nach Sportart: {0}</value>
   </data>
+  <data name="NoMatchesText@Table" xml:space="preserve">
+    <value>Diesmal warst du nicht am Tisch – dein Club aber schon. Das ist passiert.</value>
+  </data>
+  <data name="HoursOnCourtAnySport@Table" xml:space="preserve">
+    <value>{0} Stunden am Tisch – das sind {1} Minuten Spielzeit</value>
+  </data>
+  <data name="CourtKicker@Table" xml:space="preserve">
+    <value>Dein Heimtisch</value>
+  </data>
+  <data name="CourtsPlayed@Table" xml:space="preserve">
+    <value>Du hast an {0} verschiedenen Tischen gespielt</value>
+  </data>
+  <data name="ClubHours@Table" xml:space="preserve">
+    <value>Stunden am Tisch</value>
+  </data>
+  <data name="ClubBusiestCourt@Table" xml:space="preserve">
+    <value>Beliebtester Tisch: {0}</value>
+  </data>
+  <data name="SummaryCourt@Table" xml:space="preserve">
+    <value>Heimtisch</value>
+  </data>
+  <data name="ShareText@Table" xml:space="preserve">
+    <value>Meine Saison {0} beim {1}: {2} Matches und {3} Stunden am Tisch 🙌 Hier geht's zu deinem Saisonrückblick:</value>
+  </data>
+  <data name="CourtNumber@Table" xml:space="preserve">
+    <value>Tisch {0}</value>
+  </data>
 </root>

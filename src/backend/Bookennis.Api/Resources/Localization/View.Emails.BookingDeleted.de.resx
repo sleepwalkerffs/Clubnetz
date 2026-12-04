@@ -126,4 +126,10 @@
   <data name="ReasonCourtBlocked" xml:space="preserve">
     <value>gelöscht, da der Platz gesperrt wurde ({0})</value>
   </data>
+  <data name="ReasonCourtInactive@Table" xml:space="preserve">
+    <value>gelöscht da der Tisch gesperrt wurde</value>
+  </data>
+  <data name="ReasonCourtBlocked@Table" xml:space="preserve">
+    <value>gelöscht, da der Tisch gesperrt wurde ({0})</value>
+  </data>
 </root>

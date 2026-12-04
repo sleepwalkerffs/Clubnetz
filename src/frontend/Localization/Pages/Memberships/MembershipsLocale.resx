@@ -966,4 +966,19 @@
   <data name="Plan_SportsHint" xml:space="preserve">
     <value>None selected: every sport. A member can have one membership per sport, e.g. tennis and padel separately.</value>
   </data>
+  <data name="Sentence_Passive@Table" xml:space="preserve">
+    <value>Paying it does not enroll in the season: no table bookings.</value>
+  </data>
+  <data name="Plan_PassiveHint@Table" xml:space="preserve">
+    <value>The fee is recorded, but the member is not enrolled and can't book tables.</value>
+  </data>
+  <data name="My_StateText_Enrolled@Table" xml:space="preserve">
+    <value>You are enrolled and can book tables.</value>
+  </data>
+  <data name="My_StateText_Processing@Table" xml:space="preserve">
+    <value>Your direct debit is on its way. You can already book tables.</value>
+  </data>
+  <data name="My_Hint_Passive@Table" xml:space="preserve">
+    <value>A passive membership: no table bookings.</value>
+  </data>
 </root>

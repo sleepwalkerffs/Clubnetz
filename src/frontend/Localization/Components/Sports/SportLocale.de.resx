@@ -51,4 +51,31 @@
   <data name="Sport_Padel" xml:space="preserve">
     <value>Padel</value>
   </data>
+  <data name="Sport_Squash" xml:space="preserve">
+    <value>Squash</value>
+  </data>
+  <data name="Sport_Badminton" xml:space="preserve">
+    <value>Badminton</value>
+  </data>
+  <data name="Sport_Pickleball" xml:space="preserve">
+    <value>Pickleball</value>
+  </data>
+  <data name="Sport_TableTennis" xml:space="preserve">
+    <value>Tischtennis</value>
+  </data>
+  <data name="Sport_Billiards" xml:space="preserve">
+    <value>Billard</value>
+  </data>
+  <data name="MainSport_Label" xml:space="preserve">
+    <value>Hauptsportart</value>
+  </data>
+  <data name="MainSport_Hint" xml:space="preserve">
+    <value>Neue Plätze sind für diese Sportart, und die App richtet ihre Wörter (Plätze oder Tische) und Symbole danach. Bestehende Plätze behalten ihre Sportart.</value>
+  </data>
+  <data name="MainSport_CreateHint" xml:space="preserve">
+    <value>Legt die Spielmodi an und entscheidet, ob die App von Plätzen oder Tischen spricht.</value>
+  </data>
+  <data name="MainSport_Hint@Table" xml:space="preserve">
+    <value>Neue Tische sind für diese Sportart, und die App richtet ihre Wörter (Plätze oder Tische) und Symbole danach. Bestehende Tische behalten ihre Sportart.</value>
+  </data>
 </root>

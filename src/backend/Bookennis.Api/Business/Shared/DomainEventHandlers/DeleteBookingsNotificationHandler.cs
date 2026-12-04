@@ -69,7 +69,7 @@ public abstract class DeleteBookingsNotificationHandler<T>(
             foreach (var recipient in recipients)
             {
                 var culture = recipient.Language.ToCultureInfo(region);
-                var reasonTemplate = Texts.ResourceManager.GetString(intersectingBooking.ReasonKey, culture) ?? intersectingBooking.ReasonKey;
+                var reasonTemplate = Texts.ResourceManager.GetString(intersectingBooking.ReasonKey, culture, region.Term) ?? intersectingBooking.ReasonKey;
                 var reason = intersectingBooking.ReasonFormatArg is not null
                     ? string.Format(reasonTemplate, intersectingBooking.ReasonFormatArg)
                     : reasonTemplate;

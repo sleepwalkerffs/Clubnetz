@@ -893,4 +893,34 @@
   <data name="RegionHint" xml:space="preserve">
     <value>The country sets how dates, times and amounts are written. Choosing it suggests its time zone and currency, both can still be changed.</value>
   </data>
+  <data name="Courts@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="AddCourt@Table" xml:space="preserve">
+    <value>Add Table</value>
+  </data>
+  <data name="Court@Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="CourtSaved@Table" xml:space="preserve">
+    <value>Table saved.</value>
+  </data>
+  <data name="FailedSaveCourt@Table" xml:space="preserve">
+    <value>Failed to save table.</value>
+  </data>
+  <data name="DeleteCourtConfirm@Table" xml:space="preserve">
+    <value>Delete table '{0}'?</value>
+  </data>
+  <data name="CourtDeleted@Table" xml:space="preserve">
+    <value>Table deleted.</value>
+  </data>
+  <data name="FailedDeleteCourt@Table" xml:space="preserve">
+    <value>Failed to delete table.</value>
+  </data>
+  <data name="CourtsCount@Table" xml:space="preserve">
+    <value>{0} tables</value>
+  </data>
+  <data name="SupportCardText@Table" xml:space="preserve">
+    <value>Opens the club with the rights of a club admin: settings, tables, seasons, members, badges, emails, news and events. A banner shows that you are in support mode.</value>
+  </data>
 </root>

@@ -1035,4 +1035,49 @@
   <data name="DisabledInDemo" xml:space="preserve">
     <value>Das ist in der Demo ausgeschaltet.</value>
   </data>
+  <data name="CourtInactive@Table" xml:space="preserve">
+    <value>Tisch ist gesperrt</value>
+  </data>
+  <data name="CourtOccupied@Table" xml:space="preserve">
+    <value>Tisch wurde bereits zu der Zeit gebucht</value>
+  </data>
+  <data name="PermissionGrantResourceInvalid@Table" xml:space="preserve">
+    <value>Diese Berechtigung lässt sich nicht auf diesen Tisch oder diese Spielart beschränken.</value>
+  </data>
+  <data name="CourtBlocked@Table" xml:space="preserve">
+    <value>Der Tisch ist zu dieser Zeit gesperrt: {0}</value>
+  </data>
+  <data name="CourtBlockingCourtRequired@Table" xml:space="preserve">
+    <value>Bitte wähle mindestens einen Tisch aus.</value>
+  </data>
+  <data name="BookingSlotsOverlap@Table" xml:space="preserve">
+    <value>Dieses Zeitfenster überschneidet sich an demselben Tisch mit dem ausgewählten Zeitfenster {0}.</value>
+  </data>
+  <data name="BookingsToRemoveChanged@Table" xml:space="preserve">
+    <value>Die Buchungen an den gewählten Tischen haben sich inzwischen geändert. Bitte prüfe die Auswahl erneut.</value>
+  </data>
+  <data name="CourtSalePlayModeRequired@Table" xml:space="preserve">
+    <value>Wähle die Spielart der gekauften Buchungen, bevor du den Tischverkauf einschaltest.</value>
+  </data>
+  <data name="CourtSaleInvalidMaxDaysInAdvance@Table" xml:space="preserve">
+    <value>Tische können zwischen {0} und {1} Tagen im Voraus gekauft werden.</value>
+  </data>
+  <data name="CourtSalesNotEnabled@Table" xml:space="preserve">
+    <value>Der Verein verkauft keine Tischzeiten.</value>
+  </data>
+  <data name="CourtPurchaseTooFarInAdvance@Table" xml:space="preserve">
+    <value>Tische können höchstens {0} Tage im Voraus gekauft werden.</value>
+  </data>
+  <data name="CourtPurchaseRequiresMember@Table" xml:space="preserve">
+    <value>Nur Mitglieder des Vereins können Tischzeiten kaufen.</value>
+  </data>
+  <data name="PlayRequestNoCourts@Table" xml:space="preserve">
+    <value>Wähle mindestens einen Tisch.</value>
+  </data>
+  <data name="PlayModeNotAllowedOnCourt@Table" xml:space="preserve">
+    <value>{0} kann an {1} nicht gebucht werden. Wähle einen anderen Tisch oder eine andere Spielart.</value>
+  </data>
+  <data name="PlayRequestCourtsOfDifferentSports@Table" xml:space="preserve">
+    <value>Die Tische einer Spielersuche müssen für dieselbe Sportart sein.</value>
+  </data>
 </root>
