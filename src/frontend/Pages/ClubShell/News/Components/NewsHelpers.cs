@@ -1,5 +1,4 @@
 using Bookennis.Client.Services;
-using Bookennis.Client.Utils;
 using System.Globalization;
 using Bookennis.Client.Localization.Pages.News;
 using Bookennis.Client.Utils;

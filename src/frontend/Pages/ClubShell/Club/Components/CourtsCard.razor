@@ -39,10 +39,19 @@
                             <span class="court__alias">@court.Alias</span>
                         </span>
                         <span class="court__text">
-                            <span class="court__name">@court.Name@(court.IsIndoor ? $" · 🏠 {L["IndoorCourt"]}" : null)</span>
-                            @if (SeveralSports)
+                            <span class="court__name" title="@court.Name">@court.Name</span>
+                            @if (SeveralSports || court.IsIndoor)
                             {
-                                <span class="court__sport">@court.Sport.Label(SharedLocale)</span>
+                                <span class="court__chips">
+                                    @if (SeveralSports)
+                                    {
+                                        <span class="court__chip">@court.Sport.Label(SharedLocale)</span>
+                                    }
+                                    @if (court.IsIndoor)
+                                    {
+                                        <span class="court__chip">🏠 @L["IndoorCourt"]</span>
+                                    }
+                                </span>
                             }
                             <span class="court__status">@status.Text</span>
                         </span>

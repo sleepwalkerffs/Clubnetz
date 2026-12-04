@@ -103,6 +103,9 @@ public enum AuditBucketSize
 }
 
 /// <param name="Start">Local time of the viewer (the offset they sent), without kind.</param>
+/// <param name="Succeeded">Entries of the bucket that succeeded.</param>
+/// <param name="Failed">Entries of the bucket that failed.</param>
+/// <param name="Denied">Entries of the bucket that were denied.</param>
 public record AuditCountBucket(DateTime Start, int Succeeded, int Failed, int Denied)
 {
     public int Total => Succeeded + Failed + Denied;

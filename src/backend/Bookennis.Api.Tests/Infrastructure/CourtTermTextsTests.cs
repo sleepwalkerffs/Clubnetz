@@ -101,7 +101,7 @@ public partial class CourtTermTextsTests
             })
             .Where(f => !templates.Contains(f[..^".md".Length] + ".Table.md"))
             .ToList();
-        missing.Should().BeEmpty("email templates that name the courts need a variant for tables ({Type}.{Language}.Table.md)");
+        missing.Should().BeEmpty("email templates that name the courts need a variant for tables (Type.Language.Table.md)");
     }
 
     [Fact]

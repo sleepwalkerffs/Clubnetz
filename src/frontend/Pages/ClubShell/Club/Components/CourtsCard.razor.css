@@ -72,8 +72,13 @@
 .court__alias {
     position: relative;
     z-index: 1;
-    padding: 0 4px;
+    max-width: calc(100% - 6px);
+    padding: 0 3px;
     border-radius: 4px;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
     font-size: 0.72rem;
     font-weight: 800;
     color: #7C2D12;
@@ -104,6 +109,7 @@
 }
 
 .court__text {
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     align-items: flex-start;
@@ -114,13 +120,21 @@
 .court__name {
     font-size: 0.95rem;
     font-weight: 700;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.court__sport {
+.court__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
     margin: 2px 0;
+}
+
+.court__chip {
+    white-space: nowrap;
     padding: 1px 8px;
     border-radius: 999px;
     border: 1px solid var(--mud-palette-lines-default);
