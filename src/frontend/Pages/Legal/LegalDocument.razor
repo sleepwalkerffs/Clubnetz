@@ -1,15 +1,29 @@
+@using System.Globalization
 @using Bookennis.Client.Localization.Pages.Legal
 @using Bookennis.Client.Services.Store.Legal
 
 @* Frame of the legal pages (imprint, privacy policy): back button, title, operator hint and the sections. Readable line length on desktop. *@
-<article class="legal-document">
-    <MudButton Variant="Variant.Text"
-               Color="Color.Primary"
-               StartIcon="@Icons.Material.Filled.ArrowBack"
-               Class="legal-document__back"
-               OnClick="GoBack">
-        @Locale["Back"]
-    </MudButton>
+<article class="legal-document" lang="@CurrentLanguage">
+    <div class="legal-document__top">
+        <MudButton Variant="Variant.Text"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                   Class="legal-document__back"
+                   OnClick="GoBack">
+            @Locale["Back"]
+        </MudButton>
+
+        @* Each language named in itself, so a visitor finds theirs whatever the page shows now *@
+        <nav class="legal-document__languages" aria-label="Sprache / Language">
+            @foreach (var (language, name) in Languages)
+            {
+                <a href="@Navigation.GetUriWithQueryParameter("lang", language)" lang="@language" hreflang="@language"
+                   @onclick="() => SwitchLanguage(language)" @onclick:preventDefault="true"
+                   class="@(language == CurrentLanguage ? "legal-document__language legal-document__language--active" : "legal-document__language")"
+                   aria-current="@(language == CurrentLanguage ? "page" : null)">@name</a>
+            }
+        </nav>
+    </div>
 
     <header class="legal-document__header">
         <span class="legal-document__emoji" aria-hidden="true">@Emoji</span>
@@ -40,7 +54,21 @@
     [Parameter, EditorRequired] public string Emoji { get; set; } = null!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>The languages of the legal texts, each with its own name.</summary>
+    private static readonly (string Code, string Name)[] Languages = [("de", "Deutsch"), ("en", "English")];
+
+    /// <summary>The language the texts are shown in: German or else English, the fallback of the resources.</summary>
+    private static string CurrentLanguage => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
+
     protected override Task OnInitializedAsync() => LegalStore.Load();
+
+    // start.js starts the app in the language of ?lang= on the legal pages, and only the start loads the texts of a language,
+    // so switching reloads the page. It replaces the history entry: "Back" leaves the page instead of switching back.
+    private void SwitchLanguage(string language)
+    {
+        if (language != CurrentLanguage)
+            Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("lang", language), forceLoad: true, replace: true);
+    }
 
     private async Task GoBack()
     {
