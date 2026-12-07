@@ -16,6 +16,7 @@ public record AdminClubDetailResult
     public required string TimeZoneId { get; init; }
     public required Country Country { get; init; }
     public required string Currency { get; init; }
+    public Sport MainSport { get; init; }
     public required List<PlayModeDto> PlayModes { get; init; }
     public required List<AdminSeasonResult> Seasons { get; init; }
     public int MemberCount { get; init; }

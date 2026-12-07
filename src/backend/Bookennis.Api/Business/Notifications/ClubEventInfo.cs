@@ -38,14 +38,14 @@ public sealed record ClubEventInfo(
             from e in context.ClubEvents.IgnoreQueryFilters()
             join club in context.Clubs.IgnoreQueryFilters() on e.ClubId equals club.Id
             where e.Id == clubEventId && (clubId == null || e.ClubId == clubId)
-            select new { e.Id, e.ClubId, ClubName = club.Name, e.Title, e.StartDate, e.EndDate, e.StartTime, e.EndTime, e.Location, e.RegistrationDeadline, club.TimeZoneId, club.Country, club.Currency }
+            select new { e.Id, e.ClubId, ClubName = club.Name, e.Title, e.StartDate, e.EndDate, e.StartTime, e.EndTime, e.Location, e.RegistrationDeadline, club.TimeZoneId, club.Country, club.Currency, club.MainSport }
         ).SingleOrDefaultAsync(cancellationToken);
 
         return info is null
             ? null
             : new ClubEventInfo(
                 info.Id, info.ClubId, info.ClubName, info.Title, info.StartDate, info.EndDate, info.StartTime, info.EndTime, info.Location, info.RegistrationDeadline,
-                new ClubRegion(info.ClubId, info.TimeZoneId, info.Country, info.Currency));
+                new ClubRegion(info.ClubId, info.TimeZoneId, info.Country, info.Currency, ClubRegion.TermOf(info.MainSport)));
     }
 
     /// <summary>Short date and start time for push notifications, e.g. "Sa 3. Oktober, 09:00" (pass the club's culture).</summary>

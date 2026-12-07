@@ -10,7 +10,7 @@ namespace Bookennis.Domain.Tests.Courts;
 /// <summary>A value that is not a sport (sent by a script) is invalid input, not a server error.</summary>
 public class SportTests
 {
-    private const Sport Unknown = (Sport)5;
+    private const Sport Unknown = (Sport)99;
 
     [Fact]
     public void Normalize_UnknownSport_IsInvalidInput()

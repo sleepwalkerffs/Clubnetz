@@ -35,7 +35,7 @@
 
         <section class="member-edit__section member-edit__section--inline">
             <div>
-                <h3 class="member-edit__title">🎾 @L["BookingsPerWeek"]</h3>
+                <h3 class="member-edit__title">@(ClubSport.MainSport.Emoji()) @L["BookingsPerWeek"]</h3>
                 <p class="member-edit__hint">@L["BookingsPerWeekHint"]</p>
             </div>
             <NumberStepper @bind-Value="bookingsPerWeek" Min="0" Max="@Member.MaxBookingsPerWeek" Unit="@L["PerWeek"]" Label="@L["BookingsPerWeek"]" />

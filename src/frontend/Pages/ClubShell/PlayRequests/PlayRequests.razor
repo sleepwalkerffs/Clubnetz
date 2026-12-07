@@ -22,7 +22,7 @@
 }
 
 <div class="play-requests-page">
-    <AdminHero Emoji="🎾" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["Page_Title"]" Subtitle="@L["Page_Subtitle"]">
+    <AdminHero Emoji="@ClubSport.MainSport.Emoji()" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["Page_Title"]" Subtitle="@L["Page_Subtitle"]">
         <Chips>
             @if (requests is not null)
             {

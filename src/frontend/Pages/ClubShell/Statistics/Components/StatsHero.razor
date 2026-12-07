@@ -2,7 +2,7 @@
 @using Bookennis.Client.Localization.Pages.Statistics
 @using Bookennis.Shared.Controller.Statistics
 
-<div class="stats-hero">
+<div class="stats-hero sport-@ClubSport.MainSport.CssName()">
     <div class="stats-hero__content">
         <div class="stats-hero__eyebrow">@Title</div>
         <div class="stats-hero__main">
@@ -26,7 +26,7 @@
             }
             @if (ShowSince && Data.FirstBooking is { } first)
             {
-                <span class="stats-chip">🎾 @string.Format(Locale["PlayingSince"], first.ToString("MMMM yyyy", CultureInfo.CurrentCulture))</span>
+                <span class="stats-chip">@(ClubSport.MainSport.Emoji()) @string.Format(Locale["PlayingSince"], first.ToString("MMMM yyyy", CultureInfo.CurrentCulture))</span>
             }
             @if (SeasonsPlayed is > 0)
             {
@@ -66,6 +66,6 @@
         PlayerType.AfternoonAce => "☀️",
         PlayerType.NightOwl => "🦉",
         PlayerType.WeekendWarrior => "🏖️",
-        _ => "🎾",
+        _ => ClubSport.MainSport.Emoji(),
     };
 }

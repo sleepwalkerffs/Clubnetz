@@ -67,6 +67,9 @@ public static class ClubRegion
         }
     }
 
+    /// <param name="timeZoneId">The IANA time zone of the club.</param>
+    /// <param name="country">The country of the club, for its date, number and currency formats.</param>
+    /// <param name="currency">The currency of the club (ISO code).</param>
     /// <param name="setCurrent">
     /// Also set <see cref="CultureInfo.CurrentCulture"/> of the current flow. Not at start: an explicit culture flows into everything
     /// started from there (loading the profile, the first renders) and would hide the club's culture set later as the default.

@@ -14,4 +14,5 @@ public record UpdateAdminClubRequest
     public string? TimeZoneId { get; init; }
     public Country? Country { get; init; }
     public string? Currency { get; init; }
+    public Sport? MainSport { get; init; }
 }

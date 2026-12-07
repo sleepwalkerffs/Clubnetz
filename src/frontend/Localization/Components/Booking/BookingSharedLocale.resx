@@ -351,4 +351,52 @@
   <data name="NotEnrolledForSport" xml:space="preserve">
     <value>Your membership this season doesn't cover {0}. You can get a {0} membership on the membership page.</value>
   </data>
+  <data name="Court@Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Courts@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="CourtNameRequired@Table" xml:space="preserve">
+    <value>Table name is required</value>
+  </data>
+  <data name="CourtAlias@Table" xml:space="preserve">
+    <value>Table alias</value>
+  </data>
+  <data name="CourtAliasRequired@Table" xml:space="preserve">
+    <value>Table alias is required</value>
+  </data>
+  <data name="ChooseCourt@Table" xml:space="preserve">
+    <value>Choose a table</value>
+  </data>
+  <data name="BookingCreated@Table" xml:space="preserve">
+    <value>Table booked – have a great match! 🙌</value>
+  </data>
+  <data name="NoBookingsOnDay@Table" xml:space="preserve">
+    <value>No bookings yet – the tables are yours</value>
+  </data>
+  <data name="CourtsFreeNow@Table" xml:space="preserve">
+    <value>{0} of {1} tables free right now</value>
+  </data>
+  <data name="PlayersCount@Table" xml:space="preserve">
+    <value>{0} at the table</value>
+  </data>
+  <data name="CourtBlocking@Table" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="ManageCourtBlockings@Table" xml:space="preserve">
+    <value>Block tables</value>
+  </data>
+  <data name="BoughtHintBuyer@Table" xml:space="preserve">
+    <value>You bought this table time. Bought bookings can't be changed or cancelled here. If something comes up, ask the treasurer of your club.</value>
+  </data>
+  <data name="BoughtHintManager@Table" xml:space="preserve">
+    <value>This table time was bought. It can't be changed here; cancel it on the Table sales page if needed.</value>
+  </data>
+  <data name="BoughtHintOther@Table" xml:space="preserve">
+    <value>This table time was bought. Only a treasurer or admin can cancel it.</value>
+  </data>
+  <data name="OpenCourtSales@Table" xml:space="preserve">
+    <value>Open Table sales</value>
+  </data>
 </root>

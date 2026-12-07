@@ -23,6 +23,9 @@ public record GetClubProfileResult
     /// <summary>ISO 4217 code in lower case, e.g. "eur" or "usd".</summary>
     public string Currency { get; set; } = "eur";
 
+    /// <summary>What the club is about: the app takes its words (courts or tables) and icons from it.</summary>
+    public Sport MainSport { get; set; }
+
 
     /// <summary>
     /// The member may see the other members: enrolled in the active season, a parent of an enrolled child, a staff role (anything but

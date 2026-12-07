@@ -28,7 +28,7 @@ else
     var settings = Store.Settings;
 
     <div class="sales-page">
-        <AdminHero Emoji="🎾" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["Page_Title"]" Subtitle="@L["Page_Subtitle"]">
+        <AdminHero Emoji="@ClubSport.MainSport.Emoji()" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["Page_Title"]" Subtitle="@L["Page_Subtitle"]">
             <Chips>
                 @if (settings is not null)
                 {
@@ -416,7 +416,7 @@ else
             var shown = result.Purchases.Where(p => Matches(p, filter)).ToList();
 
             <div class="sales-tiles">
-                <StatTile Icon="@Icons.Material.Filled.SportsTennis" Value="@summary.SoldCount.ToString(CultureInfo.CurrentCulture)" Label="@L["Sales_Sold"]" Color="#059669" />
+                <StatTile Icon="@SportExtensions.ClubIcon" Value="@summary.SoldCount.ToString(CultureInfo.CurrentCulture)" Label="@L["Sales_Sold"]" Color="#059669" />
                 <StatTile Icon="@Icons.Material.Filled.Savings" Value="@CourtSalesHelpers.Amount(summary.OnlineAmountCents)" Label="@L["Sales_Online"]" Color="#2563EB" />
                 <StatTile Icon="@Icons.Material.Filled.ConfirmationNumber" Value="@summary.CreditsUsed.ToString(CultureInfo.CurrentCulture)" Label="@L["Sales_CreditsUsed"]" Color="#7C3AED"
                           Hint="@(summary.AwaitingPaymentCount > 0 ? string.Format(L["Sales_AwaitingHint"], summary.AwaitingPaymentCount) : null)" />

@@ -8,6 +8,8 @@
 @using Bookennis.Shared.Controller.Shared
 @using Bookennis.Shared.Utils
 @using Bookennis.Client.Utils
+@using Bookennis.Client.Components.Sports
+@using Bookennis.Client.Localization.Components.Sports
 
 @implements IDisposable
 
@@ -23,7 +25,7 @@ else
     var hasActiveSeason = club.Seasons.Any(s => s.IsActive);
 
     <div class="admin-page">
-        <AdminHero Emoji="🎾" Eyebrow="@L["ClubEyebrow"]" Title="@club.Name"
+        <AdminHero Emoji="🏟️" Eyebrow="@L["ClubEyebrow"]" Title="@club.Name"
                    Subtitle="@string.Format(L["ClubSince"], club.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))">
             <Chips>
                 <span class="hero-chip">👥 @L.Count("MembersCount", club.MemberCount)</span>
@@ -108,6 +110,7 @@ else
                 <SectionCard Emoji="⚙️" Title="@L["PlatformSettingsTitle"]" Subtitle="@L["PlatformSettingsSubtitle"]">
                     <MudTextField @bind-Value="clubName" Label="@L["ClubName"]" Required="true" Variant="Variant.Outlined" />
                     <MudCheckBox @bind-Value="isAtpClub" Label="@L["IsAtpClub"]" Color="Color.Primary" Class="mt-2" />
+                    <MainSportSelect @bind-Value="mainSport" HelperText="@SportLocale["MainSport_Hint"]" />
                     <div class="d-flex flex-column gap-3 mt-2">
                         <MudSelect T="Country" Label="@SharedLocale["Country"]" Value="country" ValueChanged="OnCountryChanged" Variant="Variant.Outlined"
                                    HelperText="@L["RegionHint"]">
@@ -157,12 +160,14 @@ else
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IDialogService DialogService { get; set; } = null!;
     [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SportLocale> SportLocale { get; set; } = null!;
     [Inject] private IStringLocalizer<NavigationLocale> NavigationLocale { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
 
     private string clubName = "";
     private bool isAtpClub;
     private Country country;
+    private Sport mainSport;
     private string timeZoneId = RegionalCulture.DefaultTimeZoneOf(Country.Austria);
     private string currency = RegionalCulture.DefaultCurrency;
     private AdminUserResult? selectedUser;
@@ -198,6 +203,7 @@ else
             clubName = club.Name;
             isAtpClub = club.IsAtpClub;
             country = club.Country;
+            mainSport = club.MainSport;
             timeZoneId = club.TimeZoneId;
             currency = club.Currency;
         }
@@ -241,7 +247,8 @@ else
             IsAtpClub = isAtpClub,
             TimeZoneId = timeZoneId,
             Country = country,
-            Currency = currency
+            Currency = currency,
+            MainSport = mainSport,
         });
 
         if (success)

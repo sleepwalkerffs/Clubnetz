@@ -185,7 +185,7 @@ else
                           Hint="@(previous is null ? null : Delta(play.TotalPlaytimeHours, pace?.HoursAtSamePoint ?? 0))" />
             </MudItem>
             <MudItem xs="6" md="4">
-                <StatTile Icon="@Icons.Material.Filled.SportsTennis" Color="#F97316" Value="@Number(play.TotalBookings)" Label="@L["Bookings"]"
+                <StatTile Icon="@SportExtensions.ClubIcon" Color="#F97316" Value="@Number(play.TotalBookings)" Label="@L["Bookings"]"
                           Hint="@(play.RecurringBookings > 0 ? string.Format(L["RecurringHint"], play.RecurringBookings) : null)" />
             </MudItem>
             <MudItem xs="6" md="4">
@@ -243,7 +243,7 @@ else
             </MudItem>
             <MudItem xs="12" md="6">
                 <div class="cstats__stack">
-                    <SectionCard Emoji="🎾" Title="@L["PlayModeUsage"]" Subtitle="@L["PlayModeUsageSubtitle"]">
+                    <SectionCard Emoji="@ClubSport.MainSport.Emoji()" Title="@L["PlayModeUsage"]" Subtitle="@L["PlayModeUsageSubtitle"]">
                         <BarList Items="@PlayModeItems(play.PlayModeUsage)" EmptyText="@L["NoBookings"]" />
                     </SectionCard>
                     <SectionCard Emoji="⏱️" Title="@L["BookingBehavior"]" Subtitle="@L["BookingBehaviorSubtitle"]">
@@ -287,7 +287,7 @@ else
 
         <MudGrid Spacing="3">
             <MudItem xs="6" md="4">
-                <StatTile Icon="@Icons.Material.Filled.SportsTennis" Color="#F97316" Value="@Number(totals.Bookings)" Label="@L["Bookings"]" />
+                <StatTile Icon="@SportExtensions.ClubIcon" Color="#F97316" Value="@Number(totals.Bookings)" Label="@L["Bookings"]" />
             </MudItem>
             <MudItem xs="6" md="4">
                 <StatTile Icon="@Icons.Material.Filled.Timer" Color="#059669" Value="@Hours(totals.Hours)" Unit="h" Label="@L["PlayedHours"]" />
@@ -339,7 +339,7 @@ else
                     <SectionCard Emoji="📅" Title="@L["Weekdays"]" Subtitle="@L["WeekdaysSubtitle"]">
                         <WeekdayBars Days="@allTime.WeekdayActivity" />
                     </SectionCard>
-                    <SectionCard Emoji="🎾" Title="@L["PlayModeUsage"]" Subtitle="@L["PlayModeUsageSubtitle"]">
+                    <SectionCard Emoji="@ClubSport.MainSport.Emoji()" Title="@L["PlayModeUsage"]" Subtitle="@L["PlayModeUsageSubtitle"]">
                         <BarList Items="@PlayModeItems(allTime.PlayModeUsage)" EmptyText="@L["NoBookings"]" />
                     </SectionCard>
                     <SectionCard Emoji="⏱️" Title="@L["BookingBehavior"]" Subtitle="@L["BookingBehaviorSubtitle"]">
@@ -396,7 +396,7 @@ else
                          TextFunc="@(value => value ? L["MatchesOnly"] : L["AllBookings"])" />
             @if (matchesOnly)
             {
-                <div class="match-scope__hint">🎾 @L["MatchesOnlyHint"]</div>
+                <div class="match-scope__hint">@(ClubSport.MainSport.Emoji()) @L["MatchesOnlyHint"]</div>
             }
         </div>
     };

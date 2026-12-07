@@ -72,12 +72,35 @@
 .court__alias {
     position: relative;
     z-index: 1;
-    padding: 0 4px;
+    max-width: calc(100% - 6px);
+    padding: 0 3px;
     border-radius: 4px;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
     font-size: 0.72rem;
     font-weight: 800;
     color: #7C2D12;
     background: rgba(255, 255, 255, 0.92);
+}
+
+/* The surface of the sport: clay for tennis (above), and the colours of the other courts and tables */
+.court__surface--padel { background: linear-gradient(135deg, #1D4ED8, #3B82F6); box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35); }
+.court__surface--squash { background: linear-gradient(135deg, #B7844B, #D6A86A); box-shadow: 0 2px 6px rgba(183, 132, 75, 0.35); }
+.court__surface--badminton { background: linear-gradient(135deg, #15803D, #22C55E); box-shadow: 0 2px 6px rgba(21, 128, 61, 0.35); }
+.court__surface--pickleball { background: linear-gradient(135deg, #0F766E, #14B8A6); box-shadow: 0 2px 6px rgba(15, 118, 110, 0.35); }
+.court__surface--table-tennis { background: linear-gradient(135deg, #1E3A8A, #2563EB); box-shadow: 0 2px 6px rgba(30, 58, 138, 0.35); }
+.court__surface--billiards { background: linear-gradient(135deg, #14532D, #15803D); border-color: #78350F; border-width: 3px; box-shadow: 0 2px 6px rgba(20, 83, 45, 0.35); }
+.court__surface--billiards::before { content: none; }
+.court__surface--padel .court__alias, .court__surface--table-tennis .court__alias { color: #1E3A8A; }
+.court__surface--badminton .court__alias, .court__surface--billiards .court__alias { color: #14532D; }
+.court__surface--pickleball .court__alias { color: #134E4A; }
+.court__surface--squash .court__alias { color: #78350F; }
+
+.courts__main-sport {
+    max-width: 360px;
+    margin-bottom: 14px;
 }
 
 .court--closed .court__surface {
@@ -86,6 +109,7 @@
 }
 
 .court__text {
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     align-items: flex-start;
@@ -96,13 +120,21 @@
 .court__name {
     font-size: 0.95rem;
     font-weight: 700;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.court__sport {
+.court__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
     margin: 2px 0;
+}
+
+.court__chip {
+    white-space: nowrap;
     padding: 1px 8px;
     border-radius: 999px;
     border: 1px solid var(--mud-palette-lines-default);

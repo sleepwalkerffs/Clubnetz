@@ -41,7 +41,7 @@
                     else if (FilteredBookings.Count == 0)
                     {
                         <div class="history-empty">
-                            <div class="history-empty__emoji" aria-hidden="true">🎾</div>
+                            <div class="history-empty__emoji" aria-hidden="true">@(ClubSport.MainSport.Emoji())</div>
                             <MudText Typo="Typo.body1">@Locale["NoBookingsInSeason"]</MudText>
                         </div>
                     }
@@ -92,7 +92,7 @@
     else
     {
         <div class="history-empty">
-            <div class="history-empty__emoji" aria-hidden="true">🎾</div>
+            <div class="history-empty__emoji" aria-hidden="true">@(ClubSport.MainSport.Emoji())</div>
             <MudText Typo="Typo.body1">@Locale["NoBookingsInSeason"]</MudText>
         </div>
     }

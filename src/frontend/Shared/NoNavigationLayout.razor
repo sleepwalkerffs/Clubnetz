@@ -13,3 +13,8 @@
         @Body
     </div>
 </MudMainContent>
+
+@code {
+    // Outside a club the app speaks of courts
+    protected override void OnInitialized() => ClubSport.Reset();
+}

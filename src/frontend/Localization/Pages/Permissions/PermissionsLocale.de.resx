@@ -105,4 +105,25 @@
   <data name="WholeClub" xml:space="preserve"><value>Den ganzen Verein</value></data>
   <data name="Note" xml:space="preserve"><value>Notiz (optional)</value></data>
   <data name="AdminHint" xml:space="preserve"><value>Admins haben immer alle Berechtigungen, ihnen können keine zusätzlichen Berechtigungen gegeben werden.</value></data>
+  <data name="Area_Bookings@Table" xml:space="preserve">
+    <value>Tische &amp; Buchungen</value>
+  </data>
+  <data name="Permission_CourtBlockingsManage@Table" xml:space="preserve">
+    <value>Tische sperren</value>
+  </data>
+  <data name="PermissionDesc_CourtBlockingsManage@Table" xml:space="preserve">
+    <value>Tische für Turniere, Instandhaltung oder Veranstaltungen sperren. Für ein Mitglied auf einzelne Tische beschränkbar.</value>
+  </data>
+  <data name="PermissionDesc_BookingsManageForAnyMember@Table" xml:space="preserve">
+    <value>Tische für Mitglieder buchen, ohne selbst zu spielen. Alle Buchungsregeln gelten weiterhin. Für ein Mitglied auf einzelne Spielarten beschränkbar.</value>
+  </data>
+  <data name="Permission_CourtSalesManage@Table" xml:space="preserve">
+    <value>Tischverkauf verwalten</value>
+  </data>
+  <data name="PermissionDesc_CourtSalesManage@Table" xml:space="preserve">
+    <value>Preise, Verkäufe und Buchungsguthaben für gekaufte Tischzeit.</value>
+  </data>
+  <data name="Resource_Court@Table" xml:space="preserve">
+    <value>Tisch</value>
+  </data>
 </root>

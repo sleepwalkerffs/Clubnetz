@@ -167,7 +167,7 @@
                             </div>
                             <div class="member-card__row member-card__row--between">
                                 @RenderSeasonDots(member)
-                                <span class="last-played @(member.LastPlayed is null ? "last-played--never" : null)">🎾 @MemberAdminHelpers.RelativeDate(L, member.LastPlayed)</span>
+                                <span class="last-played @(member.LastPlayed is null ? "last-played--never" : null)">@(ClubSport.MainSport.Emoji()) @MemberAdminHelpers.RelativeDate(L, member.LastPlayed)</span>
                             </div>
                         </div>
                         @if (CanEdit)

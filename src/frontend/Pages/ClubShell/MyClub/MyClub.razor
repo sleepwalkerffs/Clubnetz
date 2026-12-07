@@ -251,7 +251,7 @@ else
             : LeaderboardStore.Leaderboard?.SeasonLeaderboards.FirstOrDefault(l => l.SeasonId == ActiveSeason.Id)?.Data.CurrentMemberRank;
 
         <MudItem xs="6" md="3">
-            <StatTile Icon="@Icons.Material.Filled.SportsTennis" Color="#059669"
+            <StatTile Icon="@SportExtensions.ClubIcon" Color="#059669"
                       Value="@(loaded ? (data?.TotalBookings ?? 0).ToString() : "…")"
                       Label="@Locale["MatchesThisSeason"]"
                       Hint="@(season?.ClubComparison is { } comparison ? string.Format(Locale["ClubAverageHint"], comparison.ClubAverageBookings.ToString("0.#", CultureInfo.CurrentCulture)) : null)" />

@@ -27,6 +27,9 @@
 </MudMainContent>
 
 @code {
+    // The admin pages list every club: they speak of courts, whatever club was open before
+    protected override void OnInitialized() => ClubSport.Reset();
+
     [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
     private bool drawerOpen = true;
 }

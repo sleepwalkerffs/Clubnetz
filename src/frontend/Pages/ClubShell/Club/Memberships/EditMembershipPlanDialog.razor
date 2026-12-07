@@ -39,7 +39,7 @@
         @if (SeveralSports)
         {
             <section>
-                <MultiChoiceChips TItem="Sport" Label="@L["Plan_Sports"]" Items="@SportExtensions.All" @bind-Values="sports"
+                <MultiChoiceChips TItem="Sport" Label="@L["Plan_Sports"]" Items="@ClubStore.Courts.ClubSports()" @bind-Values="sports"
                                   TextFunc="@(s => s.Label(SharedLocale))" />
                 <p class="plan-edit__hint">@L["Plan_SportsHint"]</p>
             </section>
@@ -192,7 +192,7 @@
                 AvailableUntil = availableUntil is { } until ? DateOnly.FromDateTime(until) : null,
                 IsSelfService = isSelfService,
                 // A club with one sport keeps what the plan had (nothing, unless a sport was removed later)
-                Sports = SeveralSports ? sports.Normalize() : Plan?.Sports ?? [],
+                Sports = SeveralSports ? sports.Normalize(ClubStore.Courts.ClubSports()) : Plan?.Sports ?? [],
             };
         }
     }

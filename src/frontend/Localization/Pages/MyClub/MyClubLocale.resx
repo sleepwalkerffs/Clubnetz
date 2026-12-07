@@ -244,4 +244,22 @@
   <data name="Membership" xml:space="preserve">
     <value>Membership</value>
   </data>
+  <data name="TaglineStreak@Table" xml:space="preserve">
+    <value>{0} weeks in a row at the table – keep the streak alive! 🔥</value>
+  </data>
+  <data name="TaglineMissYou@Table" xml:space="preserve">
+    <value>Your last match was {0} days ago – the table misses you!</value>
+  </data>
+  <data name="BookCourt@Table" xml:space="preserve">
+    <value>Book a table</value>
+  </data>
+  <data name="FavouriteCourt@Table" xml:space="preserve">
+    <value>Favourite table</value>
+  </data>
+  <data name="OnCourt@Table" xml:space="preserve">
+    <value>At the table</value>
+  </data>
+  <data name="NoUpcomingMatches@Table" xml:space="preserve">
+    <value>No upcoming matches – time to book a table!</value>
+  </data>
 </root>

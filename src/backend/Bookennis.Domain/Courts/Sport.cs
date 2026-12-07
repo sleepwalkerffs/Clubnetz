@@ -11,6 +11,11 @@ public enum Sport
 {
     Tennis = 0,
     Padel = 1,
+    Squash = 2,
+    Badminton = 3,
+    Pickleball = 4,
+    TableTennis = 5,
+    Billiards = 6,
 }
 
 /// <summary>Lists of sports where an empty list means "every sport" (enrollments, membership plans).</summary>
@@ -43,6 +48,9 @@ public static class Sports
         var list = Normalize(sports);
         return list.Length == Enum.GetValues<Sport>().Length ? [] : list;
     }
+
+    /// <summary>The sport is played indoors: new courts of it start as indoor courts (no weather forecast).</summary>
+    public static bool IsIndoorSport(this Sport sport) => sport is not (Sport.Tennis or Sport.Padel or Sport.Pickleball);
 
     /// <summary>A value that is not a sport (a script sending <c>5</c>) is invalid input for the client, not a server error.</summary>
     public static Sport EnsureKnown(Sport sport)

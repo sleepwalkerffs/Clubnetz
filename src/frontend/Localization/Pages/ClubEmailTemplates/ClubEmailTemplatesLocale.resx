@@ -514,4 +514,31 @@
   <data name="TypeDescription_InvoiceReminder" xml:space="preserve">
     <value>Sent by the treasurer for an overdue invoice, with the invoice as PDF.</value>
   </data>
+  <data name="TypeDescription_BookingDeleted@Table" xml:space="preserve">
+    <value>Sent to the players when their booking is removed, e.g. because of an overbooking or a closed table.</value>
+  </data>
+  <data name="Variable_booking.court@Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="TypeDescription_BookingAdded@Table" xml:space="preserve">
+    <value>Sent to the other players when somebody books a table with them (also once for a recurring booking).</value>
+  </data>
+  <data name="Type_CourtPurchaseConfirmed@Table" xml:space="preserve">
+    <value>Table time bought</value>
+  </data>
+  <data name="Type_CourtPurchaseFailed@Table" xml:space="preserve">
+    <value>Table payment failed</value>
+  </data>
+  <data name="Type_CourtPurchaseNeedsAttention@Table" xml:space="preserve">
+    <value>Table sale needs attention</value>
+  </data>
+  <data name="Variable_purchase.court@Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Type_CourtPurchaseCompensated@Table" xml:space="preserve">
+    <value>Bought table had to make room</value>
+  </data>
+  <data name="TypeDescription_CourtPurchaseCompensated@Table" xml:space="preserve">
+    <value>Sent to the buyer when the club needs a bought table (overbooked, table blocked or set inactive): the booking was removed and the buyer got booking credits.</value>
+  </data>
 </root>

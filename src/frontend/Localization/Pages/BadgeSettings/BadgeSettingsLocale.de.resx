@@ -211,4 +211,7 @@
   <data name="SportHint" xml:space="preserve">
     <value>Es zählen nur Matches auf Plätzen dieser Sportart. Die Stufen werden je Sportart gezählt. Lässt sich später nicht mehr ändern.</value>
   </data>
+  <data name="SportHint@Table" xml:space="preserve">
+    <value>Es zählen nur Matches an Tischen dieser Sportart. Die Stufen werden je Sportart gezählt. Lässt sich später nicht mehr ändern.</value>
+  </data>
 </root>

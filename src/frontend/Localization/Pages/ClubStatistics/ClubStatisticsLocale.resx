@@ -283,7 +283,7 @@
     <value>Hours on court</value>
   </data>
   <data name="TotalHoursText" xml:space="preserve">
-    <value>That is {0} days of tennis non-stop</value>
+    <value>That is {0} days of non-stop play</value>
   </data>
   <data name="DistinctPlayers" xml:space="preserve">
     <value>Different players</value>
@@ -506,5 +506,20 @@
   </data>
   <data name="GuestsHintOne" xml:space="preserve">
     <value>+ 1 guest</value>
+  </data>
+  <data name="CourtOccupancy@Table" xml:space="preserve">
+    <value>Table occupancy</value>
+  </data>
+  <data name="CourtOccupancySubtitle@Table" xml:space="preserve">
+    <value>Share of each hour the tables were booked – tap a cell for details</value>
+  </data>
+  <data name="TopPlayersSubtitle@Table" xml:space="preserve">
+    <value>By hours at the table</value>
+  </data>
+  <data name="TotalHoursOnCourt@Table" xml:space="preserve">
+    <value>Hours at the table</value>
+  </data>
+  <data name="ViewCourts@Table" xml:space="preserve">
+    <value>Tables</value>
   </data>
 </root>

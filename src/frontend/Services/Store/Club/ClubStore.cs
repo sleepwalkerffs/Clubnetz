@@ -44,8 +44,10 @@ public class ClubStore(IClubsHttpClient clubsHttpClient, IClubProfileStore clubP
                 OpeningHours = model.OpeningHours,
                 PrimeTimeSettings = model.PrimeTimeSettings,
                 BookingGracePeriodInMinutes = model.BookingGracePeriodInMinutes,
+                BookingsPerWeek = model.BookingsPerWeek ?? ClubDetails?.BookingsPerWeek ?? 0,
                 Latitude = ClubDetails?.Latitude,
                 Longitude = ClubDetails?.Longitude,
+                MainSport = model.MainSport ?? ClubDetails?.MainSport ?? default,
             };
             OnDetailsChanged?.Invoke();
         }

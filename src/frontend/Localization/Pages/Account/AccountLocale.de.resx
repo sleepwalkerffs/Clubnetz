@@ -708,4 +708,34 @@
   <data name="Pitch_Feature_CourtSales_Description" xml:space="preserve">
     <value>Nicht-Mitglieder kaufen freie Platzzeiten online – mit Preisen pro Platz und Uhrzeit.</value>
   </data>
+  <data name="Pitch_Headline@Table" xml:space="preserve">
+    <value>Vereinsverwaltung &amp; Tischbuchung für jeden Verein</value>
+  </data>
+  <data name="Pitch_Lead@Table" xml:space="preserve">
+    <value>Clubnetz bringt deinen ganzen Verein zusammen: Mitglieder buchen Tische online, der Vorstand verwaltet Mitglieder, Saisonen und Gäste an einem Ort – auf jedem Gerät.</value>
+  </data>
+  <data name="Pitch_Feature_Booking@Table" xml:space="preserve">
+    <value>Online-Tischbuchung</value>
+  </data>
+  <data name="Pitch_Feature_Booking_Description@Table" xml:space="preserve">
+    <value>Tische in Sekunden buchen – auch als Serienbuchung.</value>
+  </data>
+  <data name="Pitch_Feature_Statistics_Description@Table" xml:space="preserve">
+    <value>Sieh, wie ausgelastet eure Tische sind und wer am meisten spielt.</value>
+  </data>
+  <data name="Login_Subtitle@Table" xml:space="preserve">
+    <value>Melde dich an, um Tische zu buchen und zu sehen, was in deinem Verein los ist.</value>
+  </data>
+  <data name="ConfirmEmail_SuccessText@Table" xml:space="preserve">
+    <value>Deine E-Mail-Adresse ist bestätigt. Melde dich an, tritt deinem Verein bei und buche deinen ersten Tisch.</value>
+  </data>
+  <data name="Notif_Hint_BookingAdded@Table" xml:space="preserve">
+    <value>Jemand bucht einen Tisch mit dir.</value>
+  </data>
+  <data name="Pitch_Feature_CourtSales@Table" xml:space="preserve">
+    <value>Tischverkauf</value>
+  </data>
+  <data name="Pitch_Feature_CourtSales_Description@Table" xml:space="preserve">
+    <value>Nicht-Mitglieder kaufen freie Tischzeiten online – mit Preisen pro Tisch und Uhrzeit.</value>
+  </data>
 </root>

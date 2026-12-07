@@ -16,7 +16,7 @@
 
     <MudItem xs="12">
         <div class="play-card @(forMe.Count > 0 ? "play-card--asked" : null)">
-            <div class="play-card__emoji" aria-hidden="true">🎾</div>
+            <div class="play-card__emoji" aria-hidden="true">@(ClubSport.MainSport.Emoji())</div>
             <div class="play-card__body">
                 <div class="play-card__title">@L["Card_Title"]</div>
                 @if (forMe.Count > 0)

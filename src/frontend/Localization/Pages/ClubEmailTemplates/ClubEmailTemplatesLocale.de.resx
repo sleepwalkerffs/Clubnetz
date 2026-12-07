@@ -514,4 +514,31 @@
   <data name="TypeDescription_InvoiceReminder" xml:space="preserve">
     <value>Vom Kassier zu einer überfälligen Rechnung, mit der Rechnung als PDF.</value>
   </data>
+  <data name="TypeDescription_BookingDeleted@Table" xml:space="preserve">
+    <value>Wird an die Spieler verschickt, wenn ihre Buchung entfernt wird, z. B. wegen einer Überbuchung oder einer Tischsperre.</value>
+  </data>
+  <data name="Variable_booking.court@Table" xml:space="preserve">
+    <value>Tisch</value>
+  </data>
+  <data name="TypeDescription_BookingAdded@Table" xml:space="preserve">
+    <value>Geht an die Mitspieler*innen, wenn jemand einen Tisch mit ihnen bucht (bei einer Serienbuchung einmal für die Serie).</value>
+  </data>
+  <data name="Type_CourtPurchaseConfirmed@Table" xml:space="preserve">
+    <value>Tischzeit gekauft</value>
+  </data>
+  <data name="Type_CourtPurchaseFailed@Table" xml:space="preserve">
+    <value>Zahlung der Tischzeit fehlgeschlagen</value>
+  </data>
+  <data name="Type_CourtPurchaseNeedsAttention@Table" xml:space="preserve">
+    <value>Tischverkauf: bitte ansehen</value>
+  </data>
+  <data name="Variable_purchase.court@Table" xml:space="preserve">
+    <value>Tisch</value>
+  </data>
+  <data name="Type_CourtPurchaseCompensated@Table" xml:space="preserve">
+    <value>Gekaufter Tisch musste weichen</value>
+  </data>
+  <data name="TypeDescription_CourtPurchaseCompensated@Table" xml:space="preserve">
+    <value>Geht an die Käuferin oder den Käufer, wenn der Verein einen gekauften Tisch braucht (überbucht, gesperrt oder deaktiviert): Die Buchung wurde entfernt und es gab Buchungsguthaben.</value>
+  </data>
 </root>

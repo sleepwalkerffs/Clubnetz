@@ -514,4 +514,67 @@
   <data name="CourtSportHint" xml:space="preserve">
     <value>Members book the court for free when their membership covers its sport. Once the club has courts for several sports, memberships can be sold per sport.</value>
   </data>
+  <data name="Subtitle@Table" xml:space="preserve">
+    <value>Opening hours, seasons, tables and play modes of your club</value>
+  </data>
+  <data name="CourtsChip@Table" xml:space="preserve">
+    <value>{0} tables</value>
+  </data>
+  <data name="RulesSubtitle@Table" xml:space="preserve">
+    <value>When tables can be booked and who may play in prime time</value>
+  </data>
+  <data name="RestrictGuestsHint@Table" xml:space="preserve">
+    <value>Non-members can't buy table time during prime time</value>
+  </data>
+  <data name="CourtsTitle@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="CourtsSubtitle@Table" xml:space="preserve">
+    <value>{0} tables – tap a table to rename or close it</value>
+  </data>
+  <data name="NoCourts@Table" xml:space="preserve">
+    <value>This club has no tables yet.</value>
+  </data>
+  <data name="EditCourtTitle@Table" xml:space="preserve">
+    <value>Table {0}</value>
+  </data>
+  <data name="AddCourt@Table" xml:space="preserve">
+    <value>New table</value>
+  </data>
+  <data name="CourtClosureHint@Table" xml:space="preserve">
+    <value>During a closure the table cannot be booked, e.g. for maintenance</value>
+  </data>
+  <data name="IndoorCourt@Table" xml:space="preserve">
+    <value>Indoor table</value>
+  </data>
+  <data name="IndoorCourtHint@Table" xml:space="preserve">
+    <value>In a hall or under a roof: no weather forecast is shown for it.</value>
+  </data>
+  <data name="LocationText@Table" xml:space="preserve">
+    <value>Enter where your tables are. Members then see the weather forecast for the next 3 days next to the times in the booking grid. Tip: in Google Maps, right-click the place and click the coordinates to copy them.</value>
+  </data>
+  <data name="SectionCourts@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="PlayModeCourtsHint@Table" xml:space="preserve">
+    <value>By default the play mode can be booked at every table. Limit it to single tables, e.g. training at table 7 only. The limit applies to everyone, admins included.</value>
+  </data>
+  <data name="PlayModeAllCourts@Table" xml:space="preserve">
+    <value>Bookable at every table</value>
+  </data>
+  <data name="PlayModeCourts@Table" xml:space="preserve">
+    <value>Only at these tables</value>
+  </data>
+  <data name="PlayModeCourtRequired@Table" xml:space="preserve">
+    <value>Choose at least one table.</value>
+  </data>
+  <data name="PlayModeCourtConflictOne@Table" xml:space="preserve">
+    <value>1 upcoming booking of this play mode is at another table. It stays as it is; the limit only applies to new bookings and changes.</value>
+  </data>
+  <data name="PlayModeCourtConflicts@Table" xml:space="preserve">
+    <value>{0} upcoming bookings of this play mode are at other tables. They stay as they are; the limit only applies to new bookings and changes.</value>
+  </data>
+  <data name="CourtSportHint@Table" xml:space="preserve">
+    <value>Members book the table for free when their membership covers its sport. Once the club has tables for several sports, memberships can be sold per sport.</value>
+  </data>
 </root>

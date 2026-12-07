@@ -244,4 +244,22 @@
   <data name="Membership" xml:space="preserve">
     <value>Mitgliedschaft</value>
   </data>
+  <data name="TaglineStreak@Table" xml:space="preserve">
+    <value>{0} Wochen in Folge am Tisch – halte die Serie am Leben! 🔥</value>
+  </data>
+  <data name="TaglineMissYou@Table" xml:space="preserve">
+    <value>Dein letztes Spiel ist {0} Tage her – der Tisch vermisst dich!</value>
+  </data>
+  <data name="BookCourt@Table" xml:space="preserve">
+    <value>Tisch buchen</value>
+  </data>
+  <data name="FavouriteCourt@Table" xml:space="preserve">
+    <value>Lieblingstisch</value>
+  </data>
+  <data name="OnCourt@Table" xml:space="preserve">
+    <value>Am Tisch</value>
+  </data>
+  <data name="NoUpcomingMatches@Table" xml:space="preserve">
+    <value>Keine geplanten Spiele – Zeit, einen Tisch zu buchen!</value>
+  </data>
 </root>

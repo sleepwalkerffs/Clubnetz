@@ -549,4 +549,76 @@
   <data name="Reason_TakenBack" xml:space="preserve">
     <value>Vom Verein zurückgenommen</value>
   </data>
+  <data name="Page_Title@Table" xml:space="preserve">
+    <value>Tischverkauf</value>
+  </data>
+  <data name="Page_Subtitle@Table" xml:space="preserve">
+    <value>Mitglieder ohne Saison-Mitgliedschaft kaufen freie Tischzeiten – online, mit Guthaben oder kostenlos.</value>
+  </data>
+  <data name="NoAccess@Table" xml:space="preserve">
+    <value>Nur Kassiere und Admins können den Tischverkauf verwalten.</value>
+  </data>
+  <data name="AllCourts@Table" xml:space="preserve">
+    <value>Alle Tische</value>
+  </data>
+  <data name="Settings_Enabled@Table" xml:space="preserve">
+    <value>Tischzeiten verkaufen</value>
+  </data>
+  <data name="Rules_Subtitle@Table" xml:space="preserve">
+    <value>Preis pro Stunde nach Tisch, Wochentag und Uhrzeit. Zeiten ohne Preis können nicht gekauft werden.</value>
+  </data>
+  <data name="Rule_Courts@Table" xml:space="preserve">
+    <value>Tische</value>
+  </data>
+  <data name="Rule_SomeCourts@Table" xml:space="preserve">
+    <value>Bestimmte Tische</value>
+  </data>
+  <data name="Reason_NotEnabled@Table" xml:space="preserve">
+    <value>Der Verein verkauft keine Tischzeiten.</value>
+  </data>
+  <data name="Reason_NoMember@Table" xml:space="preserve">
+    <value>Nur Mitglieder des Vereins können Tischzeiten kaufen.</value>
+  </data>
+  <data name="QuoteReason_NotEnabled@Table" xml:space="preserve">
+    <value>Der Verein verkauft keine Tischzeiten.</value>
+  </data>
+  <data name="Panel_Title@Table" xml:space="preserve">
+    <value>Tisch buchen – ohne Mitgliedschaft</value>
+  </data>
+  <data name="Panel_TitleUnavailable@Table" xml:space="preserve">
+    <value>Tischzeit kaufen</value>
+  </data>
+  <data name="Panel_Hint@Table" xml:space="preserve">
+    <value>Tippe auf eine freie Zeit, um sie zu kaufen. Du zahlst online und der Tisch gehört dir.</value>
+  </data>
+  <data name="Panel_NotSelling@Table" xml:space="preserve">
+    <value>Du bist in der aktuellen Saison nicht Mitglied und kannst daher keine Tische buchen.</value>
+  </data>
+  <data name="Buy_Title@Table" xml:space="preserve">
+    <value>Tischzeit kaufen</value>
+  </data>
+  <data name="Buy_StripeHint@Table" xml:space="preserve">
+    <value>Du zahlst sicher über Stripe. Der Tisch wird 30 Minuten für dich reserviert.</value>
+  </data>
+  <data name="Buy_Booked@Table" xml:space="preserve">
+    <value>Der Tisch ist für dich gebucht</value>
+  </data>
+  <data name="Return_Paid@Table" xml:space="preserve">
+    <value>Bezahlt – der Tisch ist für dich gebucht</value>
+  </data>
+  <data name="Return_Processing@Table" xml:space="preserve">
+    <value>Deine Zahlung ist unterwegs – der Tisch ist für dich gebucht</value>
+  </data>
+  <data name="Return_Pending@Table" xml:space="preserve">
+    <value>Die Zahlung ist noch nicht angekommen. Der Tisch bleibt so lange für dich reserviert.</value>
+  </data>
+  <data name="Return_Failed@Table" xml:space="preserve">
+    <value>Die Zahlung hat nicht geklappt, der Tisch wurde nicht gebucht.</value>
+  </data>
+  <data name="Return_Cancelled@Table" xml:space="preserve">
+    <value>Zahlung abgebrochen – der Tisch ist wieder frei</value>
+  </data>
+  <data name="Return_PaidAfterAll@Table" xml:space="preserve">
+    <value>Die Zahlung ist doch angekommen – der Tisch ist für dich gebucht</value>
+  </data>
 </root>

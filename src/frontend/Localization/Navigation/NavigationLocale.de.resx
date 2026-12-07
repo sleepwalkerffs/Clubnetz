@@ -285,4 +285,13 @@
   <data name="ImpersonationStopFailed" xml:space="preserve">
     <value>Zurück zum eigenen Konto hat nicht geklappt. Bitte melde dich neu an.</value>
   </data>
+  <data name="CourtBlockings@Table" xml:space="preserve">
+    <value>Tischsperren</value>
+  </data>
+  <data name="Section_CourtsAndPlay@Table" xml:space="preserve">
+    <value>Tische &amp; Spielbetrieb</value>
+  </data>
+  <data name="CourtSales@Table" xml:space="preserve">
+    <value>Tischverkauf</value>
+  </data>
 </root>

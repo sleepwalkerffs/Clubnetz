@@ -266,7 +266,7 @@ else
                 }
                 <div class="ladder__item">
                     <TrophyTile Name="@tier.Name" ImageUrl="@tier.ImageUrl" Level="@tier.Level" OnClick="() => OpenTierDetail(tier)">
-                        <span>🎾 @string.Format(L["MatchesRule"], tier.MatchesRequired)</span>
+                        <span>@(ClubSport.MainSport.Emoji()) @string.Format(L["MatchesRule"], tier.MatchesRequired)</span>
                         <span class="earned-bar" title="@string.Format(L["EarnedBy"], tier.EarnedCount)">
                             <span style="width: @((tier.EarnedCount * 100.0 / maxEarned).ToString("0.#", CultureInfo.InvariantCulture))%"></span>
                         </span>
@@ -293,7 +293,7 @@ else
         {
             <div class="trophy-detail__fact"><span aria-hidden="true">@SportNames.Emoji(sport)</span><span>@string.Format(L["CountsSport"], SportNames.Name(SportLocale, sport))</span></div>
         }
-        <div class="trophy-detail__fact"><span aria-hidden="true">🎾</span><span>@string.Format(L["MatchesRule"], tier.MatchesRequired)</span></div>
+        <div class="trophy-detail__fact"><span aria-hidden="true">@(ClubSport.MainSport.Emoji())</span><span>@string.Format(L["MatchesRule"], tier.MatchesRequired)</span></div>
         <div class="trophy-detail__fact"><span aria-hidden="true">👥</span><span>@string.Format(L["EarnedBy"], tier.EarnedCount)</span></div>
     };
 

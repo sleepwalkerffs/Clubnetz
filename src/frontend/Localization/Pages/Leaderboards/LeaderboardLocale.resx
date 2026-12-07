@@ -196,4 +196,16 @@
   <data name="HoursAndOneMatch" xml:space="preserve">
     <value>{0} h on court · 1 match</value>
   </data>
+  <data name="HoursAndMatches@Table" xml:space="preserve">
+    <value>{0} h at the table · {1} matches</value>
+  </data>
+  <data name="TopPlayersSubtitle@Table" xml:space="preserve">
+    <value>The most hours at the table</value>
+  </data>
+  <data name="RankingSubtitle@Table" xml:space="preserve">
+    <value>Top {0} by hours at the table, arrows show the change since last week</value>
+  </data>
+  <data name="HoursAndOneMatch@Table" xml:space="preserve">
+    <value>{0} h at the table · 1 match</value>
+  </data>
 </root>

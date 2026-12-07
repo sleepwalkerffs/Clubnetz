@@ -36,7 +36,7 @@ else
                 <a class="hero-chip" href="@($"/admin/audit?range=all&user={user.Id}&userName={Uri.EscapeDataString(user.FullName)}")">🕰️ @L["AuditHistory"]</a>            </Chips>
         </AdminHero>
 
-        <SectionCard Emoji="🎾" Title="@L["Clubs"]" Subtitle="@L["ClubsOfUserSubtitle"]">
+        <SectionCard Emoji="🏟️" Title="@L["Clubs"]" Subtitle="@L["ClubsOfUserSubtitle"]">
             @if (user.Clubs.Count == 0)
             {
                 <div class="admin-text">@L["NoClubs"]</div>

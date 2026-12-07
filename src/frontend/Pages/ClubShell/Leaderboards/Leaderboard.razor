@@ -43,7 +43,7 @@ else
                     <StatTile Icon="@Icons.Material.Filled.Timer" Color="#059669" Value="@FormatHours(data.TotalHours)" Unit="@Locale["HoursUnit"]" Label="@Locale["HoursTile"]" />
                 </MudItem>
                 <MudItem xs="6" md="3">
-                    <StatTile Icon="@Icons.Material.Filled.SportsTennis" Color="#F97316" Value="@data.TotalMatches.ToString()" Label="@Locale["MatchesTile"]" />
+                    <StatTile Icon="@SportExtensions.ClubIcon" Color="#F97316" Value="@data.TotalMatches.ToString()" Label="@Locale["MatchesTile"]" />
                 </MudItem>
                 <MudItem xs="6" md="3">
                     <StatTile Icon="@Icons.Material.Filled.Equalizer" Color="#D97706" Value="@FormatHours(data.TotalHours / data.TotalPlayers)" Unit="@Locale["HoursUnit"]" Label="@Locale["AverageTile"]" />

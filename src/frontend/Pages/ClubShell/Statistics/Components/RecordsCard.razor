@@ -23,7 +23,7 @@
     }
     @if (Data.FirstBooking is { } first)
     {
-        @RenderRecord("🎾", Locale["FirstMatch"], first.ToString("d", CultureInfo.CurrentCulture), null)
+        @RenderRecord(ClubSport.MainSport.Emoji(), Locale["FirstMatch"], first.ToString("d", CultureInfo.CurrentCulture), null)
     }
     @if (Data.LastBooking is { } last && last != Data.FirstBooking)
     {

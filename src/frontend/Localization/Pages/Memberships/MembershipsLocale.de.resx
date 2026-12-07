@@ -966,4 +966,19 @@
   <data name="Plan_SportsHint" xml:space="preserve">
     <value>Keine ausgewählt: alle Sportarten. Ein Mitglied kann pro Sportart eine Mitgliedschaft haben, z. B. Tennis und Padel getrennt.</value>
   </data>
+  <data name="Sentence_Passive@Table" xml:space="preserve">
+    <value>Die Zahlung schaltet nicht für die Saison frei: keine Tischbuchungen.</value>
+  </data>
+  <data name="Plan_PassiveHint@Table" xml:space="preserve">
+    <value>Der Beitrag wird erfasst, aber das Mitglied wird nicht freigeschaltet und kann keine Tische buchen.</value>
+  </data>
+  <data name="My_StateText_Enrolled@Table" xml:space="preserve">
+    <value>Du bist freigeschaltet und kannst Tische buchen.</value>
+  </data>
+  <data name="My_StateText_Processing@Table" xml:space="preserve">
+    <value>Deine Lastschrift ist unterwegs. Du kannst schon Tische buchen.</value>
+  </data>
+  <data name="My_Hint_Passive@Table" xml:space="preserve">
+    <value>Eine passive Mitgliedschaft: keine Tischbuchungen.</value>
+  </data>
 </root>

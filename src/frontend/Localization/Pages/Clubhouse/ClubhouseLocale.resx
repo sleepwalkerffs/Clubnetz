@@ -435,4 +435,7 @@
   <data name="Card_OpenOnline" xml:space="preserve">
     <value>{0} open – pay here in the app or at the clubhouse.</value>
   </data>
+  <data name="Section_PlayingToday_Hint@Table" xml:space="preserve">
+    <value>Whoever is at the table now comes first</value>
+  </data>
 </root>
