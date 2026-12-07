@@ -1,14 +1,18 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Bookennis.Shared.Controller.Booking;
 using Bookennis.Shared.Controller.Booking.Shared;
+using Bookennis.Shared.Controller.Statistics;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace Bookennis.Client.Services.HttpClients.Bookings;
 
 public class BookingsHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOptions) : IBookingsHttpClient
 {
+    public async Task<HttpResult<List<PlayModeQuotaEntry>>> GetMyPlayModeQuotas(CancellationToken cancellationToken)
+        => await (await httpClient.GetAsync("PlayModeQuotas", cancellationToken)).AsHttpResult<List<PlayModeQuotaEntry>>(jsonOptions, cancellationToken);
+
     public async Task<HttpResult<GetUpcomingBookingsResult>> GetUpcomingBookings(int amount, CancellationToken cancellationToken)
         => await (await httpClient.GetAsync("Upcoming", cancellationToken)).AsHttpResult<GetUpcomingBookingsResult>(jsonOptions, cancellationToken);
 

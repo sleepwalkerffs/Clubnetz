@@ -1,4 +1,4 @@
-@page "/clubs/{ClubId:int}"
+﻿@page "/clubs/{ClubId:int}"
 @page "/clubs/{ClubId:int}/my-club"
 @using System.Globalization
 @using Bookennis.Client.Components.BookingHistory
@@ -125,10 +125,11 @@ else
 
             <MudItem xs="12" md="5">
                 <div class="myclub-stack">
-                    @if (seasonStatistics is { PlayModeQuotas.Count: > 0 })
+                    @* Booking limits are the basis: loaded on their own, not with the statistics (the module Statistics) *@
+                    @if (playModeQuotas is { Count: > 0 })
                     {
                         <SectionCard Emoji="🎟️" Title="@StatisticsLocale["PlayModeQuotas"]" Subtitle="@SeasonSubtitle">
-                            <PlayModeQuotaRings Quotas="@seasonStatistics.PlayModeQuotas" />
+                            <PlayModeQuotaRings Quotas="@playModeQuotas" />
                         </SectionCard>
                     }
 
@@ -152,6 +153,11 @@ else
 @code {
     [Parameter]
     public int ClubId { get; set; }
+
+    [Inject] private Bookennis.Client.Services.HttpClients.Bookings.IBookingsHttpClient BookingsHttpClient { get; set; } = null!;
+
+    /// <summary>The play mode quotas of the active season (null until loaded).</summary>
+    private List<PlayModeQuotaEntry>? playModeQuotas;
 
     [Inject]
     private IClubProfileStore ClubProfileStore { get; set; } = null!;
@@ -246,7 +252,7 @@ else
         StateHasChanged();
 
         // The dashboard data streams in afterwards, members who are not active have no access to statistics and leaderboards
-        var loadDashboard = new List<Task> { BookingStore.LoadUpcomingBookings() };
+        var loadDashboard = new List<Task> { BookingStore.LoadUpcomingBookings(), LoadPlayModeQuotas() };
         if (IsActive && HasStatistics)
         {
             loadDashboard.Add(StatisticsStore.LoadStatistics());
@@ -254,6 +260,13 @@ else
         }
 
         await Task.WhenAll(loadDashboard);
+    }
+
+    private async Task LoadPlayModeQuotas()
+    {
+        var result = await BookingsHttpClient.GetMyPlayModeQuotas();
+        playModeQuotas = result is { Success: true, Dto: { } quotas } ? quotas : null;
+        StateHasChanged();
     }
 
     private RenderFragment RenderTiles(SeasonStatisticsResult? season) => __builder =>

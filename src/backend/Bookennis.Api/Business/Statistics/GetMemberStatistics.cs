@@ -1,3 +1,4 @@
+﻿using Bookennis.Api.Business.Bookings;
 using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Business.Shared;
 using Bookennis.Api.Data;
@@ -41,12 +42,6 @@ public record GetMemberStatistics(int UserId, int ClubId, Sport? Sport = null) :
                 .Where(m => m.UserId == request.UserId)
                 .Select(m => m.Id)
                 .ToListAsync(cancellationToken);
-
-            var memberForClub = await context.Set<Member>()
-                .IgnoreQueryFilters()
-                .Where(m => m.UserId == request.UserId && m.ClubId == request.ClubId)
-                .OrderBy(m => m.MemberType)
-                .FirstOrDefaultAsync(cancellationToken);
 
             var chargingPlayModeIds = await context.PlayModes
                 .Where(pm => pm.IsChargingBookingSubscription)
@@ -106,38 +101,8 @@ public record GetMemberStatistics(int UserId, int ClubId, Sport? Sport = null) :
                 .Where(pm => chargingPlayModeIds.Contains(pm.Id))
                 .ToDictionaryAsync(pm => pm.Id, pm => pm.Name, cancellationToken);
 
-            // --- Play mode quotas ---
-            var limitedPlayModes = await context.PlayModes
-                .Where(pm => pm.ClubId == request.ClubId && pm.MaxBookingsPerSeason.HasValue)
-                .ToListAsync(cancellationToken);
-
-            List<(int PlayModeId, string Name, int Max)> accessibleLimitedPlayModes = [];
-            if (memberForClub is not null)
-            {
-                var memberRoles = memberForClub.UserRoles;
-                var isAdmin = memberRoles.Contains(MemberRole.Admin);
-                accessibleLimitedPlayModes = (isAdmin
-                    ? limitedPlayModes
-                    : limitedPlayModes.Where(pm => pm.AllowedRoles.Any(r => memberRoles.Contains(r))))
-                    .Select(pm => (pm.Id, pm.Name, pm.MaxBookingsPerSeason!.Value))
-                    .ToList();
-            }
-
-            List<(int PlayModeId, DateOnly Date)> quotaBookings = [];
-            if (memberForClub is not null && accessibleLimitedPlayModes.Count > 0)
-            {
-                var accessiblePlayModeIds = accessibleLimitedPlayModes.Select(pm => pm.PlayModeId).ToList();
-                var memberId = memberForClub.Id;
-                var quotaRows = await context.BookingPlayers
-                    .Where(bp => bp.MemberId == memberId && accessiblePlayModeIds.Contains(bp.Booking.PlayModeId))
-                    .Select(bp => new { bp.Booking.PlayModeId, bp.Booking.Interval.From })
-                    .ToListAsync(cancellationToken);
-
-                quotaBookings = quotaRows
-                    .Select(x => (x.PlayModeId, region.LocalDate(x.From)))
-                    .ToList();
-            }
-            // -------------------------
+            // The play mode quotas are the basis (booking limits); the statistics show them per season as well
+            var playModeQuotas = await PlayModeQuotas.ForSeasons(context, region, request.UserId, request.ClubId, seasons, cancellationToken);
 
             // --- Club comparison (anonymous): bookings of all members of the club ---
             var clubBookingRows = await context.BookingPlayers
@@ -185,15 +150,6 @@ public record GetMemberStatistics(int UserId, int ClubId, Sport? Sport = null) :
                     clubComparison = BuildClubComparison(data.TotalBookings, clubBookings.Where(b => IsInSeason(b.Date, season)), enrolledMemberIds, memberIds);
                 }
 
-                var playModeQuotas = accessibleLimitedPlayModes
-                    .Select(pm => new PlayModeQuotaEntry
-                    {
-                        PlayModeName = pm.Name,
-                        MaxBookingsPerSeason = pm.Max,
-                        UsedBookings = quotaBookings.Count(b => b.PlayModeId == pm.PlayModeId && IsInSeason(b.Date, season))
-                    })
-                    .ToList();
-
                 seasonStats.Add(new SeasonStatisticsResult
                 {
                     SeasonId = season.Id,
@@ -201,7 +157,7 @@ public record GetMemberStatistics(int UserId, int ClubId, Sport? Sport = null) :
                     EndDate = season.Period.To,
                     IsActivated = isActivated,
                     Data = data,
-                    PlayModeQuotas = playModeQuotas,
+                    PlayModeQuotas = playModeQuotas[season.Id],
                     ClubComparison = clubComparison,
                 });
             }

@@ -1,4 +1,4 @@
-using Bookennis.Api.Business.Bookings;
+﻿using Bookennis.Api.Business.Bookings;
 using Bookennis.Api.Infrastructure;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.Authorization.Models;
@@ -6,6 +6,7 @@ using Bookennis.Api.Infrastructure.User;
 using Bookennis.Global.Intervals;
 using Bookennis.Shared.Controller.Booking;
 using Bookennis.Shared.Controller.Booking.Shared;
+using Bookennis.Shared.Controller.Statistics;
 using Fusonic.Extensions.Common.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +16,11 @@ namespace Bookennis.Api.Controllers.Bookings;
 [Authorize(AuthorizationPolicies.Member)]
 public class BookingsController(IMediator mediator, IAuthorizationService service, IUserAccessor userAccessor) : ClubControllerBase
 {
+    /// <summary>The play mode quotas of the signed-in member in the active season (a booking limit: the basis, no module).</summary>
+    [HttpGet("PlayModeQuotas")]
+    public Task<List<PlayModeQuotaEntry>> GetMyPlayModeQuotas([FromRoute] int clubId, CancellationToken cancellationToken)
+        => mediator.Send(new GetMyPlayModeQuotas(HttpContext.User.GetId(), clubId), cancellationToken);
+
     [HttpPost("BookCourt")]
     public async Task<BookCourtResult> BookCourt([FromBody] BookCourtModel model, CancellationToken cancellationToken)
     {
