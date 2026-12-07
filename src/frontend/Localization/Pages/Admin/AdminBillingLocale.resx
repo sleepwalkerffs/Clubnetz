@@ -151,7 +151,7 @@
     <value>New version of the price list</value>
   </data>
   <data name="AmountsHint" xml:space="preserve">
-    <value>Net amounts in euros.</value>
+    <value>Amounts in euros, including 20 % VAT.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Price list saved.</value>
@@ -353,5 +353,38 @@
   </data>
   <data name="Confirm" xml:space="preserve">
     <value>Confirm</value>
+  </data>
+  <data name="ChangeEnd" xml:space="preserve">
+    <value>Change end</value>
+  </data>
+  <data name="ChangeEndTitle" xml:space="preserve">
+    <value>Change the end of the grant</value>
+  </data>
+  <data name="ChangeEndFrom" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="ChangeEndHint" xml:space="preserve">
+    <value>Empty = no end. The day before the start revokes the grant.</value>
+  </data>
+  <data name="ChangeEndDone" xml:space="preserve">
+    <value>The end of the grant was changed.</value>
+  </data>
+  <data name="ChangeEndInstead" xml:space="preserve">
+    <value>Already free in this period: change the end instead</value>
+  </data>
+  <data name="BlockedByFree" xml:space="preserve">
+    <value>free {0}</value>
+  </data>
+  <data name="BlockedByPurchase" xml:space="preserve">
+    <value>booked until {0}</value>
+  </data>
+  <data name="NoEnd" xml:space="preserve">
+    <value>without an end</value>
+  </data>
+  <data name="GrantNone" xml:space="preserve">
+    <value>Not active</value>
+  </data>
+  <data name="GrantHistory" xml:space="preserve">
+    <value>History ({0})</value>
   </data>
 </root>

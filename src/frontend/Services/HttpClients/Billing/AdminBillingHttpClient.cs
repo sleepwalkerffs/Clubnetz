@@ -27,6 +27,9 @@ public class AdminBillingHttpClient(HttpClient httpClient, JsonSerializerOptions
     public async Task<HttpResult<ClubBillingDto>> EndGrant(int clubId, int grantId, CancellationToken cancellationToken = default)
         => await Post($"clubs/{clubId}/grants/{grantId}/end", cancellationToken);
 
+    public async Task<HttpResult<ClubBillingDto>> ChangeGrantEnd(int clubId, int grantId, ChangeGrantEndModel model, CancellationToken cancellationToken = default)
+        => await (await httpClient.PutAsJsonAsync($"clubs/{clubId}/grants/{grantId}/end", model, jsonOptions, cancellationToken)).AsHttpResult<ClubBillingDto>(jsonOptions, cancellationToken);
+
     public async Task<HttpResult<ClubBillingDto>> StartSubscription(int clubId, AdminStartSubscriptionModel model, CancellationToken cancellationToken = default)
         => await (await httpClient.PostAsJsonAsync($"clubs/{clubId}/subscription", model, jsonOptions, cancellationToken)).AsHttpResult<ClubBillingDto>(jsonOptions, cancellationToken);
 

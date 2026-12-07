@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Bookennis.Api.Business.Billing;
 
 /// <summary>What the nightly billing run (<see cref="ClubBillingJob"/>) works through, all clubs.</summary>
-public record ClubBillingWork(List<int> ClubIds, List<int> SubscribedClubIds, List<int> PendingInvoiceIds, List<string> OpenStripeInvoiceIds);
+public record ClubBillingWork(List<int> ClubIds, List<int> SubscribedClubIds, List<int> PendingInvoiceIds, List<string> OpenStripeInvoiceIds, List<int> UnpaidInvoiceIds);
 
 public record GetClubBillingWork : IQuery<ClubBillingWork>
 {
@@ -23,7 +23,7 @@ public record GetClubBillingWork : IQuery<ClubBillingWork>
                 .ToListAsync(cancellationToken);
 
             if (!gateway.IsConfigured)
-                return new ClubBillingWork(clubIds, subscribed, [], []);
+                return new ClubBillingWork(clubIds, subscribed, [], [], []);
 
             // Invoices whose job did not get through (Stripe was down, or the job ran before the invoice was saved)
             var pending = await context.ClubBillingInvoices.IgnoreQueryFilters()
@@ -31,13 +31,19 @@ public record GetClubBillingWork : IQuery<ClubBillingWork>
                 .Select(i => i.Id)
                 .ToListAsync(cancellationToken);
 
-            // A missed webhook only delays the status by a day
+            // A missed webhook only delays the status by a day; given-up invoices that paused modules too, so a late payment brings them back
             var open = await context.ClubBillingInvoices.IgnoreQueryFilters()
-                .Where(i => i.Status == BillingInvoiceStatus.Open && i.StripeInvoiceId != null)
+                .Where(i => (i.Status == BillingInvoiceStatus.Open || i.Status == BillingInvoiceStatus.Uncollectible && i.ModulesPausedOn != null) && i.StripeInvoiceId != null)
                 .Select(i => i.StripeInvoiceId!)
                 .ToListAsync(cancellationToken);
 
-            return new ClubBillingWork(clubIds, subscribed, pending, open);
+            // Open (and given up) invoices get their emails and may pause the modules
+            var unpaid = await context.ClubBillingInvoices.IgnoreQueryFilters()
+                .Where(i => (i.Status == BillingInvoiceStatus.Open || i.Status == BillingInvoiceStatus.Uncollectible) && i.TotalCents > 0)
+                .Select(i => i.Id)
+                .ToListAsync(cancellationToken);
+
+            return new ClubBillingWork(clubIds, subscribed, pending, open, unpaid);
         }
     }
 }
@@ -135,9 +141,52 @@ public record RenewClubSubscription(int ClubId) : ICommand
 }
 
 /// <summary>
+/// What an unpaid invoice needs today: the email that it is ready (when that did not go out yet), the pause of the booked modules
+/// <see cref="ClubBillingInvoice.PauseGraceDays"/> days after the due date (unless a payment is on its way; with its own email), otherwise the
+/// reminder that is due (<see cref="ClubBillingInvoice.DueReminder"/>). Each email goes out once: the invoice remembers the day.
+/// </summary>
+public record ProcessUnpaidClubBillingInvoice(int InvoiceId) : ICommand
+{
+    public class Handler(AppDbContext context, IBillingNotifier notifier) : IRequestHandler<ProcessUnpaidClubBillingInvoice>
+    {
+        public async Task<Unit> Handle(ProcessUnpaidClubBillingInvoice request, CancellationToken cancellationToken)
+        {
+            var invoice = await context.ClubBillingInvoices.IgnoreQueryFilters().FirstOrDefaultAsync(i => i.Id == request.InvoiceId, cancellationToken);
+            if (invoice is null || invoice.IsSettled && invoice.Status != BillingInvoiceStatus.Uncollectible)
+                return default;
+
+            var today = (await context.GetClubRegion(invoice.ClubId, cancellationToken)).Today();
+            if (invoice.NeedsReadyEmail)
+            {
+                await ClubBillingInvoicing.AnnounceIfReady(invoice, notifier, today, cancellationToken);
+            }
+            else
+            {
+                // Nothing to pause (no purchased module, or a free grant keeps them running): the reminders go on
+                var paused = invoice.ShouldPauseModules(today) ? await ClubBillingInvoicing.PauseModules(context, invoice, today, cancellationToken) : [];
+                if (paused.Count > 0)
+                {
+                    invoice.MarkReminderSent(today);
+                    await notifier.ModulesPaused(invoice, paused, cancellationToken);
+                }
+                else if (invoice.DueReminder(today) is { } reminder)
+                {
+                    invoice.MarkReminderSent(today);
+                    await notifier.InvoiceReminder(invoice, reminder, cancellationToken);
+                }
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
+            return default;
+        }
+    }
+}
+
+/// <summary>
 /// The nightly billing run (Vienna time): counts courts and registered members of every club (the snapshots the renewal reads), renews
 /// the subscriptions whose new year has begun, sends invoices that did not reach Stripe yet and reads open ones again. Every club and
-/// invoice runs in its own command (and transaction), so one failure does not stop the others.
+/// invoice runs in its own command (and transaction), so one failure does not stop the others. Last, the unpaid invoices get their emails
+/// and pause the modules when they are overdue (<see cref="ProcessUnpaidClubBillingInvoice"/>), after the sync told whether they were paid.
 /// </summary>
 public class ClubBillingJob(IMediator mediator, ILogger<ClubBillingJob> logger)
 {
@@ -155,6 +204,8 @@ public class ClubBillingJob(IMediator mediator, ILogger<ClubBillingJob> logger)
             await Try(() => mediator.Send(new SendClubBillingInvoice(invoiceId)), "sending of invoice", invoiceId);
         foreach (var stripeInvoiceId in work.OpenStripeInvoiceIds)
             await Try(() => mediator.Send(new SyncClubBillingInvoice(stripeInvoiceId)), "sync of " + stripeInvoiceId, 0);
+        foreach (var invoiceId in work.UnpaidInvoiceIds)
+            await Try(() => mediator.Send(new ProcessUnpaidClubBillingInvoice(invoiceId)), "reminders of invoice", invoiceId);
     }
 
     private async Task Try(Func<Task> action, string step, int id)

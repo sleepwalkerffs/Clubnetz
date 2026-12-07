@@ -220,3 +220,22 @@
     text-align: center;
     color: var(--mud-palette-text-secondary);
 }
+
+.billing-courts-now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    font-weight: 600;
+    color: var(--mud-palette-text-primary);
+}
+
+.billing-courts-now a {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--mud-palette-primary);
+}
+
+#billing-contact {
+    scroll-margin-top: 80px;
+}

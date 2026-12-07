@@ -1,0 +1,49 @@
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* Moves the last day of a free grant: longer, shorter or without an end. The day before its start revokes it. *@
+<BaseDialog SubmitFunc="Submit" SubmitCaption="@L["ChangeEnd"]" CancelFunc="Cancel" CancelCaption="@SharedLocale["Cancel"]" Loading="@Store.IsSaving"
+            Title="@L["ChangeEndTitle"]">
+    <div class="admin-billing-dialog">
+        <div>
+            @BillingFormat.ModuleEmoji(ModulesLocale, Grant.Module) <strong>@BillingFormat.ModuleName(ModulesLocale, Grant.Module)</strong>
+            · @string.Format(L["ChangeEndFrom"], BillingFormat.Date(Grant.ValidFrom))
+        </div>
+        <MudDatePicker Label="@L["GrantUntil"]" @bind-Date="validUntil" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Clearable="true"
+                       MinDate="@Grant.ValidFrom.AddDays(-1).ToDateTime(TimeOnly.MinValue)" HelperText="@L["ChangeEndHint"]" />
+    </div>
+</BaseDialog>
+
+@code {
+    [Inject] private IAdminBillingStore Store { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminBillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    [Parameter, EditorRequired] public int ClubId { get; set; }
+    [Parameter, EditorRequired] public ModuleGrantDto Grant { get; set; } = null!;
+
+    private DateTime? validUntil;
+
+    protected override void OnInitialized() => validUntil = Grant.ValidUntil?.ToDateTime(TimeOnly.MinValue);
+
+    private async Task<DialogResult?> Submit()
+    {
+        var result = await Store.ChangeGrantEnd(ClubId, Grant.Id, validUntil is { } until ? DateOnly.FromDateTime(until) : null);
+        if (result.Success)
+        {
+            Snackbar.Add(L["ChangeEndDone"], Severity.Success);
+            return DialogResult.Ok(true);
+        }
+
+        Snackbar.ShowErrorDetails(result, BackendLocale);
+        return null;
+    }
+
+    private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());
+}

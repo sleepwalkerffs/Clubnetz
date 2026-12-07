@@ -73,4 +73,18 @@ public static class MemberAdminHelpers
     };
 
     public static readonly MemberRole[] AssignableRoles = Enum.GetValues<MemberRole>().Where(r => r != MemberRole.Guest).ToArray();
+
+    /// <summary>
+    /// A role of a module can only be given while the club has one of its modules (same rule as <c>MemberRoleModules</c> on the server):
+    /// Clubhouse host with Clubhouse, Auditor with Accounting, Treasurer with Member management, Online payments or Accounting.
+    /// </summary>
+    public static bool CanBeGiven(MemberRole role, Func<Bookennis.Shared.Controller.Billing.ClubModule, bool> hasModule) => role switch
+    {
+        MemberRole.ClubhouseHost => hasModule(Bookennis.Shared.Controller.Billing.ClubModule.Clubhouse),
+        MemberRole.Auditor => hasModule(Bookennis.Shared.Controller.Billing.ClubModule.Accounting),
+        MemberRole.Treasurer => hasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement)
+                                || hasModule(Bookennis.Shared.Controller.Billing.ClubModule.OnlinePayments)
+                                || hasModule(Bookennis.Shared.Controller.Billing.ClubModule.Accounting),
+        _ => true,
+    };
 }

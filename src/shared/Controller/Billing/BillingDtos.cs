@@ -9,6 +9,9 @@ public enum ClubModule
     MemberManagement = 3,
     OnlinePayments = 4,
     Accounting = 5,
+
+    /// <summary>The basis itself: only grants use it, it is never booked or priced on its own (see <see cref="ClubModuleInfo.All"/>).</summary>
+    Basis = 6,
 }
 
 /// <summary>Keep in sync with <c>Bookennis.Domain.Billing.ModuleTier</c>.</summary>
@@ -26,6 +29,7 @@ public enum ModuleGrantSource
     Founding = 2,
     Legacy = 3,
     Demo = 4,
+    Trial = 5,
 }
 
 /// <summary>Keep in sync with <c>Bookennis.Domain.Billing.SubscriptionStatus</c>.</summary>
@@ -70,7 +74,11 @@ public enum BillingLineKind
 
 public static class ClubModuleInfo
 {
-    public static readonly IReadOnlyList<ClubModule> All = Enum.GetValues<ClubModule>();
+    /// <summary>The modules a club can book (prices, packages, pickers): every value but <see cref="ClubModule.Basis"/>.</summary>
+    public static readonly IReadOnlyList<ClubModule> All = Enum.GetValues<ClubModule>().Where(m => m != ClubModule.Basis).ToList();
+
+    /// <summary>What a grant can give, the basis first (the order of the per-module lists).</summary>
+    public static readonly IReadOnlyList<ClubModule> Grantable = [ClubModule.Basis, .. All];
 
     public static ModuleTier Tier(this ClubModule module) => module switch
     {
@@ -96,7 +104,7 @@ public record BillingPackageDto
     public int SortOrder { get; set; }
 }
 
-/// <summary>One version of the prices of the platform (net, cents).</summary>
+/// <summary>One version of the prices of the platform (gross incl. VAT, cents).</summary>
 public record PriceListDto
 {
     public int Id { get; set; }
@@ -182,6 +190,21 @@ public record ModuleGrantDto
     public DateOnly? ValidUntil { get; set; }
     public string? Note { get; set; }
     public bool IsActive { get; set; }
+
+    /// <summary>Not a purchase: the platform administrator can end it or change its end.</summary>
+    public bool IsFree { get; set; }
+
+    /// <summary>Ended on or before its first day, so it never gave anything: shown as revoked on <see cref="RevokedOn"/>.</summary>
+    public bool IsRevoked { get; set; }
+
+    /// <summary>The day it was revoked (the day it was last changed), for <see cref="IsRevoked"/> grants.</summary>
+    public DateOnly? RevokedOn { get; set; }
+}
+
+/// <summary>The platform administrator moves the last day of a free grant (<c>null</c> = no end; the day before its start revokes it).</summary>
+public record ChangeGrantEndModel
+{
+    public DateOnly? ValidUntil { get; set; }
 }
 
 public record BillingContactDto
@@ -253,6 +276,16 @@ public record BillingInvoiceDto
     public string? PdfUrl { get; set; }
     public bool IsOverdue { get; set; }
     public bool PaidOutsideStripe { get; set; }
+
+    /// <summary>A payment is on its way at Stripe (e.g. a SEPA debit): the modules are not paused meanwhile.</summary>
+    public bool PaymentProcessing { get; set; }
+
+    /// <summary>The booked modules are paused because the invoice was not paid (they come back when it is).</summary>
+    public bool ModulesPaused { get; set; }
+
+    /// <summary>The day the modules were paused.</summary>
+    public DateOnly? ModulesPausedOn { get; set; }
+
     public List<BillingInvoiceLineDto> Lines { get; set; } = [];
 }
 
@@ -262,8 +295,14 @@ public record ClubBillingDto
     /// <summary>Invoices are sent by Stripe; otherwise they wait for the operator.</summary>
     public bool IsStripeConfigured { get; set; }
 
-    /// <summary>The modules the club has today.</summary>
+    /// <summary>The modules the club has today (none without the basis).</summary>
     public List<ClubModule> ActiveModules { get; set; } = [];
+
+    /// <summary>The basis is active today. Without it the club is locked until the subscription starts.</summary>
+    public bool HasBasis { get; set; }
+
+    /// <summary>Today in the club's time zone (the dates of the grants are club days).</summary>
+    public DateOnly Today { get; set; }
 
     /// <summary>Grants that are running or start later (the admin panel gets the ended ones too).</summary>
     public List<ModuleGrantDto> Grants { get; set; } = [];
@@ -291,6 +330,37 @@ public record BillingPreviewDto
 
     /// <summary>The modules the club will have (packages may add some).</summary>
     public List<ClubModule> Modules { get; set; } = [];
+
+    /// <summary>The packages of <see cref="Modules"/> (the cheapest selection): their names stand for their modules.</summary>
+    public List<string> PackageKeys { get; set; } = [];
+
+    /// <summary>The courts and registered members the change is billed for.</summary>
+    public int Courts { get; set; }
+    public int Members { get; set; }
+
+    /// <summary>
+    /// Starting a subscription: what a whole year costs from 1 January of <see cref="NextYear"/> (list price with the courts and members of
+    /// today, without the first year discount; the club's discount and credit come off the invoice).
+    /// </summary>
+    public long? NextYearCents { get; set; }
+    public int NextYear { get; set; }
+}
+
+/// <summary>
+/// What the club admin has to know about the billing on My Club: whether the club is active, and the invoices that are not paid yet (open
+/// at Stripe, with the page to pay them).
+/// </summary>
+public record ClubBillingStatusDto
+{
+    public bool HasBasis { get; set; }
+
+    /// <summary>The last day of the basis when it ends (a trial), <c>null</c> without an end or without a basis.</summary>
+    public DateOnly? BasisUntil { get; set; }
+
+    /// <summary>The basis runs on a trial (no subscription yet).</summary>
+    public bool IsTrial { get; set; }
+
+    public List<BillingInvoiceDto> OpenInvoices { get; set; } = [];
 }
 
 /// <summary>

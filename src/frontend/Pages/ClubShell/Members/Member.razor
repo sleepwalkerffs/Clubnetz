@@ -48,10 +48,10 @@
                 @if (HasMemberManagement)
                 {
                     <span class="hero-chip">🎂 @string.Format(L["AgeYears"], MemberAdminHelpers.Age(member.Birthday)) · @L[$"AgeGroup_{MemberAdminHelpers.AgeGroupOf(member.Birthday)}"]</span>
-                    @foreach (var role in member.Roles.Where(r => r != MemberRole.User))
-                    {
-                        <span class="hero-chip">⭐ @SharedLocale[$"Role_{role}"]</span>
-                    }
+                }
+                @foreach (var role in member.Roles.Where(r => r != MemberRole.User))
+                {
+                    <span class="hero-chip">⭐ @SharedLocale[$"Role_{role}"]</span>
                 }
                 @if (firstSeason is not null)
                 {
@@ -123,16 +123,14 @@
             </MudItem>
             <MudItem xs="12" md="5">
                 <div class="member-page__stack">
-                    @if (HasMemberManagement)
-                    {
-                        <SectionCard Emoji="⭐" Title="@SharedLocale["Role"]" Subtitle="@L["RolesHint"]">
-                            <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" Disabled="@EditingDisabled" />
-                            @if (selectedRoles.Count == 0)
-                            {
-                                <div class="member-page__warning">⚠️ @L["RoleRequired"]</div>
-                            }
-                        </SectionCard>
-                    }
+                    @* Giving roles is the basis (a second admin, the host of the clubhouse); custom permissions are Member management *@
+                    <SectionCard Emoji="⭐" Title="@SharedLocale["Role"]" Subtitle="@L["RolesHint"]">
+                        <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" Disabled="@EditingDisabled" />
+                        @if (selectedRoles.Count == 0)
+                        {
+                            <div class="member-page__warning">⚠️ @L["RoleRequired"]</div>
+                        }
+                    </SectionCard>
                     <SectionCard Emoji="@ClubSport.MainSport.Emoji()" Title="@L["BookingsPerWeek"]" Subtitle="@L["BookingsPerWeekHint"]">
                         <NumberStepper @bind-Value="bookingsPerWeek" Min="0" Max="@member.MaxBookingsPerWeek" Unit="@L["PerWeek"]" Label="@L["BookingsPerWeek"]" Disabled="@EditingDisabled" />
                     </SectionCard>
@@ -226,8 +224,8 @@ else
     private bool IsDirty => RolesChanged || BookingOptionsChanged;
 
     /// <summary>
-    /// Everything but the season enrollment (contact, roles, permissions, fees, family, numbers, booking history) is the module Member
-    /// management; the basis keeps the enrollment, so members can book.
+    /// Everything but the season enrollment and the roles (contact, permissions, fees, family, numbers, booking history) is the module
+    /// Member management; the basis keeps the enrollment, so members can book, and the roles, so a club can name a second admin.
     /// </summary>
     private bool HasMemberManagement => ClubProfileStore.HasModule(ClubModule.MemberManagement);
 

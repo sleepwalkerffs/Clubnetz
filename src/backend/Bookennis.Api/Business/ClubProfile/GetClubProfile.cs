@@ -52,7 +52,7 @@ public record GetClubProfile(int UserId, int? SupportClubId = null) : IQuery<Get
                     AllowedIds = s.AllowedIds,
                     DeniedIds = s.DeniedIds,
                 }).ToList();
-                result.Modules = await ModulesOf(clubId, cancellationToken);
+                await SetAccess(result, clubId, cancellationToken);
                 return result;
             }
 
@@ -74,13 +74,18 @@ public record GetClubProfile(int UserId, int? SupportClubId = null) : IQuery<Get
                         Permissions = PermissionCatalog.All.Select(p => (Bookennis.Shared.Controller.Permissions.Permission)p.Permission).ToList(),
                     }).FirstOrDefaultAsync(cancellationToken);
                 if (result is not null)
-                    result.Modules = await ModulesOf(supportClubId, cancellationToken);
+                    await SetAccess(result, supportClubId, cancellationToken);
             }
 
             return result ?? throw new Fusonic.Extensions.Common.Entities.EntityNotFoundException();
         }
 
-        private async Task<List<Bookennis.Shared.Controller.Billing.ClubModule>> ModulesOf(int clubId, CancellationToken cancellationToken)
-            => (await context.GetActiveClubModules(clubId, cancellationToken)).Select(m => (Bookennis.Shared.Controller.Billing.ClubModule)m).ToList();
+        /// <summary>The basis (a club without it is locked) and the modules of today.</summary>
+        private async Task SetAccess(GetClubProfileResult result, int clubId, CancellationToken cancellationToken)
+        {
+            var access = await context.GetClubAccess(clubId, cancellationToken);
+            result.HasBasis = access.HasBasis;
+            result.Modules = access.Modules.Select(m => (Bookennis.Shared.Controller.Billing.ClubModule)m).ToList();
+        }
     }
 }

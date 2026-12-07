@@ -11,7 +11,11 @@
     [Parameter] public bool Disabled { get; set; }
 
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
 
-    // Guest is only offered when the member has it already (guests are separate guest members)
-    private IEnumerable<MemberRole> Roles => MemberAdminHelpers.AssignableRoles.Union(Values).OrderBy(r => r);
+    // Guest is only offered when the member has it already (guests are separate guest members); a role of a module only while the
+    // club has the module (the server refuses it otherwise), a role the member has stays visible so it can be taken away
+    private IEnumerable<MemberRole> Roles => MemberAdminHelpers.AssignableRoles
+        .Where(role => MemberAdminHelpers.CanBeGiven(role, ClubProfileStore.HasModule))
+        .Union(Values).OrderBy(r => r);
 }

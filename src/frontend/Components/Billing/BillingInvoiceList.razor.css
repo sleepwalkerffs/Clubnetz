@@ -127,3 +127,8 @@
 .invoice__spacer {
     flex: 1 1 auto;
 }
+
+.invoice-chip--processing {
+    background: color-mix(in srgb, var(--mud-palette-info) 16%, transparent);
+    color: var(--mud-palette-text-primary);
+}

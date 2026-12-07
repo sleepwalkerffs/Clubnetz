@@ -9,15 +9,21 @@ namespace Bookennis.Api.Controllers.Billing;
 
 /// <summary>
 /// What the club pays the platform: its modules, the subscription, the invoices. Prices and purchases are money matters, so only a
-/// signed-in Admin of the club gets here, never an API key.
+/// signed-in Admin of the club gets here, never an API key. Works for a locked club (no basis): this is where it starts paying.
 /// </summary>
 [Route("api/Clubs/{clubId:int}/Billing")]
 [Authorize(AuthorizationPolicies.ClubBillingManager)]
+[AllowWithoutBasis]
 public class ClubBillingController(IMediator mediator) : ClubControllerBase
 {
     [HttpGet]
     public Task<ClubBillingDto> GetBilling(int clubId, CancellationToken cancellationToken)
         => mediator.Send(new GetClubBilling(clubId), cancellationToken);
+
+    /// <summary>Whether the club is active and its unpaid invoices (the banner on My Club).</summary>
+    [HttpGet("status")]
+    public Task<ClubBillingStatusDto> GetStatus(int clubId, CancellationToken cancellationToken)
+        => mediator.Send(new GetClubBillingStatus(clubId), cancellationToken);
 
     [HttpPost("preview")]
     public Task<BillingPreviewDto> Preview(int clubId, [FromBody] BillingPreviewModel model, CancellationToken cancellationToken)

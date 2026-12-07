@@ -19,6 +19,36 @@ public record GetClubBilling(int ClubId, bool IncludeEndedGrants = false) : IQue
 }
 
 /// <summary>
+/// What the club admin sees on My Club: whether the basis runs (and until when, for a trial) and the invoices that wait for the money
+/// (open at Stripe, or given up), with whether they paused the modules.
+/// </summary>
+public record GetClubBillingStatus(int ClubId) : IQuery<Dto.ClubBillingStatusDto>
+{
+    public class Handler(AppDbContext context) : IRequestHandler<GetClubBillingStatus, Dto.ClubBillingStatusDto>
+    {
+        public async Task<Dto.ClubBillingStatusDto> Handle(GetClubBillingStatus request, CancellationToken cancellationToken)
+        {
+            var today = (await context.GetClubRegion(request.ClubId, cancellationToken)).Today();
+            var basis = await context.ClubModuleGrants.IgnoreQueryFilters()
+                .Where(g => g.ClubId == request.ClubId && g.Module == ClubModule.Basis && g.ValidFrom <= today && (g.ValidUntil == null || g.ValidUntil >= today))
+                .ToListAsync(cancellationToken);
+            var invoices = await context.ClubBillingInvoices.IgnoreQueryFilters()
+                .Where(i => i.ClubId == request.ClubId && (i.Status == BillingInvoiceStatus.Open || i.Status == BillingInvoiceStatus.Uncollectible) && i.TotalCents > 0)
+                .OrderBy(i => i.DueOn).ThenBy(i => i.Id)
+                .ToListAsync(cancellationToken);
+
+            return new Dto.ClubBillingStatusDto
+            {
+                HasBasis = basis.Count > 0,
+                BasisUntil = basis.Count == 0 || basis.Any(g => g.ValidUntil is null) ? null : basis.Max(g => g.ValidUntil),
+                IsTrial = basis.Count > 0 && basis.All(g => g.Source == ModuleGrantSource.Trial),
+                OpenInvoices = invoices.Select(i => BillingMapper.ToDto(i, today) with { Lines = [] }).ToList(),
+            };
+        }
+    }
+}
+
+/// <summary>
 /// What a change would cost, without changing anything: starting a subscription (<see cref="Dto.BillingInvoiceKind.Year"/>),
 /// adding modules or adding courts for the rest of the year.
 /// </summary>
@@ -34,6 +64,9 @@ public record PreviewClubBilling(int ClubId, Dto.BillingPreviewModel Model) : IQ
             List<BillingInvoiceLine> lines;
             BillingPriceList priceList;
             IReadOnlyList<ClubModule> resulting;
+            int courtsBilled;
+            int membersBilled;
+            long? nextYearCents = null;
 
             // Nothing loaded here is saved: the subscription is read without tracking, so using its credit changes nothing
             var subscription = await context.ClubSubscriptions.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(s => s.ClubId == request.ClubId, cancellationToken);
@@ -50,22 +83,33 @@ public record PreviewClubBilling(int ClubId, Dto.BillingPreviewModel Model) : IQ
                     var members = await context.CountRegisteredMembers(request.ClubId, today, cancellationToken);
                     lines = BillingInvoiceComposer.Year(draft, priceList, today.Year, BillingCalculator.MonthsLeft(today), courts, members, null);
                     resulting = draft.Modules;
+                    courtsBilled = courts;
+                    membersBilled = members;
+                    // From January on: a whole year at the list price (the first year discount is only for this year)
+                    var nextYearList = draft.NeedsNewPriceList(today.Year + 1)
+                        ? await context.BillingPriceLists.Where(p => p.ValidFrom <= new DateOnly(today.Year + 1, 1, 1)).OrderByDescending(p => p.ValidFrom).FirstOrDefaultAsync(cancellationToken) ?? priceList
+                        : priceList;
+                    nextYearCents = BillingCalculator.YearPrice(nextYearList, courts, members, draft.Modules).ListPriceCents;
                     break;
                 }
                 case Dto.BillingInvoiceKind.Modules:
                 {
                     subscription = EnsureActive(subscription);
+                    await ClubBillingInvoicing.EnsureNoPausedInvoice(context, subscription.Id, cancellationToken);
                     priceList = await context.BillingPriceLists.SingleAsync(p => p.Id == subscription.PriceListId, cancellationToken);
                     var change = await ClubBillingChanges.ModulesToAdd(context, subscription, priceList, modules, today, cancellationToken);
                     lines = change.Charged.Count > 0 && subscription.CoversYear(today.Year)
                         ? BillingInvoiceComposer.AddedModules(subscription, priceList, today.Year, BillingCalculator.MonthsLeft(today), change.Charged)
                         : [];
                     resulting = change.Resulting;
+                    courtsBilled = subscription.PaidCourts;
+                    membersBilled = subscription.PaidMembers;
                     break;
                 }
                 case Dto.BillingInvoiceKind.Courts:
                 {
                     subscription = EnsureActive(subscription);
+                    await ClubBillingInvoicing.EnsureNoPausedInvoice(context, subscription.Id, cancellationToken);
                     priceList = await context.BillingPriceLists.SingleAsync(p => p.Id == subscription.PriceListId, cancellationToken);
                     BillingCalculator.EnsureCounts(subscription.PaidCourts + Math.Max(0, request.Model.Courts), subscription.PaidMembers);
                     if (request.Model.Courts < 1)
@@ -74,6 +118,8 @@ public record PreviewClubBilling(int ClubId, Dto.BillingPreviewModel Model) : IQ
                         ? BillingInvoiceComposer.AddedCourts(subscription, priceList, today.Year, BillingCalculator.MonthsLeft(today), request.Model.Courts)
                         : [];
                     resulting = subscription.Modules;
+                    courtsBilled = request.Model.Courts;
+                    membersBilled = subscription.PaidMembers;
                     break;
                 }
                 default:
@@ -87,6 +133,11 @@ public record PreviewClubBilling(int ClubId, Dto.BillingPreviewModel Model) : IQ
                 Lines = lines.Select(BillingMapper.ToDto).ToList(),
                 TotalCents = Math.Max(0, lines.Sum(l => l.AmountCents)),
                 Modules = resulting.Select(m => (Dto.ClubModule)m).ToList(),
+                PackageKeys = BillingCalculator.Select(priceList, resulting).Packages.Select(p => p.Key).ToList(),
+                Courts = courtsBilled,
+                Members = membersBilled,
+                NextYearCents = nextYearCents,
+                NextYear = today.Year + 1,
             };
         }
 
@@ -170,6 +221,7 @@ public record AddClubModules(int ClubId, Dto.AddModulesModel Model) : ICommand<D
             var subscription = await context.GetRequiredSubscription(request.ClubId, cancellationToken);
             if (!subscription.IsActive)
                 throw new PreconditionException(BillingErrorCode.BillingNoSubscription, "The subscription is cancelled.");
+            await ClubBillingInvoicing.EnsureNoPausedInvoice(context, subscription.Id, cancellationToken);
 
             var priceList = await context.BillingPriceLists.SingleAsync(p => p.Id == subscription.PriceListId, cancellationToken);
             var change = await ClubBillingChanges.ModulesToAdd(context, subscription, priceList, BillingMapper.ToModules(request.Model.Modules), today, cancellationToken);
@@ -226,6 +278,7 @@ public record AddClubCourts(int ClubId, int Courts) : ICommand<Dto.ClubBillingDt
             // A cancelled subscription still has the court limit until the end of the year paid for, so it can book courts until then
             if (!subscription.IsActive && !subscription.CoversYear(today.Year))
                 throw new PreconditionException(BillingErrorCode.BillingNoSubscription, "The subscription is cancelled.");
+            await ClubBillingInvoicing.EnsureNoPausedInvoice(context, subscription.Id, cancellationToken);
 
             var priceList = await context.BillingPriceLists.SingleAsync(p => p.Id == subscription.PriceListId, cancellationToken);
             if (subscription.CoversYear(today.Year))

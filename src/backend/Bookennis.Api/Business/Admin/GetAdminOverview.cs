@@ -44,7 +44,19 @@ public record GetAdminOverview : IQuery<AdminOverviewResult>
                 NewUsersLast30Days = await users.CountAsync(u => u.Metadata.Created >= sinceUtc, cancellationToken),
                 BookingsLast30Days = await context.Bookings.CountAsync(b => b.Interval.From >= since && b.Interval.From <= now, cancellationToken),
                 UpcomingBookings = await context.Bookings.CountAsync(b => b.Interval.From > now, cancellationToken),
-                RecentUsers = recentUsers
+                RecentUsers = recentUsers,
+                PlatformAdministrators = await (from role in context.UserRoles
+                                                join user in context.Users on role.UserId equals user.Id
+                                                where role.RoleId == (int)Bookennis.Domain.User.UserRoles.Administrator
+                                                orderby user.FullName
+                                                select new AdminRecentUser
+                                                {
+                                                    Id = user.Id,
+                                                    FullName = user.FullName,
+                                                    Email = user.Email,
+                                                    EmailConfirmed = user.EmailConfirmed,
+                                                    RegisteredAt = user.Metadata.Created
+                                                }).AsNoTracking().ToListAsync(cancellationToken)
             };
         }
     }

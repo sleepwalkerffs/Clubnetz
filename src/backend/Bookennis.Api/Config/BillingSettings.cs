@@ -13,6 +13,9 @@ public class BillingSettings
     /// </summary>
     public string? WebhookSecret { get; set; }
 
-    /// <summary>Optional Stripe tax rate (<c>txr_...</c>) added to every invoice, e.g. 20 % Austrian VAT. Not set = no tax line.</summary>
+    /// <summary>
+    /// Optional Stripe tax rate (<c>txr_...</c>) on every invoice, e.g. 20 % Austrian VAT. The prices include VAT, so it must be an INCLUSIVE rate
+    /// (an exclusive one is refused and the invoices stay pending). Not set = no tax line.
+    /// </summary>
     public string? TaxRateId { get; set; }
 }

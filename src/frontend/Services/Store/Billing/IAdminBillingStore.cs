@@ -31,6 +31,9 @@ public interface IAdminBillingStore : ISemaphoreStore
     /// <summary>Ends a grant yesterday.</summary>
     Task<HttpResult<ClubBillingDto>> EndGrant(int clubId, int grantId);
 
+    /// <summary>Moves the last day of a free grant (<c>null</c> = no end; the day before its start revokes it).</summary>
+    Task<HttpResult<ClubBillingDto>> ChangeGrantEnd(int clubId, int grantId, DateOnly? validUntil);
+
     Task<HttpResult<ClubBillingDto>> StartSubscription(int clubId, AdminStartSubscriptionModel model);
     Task<HttpResult<ClubBillingDto>> UpdateTerms(int clubId, UpdateSubscriptionTermsModel model);
     Task<HttpResult<ClubBillingDto>> UpdateContact(int clubId, BillingContactDto contact);

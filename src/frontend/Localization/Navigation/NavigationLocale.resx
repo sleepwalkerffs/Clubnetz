@@ -210,18 +210,6 @@
   <data name="Section_Club" xml:space="preserve">
     <value>Club</value>
   </data>
-  <data name="Section_Personal" xml:space="preserve">
-    <value>Personal</value>
-  </data>
-  <data name="Section_MembersAndFees" xml:space="preserve">
-    <value>Members &amp; fees</value>
-  </data>
-  <data name="Section_CourtsAndPlay" xml:space="preserve">
-    <value>Courts &amp; play</value>
-  </data>
-  <data name="Section_ClubSetup" xml:space="preserve">
-    <value>Club setup</value>
-  </data>
   <data name="Section_Account" xml:space="preserve">
     <value>Account</value>
   </data>
@@ -258,17 +246,11 @@
   <data name="PlayRequests" xml:space="preserve">
     <value>Looking for players</value>
   </data>
-  <data name="Section_Clubhouse" xml:space="preserve">
-    <value>Clubhouse</value>
-  </data>
   <data name="ClubhouseTabs" xml:space="preserve">
     <value>Tabs &amp; menu</value>
   </data>
   <data name="Home" xml:space="preserve">
     <value>Home</value>
-  </data>
-  <data name="Section_Finances" xml:space="preserve">
-    <value>Finances</value>
   </data>
   <data name="Finances" xml:space="preserve">
     <value>Accounting</value>
@@ -288,13 +270,37 @@
   <data name="CourtBlockings@Table" xml:space="preserve">
     <value>Table blockings</value>
   </data>
-  <data name="Section_CourtsAndPlay@Table" xml:space="preserve">
-    <value>Tables &amp; play</value>
-  </data>
   <data name="CourtSales@Table" xml:space="preserve">
     <value>Table sales</value>
   </data>
   <data name="Billing" xml:space="preserve">
     <value>Plan &amp; billing</value>
+  </data>
+  <data name="Section_Me" xml:space="preserve">
+    <value>Me</value>
+  </data>
+  <data name="Section_Management" xml:space="preserve">
+    <value>Management</value>
+  </data>
+  <data name="Group_Play" xml:space="preserve">
+    <value>Play &amp; courts</value>
+  </data>
+  <data name="Group_Play@Table" xml:space="preserve">
+    <value>Play &amp; tables</value>
+  </data>
+  <data name="Group_Members" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="Group_Money" xml:space="preserve">
+    <value>Money</value>
+  </data>
+  <data name="Group_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="AddModules" xml:space="preserve">
+    <value>Add modules</value>
+  </data>
+  <data name="AddModules_Hint" xml:space="preserve">
+    <value>{0} modules not booked yet</value>
   </data>
 </root>

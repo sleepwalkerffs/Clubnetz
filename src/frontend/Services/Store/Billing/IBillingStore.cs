@@ -17,6 +17,16 @@ public interface IBillingStore : ISemaphoreStore
 
     Task LoadBilling();
 
+    /// <summary>Reads the billing again without the loading state (the invoices card polls it while an invoice is on its way to Stripe).</summary>
+    Task RefreshBilling();
+
+    event Action? OnStatusChanged;
+
+    /// <summary>Basis and unpaid invoices of the open club (the banner of My Club); <c>null</c> until loaded.</summary>
+    ClubBillingStatusDto? Status { get; }
+
+    Task LoadStatus();
+
     /// <summary>What a change would cost before the admin confirms it (nothing is saved); <c>null</c> when a newer preview replaced it.</summary>
     Task<HttpResult<BillingPreviewDto>?> Preview(BillingPreviewModel model);
 

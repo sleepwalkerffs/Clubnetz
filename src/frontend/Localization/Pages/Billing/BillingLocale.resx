@@ -70,13 +70,13 @@
     <value>The Clubnetz team sends your invoices by email.</value>
   </data>
   <data name="AllNet" xml:space="preserve">
-    <value>All prices net, plus VAT where it applies.</value>
+    <value>All prices include 20 % VAT.</value>
   </data>
   <data name="ModulesTitle" xml:space="preserve">
     <value>Modules</value>
   </data>
   <data name="ModulesSubtitle" xml:space="preserve">
-    <value>What your club has today. The basis (booking, members, news, calendar) is always included.</value>
+    <value>What your club has today. The basis (booking, members, news, calendar) is needed for everything else.</value>
   </data>
   <data name="ModuleActive" xml:space="preserve">
     <value>Active</value>
@@ -647,5 +647,104 @@
   </data>
   <data name="ConfirmBook" xml:space="preserve">
     <value>Book</value>
+  </data>
+  <data name="OrderTitle" xml:space="preserve">
+    <value>Your order</value>
+  </data>
+  <data name="OrderCourts" xml:space="preserve">
+    <value>{0} courts</value>
+  </data>
+  <data name="OrderCourtsOne" xml:space="preserve">
+    <value>1 court</value>
+  </data>
+  <data name="OrderMembers" xml:space="preserve">
+    <value>{0} members</value>
+  </data>
+  <data name="OrderMembersOne" xml:space="preserve">
+    <value>1 member</value>
+  </data>
+  <data name="OrderNow" xml:space="preserve">
+    <value>Due now</value>
+  </data>
+  <data name="OrderNextYear" xml:space="preserve">
+    <value>From 1 January {0}: {1} per year ({2} per month).</value>
+  </data>
+  <data name="OrderNextTitle" xml:space="preserve">
+    <value>What happens next</value>
+  </data>
+  <data name="OrderStepActive" xml:space="preserve">
+    <value>Your club and the chosen modules are active right away.</value>
+  </data>
+  <data name="OrderStepInvoice" xml:space="preserve">
+    <value>The invoice goes to {0}; you pay it within 14 days by card, SEPA debit or bank transfer.</value>
+  </data>
+  <data name="OrderStepRenewal" xml:space="preserve">
+    <value>Every January you get the invoice for the new year. You can cancel any time before.</value>
+  </data>
+  <data name="OrderChangeContact" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="OrderSubmit" xml:space="preserve">
+    <value>Order for {0}</value>
+  </data>
+  <data name="OrderWaiting" xml:space="preserve">
+    <value>Preparing your invoice…</value>
+  </data>
+  <data name="OrderStarted" xml:space="preserve">
+    <value>Welcome! Your subscription is active.</value>
+  </data>
+  <data name="OrderPayText" xml:space="preserve">
+    <value>Your invoice is ready. Pay it now or later, it is due on {0}.</value>
+  </data>
+  <data name="OrderPayNow" xml:space="preserve">
+    <value>Pay now {0}</value>
+  </data>
+  <data name="OrderPayLater" xml:space="preserve">
+    <value>Pay later</value>
+  </data>
+  <data name="OrderEmailText" xml:space="preserve">
+    <value>We'll email you the invoice to {0}.</value>
+  </data>
+  <data name="CourtsNow" xml:space="preserve">
+    <value>{0} courts</value>
+  </data>
+  <data name="CourtsNowOne" xml:space="preserve">
+    <value>1 court</value>
+  </data>
+  <data name="TooManyCourts" xml:space="preserve">
+    <value>Too many courts? Manage courts</value>
+  </data>
+  <data name="GrantRevokedOn" xml:space="preserve">
+    <value>revoked on {0}</value>
+  </data>
+  <data name="GrantHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="InvoicePaused" xml:space="preserve">
+    <value>Modules paused since {0}</value>
+  </data>
+  <data name="InvoiceProcessing" xml:space="preserve">
+    <value>Payment on its way</value>
+  </data>
+  <data name="Source_Trial" xml:space="preserve">
+    <value>Free trial</value>
+  </data>
+  <data name="OrderCourts@Table" xml:space="preserve">
+    <value>{0} tables</value>
+  </data>
+  <data name="OrderCourtsOne@Table" xml:space="preserve">
+    <value>1 table</value>
+  </data>
+  <data name="CourtsNow@Table" xml:space="preserve">
+    <value>{0} tables</value>
+  </data>
+  <data name="CourtsNowOne@Table" xml:space="preserve">
+    <value>1 table</value>
+  </data>
+  <data name="TooManyCourts@Table" xml:space="preserve">
+    <value>Too many tables? Manage tables</value>
+  </data>
+  <data name="PausedNoBooking" xml:space="preserve">
+    <value>An unpaid invoice keeps your booked modules paused. Pay it first, then you can book more.</value>
   </data>
 </root>

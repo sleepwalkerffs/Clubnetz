@@ -15,6 +15,12 @@ public interface IStripeBillingGateway
     /// <summary>The secret key and the billing webhook secret are set.</summary>
     bool IsConfigured { get; }
 
+    /// <summary>
+    /// Invoices may go to Stripe: the prices include VAT, so the tax rate of <c>Billing__TaxRateId</c> (if set) must be inclusive and active.
+    /// An exclusive rate would add VAT on top of the gross prices: then nothing is sent (the invoices stay pending) and an error is logged.
+    /// </summary>
+    Task<bool> CanSendInvoices(CancellationToken cancellationToken);
+
     Task<string> CreateCustomer(StripeBillingCustomer customer, CancellationToken cancellationToken);
     Task UpdateCustomer(string customerId, StripeBillingCustomer customer, CancellationToken cancellationToken);
 
@@ -42,8 +48,11 @@ public record StripeBillingInvoiceLine(string Text, long AmountCents);
 
 public record StripeBillingInvoiceData(int InvoiceId, int ClubId, string Description, IReadOnlyList<StripeBillingInvoiceLine> Lines, string Currency, int DaysUntilDue);
 
-/// <summary><see cref="Status"/>: Stripe's status (draft, open, paid, void, uncollectible).</summary>
-public record StripeBillingInvoice(string Id, string? Number, string Status, string? HostedUrl, string? PdfUrl)
+/// <summary>
+/// <see cref="Status"/>: Stripe's status (draft, open, paid, void, uncollectible). <see cref="PaymentProcessing"/>: a payment of the invoice
+/// is on its way (its payment intent is "processing", e.g. a SEPA debit, which takes days); only <see cref="IStripeBillingGateway.GetInvoice"/> knows it.
+/// </summary>
+public record StripeBillingInvoice(string Id, string? Number, string Status, string? HostedUrl, string? PdfUrl, bool PaymentProcessing = false)
 {
     public Domain.Billing.BillingInvoiceStatus ToStatus() => Status switch
     {
@@ -55,8 +64,17 @@ public record StripeBillingInvoice(string Id, string? Number, string Status, str
     };
 }
 
-public class StripeBillingGateway(AppSettings appSettings) : IStripeBillingGateway
+public class StripeBillingGateway(AppSettings appSettings, ILogger<StripeBillingGateway> logger) : IStripeBillingGateway
 {
+    /// <summary>A refused tax rate is read again after this long (it may have been archived and replaced, or the setting fixed).</summary>
+    private static readonly TimeSpan RefusedTaxRateRecheck = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// The tax rate that was checked: a usable one stays usable (its inclusive flag can't change at Stripe), a refused one is checked again
+    /// after <see cref="RefusedTaxRateRecheck"/>.
+    /// </summary>
+    private (string RateId, bool Usable, DateTimeOffset CheckedAt)? checkedTaxRate;
+
     public const string InvoiceIdMetadataKey = "clubnetz_invoice_id";
     private const string LineMetadataKey = "clubnetz_line";
 
@@ -71,6 +89,26 @@ public class StripeBillingGateway(AppSettings appSettings) : IStripeBillingGatew
     public bool IsConfigured => !string.IsNullOrWhiteSpace(appSettings.Stripe.SecretKey) && !string.IsNullOrWhiteSpace(appSettings.Billing.WebhookSecret);
 
     private StripeClient Client => client ??= IsConfigured ? new StripeClient(appSettings.Stripe.SecretKey) : throw new PaymentsNotConfiguredException();
+
+    public async Task<bool> CanSendInvoices(CancellationToken cancellationToken)
+    {
+        var rateId = appSettings.Billing.TaxRateId;
+        if (string.IsNullOrWhiteSpace(rateId))
+            return true;
+        if (checkedTaxRate is { } known && known.RateId == rateId && (known.Usable || DateTimeOffset.UtcNow - known.CheckedAt < RefusedTaxRateRecheck))
+            return known.Usable;
+
+        var rate = await new TaxRateService(Client).GetAsync(rateId, cancellationToken: cancellationToken);
+        var usable = rate.Inclusive && rate.Active;
+        if (!usable)
+        {
+            logger.LogError("The billing tax rate {TaxRateId} is {State}: the prices include VAT, so it must be an active inclusive rate. Invoices stay pending until it is replaced.",
+                rateId, rate.Inclusive ? "inactive" : "exclusive");
+        }
+
+        checkedTaxRate = (rateId, usable, DateTimeOffset.UtcNow);
+        return usable;
+    }
 
     public async Task<string> CreateCustomer(StripeBillingCustomer customer, CancellationToken cancellationToken)
     {
@@ -186,7 +224,11 @@ public class StripeBillingGateway(AppSettings appSettings) : IStripeBillingGatew
     {
         try
         {
-            return ToInvoice(await new InvoiceService(Client).GetAsync(invoiceId, cancellationToken: cancellationToken));
+            // The payments with their payment intents: a SEPA debit in flight is "processing" while the invoice is still open
+            var options = new InvoiceGetOptions { Expand = ["payments", "payments.data.payment.payment_intent"] };
+            var invoice = await new InvoiceService(Client).GetAsync(invoiceId, options, cancellationToken: cancellationToken);
+            var processing = invoice.Payments?.Data?.Any(p => p.Payment?.PaymentIntent?.Status == "processing") ?? false;
+            return ToInvoice(invoice) with { PaymentProcessing = processing };
         }
         catch (StripeException e) when (e.HttpStatusCode == System.Net.HttpStatusCode.NotFound)
         {

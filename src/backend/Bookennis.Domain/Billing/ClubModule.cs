@@ -23,6 +23,12 @@ public enum ClubModule
 
     /// <summary>Accounting (Buchhaltung): ledger, bank import, invoices, annual report.</summary>
     Accounting = 5,
+
+    /// <summary>
+    /// The basis itself (booking, courts, members, seasons, events, news). Not a module that can be booked or priced: it comes with every
+    /// subscription, and a club without an active basis grant is locked (only its admins reach billing and the courts). Only grants use it.
+    /// </summary>
+    Basis = 6,
 }
 
 /// <summary>Standard modules cost less per court than premium modules (see the price list).</summary>
@@ -34,7 +40,11 @@ public enum ModuleTier
 
 public static class ClubModules
 {
-    public static readonly IReadOnlyList<ClubModule> All = Enum.GetValues<ClubModule>();
+    /// <summary>The modules that can be booked, priced and put in packages: every value but <see cref="ClubModule.Basis"/>.</summary>
+    public static readonly IReadOnlyList<ClubModule> All = Enum.GetValues<ClubModule>().Where(m => m != ClubModule.Basis).ToList();
+
+    /// <summary>What a grant can give: the modules and the basis.</summary>
+    public static readonly IReadOnlyList<ClubModule> Grantable = [ClubModule.Basis, .. All];
 
     public static ModuleTier Tier(this ClubModule module) => module switch
     {
@@ -42,9 +52,13 @@ public static class ClubModules
         _ => ModuleTier.Premium,
     };
 
-    public static bool IsKnown(ClubModule module) => Enum.IsDefined(module);
+    /// <summary>A module that can be booked (never the basis).</summary>
+    public static bool IsKnown(ClubModule module) => Enum.IsDefined(module) && module != ClubModule.Basis;
 
-    /// <summary>Known modules, each once, in the order of the enum.</summary>
+    /// <summary>A module or the basis: what a <see cref="ClubModuleGrant"/> can give.</summary>
+    public static bool IsGrantable(ClubModule module) => Enum.IsDefined(module);
+
+    /// <summary>Known (bookable) modules, each once, in the order of the enum; the basis is left out.</summary>
     public static List<ClubModule> Normalize(IEnumerable<ClubModule> modules)
         => modules.Where(IsKnown).Distinct().Order().ToList();
 }

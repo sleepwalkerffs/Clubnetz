@@ -1,50 +1,135 @@
+/* Looks like an outlined MudBlazor input: 56px high, border and radius of the theme, label in the border (fieldset + legend, as MudBlazor does).
+   No explicit width: as a block or a stretched flex/grid item it fills the space up to max-width, in a row next to a label it keeps its content size. */
 .stepper {
-    display: inline-flex;
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
     align-items: center;
     gap: 4px;
-    padding: 4px;
-    border-radius: 14px;
+    box-sizing: border-box;
+    min-width: 164px;
+    max-width: 280px;
+    height: 56px;
+    padding: 0 8px;
+    color: var(--mud-palette-text-primary);
+}
+
+.stepper--full {
+    max-width: none;
+}
+
+@media (max-width: 599.98px) {
+    .stepper {
+        max-width: none;
+    }
+}
+
+.stepper__outline {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0 8px;
+    min-width: 0;
     border: 1px solid var(--mud-palette-lines-inputs);
-    background: var(--mud-palette-surface);
+    border-radius: var(--mud-default-borderradius);
+    pointer-events: none;
+    transition: border-color 0.15s ease;
+}
+
+/* The legend draws its notch in the middle of the top border: move the border up by half the legend's height */
+.stepper--labelled .stepper__outline {
+    top: -6px;
+}
+
+.stepper__legend {
+    max-width: calc(100% - 16px);
+    padding: 0 6px;
+    font-size: 0.75rem;
+    line-height: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--mud-palette-text-secondary);
+    transition: color 0.15s ease;
+}
+
+.stepper:hover:not(.stepper--disabled) .stepper__outline {
+    border-color: var(--mud-palette-action-default);
+}
+
+.stepper:focus-within:not(.stepper--disabled) .stepper__outline {
+    border-color: var(--mud-palette-primary);
+    border-width: 2px;
+}
+
+.stepper:focus-within:not(.stepper--disabled) .stepper__legend {
+    color: var(--mud-palette-primary);
+}
+
+.stepper--disabled .stepper__outline {
+    border-color: var(--mud-palette-action-disabled-background);
+}
+
+.stepper--disabled .stepper__legend,
+.stepper--disabled .stepper__value {
+    color: var(--mud-palette-text-disabled);
 }
 
 .stepper__button {
-    width: 36px;
-    height: 36px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: none;
     border-radius: 10px;
     font: inherit;
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 800;
+    line-height: 1;
     color: var(--bk-dark-green, #047857);
     background: color-mix(in srgb, #059669 12%, transparent);
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .stepper__button:hover:not(:disabled) {
     background: color-mix(in srgb, #059669 22%, transparent);
 }
 
+.stepper__button:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 1px;
+}
+
 .stepper__button:disabled {
     cursor: default;
-    opacity: 0.35;
+    color: var(--mud-palette-action-disabled);
+    background: var(--mud-palette-action-disabled-background);
 }
 
 .stepper__value {
+    position: relative;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 64px;
-    line-height: 1.1;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
 }
 
 .stepper__number {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
 }
 
 .stepper__unit {
-    font-size: 0.7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.8rem;
     color: var(--mud-palette-text-secondary);
 }

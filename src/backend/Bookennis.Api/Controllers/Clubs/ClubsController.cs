@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Bookennis.Api.Controllers.Clubs;
 
+/// <summary>The club's details (rules, opening hours, main sport). Also for a locked club (no basis): the app loads them for every club page.</summary>
 [Authorize(AuthorizationPolicies.Member)]
+[Business.Billing.AllowWithoutBasis]
 public class ClubsController(IMediator mediator) : ControllerBase
 {
     [HttpGet("{clubId:int}")]

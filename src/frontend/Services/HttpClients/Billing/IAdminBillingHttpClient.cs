@@ -13,6 +13,7 @@ public interface IAdminBillingHttpClient
     public Task<HttpResult<ClubBillingDto>> GetClubBilling(int clubId, CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubBillingDto>> GrantModules(int clubId, GrantModulesModel model, CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubBillingDto>> EndGrant(int clubId, int grantId, CancellationToken cancellationToken = default);
+    public Task<HttpResult<ClubBillingDto>> ChangeGrantEnd(int clubId, int grantId, ChangeGrantEndModel model, CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubBillingDto>> StartSubscription(int clubId, AdminStartSubscriptionModel model, CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubBillingDto>> UpdateTerms(int clubId, UpdateSubscriptionTermsModel model, CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubBillingDto>> UpdateContact(int clubId, BillingContactDto contact, CancellationToken cancellationToken = default);

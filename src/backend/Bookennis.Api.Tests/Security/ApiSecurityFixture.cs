@@ -399,8 +399,8 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         context.AddRange(booking, clubEvent, announcement, blocking);
         await context.SaveChangesAsync();
 
-        // Every module, so the endpoints of the modules answer; and what the club pays the platform (its billing contact is a person)
-        foreach (var module in ClubModules.All)
+        // The basis and every module, so the endpoints of the modules answer; and what the club pays the platform (its billing contact is a person)
+        foreach (var module in ClubModules.Grantable)
             context.Add(new ClubModuleGrant(club.Id, module, ModuleGrantSource.Granted, today.AddDays(-1), null, $"Grant {text}", null));
         var priceList = await context.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
         var subscription = new ClubSubscription(club.Id, priceList, today.Year, [ClubModule.Statistics],

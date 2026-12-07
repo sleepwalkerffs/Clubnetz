@@ -42,6 +42,15 @@ public interface IClubProfileStore : ISemaphoreStore
     /// </summary>
     bool HasModule(Bookennis.Shared.Controller.Billing.ClubModule module);
 
+    /// <summary>The club has the basis today (bought, granted, trial or legacy). Without it the club is locked, see <see cref="IsClubLocked"/>.</summary>
+    bool HasBasis { get; }
+
+    /// <summary>
+    /// The club has no basis and this is not support mode: members see "club not active", club admins only reach Billing and the club
+    /// settings (courts). The server answers everything else with 412 <c>ClubBasisNotIncluded</c>. Navigation shows only those links.
+    /// </summary>
+    bool IsClubLocked { get; }
+
     GetBookingOptionsResult? BookingOptions { get; }
     Task LoadClubProfile(int clubId);
     Task LoadBookingOptions();

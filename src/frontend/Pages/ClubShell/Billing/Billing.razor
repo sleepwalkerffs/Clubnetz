@@ -58,10 +58,10 @@ else
 
         <SectionCard Emoji="🧩" Title="@L["ModulesTitle"]" Subtitle="@L["ModulesSubtitle"]">
             <div class="billing-modules">
-                @foreach (var module in ClubModuleInfo.All)
+                @foreach (var module in ClubModuleInfo.Grantable)
                 {
-                    var active = billing.ActiveModules.Contains(module);
-                    var booked = subscription is { Status: SubscriptionStatus.Active } && subscription.Modules.Contains(module);
+                    var active = module == ClubModule.Basis ? billing.HasBasis : billing.ActiveModules.Contains(module);
+                    var booked = module != ClubModule.Basis && subscription is { Status: SubscriptionStatus.Active } && subscription.Modules.Contains(module);
                     <div class="billing-module @(active ? "billing-module--active" : null)">
                         <span class="billing-module__emoji" aria-hidden="true">@BillingFormat.ModuleEmoji(ModulesLocale, module)</span>
                         <div class="billing-module__main">
@@ -120,6 +120,10 @@ else
                 else
                 {
                     <div class="billing-start">
+                        <div class="billing-courts-now">
+                            <span>🏟️ @L.Count("CourtsNow", billing.Courts)</span>
+                            <a href="@($"/clubs/{ClubId}/profile#courts")">@L["TooManyCourts"]</a>
+                        </div>
                         <div class="billing-basis">
                             <div class="billing-basis__title">✅ @L["BasisTitle"]</div>
                             <div>@string.Format(L["BasisText"], BillingFormat.Money(priceList.BasePerCourtCents, currency), BillingFormat.Money(priceList.PerMemberCents, currency), BillingFormat.Money(priceList.MinimumCents, currency))</div>
@@ -148,7 +152,7 @@ else
 
                         <BillingPreview Preview="startPreview" Loading="startPreviewLoading" PriceList="priceList" />
 
-                        <div class="billing-subheading">
+                        <div id="billing-contact" class="billing-subheading">
                             <div class="billing-subheading__title">@L["ContactTitle"]</div>
                             <div class="billing-subheading__text">@L["ContactSubtitle"]</div>
                         </div>
@@ -256,7 +260,12 @@ else
                 </ChildContent>
             </SectionCard>
 
-            @if (subscription.Status == SubscriptionStatus.Active)
+            @if (subscription.Status == SubscriptionStatus.Active && billing.Invoices.Any(i => i.ModulesPaused))
+            {
+                @* The server refuses more modules and courts while an unpaid invoice keeps the modules paused (BillingPausedInvoiceUnpaid) *@
+                <MudAlert Severity="Severity.Warning" Dense="true">@L["PausedNoBooking"]</MudAlert>
+            }
+            else if (subscription.Status == SubscriptionStatus.Active)
             {
                 <SectionCard Emoji="➕" Title="@L["AddModulesTitle"]" Subtitle="@L["AddModulesSubtitle"]">
                     @if (ClubModuleInfo.All.All(m => subscription.Modules.Contains(m) || IsActiveForGood(billing, m)))
@@ -358,10 +367,47 @@ else
         };
 
         await Store.LoadBilling();
+        PollInvoicesWhilePending();
         await RefreshPreviews();
     }
 
-    private void OnChanged() => InvokeAsync(StateHasChanged);
+    private void OnChanged()
+    {
+        PollInvoicesWhilePending();
+        InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>How often the invoices are read again while one is on its way to Stripe (sent right after a change).</summary>
+    private static readonly TimeSpan InvoicePollInterval = TimeSpan.FromSeconds(3);
+
+    private const int MaxInvoicePolls = 20;
+
+    private Timer? invoicePoll;
+    private int invoicePolls;
+
+    /// <summary>A pending invoice reaches Stripe within seconds: the card shows its number and the pay button without a reload.</summary>
+    private void PollInvoicesWhilePending()
+    {
+        var pending = Store.Billing is { IsStripeConfigured: true } billing && billing.Invoices.Any(i => i.Status == BillingInvoiceStatus.Pending);
+        if (!pending)
+        {
+            invoicePoll?.Dispose();
+            invoicePoll = null;
+            invoicePolls = 0;
+            return;
+        }
+
+        if (invoicePoll is not null || invoicePolls >= MaxInvoicePolls)
+            return;
+
+        invoicePoll = new Timer(_ => InvokeAsync(async () =>
+        {
+            invoicePoll?.Dispose();
+            invoicePoll = null;
+            invoicePolls++;
+            await Store.RefreshBilling();
+        }), null, InvoicePollInterval, Timeout.InfiniteTimeSpan);
+    }
 
     /// <summary>The previews of what the page offers: the start without a subscription, otherwise more modules and more courts.</summary>
     private async Task RefreshPreviews()
@@ -371,7 +417,7 @@ else
             case { Subscription: null, PriceList: not null }:
                 await LoadStartPreview();
                 break;
-            case { Subscription.Status: SubscriptionStatus.Active }:
+            case { Subscription.Status: SubscriptionStatus.Active } billing when !billing.Invoices.Any(i => i.ModulesPaused):
                 await Task.WhenAll(LoadAddModulesPreview(), LoadAddCourtsPreview());
                 break;
         }
@@ -447,7 +493,7 @@ else
     private IEnumerable<string> Sources(ClubBillingDto billing, ClubModule module)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        foreach (var grant in billing.Grants.Where(g => g.Module == module && (g.IsActive || g.ValidFrom > today)).OrderBy(g => g.ValidFrom))
+        foreach (var grant in billing.Grants.Where(g => g.Module == module && !g.IsRevoked && (g.IsActive || g.ValidFrom > today)).OrderBy(g => g.ValidFrom))
         {
             var text = L[$"Source_{grant.Source}"].Value;
             if (grant.ValidFrom > today)
@@ -506,13 +552,25 @@ else
         return true;
     }
 
+    /// <summary>The order summary starts the subscription and offers to pay the invoice (it stays open on errors).</summary>
     private async Task Start()
     {
-        if (startPreview is not { } preview
-            || !await Confirm(L["StartConfirmTitle"], string.Format(L["StartConfirm"], BillingFormat.Money(preview.TotalCents, preview.Currency)), L["Start"]))
+        if (startPreview is not { } preview)
             return;
 
-        if (Done(await Store.StartSubscription(new StartSubscriptionModel { Modules = startModules.ToList(), Contact = contact }), L["Started"]))
+        var parameters = new DialogParameters<StartSubscriptionDialog>
+        {
+            { d => d.Preview, preview },
+            { d => d.Modules, startModules.ToList() },
+            { d => d.Contact, contact },
+            { d => d.PriceList, Store.Billing?.PriceList },
+            { d => d.ContactHref, $"/clubs/{ClubId}/billing#billing-contact" },
+        };
+        var dialog = await DialogService.ShowAsync<StartSubscriptionDialog>(L["OrderTitle"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = false, BackdropClick = false });
+        await dialog.Result;
+
+        if (Store.Billing?.Subscription is not null)
         {
             startModules = [];
             await ReloadModules();
@@ -590,6 +648,7 @@ else
 
     public void Dispose()
     {
+        invoicePoll?.Dispose();
         Store.OnBillingChanged -= OnChanged;
         ClubProfileStore.OnClubProfileChanged -= OnChanged;
     }

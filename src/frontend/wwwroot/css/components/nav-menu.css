@@ -223,6 +223,105 @@
   color: #A7F3D0 !important;
 }
 
+/* "Management": the staff pages start below a line, so members' and staff pages are clearly apart */
+.bookennis-nav-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 12px 2px;
+  border-top: 1px solid rgba(110, 231, 183, 0.14);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(167, 243, 208, 0.8);
+}
+
+/* Collapsible staff groups: the header looks like a section label */
+.bookennis-nav-group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 8px 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: rgba(167, 243, 208, 0.55);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.bookennis-nav-group__header:hover,
+.bookennis-nav-group__header:focus-visible {
+  color: #A7F3D0;
+  background-color: rgba(110, 231, 183, 0.06);
+  outline: none;
+}
+
+.bookennis-nav-group__header:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.45);
+}
+
+.bookennis-nav-group__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookennis-nav-group__chevron {
+  flex-shrink: 0;
+  font-size: 1.1rem !important;
+  transition: transform 0.2s ease;
+}
+
+.bookennis-nav-group__chevron--collapsed {
+  transform: rotate(-90deg);
+}
+
+/* A link with a count chip after its title ("Add modules") */
+.bookennis-nav-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.bookennis-nav-link-row__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookennis-nav-chip {
+  flex-shrink: 0;
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.2);
+  color: #A7F3D0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.mud-drawer .mud-navmenu .mud-nav-link.bookennis-nav-upsell .mud-nav-link-icon {
+  color: #34D399 !important;
+}
+
 /* Club picker (SelectClubDialog) */
 .club-picker {
   display: flex;

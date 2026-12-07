@@ -58,8 +58,10 @@
 .pricing__inputs {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px 12px;
+    /* Both are 56px high (outlined field and NumberStepper); the stepper's label sits in its border, so leave room above */
     align-items: center;
+    margin-top: 6px;
     margin-bottom: 16px;
 }
 

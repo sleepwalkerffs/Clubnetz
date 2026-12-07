@@ -191,6 +191,10 @@ recurringJobs.AddOrUpdate<Bookennis.Api.Business.Weather.WeatherRefreshJob>(Book
 // What the clubs pay the platform: usage snapshots, renewals in January, invoices that did not reach Stripe yet
 recurringJobs.AddOrUpdate<Bookennis.Api.Business.Billing.ClubBillingJob>(Bookennis.Api.Business.Billing.ClubBillingJob.JobId, job => job.Run(), Bookennis.Api.Business.Billing.ClubBillingJob.Schedule, new RecurringJobOptions { TimeZone = Bookennis.Domain.Clubs.ClubTimeZone.Default });
 
+// The platform administrators are the accounts of Platform__AdministratorEmails, nobody makes one in the app: after every start and every hour
+recurringJobs.AddOrUpdate<Bookennis.Api.Business.Admin.PlatformAdministratorsJob>(Bookennis.Api.Business.Admin.PlatformAdministratorsJob.JobId, job => job.Run(), Bookennis.Api.Business.Admin.PlatformAdministratorsJob.Schedule);
+recurringJobs.Trigger(Bookennis.Api.Business.Admin.PlatformAdministratorsJob.JobId);
+
 // Audit entries older than the retention period
 recurringJobs.AddOrUpdate<Bookennis.Api.Infrastructure.Audit.AuditRetentionJob>(Bookennis.Api.Infrastructure.Audit.AuditRetentionJob.JobId, job => job.Run(), Bookennis.Api.Infrastructure.Audit.AuditRetentionJob.Schedule);
 

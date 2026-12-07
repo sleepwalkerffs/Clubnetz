@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Bookennis.Api.Controllers.Clubs;
 
+/// <summary>The courts. Also for a locked club (no basis): its admin sees and changes the courts it is going to pay for.</summary>
 [Authorize(AuthorizationPolicies.Member)]
+[Business.Billing.AllowWithoutBasis]
 public class CourtsController(IMediator mediator) : ClubControllerBase
 {
     [HttpGet]

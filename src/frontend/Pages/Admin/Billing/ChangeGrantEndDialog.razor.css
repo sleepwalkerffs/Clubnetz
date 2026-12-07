@@ -1,0 +1,5 @@
+.admin-billing-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}

@@ -209,7 +209,7 @@ public class BillingInvoiceComposerTests
         var lines = BillingInvoiceComposer.AddedCourts(subscription, _priceList, 2027, 3, 2);
 
         // 2 × 85 € = 170 € a year, a quarter of it
-        lines.Should().Equal(new BillingInvoiceLine(BillingLineKind.AddedCourts, 2, 8500, 4250, [.. ClubModules.All], Months: 3));
+        lines.Should().Equal(new BillingInvoiceLine(BillingLineKind.AddedCourts, 2, 8500, 4250, [.. ClubModules.All], ["komplett"], Months: 3));
     }
 
     [Fact]

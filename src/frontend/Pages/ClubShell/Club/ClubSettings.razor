@@ -22,6 +22,21 @@ else if (!loaded)
 {
     <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-4" />
 }
+else if (ClubProfileStore.IsClubLocked)
+{
+    @* Without the basis only the courts can be managed (fewer courts make the plan cheaper); everything else needs the basis *@
+    <div class="club-settings">
+        <AdminHero Emoji="🏟️" Eyebrow="@L["Eyebrow"]" Title="@(ClubProfileStore.SelectedClub?.ClubName ?? SharedLocale["Settings"])" Subtitle="@L["LockedSubtitle"]">
+            <Chips>
+                <span class="hero-chip">@(ClubSport.MainSport.Emoji()) @string.Format(L["CourtsChip"], ClubStore.Courts.Count)</span>
+            </Chips>
+        </AdminHero>
+
+        <div id="courts" class="club-settings__anchor">
+            <CourtsCard />
+        </div>
+    </div>
+}
 else
 {
     var details = ClubStore.ClubDetails;
@@ -141,7 +156,11 @@ else
         ClubStore.OnCourtsDataChanged += OnChanged;
         ClubStore.OnPlayModesChanged += OnChanged;
 
-        await Task.WhenAll(ClubStore.LoadCourts(), ClubStore.LoadClubDetails(), ClubStore.LoadPlayModes(), ClubStore.LoadSeasons());
+        // A locked club (no basis) only reaches its courts and details: the rest would be refused
+        if (ClubProfileStore.IsClubLocked)
+            await Task.WhenAll(ClubStore.LoadCourts(), ClubStore.LoadClubDetails());
+        else
+            await Task.WhenAll(ClubStore.LoadCourts(), ClubStore.LoadClubDetails(), ClubStore.LoadPlayModes(), ClubStore.LoadSeasons());
         loaded = true;
     }
 

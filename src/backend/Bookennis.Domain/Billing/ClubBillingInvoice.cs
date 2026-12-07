@@ -66,6 +66,19 @@ public enum BillingLineKind
     AddedMembers = 9,
 }
 
+/// <summary>Which reminder of an unpaid invoice is due (see <see cref="ClubBillingInvoice.DueReminder"/>).</summary>
+public enum BillingReminderKind
+{
+    /// <summary><see cref="ClubBillingInvoice.ReminderDaysBeforeDue"/> days before the due date.</summary>
+    DueSoon = 0,
+
+    /// <summary>On the due date.</summary>
+    DueToday = 1,
+
+    /// <summary>Every week after the due date while it is not paid.</summary>
+    Overdue = 2,
+}
+
 /// <summary>One line of an invoice; the texts are written when the invoice is sent, in its language.</summary>
 public record BillingInvoiceLine(
     BillingLineKind Kind,
@@ -96,6 +109,18 @@ public class ClubBillingInvoice : TenantDomainEntity, IAggregateRoot
     public const int PaymentTermDays = 14;
     public const int MaxStripeIdLength = 255;
     public const int MaxUrlLength = 2000;
+
+    /// <summary>The first reminder goes out this many days before the due date.</summary>
+    public const int ReminderDaysBeforeDue = 3;
+
+    /// <summary>Overdue invoices are reminded of every this many days.</summary>
+    public const int OverdueReminderIntervalDays = 7;
+
+    /// <summary>
+    /// The booked modules are paused this many days after the due date (back to the due date), so a bank transfer that is on its way
+    /// does not pause them. A SEPA debit that Stripe is still processing never pauses them (<see cref="PaymentProcessing"/>).
+    /// </summary>
+    public const int PauseGraceDays = 3;
 
 #pragma warning disable CS8618
     private ClubBillingInvoice() { }
@@ -142,6 +167,24 @@ public class ClubBillingInvoice : TenantDomainEntity, IAggregateRoot
     /// <summary>The platform administrator marked it paid (e.g. a bank transfer outside Stripe).</summary>
     public bool PaidOutsideStripe { get; private set; }
 
+    /// <summary>Stripe reports a payment that is on its way (a SEPA debit takes days): the modules are not paused meanwhile.</summary>
+    public bool PaymentProcessing { get; private set; }
+
+    /// <summary>When the email "your invoice is ready" went out (to the billing contact and the club admins).</summary>
+    public DateTimeOffset? ReadyEmailSentAt { get; private set; }
+
+    /// <summary>The (club local) day the last email about the invoice went out: no reminder is sent twice.</summary>
+    public DateOnly? LastReminderOn { get; private set; }
+
+    /// <summary>
+    /// The day the booked modules of the subscription were paused because this invoice was not paid (they ended on <see cref="DueOn"/>).
+    /// They come back when it is paid.
+    /// </summary>
+    public DateOnly? ModulesPausedOn { get; private set; }
+
+    /// <summary>Unpaid and the modules are paused because of it.</summary>
+    public bool HasPausedModules => ModulesPausedOn is not null && Status is BillingInvoiceStatus.Pending or BillingInvoiceStatus.Open or BillingInvoiceStatus.Uncollectible;
+
     public bool IsSettled => Status is BillingInvoiceStatus.Paid or BillingInvoiceStatus.Void or BillingInvoiceStatus.Uncollectible;
 
     public bool IsOverdue(DateOnly today) => Status is BillingInvoiceStatus.Pending or BillingInvoiceStatus.Open && DueOn < today;
@@ -168,7 +211,59 @@ public class ClubBillingInvoice : TenantDomainEntity, IAggregateRoot
         if (status == BillingInvoiceStatus.Paid)
             PaidAt = now;
         Status = status;
+        if (Status != BillingInvoiceStatus.Open)
+            PaymentProcessing = false;
     }
+
+    public void SetPaymentProcessing(bool processing) => PaymentProcessing = processing && Status == BillingInvoiceStatus.Open;
+
+    /// <summary>The invoice is at Stripe, open, with a page to pay it, and nobody was told yet.</summary>
+    public bool NeedsReadyEmail => Status == BillingInvoiceStatus.Open && HostedUrl is not null && ReadyEmailSentAt is null && TotalCents > 0;
+
+    /// <summary>The email "your invoice is ready" went out today: it counts as today's reminder too.</summary>
+    public void MarkReadyEmailSent(DateTimeOffset now, DateOnly today)
+    {
+        ReadyEmailSentAt = now;
+        LastReminderOn = today;
+    }
+
+    /// <summary>
+    /// The reminder that is due on <paramref name="today"/>: <see cref="ReminderDaysBeforeDue"/> days before the due date, on it, then every
+    /// <see cref="OverdueReminderIntervalDays"/> days. Only open invoices that were announced; a day missed sends the latest one once.
+    /// </summary>
+    public BillingReminderKind? DueReminder(DateOnly today)
+    {
+        if (Status != BillingInvoiceStatus.Open || TotalCents <= 0 || ReadyEmailSentAt is null || PaymentProcessing)
+            return null;
+
+        DateOnly scheduled;
+        if (today < DueOn.AddDays(-ReminderDaysBeforeDue))
+            return null;
+        if (today < DueOn)
+            scheduled = DueOn.AddDays(-ReminderDaysBeforeDue);
+        else if (today.DayNumber - DueOn.DayNumber < OverdueReminderIntervalDays)
+            scheduled = DueOn;
+        else
+            scheduled = DueOn.AddDays((today.DayNumber - DueOn.DayNumber) / OverdueReminderIntervalDays * OverdueReminderIntervalDays);
+
+        if (LastReminderOn is { } last && last >= scheduled)
+            return null;
+
+        return scheduled < DueOn ? BillingReminderKind.DueSoon : scheduled == DueOn ? BillingReminderKind.DueToday : BillingReminderKind.Overdue;
+    }
+
+    public void MarkReminderSent(DateOnly today) => LastReminderOn = today;
+
+    /// <summary>
+    /// Not paid <see cref="PauseGraceDays"/> days after the due date and no payment on its way: the booked modules pause. Pending invoices
+    /// (not at Stripe, nobody could pay them) and settled ones never pause anything.
+    /// </summary>
+    public bool ShouldPauseModules(DateOnly today)
+        => Status is BillingInvoiceStatus.Open or BillingInvoiceStatus.Uncollectible && TotalCents > 0 && ModulesPausedOn is null && !PaymentProcessing
+           && today > DueOn.AddDays(PauseGraceDays);
+
+    /// <summary>The purchased modules of the subscription ended on the due date (the email that says so counts as a reminder, see the job).</summary>
+    public void MarkModulesPaused(DateOnly today) => ModulesPausedOn = today;
 
     public void MarkPaidOutsideStripe(DateTimeOffset now)
     {
@@ -177,6 +272,7 @@ public class ClubBillingInvoice : TenantDomainEntity, IAggregateRoot
         Status = BillingInvoiceStatus.Paid;
         PaidAt = now;
         PaidOutsideStripe = true;
+        PaymentProcessing = false;
     }
 
     public void Void()
@@ -184,5 +280,6 @@ public class ClubBillingInvoice : TenantDomainEntity, IAggregateRoot
         if (Status is not (BillingInvoiceStatus.Pending or BillingInvoiceStatus.Open or BillingInvoiceStatus.Uncollectible))
             throw new PreconditionException(BillingErrorCode.BillingInvoiceInvalidStatus, "Only an unpaid invoice can be voided.");
         Status = BillingInvoiceStatus.Void;
+        PaymentProcessing = false;
     }
 }

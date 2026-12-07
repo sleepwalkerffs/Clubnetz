@@ -1,6 +1,7 @@
 ﻿using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure.Tenant;
+using Bookennis.Api.Infrastructure.User;
 using Bookennis.Domain.Billing;
 using Bookennis.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -21,18 +22,37 @@ public record GetActiveClubModules(int ClubId) : IQuery<IReadOnlyList<ClubModule
     }
 }
 
+/// <summary>Whether the club's basis is active today (a club without it is locked) and the modules it has (none without the basis).</summary>
+public record ClubAccess(bool HasBasis, IReadOnlyList<ClubModule> Modules);
+
+/// <summary>The basis and the modules of a club today, the one rule behind <see cref="ClubModuleFilter"/> and the club profile.</summary>
+public record GetClubAccess(int ClubId) : IQuery<ClubAccess>
+{
+    public class Handler(AppDbContext context) : IRequestHandler<GetClubAccess, ClubAccess>
+    {
+        public async Task<ClubAccess> Handle(GetClubAccess request, CancellationToken cancellationToken)
+            => await context.GetClubAccess(request.ClubId, cancellationToken);
+    }
+}
+
 public static class ClubModuleQueries
 {
     public static async Task<List<ClubModule>> GetActiveClubModules(this AppDbContext context, int clubId, CancellationToken cancellationToken)
+        => [.. (await context.GetClubAccess(clubId, cancellationToken)).Modules];
+
+    public static async Task<ClubAccess> GetClubAccess(this AppDbContext context, int clubId, CancellationToken cancellationToken)
     {
         var today = (await context.GetClubRegion(clubId, cancellationToken)).Today();
         // Without the tenant filter, so background jobs and the admin panel read the same; the club is filtered here
-        var modules = await context.ClubModuleGrants.IgnoreQueryFilters()
+        var granted = await context.ClubModuleGrants.IgnoreQueryFilters()
             .Where(g => g.ClubId == clubId && g.ValidFrom <= today && (g.ValidUntil == null || g.ValidUntil >= today))
             .Select(g => g.Module)
             .Distinct()
             .ToListAsync(cancellationToken);
-        return ClubModules.Normalize(modules);
+
+        // The modules only count while the basis runs
+        var hasBasis = granted.Contains(ClubModule.Basis);
+        return new ClubAccess(hasBasis, hasBasis ? ClubModules.Normalize(granted) : []);
     }
 }
 
@@ -57,20 +77,38 @@ public sealed class RequiresModuleAttribute(ClubModule module) : Attribute
 }
 
 /// <summary>
-/// Global MVC filter for <see cref="RequiresModuleAttribute"/>. It runs after authorization, so a caller who may not use the endpoint
-/// learns nothing about the club's modules. Only club routes are checked (a route without a club has no tenant).
+/// The endpoint works for a club without an active basis (a locked club): what its admin needs to start paying (billing, the courts it pays
+/// for) and what the app needs to show the club as locked (the club profile and details). Everything else answers 412
+/// <see cref="BillingErrorCode.ClubBasisNotIncluded"/>.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public sealed class AllowWithoutBasisAttribute : Attribute;
+
+/// <summary>
+/// Global MVC filter for the basis and <see cref="RequiresModuleAttribute"/>. It runs after authorization, so a caller who may not use the
+/// endpoint learns nothing about the club's modules. Only club routes are checked (a route without a club has no tenant).
+/// A club without an active basis is locked: every endpoint answers 412 <see cref="BillingErrorCode.ClubBasisNotIncluded"/> unless it is
+/// marked <see cref="AllowWithoutBasisAttribute"/>; application administrators (support mode) pass. Modules are checked for everybody.
 /// </summary>
 public class ClubModuleFilter(IMediator mediator, ITenantService tenantService) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var required = context.ActionDescriptor.EndpointMetadata.OfType<RequiresModuleAttribute>().Select(a => a.Module).Distinct().ToList();
-        if (required.Count > 0 && tenantService.TryGetTenantId(out var clubId))
+        if (tenantService.TryGetTenantId(out var clubId))
         {
-            var active = await mediator.Send(new GetActiveClubModules(clubId), context.HttpContext.RequestAborted);
-            var missing = required.FirstOrDefault(m => !active.Contains(m), (ClubModule)(-1));
-            if ((int)missing >= 0)
-                throw new PreconditionException(BillingErrorCode.ClubModuleNotIncluded, [missing.ToString()], $"The club has not booked the module {missing}.");
+            var metadata = context.ActionDescriptor.EndpointMetadata;
+            var required = metadata.OfType<RequiresModuleAttribute>().Select(a => a.Module).Distinct().ToList();
+            var basisNeeded = !metadata.OfType<AllowWithoutBasisAttribute>().Any() && !context.HttpContext.User.IsAdministrator();
+            if (required.Count > 0 || basisNeeded)
+            {
+                var access = await mediator.Send(new GetClubAccess(clubId), context.HttpContext.RequestAborted);
+                if (basisNeeded && !access.HasBasis)
+                    throw new PreconditionException(BillingErrorCode.ClubBasisNotIncluded, "The club is not active: its basis is not booked.");
+
+                var missing = required.FirstOrDefault(m => !access.Modules.Contains(m), (ClubModule)(-1));
+                if ((int)missing >= 0)
+                    throw new PreconditionException(BillingErrorCode.ClubModuleNotIncluded, [missing.ToString()], $"The club has not booked the module {missing}.");
+            }
         }
 
         await next();

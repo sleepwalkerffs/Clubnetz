@@ -1517,9 +1517,15 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
+                    b.Property<DateOnly?>("LastReminderOn")
+                        .HasColumnType("date");
+
                     b.Property<string>("Lines")
                         .IsRequired()
                         .HasColumnType("jsonb");
+
+                    b.Property<DateOnly?>("ModulesPausedOn")
+                        .HasColumnType("date");
 
                     b.Property<string>("Number")
                         .HasMaxLength(255)
@@ -1531,12 +1537,18 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<bool>("PaidOutsideStripe")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("PaymentProcessing")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("PdfUrl")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
                     b.Property<int>("PriceListId")
                         .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("ReadyEmailSentAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");

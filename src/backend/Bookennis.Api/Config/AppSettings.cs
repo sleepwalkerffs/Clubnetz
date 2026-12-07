@@ -31,6 +31,8 @@ public class AppSettings
 
     public DemoSettings Demo { get; set; } = new();
 
+    public PlatformSettings Platform { get; set; } = new();
+
     public static IReadOnlyList<CultureInfo> SupportedCultures
         => new[] { "de-AT", "en-AT" }
           .Select(c => new CultureInfo(c))

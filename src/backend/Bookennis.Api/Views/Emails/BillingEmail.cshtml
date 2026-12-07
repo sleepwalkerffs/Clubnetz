@@ -1,0 +1,25 @@
+@using Bookennis.Api.Business.Billing;
+@model BillingEmailViewModel
+@*
+    The emails of the platform to a club about its invoices (ready, reminders, modules paused). A platform email: the texts come from
+    Resources/Localization/BillingEmails(.de).resx, already formatted by BillingNotifier, the club can't change them.
+*@
+@{
+    Layout = "~/Views/Emails/_EmailLayout.cshtml";
+    ViewData["Title"] = Model.Title;
+    ViewData["Emoji"] = Model.Emoji;
+}
+<p>@Model.Greeting</p>
+@foreach (var paragraph in Model.Paragraphs)
+{
+    <p>@paragraph</p>
+}
+@if (Model.ButtonUrl is not null)
+{
+    <p><a class="btn" href="@Model.ButtonUrl">@Model.ButtonText</a></p>
+}
+@foreach (var note in Model.Notes)
+{
+    <p class="text-secondary">@note</p>
+}
+<p class="text-secondary"><a href="@Model.AppUrl">@Model.AppLinkText</a></p>

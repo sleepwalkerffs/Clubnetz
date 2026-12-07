@@ -56,6 +56,9 @@ public class AdminBillingStore(IAdminBillingHttpClient httpClient) : SemaphoreSt
     public Task<HttpResult<ClubBillingDto>> EndGrant(int clubId, int grantId)
         => Save(clubId, cancellationToken => httpClient.EndGrant(clubId, grantId, cancellationToken), nameof(EndGrant));
 
+    public Task<HttpResult<ClubBillingDto>> ChangeGrantEnd(int clubId, int grantId, DateOnly? validUntil)
+        => Save(clubId, cancellationToken => httpClient.ChangeGrantEnd(clubId, grantId, new ChangeGrantEndModel { ValidUntil = validUntil }, cancellationToken), nameof(ChangeGrantEnd));
+
     public Task<HttpResult<ClubBillingDto>> StartSubscription(int clubId, AdminStartSubscriptionModel model)
         => Save(clubId, cancellationToken => httpClient.StartSubscription(clubId, model, cancellationToken), nameof(StartSubscription));
 

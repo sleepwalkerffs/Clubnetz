@@ -176,3 +176,61 @@
     font-weight: 600;
     color: var(--bk-dark-green, #047857);
 }
+
+/* Package and module cards: the same structure in every card and equal heights per row (grid items stretch).
+   Package: name, price below, modules, footer (old price + button) pinned to the bottom.
+   Module: checkbox, emoji, name and tier chip top-right in one header row; description; price pinned to the bottom. */
+.package {
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.package__head {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 2px;
+}
+
+.package__foot {
+    margin-top: auto;
+    padding-top: 4px;
+    min-height: 34px;
+}
+
+.module-card {
+    align-self: stretch;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.module-card__body {
+    align-self: stretch;
+    align-items: stretch;
+}
+
+.module-card__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px;
+}
+
+.module-card__emoji {
+    line-height: 1.4;
+}
+
+.module-card__name {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.module-card__tier {
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+.module-card__price {
+    margin-top: auto;
+    padding-top: 4px;
+}

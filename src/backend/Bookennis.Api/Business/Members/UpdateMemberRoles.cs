@@ -1,3 +1,4 @@
+using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure.Audit;
 using Bookennis.Domain.Exceptions;
@@ -14,6 +15,9 @@ public record UpdateMemberRoles(int MemberId, MemberRole[] Roles) : ICommand
     {
         /// <summary>The club would be left without an admin.</summary>
         LastAdminCannotBeRemoved = 0,
+
+        /// <summary>The role belongs to a module the club has not booked (detail 0: the role).</summary>
+        RoleNeedsModule = 1,
     }
 
     public class Handler(AppDbContext context) : AsyncRequestHandler<UpdateMemberRoles>
@@ -32,6 +36,16 @@ public record UpdateMemberRoles(int MemberId, MemberRole[] Roles) : ICommand
                     .AnyAsync(m => m.ClubId == member.ClubId && m.Id != member.Id && m.UserRoles.Contains(MemberRole.Admin), cancellationToken);
                 if (!otherAdminExists)
                     throw new PreconditionException(ErrorCode.LastAdminCannotBeRemoved, "The last admin of the club can't give up the admin role.");
+            }
+
+            // Giving roles is the basis; a role of a module only while the club has the module (a role the member has stays)
+            var added = request.Roles.Except(member.UserRoles).ToList();
+            if (added.Count > 0)
+            {
+                var modules = await context.GetActiveClubModules(member.ClubId, cancellationToken);
+                var refused = added.FirstOrDefault(role => !MemberRoleModules.CanBeGiven(role, modules), (MemberRole)(-1));
+                if ((int)refused >= 0)
+                    throw new PreconditionException(ErrorCode.RoleNeedsModule, [refused.ToString()], $"The role {refused} needs a module the club has not booked.");
             }
 
             member.UpdateRoles(request.Roles);

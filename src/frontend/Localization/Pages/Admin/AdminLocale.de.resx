@@ -510,6 +510,12 @@
   <data name="NewUsers" xml:space="preserve">
     <value>Neue Benutzer</value>
   </data>
+  <data name="PlatformAdministrators" xml:space="preserve">
+    <value>Plattform-Administratoren</value>
+  </data>
+  <data name="PlatformAdministratorsSubtitle" xml:space="preserve">
+    <value>Werden in der Server-Konfiguration verwaltet (Platform__AdministratorEmails), nicht in der App. Dort ändern und die App neu starten.</value>
+  </data>
   <data name="NewUsersSubtitle" xml:space="preserve">
     <value>Die letzten Registrierungen</value>
   </data>

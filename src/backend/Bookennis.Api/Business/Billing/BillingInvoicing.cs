@@ -29,9 +29,9 @@ public static class ClubBillingInvoicing
     }
 
     /// <summary>
-    /// Every module of the subscription gets a purchased grant from <paramref name="from"/> until <see cref="ClubSubscription.PaidUntil"/>:
-    /// a grant of the subscription that runs until the day before (or longer) is extended, otherwise a new one starts. Legacy grants of
-    /// these modules end the day before.
+    /// The basis and every module of the subscription get a purchased grant from <paramref name="from"/> until <see cref="ClubSubscription.PaidUntil"/>:
+    /// a grant of the subscription that runs until the day before (or longer) is extended, otherwise a new one starts. Legacy and trial grants
+    /// of these modules end the day before. While an unpaid invoice keeps the booked modules paused (<see cref="PauseModules"/>), only the basis runs on.
     /// </summary>
     public static async Task GrantPurchased(AppDbContext context, ClubSubscription subscription, DateOnly from, CancellationToken cancellationToken)
     {
@@ -39,13 +39,16 @@ public static class ClubBillingInvoicing
         if (until < from)
             return;
 
+        var paused = await HasPausedModules(context, subscription.Id, cancellationToken);
+        List<ClubModule> modules = paused ? [ClubModule.Basis] : [ClubModule.Basis, .. subscription.Modules];
+
         var grants = await context.ClubModuleGrants.IgnoreQueryFilters()
             .Where(g => g.ClubId == subscription.ClubId && g.Source == ModuleGrantSource.Purchased && g.SubscriptionId == subscription.Id)
             .ToListAsync(cancellationToken);
 
-        foreach (var module in subscription.Modules)
+        foreach (var module in modules)
         {
-            var running = grants.Where(g => g.Module == module && g.ValidFrom <= from && (g.ValidUntil is null || g.ValidUntil >= from.AddDays(-1)))
+            var running = grants.Where(g => g.Module == module && !g.IsRevoked && g.ValidFrom <= from && (g.ValidUntil is null || g.ValidUntil >= from.AddDays(-1)))
                 .OrderByDescending(g => g.ValidUntil ?? DateOnly.MaxValue)
                 .FirstOrDefault();
             if (running is not null)
@@ -58,13 +61,90 @@ public static class ClubBillingInvoicing
             context.ClubModuleGrants.Add(new ClubModuleGrant(subscription.ClubId, module, ModuleGrantSource.Purchased, from, until, null, null, subscription.Id));
         }
 
-        // A module the club had before modules existed is paid for from now on: the free grant ends where the purchased one starts
-        var modules = subscription.Modules.ToList();
-        var legacy = await context.ClubModuleGrants.IgnoreQueryFilters()
-            .Where(g => g.ClubId == subscription.ClubId && g.Source == ModuleGrantSource.Legacy && modules.Contains(g.Module) && (g.ValidUntil == null || g.ValidUntil >= from))
+        // What the club had before modules existed (or tried for free) is paid for from now on: the free grant ends where the purchased one starts
+        var replaced = await context.ClubModuleGrants.IgnoreQueryFilters()
+            .Where(g => g.ClubId == subscription.ClubId && (g.Source == ModuleGrantSource.Legacy || g.Source == ModuleGrantSource.Trial)
+                        && modules.Contains(g.Module) && (g.ValidUntil == null || g.ValidUntil >= from))
             .ToListAsync(cancellationToken);
-        foreach (var grant in legacy)
+        foreach (var grant in replaced)
             grant.End(from.AddDays(-1));
+    }
+
+    /// <summary>
+    /// More modules or courts are not booked while an unpaid invoice keeps the booked modules paused: the new invoice would buy nothing
+    /// (only the basis is granted then). The error names the invoice to pay first.
+    /// </summary>
+    public static async Task EnsureNoPausedInvoice(AppDbContext context, int subscriptionId, CancellationToken cancellationToken)
+    {
+        var paused = await context.ClubBillingInvoices.IgnoreQueryFilters()
+            .Where(i => i.SubscriptionId == subscriptionId && i.ModulesPausedOn != null
+                        && (i.Status == BillingInvoiceStatus.Pending || i.Status == BillingInvoiceStatus.Open || i.Status == BillingInvoiceStatus.Uncollectible))
+            .OrderBy(i => i.DueOn)
+            .Select(i => new { i.Year, i.Number })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (paused is not null)
+            throw new Domain.Exceptions.PreconditionException(BillingErrorCode.BillingPausedInvoiceUnpaid,
+                [paused.Year.ToString(System.Globalization.CultureInfo.InvariantCulture), paused.Number ?? ""], "Pay the open invoice first.");
+    }
+
+    /// <summary>An unpaid invoice of the subscription keeps its booked modules paused.</summary>
+    public static Task<bool> HasPausedModules(AppDbContext context, int subscriptionId, CancellationToken cancellationToken)
+        => context.ClubBillingInvoices.IgnoreQueryFilters()
+            .AnyAsync(i => i.SubscriptionId == subscriptionId && i.ModulesPausedOn != null
+                           && (i.Status == BillingInvoiceStatus.Pending || i.Status == BillingInvoiceStatus.Open || i.Status == BillingInvoiceStatus.Uncollectible),
+                cancellationToken);
+
+    /// <summary>
+    /// The invoice was not paid: the purchased grants of the subscription's modules (never the basis) end on its due date, also the ones
+    /// that would start later. Returns the modules that were active then (for the email). The basis stays, so the club keeps booking.
+    /// </summary>
+    public static async Task<List<ClubModule>> PauseModules(AppDbContext context, ClubBillingInvoice invoice, DateOnly today, CancellationToken cancellationToken)
+    {
+        var dueOn = invoice.DueOn;
+        var grants = await context.ClubModuleGrants.IgnoreQueryFilters()
+            .Where(g => g.ClubId == invoice.ClubId && g.SubscriptionId == invoice.SubscriptionId && g.Source == ModuleGrantSource.Purchased
+                        && g.Module != ClubModule.Basis && (g.ValidUntil == null || g.ValidUntil > dueOn))
+            .ToListAsync(cancellationToken);
+        if (grants.Count == 0)
+            return [];
+
+        var activeBefore = grants.Where(g => !g.IsRevoked && g.IsActiveOn(today)).Select(g => g.Module).ToHashSet();
+        foreach (var grant in grants)
+            grant.End(dueOn);
+        invoice.MarkModulesPaused(today);
+
+        // A module that a free grant keeps running is not paused for the club (the email does not list it)
+        var stillRunning = await context.ClubModuleGrants.IgnoreQueryFilters()
+            .Where(g => g.ClubId == invoice.ClubId && g.Source != ModuleGrantSource.Purchased && g.ValidFrom <= today && (g.ValidUntil == null || g.ValidUntil >= today))
+            .Select(g => g.Module)
+            .ToListAsync(cancellationToken);
+        return ClubModules.Normalize(activeBefore.Where(m => !stillRunning.Contains(m)));
+    }
+
+    /// <summary>
+    /// A paid invoice that had paused the modules brings them back from <paramref name="today"/> (the day of the payment) until the end of
+    /// the year paid for, unless another unpaid invoice still keeps them paused. Saves the invoice first.
+    /// </summary>
+    public static async Task ResumeModulesIfPaid(AppDbContext context, ClubBillingInvoice invoice, DateOnly today, CancellationToken cancellationToken)
+    {
+        if (invoice.ModulesPausedOn is null || invoice.Status is not (BillingInvoiceStatus.Paid or BillingInvoiceStatus.Void))
+            return;
+
+        await context.SaveChangesAsync(cancellationToken);
+        var subscription = await context.ClubSubscriptions.IgnoreQueryFilters().SingleAsync(s => s.Id == invoice.SubscriptionId, cancellationToken);
+        await GrantPurchased(context, subscription, today, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tells the billing contact and the club admins that the invoice is ready to pay, once (when it is open at Stripe with its page).
+    /// Saved by the caller.
+    /// </summary>
+    public static async Task AnnounceIfReady(ClubBillingInvoice invoice, IBillingNotifier notifier, DateOnly today, CancellationToken cancellationToken)
+    {
+        if (!invoice.NeedsReadyEmail)
+            return;
+        invoice.MarkReadyEmailSent(DateTimeOffset.UtcNow, today);
+        await notifier.InvoiceReady(invoice, cancellationToken);
     }
 }
 
@@ -126,6 +206,7 @@ public static class BillingInvoiceTexts
         ClubModule.MemberManagement => german ? "Mitgliederverwaltung" : "Member management",
         ClubModule.OnlinePayments => german ? "Online bezahlen" : "Online payments",
         ClubModule.Accounting => german ? "Buchhaltung" : "Accounting",
+        ClubModule.Basis => "Basis",
         _ => module.ToString(),
     };
 }
@@ -138,11 +219,12 @@ public static class BillingInvoiceTexts
 public record SendClubBillingInvoice(int InvoiceId) : ICommand
 {
     [OutOfBand]
-    public class Handler(AppDbContext context, IStripeBillingGateway gateway) : IRequestHandler<SendClubBillingInvoice>
+    public class Handler(AppDbContext context, IStripeBillingGateway gateway, IBillingNotifier notifier) : IRequestHandler<SendClubBillingInvoice>
     {
         public async Task<Unit> Handle(SendClubBillingInvoice request, CancellationToken cancellationToken)
         {
-            if (!gateway.IsConfigured)
+            // The prices include VAT: with an exclusive tax rate Stripe would add VAT on top, so the invoice stays pending until the rate is replaced
+            if (!gateway.IsConfigured || !await gateway.CanSendInvoices(cancellationToken))
                 return default;
 
             var invoice = await context.ClubBillingInvoices.IgnoreQueryFilters().FirstOrDefaultAsync(i => i.Id == request.InvoiceId, cancellationToken);
@@ -172,6 +254,7 @@ public record SendClubBillingInvoice(int InvoiceId) : ICommand
 
             invoice.AttachStripe(sent.Id, sent.Number, sent.HostedUrl, sent.PdfUrl);
             invoice.ApplyStripeStatus(sent.ToStatus(), DateTimeOffset.UtcNow);
+            await ClubBillingInvoicing.AnnounceIfReady(invoice, notifier, region.Today(), cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             return default;
         }
@@ -181,11 +264,14 @@ public record SendClubBillingInvoice(int InvoiceId) : ICommand
         subscription.Contact.Email, subscription.Contact.Street, subscription.Contact.ZipCode, subscription.Contact.City, subscription.Contact.CountryCode, german);
 }
 
-/// <summary>Reads an invoice again from Stripe and takes over its status (paid, void, uncollectible) and links.</summary>
+/// <summary>
+/// Reads an invoice again from Stripe and takes over its status (paid, void, uncollectible), its links and whether a payment is on its way.
+/// An invoice that became open is announced; a paid one brings back the modules it had paused.
+/// </summary>
 public record SyncClubBillingInvoice(string StripeInvoiceId) : ICommand
 {
     [OutOfBand]
-    public class Handler(AppDbContext context, IStripeBillingGateway gateway) : IRequestHandler<SyncClubBillingInvoice>
+    public class Handler(AppDbContext context, IStripeBillingGateway gateway, IBillingNotifier notifier) : IRequestHandler<SyncClubBillingInvoice>
     {
         public async Task<Unit> Handle(SyncClubBillingInvoice request, CancellationToken cancellationToken)
         {
@@ -200,8 +286,12 @@ public record SyncClubBillingInvoice(string StripeInvoiceId) : ICommand
             if (stripeInvoice is null)
                 return default;
 
+            var today = (await context.GetClubRegion(invoice.ClubId, cancellationToken)).Today();
             invoice.AttachStripe(stripeInvoice.Id, stripeInvoice.Number, stripeInvoice.HostedUrl, stripeInvoice.PdfUrl);
             invoice.ApplyStripeStatus(stripeInvoice.ToStatus(), DateTimeOffset.UtcNow);
+            invoice.SetPaymentProcessing(stripeInvoice.PaymentProcessing);
+            await ClubBillingInvoicing.AnnounceIfReady(invoice, notifier, today, cancellationToken);
+            await ClubBillingInvoicing.ResumeModulesIfPaid(context, invoice, today, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             return default;
         }

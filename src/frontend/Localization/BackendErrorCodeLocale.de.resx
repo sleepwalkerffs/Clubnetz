@@ -429,6 +429,9 @@
   <data name="LastAdminCannotBeRemoved" xml:space="preserve">
     <value>Die letzte Person mit Admin-Rechten kann die Admin-Rolle nicht abgeben. Gib zuerst einem anderen Mitglied Admin-Rechte.</value>
   </data>
+  <data name="RoleNeedsModule" xml:space="preserve">
+    <value>Diese Rolle gehört zu einem Modul, das der Verein nicht gebucht hat. Bucht das Modul zuerst unter Paket &amp; Abrechnung.</value>
+  </data>
   <data name="PermissionRoleNotEditable" xml:space="preserve">
     <value>Die Berechtigungen dieser Rolle lassen sich nicht ändern.</value>
   </data>
@@ -1169,5 +1172,32 @@
   </data>
   <data name="BillingModuleNotBooked" xml:space="preserve">
     <value>Dieses Modul ist nicht Teil eures Abos.</value>
+  </data>
+  <data name="Module_Basis" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="BillingGrantOverlapsFreeGrant" xml:space="preserve">
+    <value>{0} ist schon kostenlos freigeschaltet, {1}. Ändere das Ende dieser Freischaltung, statt eine weitere anzulegen.</value>
+  </data>
+  <data name="BillingGrantOverlapsPurchase" xml:space="preserve">
+    <value>{0} ist gebucht, {1}. Eine kostenlose Freischaltung kann erst danach beginnen.</value>
+  </data>
+  <data name="BillingGrantNotFree" xml:space="preserve">
+    <value>Ein gebuchtes Modul folgt dem Abo: Sein Ende kann hier nicht geändert werden.</value>
+  </data>
+  <data name="ClubBasisNotIncluded" xml:space="preserve">
+    <value>Euer Verein ist gerade nicht aktiv: Sein Paket ist abgelaufen. Vereins-Admins können unter Paket &amp; Abrechnung ein Paket wählen.</value>
+  </data>
+  <data name="BillingGrantUntil" xml:space="preserve">
+    <value>bis {0}</value>
+  </data>
+  <data name="BillingGrantNoEnd" xml:space="preserve">
+    <value>ohne Ende</value>
+  </data>
+  <data name="BillingPausedInvoiceUnpaid" xml:space="preserve">
+    <value>Bezahlt zuerst die offene Rechnung von {0}: Bis sie bezahlt ist, sind die gebuchten Module pausiert und es kann nichts dazugebucht werden.</value>
+  </data>
+  <data name="BillingTaxRateNotInclusive" xml:space="preserve">
+    <value>Der Steuersatz in Stripe ist kein aktiver Bruttosteuersatz (die Preise sind inkl. USt.). Ersetze ihn in den Einstellungen; bis dahin bleibt die Rechnung ausstehend.</value>
   </data>
 </root>

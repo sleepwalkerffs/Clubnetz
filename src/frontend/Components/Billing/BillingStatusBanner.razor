@@ -1,0 +1,83 @@
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Shared.Controller.Billing
+@using Bookennis.Shared.Controller.Shared
+
+@implements IDisposable
+
+@* My Club for club admins (billing is admin only): unpaid invoices with the button to pay them (red when overdue, with the paused
+   modules) and the end of a free trial. Shows nothing when all is paid. The data comes from the cookie-only status endpoint. *@
+@if (CanSee && Store.Status is { } status)
+{
+    @foreach (var invoice in status.OpenInvoices)
+    {
+        var overdue = invoice.IsOverdue || invoice.ModulesPaused;
+        <div class="billing-banner @(overdue ? "billing-banner--overdue" : null)" role="status">
+            <span class="billing-banner__emoji" aria-hidden="true">@(invoice.ModulesPaused ? "⏸️" : overdue ? "⚠️" : "🧾")</span>
+            <div class="billing-banner__main">
+                <div class="billing-banner__text">
+                    @string.Format(L[overdue ? "Invoice_Overdue" : "Invoice_Open"], invoice.Number ?? invoice.Year.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        BillingFormat.Money(invoice.TotalCents, invoice.Currency), BillingFormat.Date(invoice.DueOn))
+                </div>
+                <div class="billing-banner__hint">
+                    @if (invoice.PaymentProcessing)
+                    {
+                        @L["Invoice_Processing"]
+                    }
+                    else if (invoice is { ModulesPaused: true, ModulesPausedOn: { } pausedOn })
+                    {
+                        @string.Format(L["Invoice_Paused"], BillingFormat.Date(pausedOn))
+                    }
+                    else
+                    {
+                        @string.Format(L["Invoice_WillPause"], PauseGraceDays)
+                    }
+                </div>
+            </div>
+            <div class="billing-banner__actions">
+                @if (invoice is { HostedUrl: { } url, PaymentProcessing: false })
+                {
+                    <MudButton Href="@url" Target="_blank" Rel="noopener" Variant="Variant.Filled" Color="@(overdue ? Color.Error : Color.Primary)" Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.Payment">@string.Format(L["Invoice_Pay"], BillingFormat.Money(invoice.TotalCents, invoice.Currency))</MudButton>
+                }
+                <MudButton Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/billing")" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">@L["Invoice_Details"]</MudButton>
+            </div>
+        </div>
+    }
+    @if (status is { IsTrial: true, BasisUntil: { } trialUntil })
+    {
+        <div class="billing-banner" role="status">
+            <span class="billing-banner__emoji" aria-hidden="true">⏳</span>
+            <div class="billing-banner__main">
+                <div class="billing-banner__text">@string.Format(L["Trial_Banner"], BillingFormat.Date(trialUntil))</div>
+            </div>
+            <div class="billing-banner__actions">
+                <MudButton Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/billing")" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small">@L["Trial_Button"]</MudButton>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    /// <summary>Days after the due date until the booked modules pause (<c>ClubBillingInvoice.PauseGraceDays</c> of the server).</summary>
+    private const int PauseGraceDays = 3;
+
+    [Inject] private IBillingStore Store { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IStringLocalizer<ClubAccessLocale> L { get; set; } = null!;
+
+    /// <summary>Signed-in club admins, like the endpoint (support mode reports the role Admin but has no member).</summary>
+    private bool CanSee => !ClubProfileStore.IsSupportMode && ClubProfileStore.SelectedClub is not null && ClubProfileStore.Roles.Contains(MemberRole.Admin);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnStatusChanged += OnChanged;
+        if (CanSee)
+            await Store.LoadStatus();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Store.OnStatusChanged -= OnChanged;
+}

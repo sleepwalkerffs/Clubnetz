@@ -515,6 +515,12 @@
   <data name="NewUsers" xml:space="preserve">
     <value>New users</value>
   </data>
+  <data name="PlatformAdministrators" xml:space="preserve">
+    <value>Platform administrators</value>
+  </data>
+  <data name="PlatformAdministratorsSubtitle" xml:space="preserve">
+    <value>Managed in the server configuration (Platform__AdministratorEmails), not in the app. Change it there and restart the app.</value>
+  </data>
   <data name="NewUsersSubtitle" xml:space="preserve">
     <value>The latest registrations</value>
   </data>

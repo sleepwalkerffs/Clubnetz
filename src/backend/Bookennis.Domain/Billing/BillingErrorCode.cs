@@ -68,4 +68,28 @@ public enum BillingErrorCode
 
     /// <summary>The module is not booked for next year.</summary>
     BillingModuleNotBooked = 21,
+
+    /// <summary>
+    /// The module is given for free already in that period: change the end of that grant instead. Details: the module, the last day of
+    /// the grant in the way (ISO date, empty when it has no end).
+    /// </summary>
+    BillingGrantOverlapsFreeGrant = 22,
+
+    /// <summary>The module is booked in that period: a free grant can only start after it. Details: the module, the last paid day (ISO date).</summary>
+    BillingGrantOverlapsPurchase = 23,
+
+    /// <summary>Only free grants can be changed by hand; purchases follow the subscription.</summary>
+    BillingGrantNotFree = 24,
+
+    /// <summary>The club has no active basis (trial over, nothing booked): it is locked until its admin starts the subscription.</summary>
+    ClubBasisNotIncluded = 25,
+
+    /// <summary>
+    /// An unpaid invoice keeps the booked modules paused: more modules or courts are only booked after it is paid. Details: year and number
+    /// of the invoice (empty without a number).
+    /// </summary>
+    BillingPausedInvoiceUnpaid = 26,
+
+    /// <summary>The Stripe tax rate (<c>Billing__TaxRateId</c>) is not an active inclusive rate: no invoice is sent until it is replaced.</summary>
+    BillingTaxRateNotInclusive = 27,
 }

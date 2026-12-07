@@ -94,7 +94,11 @@ public static class BillingPriceLists
     }
 }
 
-/// <summary>The platform administrator gives modules for free (a test, a pilot, a founding club), with an optional last day.</summary>
+/// <summary>
+/// The platform administrator gives modules or the basis for free (a test, a pilot, a founding club), with an optional last day. A module
+/// is never given twice for the same days: a free grant that shares a day with another free grant of the module is refused (change the end
+/// of that one instead), and one that shares a day with a purchase too (a gift starts after the paid period).
+/// </summary>
 public record GrantClubModules(int ClubId, Dto.GrantModulesModel Model, int UserId) : ICommand<Dto.ClubBillingDto>
 {
     public class Handler(AppDbContext context, IStripeBillingGateway gateway) : IRequestHandler<GrantClubModules, Dto.ClubBillingDto>
@@ -102,17 +106,24 @@ public record GrantClubModules(int ClubId, Dto.GrantModulesModel Model, int User
         public async Task<Dto.ClubBillingDto> Handle(GrantClubModules request, CancellationToken cancellationToken)
         {
             await EnsureClub(context, request.ClubId, cancellationToken);
-            var modules = BillingMapper.ToModules(request.Model.Modules);
+            var modules = BillingMapper.ToGrantModules(request.Model.Modules);
             if (modules.Count == 0)
                 throw new PreconditionException(BillingErrorCode.BillingNothingToAdd, "No module was chosen.");
 
             // Purchases only come from the subscription
-            var source = (ModuleGrantSource)request.Model.Source is ModuleGrantSource.Founding or ModuleGrantSource.Legacy or ModuleGrantSource.Demo
+            var source = (ModuleGrantSource)request.Model.Source is ModuleGrantSource.Founding or ModuleGrantSource.Legacy or ModuleGrantSource.Demo or ModuleGrantSource.Trial
                 ? (ModuleGrantSource)request.Model.Source
                 : ModuleGrantSource.Granted;
 
+            var existing = await context.ClubModuleGrants.IgnoreQueryFilters()
+                .Where(g => g.ClubId == request.ClubId && modules.Contains(g.Module))
+                .ToListAsync(cancellationToken);
             foreach (var module in modules)
-                context.ClubModuleGrants.Add(new ClubModuleGrant(request.ClubId, module, source, request.Model.ValidFrom, request.Model.ValidUntil, request.Model.Note, request.UserId));
+            {
+                var grant = new ClubModuleGrant(request.ClubId, module, source, request.Model.ValidFrom, request.Model.ValidUntil, request.Model.Note, request.UserId);
+                ClubModuleGrants.EnsureFreeGrantFits(existing, module, grant.ValidFrom, grant.ValidUntil);
+                context.ClubModuleGrants.Add(grant);
+            }
 
             await context.SaveChangesAsync(cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, includeEndedGrants: true, cancellationToken);
@@ -123,6 +134,36 @@ public record GrantClubModules(int ClubId, Dto.GrantModulesModel Model, int User
     {
         if (!await context.Clubs.IgnoreQueryFilters().AnyAsync(c => c.Id == clubId, cancellationToken))
             throw new EntityNotFoundException(typeof(Club));
+    }
+}
+
+/// <summary>
+/// The platform administrator moves the last day of a free grant: longer (instead of granting the module again) or shorter, <c>null</c> = no
+/// end, the day before its first day revokes it. It must not share a day with another grant of the module afterwards.
+/// </summary>
+public record ChangeClubModuleGrantEnd(int ClubId, int GrantId, DateOnly? ValidUntil) : ICommand<Dto.ClubBillingDto>
+{
+    public class Handler(AppDbContext context, IStripeBillingGateway gateway) : IRequestHandler<ChangeClubModuleGrantEnd, Dto.ClubBillingDto>
+    {
+        public async Task<Dto.ClubBillingDto> Handle(ChangeClubModuleGrantEnd request, CancellationToken cancellationToken)
+        {
+            var grant = await context.ClubModuleGrants.IgnoreQueryFilters().FirstOrDefaultAsync(g => g.Id == request.GrantId && g.ClubId == request.ClubId, cancellationToken)
+                ?? throw new EntityNotFoundException(typeof(ClubModuleGrant));
+            var oldUntil = grant.ValidUntil;
+            grant.ChangeEnd(request.ValidUntil);
+
+            // Only days the grant gains can collide with another grant: revoking or shortening it always fits
+            if (ClubModuleGrants.AddedDays(grant.ValidFrom, oldUntil, grant.ValidUntil) is { } added)
+            {
+                var others = await context.ClubModuleGrants.IgnoreQueryFilters()
+                    .Where(g => g.ClubId == request.ClubId && g.Module == grant.Module && g.Id != grant.Id)
+                    .ToListAsync(cancellationToken);
+                ClubModuleGrants.EnsureFreeGrantFits(others, grant.Module, added.From, added.Until, grant);
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
+            return await context.LoadClubBilling(gateway, request.ClubId, includeEndedGrants: true, cancellationToken);
+        }
     }
 }
 
@@ -191,6 +232,10 @@ public record MarkClubBillingInvoicePaid(int ClubId, int InvoiceId) : ICommand<D
             invoice.MarkPaidOutsideStripe(DateTimeOffset.UtcNow);
             if (wasOpenAtStripe && gateway.IsConfigured)
                 await gateway.MarkInvoicePaidOutOfBand(invoice.StripeInvoiceId!, cancellationToken);
+
+            // Modules paused because of this invoice come back from today
+            var today = (await context.GetClubRegion(request.ClubId, cancellationToken)).Today();
+            await ClubBillingInvoicing.ResumeModulesIfPaid(context, invoice, today, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, includeEndedGrants: true, cancellationToken);
         }
@@ -199,7 +244,7 @@ public record MarkClubBillingInvoicePaid(int ClubId, int InvoiceId) : ICommand<D
 
 /// <summary>
 /// Takes an unpaid invoice back (also at Stripe) and gives back the credit it used. The modules it paid for are not ended: the
-/// administrator ends grants separately.
+/// administrator ends grants separately. Voiding forgives the invoice: modules it had paused come back from today, like after a payment.
 /// </summary>
 public record VoidClubBillingInvoice(int ClubId, int InvoiceId) : ICommand<Dto.ClubBillingDto>
 {
@@ -221,6 +266,9 @@ public record VoidClubBillingInvoice(int ClubId, int InvoiceId) : ICommand<Dto.C
 
             if (wasAtStripe && gateway.IsConfigured)
                 await gateway.VoidInvoice(invoice.StripeInvoiceId!, cancellationToken);
+
+            var today = (await context.GetClubRegion(request.ClubId, cancellationToken)).Today();
+            await ClubBillingInvoicing.ResumeModulesIfPaid(context, invoice, today, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, includeEndedGrants: true, cancellationToken);
         }
@@ -237,6 +285,8 @@ public record ResendClubBillingInvoice(int ClubId, int InvoiceId) : ICommand<Dto
             var invoice = await ClubBillingInvoiceActions.Load(context, request.ClubId, request.InvoiceId, cancellationToken);
             if (invoice.Status != BillingInvoiceStatus.Pending)
                 throw new PreconditionException(BillingErrorCode.BillingInvoiceInvalidStatus, "Only a pending invoice can be sent.");
+            if (gateway.IsConfigured && !await gateway.CanSendInvoices(cancellationToken))
+                throw new PreconditionException(BillingErrorCode.BillingTaxRateNotInclusive, "The Stripe tax rate must be an active inclusive rate.");
             await mediator.Send(new SendClubBillingInvoice(invoice.Id), cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, includeEndedGrants: true, cancellationToken);
         }

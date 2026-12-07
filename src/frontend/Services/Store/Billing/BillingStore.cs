@@ -9,6 +9,9 @@ public class BillingStore(IBillingHttpClient httpClient, IPublicBillingHttpClien
 {
     public event Action? OnBillingChanged;
     public event Action? OnCatalogChanged;
+    public event Action? OnStatusChanged;
+
+    public ClubBillingStatusDto? Status { get; private set; }
 
     public ClubBillingDto? Billing { get; private set; }
     public PriceListDto? Catalog { get; private set; }
@@ -23,6 +26,28 @@ public class BillingStore(IBillingHttpClient httpClient, IPublicBillingHttpClien
             OnBillingChanged?.Invoke();
         }
     }, nameof(LoadBilling));
+
+    public async Task RefreshBilling()
+    {
+        var response = await httpClient.GetBilling();
+        if (response is { Success: true, Dto: not null })
+        {
+            Billing = response.Dto;
+            OnBillingChanged?.Invoke();
+        }
+    }
+
+    public Task LoadStatus() => RunInLoadingContextAsync(async cancellationToken =>
+    {
+        // The status of another club must not show while this one loads
+        Status = null;
+        var response = await httpClient.GetStatus(cancellationToken);
+        if (response is { Success: true, Dto: not null })
+        {
+            Status = response.Dto;
+            OnStatusChanged?.Invoke();
+        }
+    }, nameof(LoadStatus));
 
     public async Task<HttpResult<BillingPreviewDto>?> Preview(BillingPreviewModel model)
     {

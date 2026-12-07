@@ -11,7 +11,9 @@ namespace Bookennis.Api.Controllers.ClubProfile;
 [Authorize(AuthorizationPolicies.Member)]
 public class ClubProfileController(IMediator mediator, IUserAccessor userAccessor) : ClubControllerBase
 {
+    /// <summary>Also for a locked club (no basis): the app shows from it that the club is not active.</summary>
     [HttpGet]
+    [Business.Billing.AllowWithoutBasis]
     public Task<GetClubProfileResult> GetClubProfile([FromRoute] int clubId, CancellationToken cancellationToken)
     {
         var supportClubId = HttpContext.User.IsAdministrator() ? clubId : (int?)null;

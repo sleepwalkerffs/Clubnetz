@@ -111,7 +111,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             await context.SaveChangesAsync(cancellationToken);
 
             // The demo shows everything the app can do
-            foreach (var module in ClubModules.All)
+            foreach (var module in ClubModules.Grantable)
                 context.ClubModuleGrants.Add(new ClubModuleGrant(club.Id, module, ModuleGrantSource.Demo, today, null, null, null));
 
             CreateMembers();

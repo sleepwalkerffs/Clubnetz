@@ -26,18 +26,15 @@
             <p class="member-edit__hint">@L["SeasonEnrollmentHint"]</p>
             <SeasonEnrollmentEditor Seasons="@ClubStore.Seasons.OrderByDescending(s => s.StartDate).ToList()"
                                     SelectedIds="@selectedSeasonIds" SelectedIdsChanged="@(ids => selectedSeasonIds = ids.ToList())"
-                                    PaidSeasonIds="@(CanEditRoles ? Member.PaidSeasonIds : [])" />
+                                    PaidSeasonIds="@(HasMemberManagement ? Member.PaidSeasonIds : [])" />
         </section>
 
-        @* Roles and fees are the module Member management *@
-        @if (CanEditRoles)
-        {
-            <section class="member-edit__section">
-                <h3 class="member-edit__title">⭐ @SharedLocale["Role"]</h3>
-                <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" />
-            </section>
-        }
-        else
+        @* Roles are the basis, fees the module Member management *@
+        <section class="member-edit__section">
+            <h3 class="member-edit__title">⭐ @SharedLocale["Role"]</h3>
+            <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" />
+        </section>
+        @if (!HasMemberManagement)
         {
             <ModuleNotice Module="Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement" TextKey="Notice_MemberQuickEdit" />
         }
@@ -67,7 +64,7 @@
     private List<MemberRole> selectedRoles = [];
     private List<int> selectedSeasonIds = [];
 
-    private bool CanEditRoles => ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement);
+    private bool HasMemberManagement => ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement);
 
     private bool RolesChanged => !Member.Roles.Order().SequenceEqual(selectedRoles.Order());
     private bool BookingOptionsChanged => bookingsPerWeek != Member.BookingsPerWeek || !Member.AllowedSeasonIds.Order().SequenceEqual(selectedSeasonIds.Order());
