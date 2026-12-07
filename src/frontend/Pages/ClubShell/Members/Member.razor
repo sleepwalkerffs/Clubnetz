@@ -1,5 +1,6 @@
-@page "/clubs/{ClubId:int}/members/{MemberId:int}"
+﻿@page "/clubs/{ClubId:int}/members/{MemberId:int}"
 @using System.Globalization
+@using Bookennis.Client.Components.Billing
 @using Bookennis.Client.Components.BookingHistory
 @using Bookennis.Client.Components.Family
 @using Bookennis.Client.Components.Shared
@@ -30,7 +31,8 @@
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="BackToList">@L["BackToMembers"]</MudButton>
         </div>
 
-        <AdminHero Eyebrow="@string.Format(L["MemberEyebrow"], ClubProfileStore.SelectedClub?.ClubName)" Title="@member.FullName">
+        <AdminHero Eyebrow="@string.Format(L["MemberEyebrow"], ClubProfileStore.SelectedClub?.ClubName)" Title="@member.FullName"
+                   Aside="@(HasMemberManagement || ClubProfileStore.HasModule(ClubModule.Statistics) ? MemberAside(member) : null)">
             <Media>
                 <UserAvatar FirstName="@member.FirstName" LastName="@member.LastName" ProfilePictureUrl="@member.ProfilePictureUrl"
                             Size="Size.Large" Color="Color.Secondary" AvatarClass="member-hero__avatar" />
@@ -43,21 +45,27 @@
                         @(enrolled ? "✅" : "⛔") @string.Format(L[enrolled ? "EnrolledChip" : "NotEnrolledChip"], MemberAdminHelpers.SeasonLabel(currentSeason))@(enrolled && ClubStore.Courts.HasSeveralSports() ? $" · {member.SeasonEnrollments.FirstOrDefault(e => e.SeasonId == currentSeason.Id)?.Sports.Names(SharedLocale) ?? SharedLocale["Sports_Every"]}" : null)
                     </span>
                 }
-                <span class="hero-chip">🎂 @string.Format(L["AgeYears"], MemberAdminHelpers.Age(member.Birthday)) · @L[$"AgeGroup_{MemberAdminHelpers.AgeGroupOf(member.Birthday)}"]</span>
-                @foreach (var role in member.Roles.Where(r => r != MemberRole.User))
+                @if (HasMemberManagement)
                 {
-                    <span class="hero-chip">⭐ @SharedLocale[$"Role_{role}"]</span>
+                    <span class="hero-chip">🎂 @string.Format(L["AgeYears"], MemberAdminHelpers.Age(member.Birthday)) · @L[$"AgeGroup_{MemberAdminHelpers.AgeGroupOf(member.Birthday)}"]</span>
+                    @foreach (var role in member.Roles.Where(r => r != MemberRole.User))
+                    {
+                        <span class="hero-chip">⭐ @SharedLocale[$"Role_{role}"]</span>
+                    }
                 }
                 @if (firstSeason is not null)
                 {
                     <span class="hero-chip">🗓️ @string.Format(L["MemberSinceChip"], MemberAdminHelpers.SeasonLabel(firstSeason))</span>
                 }
-                @if (member.FamilyId is not null)
+                @if (member.FamilyId is not null && HasMemberManagement)
                 {
                     <span class="hero-chip">👪 @L["Family"]</span>
                 }
             </Chips>
             <ChildContent>
+                @* Without the module Member management the page is the season enrollment only (the basis needs it to let members book) *@
+                @if (HasMemberManagement)
+                {
                 <div class="member-hero__contact">
                     @if (member.ContactEmail is { } email)
                     {
@@ -75,29 +83,16 @@
                         <span class="member-hero__email member-hero__email--missing">📭 @L["NoEmail"]</span>
                     }
                 </div>
+                }
             </ChildContent>
-            <Aside>
-                <div class="member-aside__caption">@L["LastPlayed"]</div>
-                <div class="member-aside__value">@MemberAdminHelpers.RelativeDate(L, member.LastPlayed)</div>
-                @if (member.LastPlayed is { } lastPlayed)
-                {
-                    <div class="member-aside__text">@lastPlayed.LocalDateTime.ToString(DateFormats.Localized("dddd, d. MMMM yyyy"), CultureInfo.CurrentCulture)</div>
-                }
-                @* Profile and trophy case are the module Statistics *@
-                @if (ClubProfileStore.HasModule(ClubModule.Statistics))
-                {
-                    <div class="member-aside__actions">
-                        <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.Person" Class="member-aside__button" OnClick="OpenProfile">
-                            @SharedLocale["MemberProfile"]
-                        </MudButton>
-                        <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.EmojiEvents" Class="member-aside__button" OnClick="OpenTrophyCase">
-                            @SharedLocale["TrophyCase"]
-                        </MudButton>
-                    </div>
-                }
-            </Aside>
         </AdminHero>
 
+        @if (!HasMemberManagement)
+        {
+            <ModuleNotice Module="ClubModule.MemberManagement" TextKey="Notice_MemberDetails" />
+        }
+        else
+        {
         <MudGrid Spacing="3">
             <MudItem xs="6" md="3">
                 <StatTile Icon="@SportExtensions.ClubIcon" Color="#F97316" Value="@(overview?.TotalBookings.ToString(CultureInfo.CurrentCulture) ?? "–")" Label="@L["TotalMatches"]"
@@ -115,29 +110,34 @@
                           Hint="@(overview?.FirstPlayed is { } first ? string.Format(L["PlayingSinceHint"], first.LocalDateTime.ToString("MMM yyyy", CultureInfo.CurrentCulture)) : null)" />
             </MudItem>
         </MudGrid>
+        }
 
         <MudGrid Spacing="3">
             <MudItem xs="12" md="7">
                 <SectionCard Emoji="🗓️" Title="@L["SeasonEnrollment"]" Subtitle="@L["SeasonEnrollmentHint"]">
                     <SeasonEnrollmentEditor Seasons="@ClubStore.Seasons.OrderByDescending(s => s.StartDate).ToList()" Overview="@overview?.Seasons"
                                             SelectedIds="@selectedSeasonIds" SelectedIdsChanged="@(ids => selectedSeasonIds = ids.ToList())" Disabled="@EditingDisabled"
-                                            Enrollments="@member.SeasonEnrollments" PaidSeasonIds="@member.PaidSeasonIds"
+                                            Enrollments="@member.SeasonEnrollments" ShowSources="@HasMemberManagement" PaidSeasonIds="@(HasMemberManagement ? member.PaidSeasonIds : [])"
                                             Sports="@(ClubStore.Courts.HasSeveralSports() ? seasonSports : null)" ClubSports="@ClubStore.Courts.ClubSports()" SportsChanged="@(sports => seasonSports = sports)" />
                 </SectionCard>
             </MudItem>
             <MudItem xs="12" md="5">
                 <div class="member-page__stack">
-                    <SectionCard Emoji="⭐" Title="@SharedLocale["Role"]" Subtitle="@L["RolesHint"]">
-                        @* Editing roles is the module Member management: without it the roles are shown only *@
-                        <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" Disabled="@(EditingDisabled || !CanEditRoles)" />
-                        @if (selectedRoles.Count == 0)
-                        {
-                            <div class="member-page__warning">⚠️ @L["RoleRequired"]</div>
-                        }
-                    </SectionCard>
+                    @if (HasMemberManagement)
+                    {
+                        <SectionCard Emoji="⭐" Title="@SharedLocale["Role"]" Subtitle="@L["RolesHint"]">
+                            <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" Disabled="@EditingDisabled" />
+                            @if (selectedRoles.Count == 0)
+                            {
+                                <div class="member-page__warning">⚠️ @L["RoleRequired"]</div>
+                            }
+                        </SectionCard>
+                    }
                     <SectionCard Emoji="@ClubSport.MainSport.Emoji()" Title="@L["BookingsPerWeek"]" Subtitle="@L["BookingsPerWeekHint"]">
                         <NumberStepper @bind-Value="bookingsPerWeek" Min="0" Max="@member.MaxBookingsPerWeek" Unit="@L["PerWeek"]" Label="@L["BookingsPerWeek"]" Disabled="@EditingDisabled" />
                     </SectionCard>
+                    @if (HasMemberManagement)
+                    {
                     <SectionCard Emoji="🪪" Title="@L["PersonalData"]">
                         <dl class="member-facts">
                             <dt>@SharedLocale["Birthday"]</dt>
@@ -151,16 +151,17 @@
                     @if (MemberAdminHelpers.CanEdit(ClubProfileStore.Roles))
                     {
                         <Family MemberId="@member.MemberId" FamilyId="@member.FamilyId" LastName="@member.LastName" ManagedByClub="true" OnChanged="FamilyChanged" />
-                        @if (CanEditRoles)
-                        {
-                            <MemberPermissionGrants @key="member.MemberId" MemberId="@member.MemberId" IsAdminMember="@member.Roles.Contains(MemberRole.Admin)" />
-                        }
+                        <MemberPermissionGrants @key="member.MemberId" MemberId="@member.MemberId" IsAdminMember="@member.Roles.Contains(MemberRole.Admin)" />
+                    }
                     }
                 </div>
             </MudItem>
         </MudGrid>
 
-        <BookingHistory MemberId="@member.MemberId" ClubId="@ClubId" />
+        @if (HasMemberManagement)
+        {
+            <BookingHistory MemberId="@member.MemberId" ClubId="@ClubId" />
+        }
 
         @if (IsDirty)
         {
@@ -224,10 +225,13 @@ else
 
     private bool IsDirty => RolesChanged || BookingOptionsChanged;
 
-    /// <summary>Member viewers without the admin role see the page read-only.</summary>
-    /// <summary>Roles and extra permissions belong to the module Member management.</summary>
-    private bool CanEditRoles => ClubProfileStore.HasModule(ClubModule.MemberManagement);
+    /// <summary>
+    /// Everything but the season enrollment (contact, roles, permissions, fees, family, numbers, booking history) is the module Member
+    /// management; the basis keeps the enrollment, so members can book.
+    /// </summary>
+    private bool HasMemberManagement => ClubProfileStore.HasModule(ClubModule.MemberManagement);
 
+    /// <summary>Member viewers without the admin role see the page read-only.</summary>
     private bool EditingDisabled => MembersStore.IsSaving || !MemberAdminHelpers.CanEdit(ClubProfileStore.Roles);
 
     protected override void OnInitialized()
@@ -246,7 +250,7 @@ else
 
         loadedMemberId = MemberId;
         loaded = false;
-        await Task.WhenAll(MembersStore.LoadMember(MemberId), MembersStore.LoadMemberOverview(MemberId), ClubStore.LoadSeasons(),
+        await Task.WhenAll(MembersStore.LoadMember(MemberId), HasMemberManagement ? MembersStore.LoadMemberOverview(MemberId) : Task.CompletedTask, ClubStore.LoadSeasons(),
             ClubStore.Courts.Count == 0 ? ClubStore.LoadCourts() : Task.CompletedTask);
         loaded = true;
         ResetEdits();
@@ -319,6 +323,31 @@ else
 
     private void OpenTrophyCase()
         => NavigationManager.NavigateTo($"/clubs/{ClubId}/members/{MemberId}/trophy-case");
+
+    /// <summary>Last played (Member management) and the links to profile and trophy case (Statistics).</summary>
+    private RenderFragment MemberAside(MembersDetailResult member) => __builder =>
+    {
+        @if (HasMemberManagement)
+        {
+            <div class="member-aside__caption">@L["LastPlayed"]</div>
+            <div class="member-aside__value">@MemberAdminHelpers.RelativeDate(L, member.LastPlayed)</div>
+            @if (member.LastPlayed is { } lastPlayed)
+            {
+                <div class="member-aside__text">@lastPlayed.LocalDateTime.ToString(DateFormats.Localized("dddd, d. MMMM yyyy"), CultureInfo.CurrentCulture)</div>
+            }
+        }
+        @if (ClubProfileStore.HasModule(ClubModule.Statistics))
+        {
+            <div class="member-aside__actions">
+                <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.Person" Class="member-aside__button" OnClick="OpenProfile">
+                    @SharedLocale["MemberProfile"]
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.EmojiEvents" Class="member-aside__button" OnClick="OpenTrophyCase">
+                    @SharedLocale["TrophyCase"]
+                </MudButton>
+            </div>
+        }
+    };
 
     public void Dispose()
     {

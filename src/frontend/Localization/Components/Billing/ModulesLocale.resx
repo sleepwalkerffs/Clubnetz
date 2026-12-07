@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:element name="root" msdata:IsDataSet="true">
@@ -113,5 +113,14 @@
   </data>
   <data name="Gate_ToBilling" xml:space="preserve">
     <value>Plan &amp; billing</value>
+  </data>
+  <data name="Notice_MemberFilters" xml:space="preserve">
+    <value>Filters such as &#8220;not back this season&#8221;, roles, age groups and email are part of the module {0}.</value>
+  </data>
+  <data name="Notice_MemberDetails" xml:space="preserve">
+    <value>Contact details, roles, fees, family, numbers and the booking history of the member are part of the module {0}.</value>
+  </data>
+  <data name="Notice_MemberQuickEdit" xml:space="preserve">
+    <value>Roles and fees are part of the module {0}.</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -106,7 +106,7 @@ public class ClubBillingSecurityTests(ApiSecurityFixture app)
         var url = $"/api/Clubs/{app.ClubB.Id}/Statistics/club";
         (await Send(HttpMethod.Get, url, app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.OK);
 
-        await SetStatisticsEnded(app.ClubB, ended: true);
+        await SetModuleEnded(app.ClubB, ClubModule.Statistics, ended: true);
         try
         {
             var response = await Send(HttpMethod.Get, url, app.ClubB.Admin);
@@ -115,8 +115,61 @@ public class ClubBillingSecurityTests(ApiSecurityFixture app)
         }
         finally
         {
-            await SetStatisticsEnded(app.ClubB, ended: false);
+            await SetModuleEnded(app.ClubB, ClubModule.Statistics, ended: false);
         }
+    }
+
+    [Fact]
+    public async Task WithoutMemberManagement_TheBasisKeepsTheListAndTheEnrollment_TheRestAnswers412()
+    {
+        var club = app.ClubB;
+        var members = $"/api/Clubs/{club.Id}/Members";
+        var other = club.Member.MemberId;
+        var key = await app.NewKey(club);
+
+        await SetModuleEnded(club, ClubModule.MemberManagement, ended: true);
+        try
+        {
+            using var scope = new AssertionScope();
+
+            // The basis: the list with the name search, the member with the enrollment, one's own booking history
+            (await Send(HttpMethod.Get, $"{members}?SearchTerm=a", club.Admin)).Status.Should().Be(HttpStatusCode.OK);
+            (await Send(HttpMethod.Get, $"{members}/{other}", club.Admin)).Status.Should().Be(HttpStatusCode.OK);
+            (await Send(HttpMethod.Get, $"{members}/{other}/BookingHistory?seasonId={club.SeasonId}", club.Member)).Status.Should().Be(HttpStatusCode.OK);
+            (await Send(HttpMethod.Get, $"/api/Clubs/{club.Id}/ClubEmailTemplates/0", club.Admin)).Status.Should().Be(HttpStatusCode.OK, "the welcome email is the basis");
+
+            var module = new[]
+            {
+                $"{members}?HasEmail=true",
+                $"{members}?InSeasonIds={club.SeasonId}",
+                $"{members}/{other}/overview",
+                $"{members}/{other}/BookingHistory?seasonId={club.SeasonId}",
+                $"/api/Clubs/{club.Id}/Families",
+                $"/api/Clubs/{club.Id}/ClubEmailTemplates/12",
+            };
+            foreach (var url in module)
+            {
+                var response = await Send(HttpMethod.Get, url, club.Admin);
+                response.Status.Should().Be(HttpStatusCode.PreconditionFailed, url);
+                response.Body.Should().Contain(nameof(BillingErrorCode.ClubModuleNotIncluded), url);
+            }
+
+            // API keys are the module: a key made before stops working
+            var withKey = await app.Send(HttpMethod.Get, members, key.Bearer);
+            withKey.Status.Should().Be(HttpStatusCode.Unauthorized);
+            withKey.RanAsKey.Should().BeFalse();
+
+            // The list of templates leaves out the emails of the module
+            var templates = await Send(HttpMethod.Get, $"/api/Clubs/{club.Id}/ClubEmailTemplates", club.Admin);
+            templates.Body.Should().NotContain("MembershipApproved").And.NotContain("\"type\":12");
+        }
+        finally
+        {
+            await SetModuleEnded(club, ClubModule.MemberManagement, ended: false);
+        }
+
+        (await Send(HttpMethod.Get, $"{members}?HasEmail=true", club.Admin)).Status.Should().Be(HttpStatusCode.OK);
+        (await app.Send(HttpMethod.Get, members, key.Bearer)).Status.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -154,11 +207,11 @@ public class ClubBillingSecurityTests(ApiSecurityFixture app)
         (await app.Db(c => c.StripeWebhookEvents.CountAsync(e => e.EventId == eventId))).Should().Be(0);
     }
 
-    private Task SetStatisticsEnded(SeededClub club, bool ended) => app.Db(c =>
+    private Task SetModuleEnded(SeededClub club, ClubModule module, bool ended) => app.Db(c =>
     {
         DateOnly? until = ended ? DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2) : null;
         return c.ClubModuleGrants.IgnoreQueryFilters()
-            .Where(g => g.ClubId == club.Id && g.Module == ClubModule.Statistics)
+            .Where(g => g.ClubId == club.Id && g.Module == module)
             .ExecuteUpdateAsync(u => u.SetProperty(g => g.ValidUntil, until));
     });
 

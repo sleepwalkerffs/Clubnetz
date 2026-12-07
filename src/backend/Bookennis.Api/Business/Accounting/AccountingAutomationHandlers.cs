@@ -1,3 +1,4 @@
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Business.ClubEvents;
 using Bookennis.Api.Business.Payments.Stripe;
 using Bookennis.Api.Data;
@@ -209,16 +210,27 @@ public record DismissAccountingProposal(int ClubId, int ProposalId) : ICommand
     }
 }
 
-/// <summary>The clubs with a source of automatic entries that is on.</summary>
+/// <summary>The clubs with a source of automatic entries that is on and the module Accounting (the settings stay when it ends).</summary>
 public record GetClubsWithAccountingAutomation : IQuery<List<int>>
 {
     public class Handler(AppDbContext context) : IRequestHandler<GetClubsWithAccountingAutomation, List<int>>
     {
-        public Task<List<int>> Handle(GetClubsWithAccountingAutomation request, CancellationToken cancellationToken)
-            => context.AccountingSourceSettings.AsNoTracking()
+        public async Task<List<int>> Handle(GetClubsWithAccountingAutomation request, CancellationToken cancellationToken)
+        {
+            var clubIds = await context.AccountingSourceSettings.AsNoTracking()
                 .Where(s => s.Mode != AccountingAutomationMode.Off)
                 .Select(s => s.ClubId).Distinct()
                 .ToListAsync(cancellationToken);
+
+            var withAccounting = new List<int>();
+            foreach (var clubId in clubIds)
+            {
+                if ((await context.GetActiveClubModules(clubId, cancellationToken)).Contains(Domain.Billing.ClubModule.Accounting))
+                    withAccounting.Add(clubId);
+            }
+
+            return withAccounting;
+        }
     }
 }
 

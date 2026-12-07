@@ -1,9 +1,10 @@
-using Bookennis.Api.Business.Billing;
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Members;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.Authorization.Models;
 using Bookennis.Api.Infrastructure.Utils.Paging;
+using Bookennis.Api.Infrastructure.User;
 using Bookennis.Api.Infrastructure.Utils.Sorting;
 using Bookennis.Domain.Members;
 using Bookennis.Shared.Controller.Members;
@@ -17,8 +18,13 @@ public class MembersController(IMediator mediator, IAuthorizationService authori
 {
     [HttpGet]
     [Authorize(AuthorizationPolicies.ClubMemberViewer)]
-    public async Task<GetMembersResult> GetMembers([FromQuery] PaginationParameters pagination, [FromQuery] SortParameters? sort, [FromQuery] MemberFilter filter, CancellationToken cancellationToken)
-        => await mediator.Send(new GetMembers(pagination, sort, filter), cancellationToken);
+    public async Task<GetMembersResult> GetMembers([FromRoute] int clubId, [FromQuery] PaginationParameters pagination, [FromQuery] SortParameters? sort, [FromQuery] MemberFilter filter, CancellationToken cancellationToken)
+    {
+        // Searching by name is the basis; the other filters (who did not come back, roles, age, ...) are the module Member management
+        if (filter.UsesMoreThanSearch())
+            await mediator.EnsureClubModule(clubId, ClubModule.MemberManagement, cancellationToken);
+        return await mediator.Send(new GetMembers(pagination, sort, filter), cancellationToken);
+    }
 
     [RequiresModule(ClubModule.MemberManagement)]
     [HttpGet("emails")]
@@ -31,6 +37,7 @@ public class MembersController(IMediator mediator, IAuthorizationService authori
     public async Task<GetMembersSummaryResult> GetMembersSummary(CancellationToken cancellationToken)
         => await mediator.Send(new GetMembersSummary(), cancellationToken);
 
+    [RequiresModule(ClubModule.MemberManagement)]
     [HttpGet("{memberId:int}/overview")]
     [Authorize(AuthorizationPolicies.ClubMemberViewer)]
     public async Task<GetMemberOverviewResult> GetMemberOverview([FromRoute] int clubId, int memberId, CancellationToken cancellationToken)
@@ -73,10 +80,11 @@ public class MembersController(IMediator mediator, IAuthorizationService authori
     [Authorize(AuthorizationPolicies.AnyMember)]
     public async Task<GetMemberBookingHistoryResult> GetBookingHistory(int memberId, [FromQuery] int seasonId, CancellationToken cancellationToken)
     {
-        // Members read their own history, member viewers the history of everybody
-        if (!(await authorizationService.AuthorizeAsync(HttpContext.User, AuthorizationPolicies.ClubMemberViewer)).Succeeded)
+        // Members read their own history, member viewers the history of everybody (with the module Member management)
+        var viewer = (await authorizationService.AuthorizeAsync(HttpContext.User, AuthorizationPolicies.ClubMemberViewer)).Succeeded;
+        if (!viewer)
             (await authorizationService.AuthorizeAsync(HttpContext.User, new MemberAuthorizationModel(memberId), AuthorizationPolicies.Member)).EnsureSucceeded();
 
-        return await mediator.Send(new GetMemberBookingHistory(memberId, seasonId), cancellationToken);
+        return await mediator.Send(new GetMemberBookingHistory(memberId, seasonId, viewer ? HttpContext.User.GetId() : null), cancellationToken);
     }
 }

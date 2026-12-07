@@ -1,4 +1,4 @@
-using Bookennis.Api.Business.Clubs;
+﻿using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure.Tenant;
 using Bookennis.Domain.Billing;
@@ -33,6 +33,16 @@ public static class ClubModuleQueries
             .Distinct()
             .ToListAsync(cancellationToken);
         return ClubModules.Normalize(modules);
+    }
+}
+
+public static class ClubModuleMediatorExtensions
+{
+    /// <summary>For a part of an endpoint that belongs to a module (the endpoint itself is the basis): 412 like <see cref="RequiresModuleAttribute"/>.</summary>
+    public static async Task EnsureClubModule(this IMediator mediator, int clubId, ClubModule module, CancellationToken cancellationToken)
+    {
+        if (!(await mediator.Send(new GetActiveClubModules(clubId), cancellationToken)).Contains(module))
+            throw new PreconditionException(BillingErrorCode.ClubModuleNotIncluded, [module.ToString()], $"The club has not booked the module {module}.");
     }
 }
 

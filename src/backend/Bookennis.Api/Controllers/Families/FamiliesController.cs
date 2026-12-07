@@ -1,9 +1,11 @@
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Business.Families;
 using Bookennis.Api.Business.Families.Models;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.Authorization.Models;
 using Bookennis.Api.Infrastructure.Exceptions;
 using Bookennis.Api.Infrastructure.User;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.User;
 using Bookennis.Shared.Controller.Families;
 using Microsoft.AspNetCore.Authorization;
@@ -19,6 +21,7 @@ namespace Bookennis.Api.Controllers.Families;
 public class FamiliesController(IMediator mediator, IAuthorizationService authorizationService) : ClubControllerBase
 {
     /// <summary>All families of the club, for those who manage the members.</summary>
+    [RequiresModule(ClubModule.MemberManagement)]
     [HttpGet]
     [Authorize(AuthorizationPolicies.ClubMemberViewer)]
     public async Task<GetFamiliesResult> GetFamilies(CancellationToken cancellationToken)
@@ -43,10 +46,11 @@ public class FamiliesController(IMediator mediator, IAuthorizationService author
     }
 
     [HttpPost]
-    public async Task<int> CreateFamily(CreateFamilyRequest request, CancellationToken cancellationToken)
+    public async Task<int> CreateFamily([FromRoute] int clubId, CreateFamilyRequest request, CancellationToken cancellationToken)
     {
-        // A member founds the own family: they have to be one of its parents (admins and treasurers may found any)
-        var isOneOfTheParents = (await authorizationService.AuthorizeAsync(HttpContext.User, AuthorizationPolicies.ClubTreasurer)).Succeeded;
+        // A member founds the own family: they have to be one of its parents (admins and treasurers may found any, with the module Member management)
+        var isOneOfTheParents = (await authorizationService.AuthorizeAsync(HttpContext.User, AuthorizationPolicies.ClubTreasurer)).Succeeded
+                                && (await mediator.Send(new GetActiveClubModules(clubId), cancellationToken)).Contains(ClubModule.MemberManagement);
         foreach (var parentMemberId in request.ParentContractUserIds)
             isOneOfTheParents |= (await authorizationService.AuthorizeAsync(HttpContext.User, new MemberAuthorizationModel(parentMemberId), AuthorizationPolicies.Member)).Succeeded;
 

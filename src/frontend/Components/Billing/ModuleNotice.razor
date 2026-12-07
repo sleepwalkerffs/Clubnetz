@@ -1,0 +1,33 @@
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Shared.Controller.Billing
+@using Bookennis.Shared.Controller.Shared
+
+@* A short line in place of the part of a basis page that belongs to a module the club doesn't have (e.g. the member filters). Club admins
+   get a link to the billing page. Whole pages of a module use ModuleGate. *@
+<div class="module-notice @Class" role="status">
+    <span class="module-notice__emoji" aria-hidden="true">@L[$"ModuleEmoji_{Module}"]</span>
+    <span class="module-notice__text">@string.Format(L[TextKey], L[$"Module_{Module}"])</span>
+    @if (CanBook)
+    {
+        <MudButton Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/billing")" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                   StartIcon="@Icons.Material.Filled.ShoppingCart" Class="module-notice__button">
+            @L["Gate_ToBilling"]
+        </MudButton>
+    }
+</div>
+
+@code {
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> L { get; set; } = null!;
+
+    [Parameter, EditorRequired] public ClubModule Module { get; set; }
+
+    /// <summary>The key of the text in <c>ModulesLocale</c>; <c>{0}</c> is the name of the module.</summary>
+    [Parameter, EditorRequired] public string TextKey { get; set; } = "";
+
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Club admins book modules on the billing page (support mode reports the role Admin).</summary>
+    private bool CanBook => ClubProfileStore.SelectedClub is not null && ClubProfileStore.Roles.Contains(MemberRole.Admin);
+}

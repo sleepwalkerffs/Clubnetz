@@ -1,3 +1,4 @@
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Data;
 using Bookennis.Shared.Controller.ClubEmailTemplates;
 using Fusonic.Extensions.EntityFrameworkCore;
@@ -24,10 +25,14 @@ public record GetClubEmailTemplates(int ClubId) : IQuery<GetClubEmailTemplatesRe
                 .Select(t => new { t.Type, t.Language })
                 .ToListAsync(cancellationToken);
 
+            // The templates of modules the club doesn't have are left out
+            var modules = await context.GetActiveClubModules(request.ClubId, cancellationToken);
+
             return new GetClubEmailTemplatesResult
             {
                 Settings = settings,
                 Templates = ClubEmailCatalog.All
+                    .Where(d => ((ClubEmailType)d.Type).Module() is not { } module || modules.Contains((Domain.Billing.ClubModule)module))
                     .Select(d => new ClubEmailTemplateSummaryDto
                     {
                         Type = (ClubEmailType)d.Type,

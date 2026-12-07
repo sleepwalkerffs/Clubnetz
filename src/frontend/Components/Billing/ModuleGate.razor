@@ -1,11 +1,11 @@
-@using Bookennis.Client.Localization.Components.Billing
+﻿@using Bookennis.Client.Localization.Components.Billing
 @using Bookennis.Client.Services.Store.ClubProfile
 @using Bookennis.Shared.Controller.Billing
 @using Bookennis.Shared.Controller.Shared
 
 @* Pages of a module reached by their address (bookmark, link in an email) while the club doesn't have the module: a friendly note instead
    of the content (the server refuses its data). The page must not load its data either, check IClubProfileStore.HasModule there. *@
-@if (HasModules)
+@if (!Enabled || HasModules)
 {
     @ChildContent
 }
@@ -37,6 +37,9 @@ else
     [Parameter] public ClubModule[] AlsoRequires { get; set; } = [];
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Off: the content needs no module (a page that belongs to a module only sometimes, e.g. the email template of a module).</summary>
+    [Parameter] public bool Enabled { get; set; } = true;
 
     private IEnumerable<ClubModule> Modules => AlsoRequires.Prepend(Module);
 

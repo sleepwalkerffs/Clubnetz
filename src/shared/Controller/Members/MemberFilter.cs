@@ -1,4 +1,4 @@
-using Bookennis.Shared.Controller.Shared;
+﻿using Bookennis.Shared.Controller.Shared;
 
 namespace Bookennis.Shared.Controller.Members;
 
@@ -25,6 +25,11 @@ public class MemberFilter
 
     /// <summary>Filters members that can (or cannot) be reached by email, either their own or a parent's.</summary>
     public bool? HasEmail { get; set; }
+
+    /// <summary>Any filter besides the name search: those are the module Member management.</summary>
+    public bool UsesMoreThanSearch()
+        => Roles is { Length: > 0 } || NewMembersOnly || InSeasonIds is { Length: > 0 } || NotInSeasonIds is { Length: > 0 }
+           || NoBookingsInSeasonId is not null || Genders is { Length: > 0 } || AgeGroups is { Length: > 0 } || HasEmail is not null;
 }
 
 /// <summary>Age groups as used in the club statistics.</summary>

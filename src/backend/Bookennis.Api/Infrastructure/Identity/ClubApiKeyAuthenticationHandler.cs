@@ -1,8 +1,10 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Business.ClubApiKeys;
 using Bookennis.Api.Infrastructure.Tenant;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Clubs.ApiKeys;
 using Bookennis.Domain.User;
 using Microsoft.AspNetCore.Authentication;
@@ -42,6 +44,10 @@ public class ClubApiKeyAuthenticationHandler(
         var key = await mediator.Send(new AuthenticateClubApiKey(token, clubId), Context.RequestAborted);
         if (key is null)
             return AuthenticateResult.Fail("The API key is invalid, expired or does not belong to this club.");
+
+        // API keys are the module Member management: keys made before it ended stop working until it is active again
+        if (!(await mediator.Send(new GetActiveClubModules(clubId), Context.RequestAborted)).Contains(ClubModule.MemberManagement))
+            return AuthenticateResult.Fail("API keys are part of the module MemberManagement, which the club has not booked.");
 
         // Always the role of a normal user: a key never gets the rights of an application administrator
         var identity = new ClaimsIdentity(
