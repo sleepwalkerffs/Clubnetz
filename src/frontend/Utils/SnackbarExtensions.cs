@@ -40,11 +40,21 @@ public static class SnackbarExtensions
             ? locale[errorCode, FormatModuleDetails(locale, errorCode, FormatMoneyDetails(errorCode, errorDetails))]
             : locale[errorCode];
 
-    /// <summary>The module of <c>ClubModuleNotIncluded</c> comes as its enum name: shown with its localized name (<c>Module_{name}</c>).</summary>
+    /// <summary>Error codes whose first detail is a module as its enum name: shown with its localized name (<c>Module_{name}</c>).</summary>
+    private static readonly HashSet<string> ModuleErrorCodes = ["ClubModuleNotIncluded", "BillingGrantOverlapsFreeGrant", "BillingGrantOverlapsPurchase"];
+
+    /// <summary>
+    /// The module of <see cref="ModuleErrorCodes"/> is shown with its localized name. The grant errors carry the last day of the grant in
+    /// the way as second detail (ISO date, empty without an end): shown as "until 31.12.2027" or "without an end".
+    /// </summary>
     private static object[] FormatModuleDetails(IStringLocalizer locale, string errorCode, object[] details)
     {
-        if (errorCode == "ClubModuleNotIncluded" && details is [string module, ..] && locale[$"Module_{module}"] is { ResourceNotFound: false } name)
+        if (ModuleErrorCodes.Contains(errorCode) && details is [string module, ..] && locale[$"Module_{module}"] is { ResourceNotFound: false } name)
             details[0] = name.Value;
+        if (errorCode is "BillingGrantOverlapsFreeGrant" or "BillingGrantOverlapsPurchase" && details is [_, string day, ..])
+            details[1] = DateOnly.TryParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date)
+                ? locale["BillingGrantUntil", date.ToString("d", System.Globalization.CultureInfo.CurrentCulture)].Value
+                : locale["BillingGrantNoEnd"].Value;
         return details;
     }
 

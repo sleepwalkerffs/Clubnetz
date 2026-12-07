@@ -10,6 +10,9 @@ public record AdminOverviewResult
     public required int BookingsLast30Days { get; init; }
     public required int UpcomingBookings { get; init; }
     public required List<AdminRecentUser> RecentUsers { get; init; }
+
+    /// <summary>The accounts with the role Administrator. Read only: they come from the setting Platform__AdministratorEmails.</summary>
+    public List<AdminRecentUser> PlatformAdministrators { get; init; } = [];
 }
 
 public record AdminRecentUser

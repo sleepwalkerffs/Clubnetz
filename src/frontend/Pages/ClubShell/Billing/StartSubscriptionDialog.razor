@@ -1,0 +1,192 @@
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@implements IDisposable
+
+@* The order summary of a new subscription. After the start it waits for the invoice at Stripe (it is sent right away, see
+   SendClubBillingInvoice) and offers to pay it; when Stripe takes longer the invoice comes by email. Errors keep the dialog open. *@
+<BaseDialog Title="@L["OrderTitle"]" SubmitCaption="@SubmitCaption" CancelCaption="@SharedLocale["Cancel"]" SubmitFunc="Submit" CancelFunc="Cancel"
+            Loading="@(Store.IsSaving || phase == Phase.Waiting)" ShowCancel="@(phase == Phase.Summary)" CanSubmit="@(phase != Phase.Waiting)">
+    <div class="order">
+        @if (phase == Phase.Summary)
+        {
+            <div class="order__chips">
+                <span class="order__chip">🏟️ @L.Count("OrderCourts", Preview.Courts)</span>
+                <span class="order__chip">👥 @L.Count("OrderMembers", Preview.Members)</span>
+                <span class="order__chip">🧩 @PackagesText</span>
+            </div>
+
+            <BillingLines Lines="Preview.Lines" Currency="@Preview.Currency" PriceList="PriceList" />
+
+            <div class="order__total">
+                <div class="order__total-label">@L["OrderNow"]</div>
+                <div class="order__total-amount">@BillingFormat.Money(Preview.TotalCents, Preview.Currency)</div>
+            </div>
+            @if (Preview.NextYearCents is { } nextYear)
+            {
+                <div class="order__next">
+                    @string.Format(L["OrderNextYear"], Preview.NextYear, BillingFormat.Money(nextYear, Preview.Currency), BillingFormat.Money((long)Math.Round(nextYear / 12.0), Preview.Currency))
+                </div>
+            }
+
+            <div class="order__section">
+                <div class="order__section-title">@L["OrderNextTitle"]</div>
+                <ol class="order__steps">
+                    <li>@L["OrderStepActive"]</li>
+                    <li>@string.Format(L["OrderStepInvoice"], Contact.Email)</li>
+                    <li>@L["OrderStepRenewal"]</li>
+                </ol>
+            </div>
+
+            <div class="order__section">
+                <div class="order__section-head">
+                    <span class="order__section-title">@L["ContactTitle"]</span>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="ChangeContact">@L["OrderChangeContact"]</MudButton>
+                </div>
+                <div class="order__contact">
+                    <div>@Contact.Name</div>
+                    <div>@Contact.Street, @Contact.ZipCode @Contact.City</div>
+                    <div class="order__muted">@Contact.Email@(string.IsNullOrWhiteSpace(Contact.VatId) ? "" : $" · {Contact.VatId}")</div>
+                </div>
+            </div>
+
+            <div class="order__muted">@L["AllNet"]</div>
+        }
+        else if (phase == Phase.Waiting)
+        {
+            <div class="order__status">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                <div>@L["OrderWaiting"]</div>
+            </div>
+        }
+        else if (invoice is { HostedUrl: { } url } ready)
+        {
+            <div class="order__status">
+                <div class="order__done" aria-hidden="true">🎉</div>
+                <div class="order__done-title">@L["OrderStarted"]</div>
+                <div>@string.Format(L["OrderPayText"], BillingFormat.Date(ready.DueOn))</div>
+                <MudButton Href="@url" Target="_blank" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.Payment">
+                    @string.Format(L["OrderPayNow"], BillingFormat.Money(ready.TotalCents, ready.Currency))
+                </MudButton>
+            </div>
+        }
+        else
+        {
+            <div class="order__status">
+                <div class="order__done" aria-hidden="true">🎉</div>
+                <div class="order__done-title">@L["OrderStarted"]</div>
+                <div>@string.Format(L["OrderEmailText"], Contact.Email)</div>
+            </div>
+        }
+    </div>
+</BaseDialog>
+
+@code {
+    private enum Phase { Summary, Waiting, Done }
+
+    /// <summary>How often and how long the dialog asks for the invoice after the start.</summary>
+    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
+    private const int MaxPolls = 10;
+
+    [Inject] private IBillingStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired] public BillingPreviewDto Preview { get; set; } = null!;
+    [Parameter, EditorRequired] public List<ClubModule> Modules { get; set; } = [];
+    [Parameter, EditorRequired] public BillingContactDto Contact { get; set; } = null!;
+    [Parameter] public PriceListDto? PriceList { get; set; }
+
+    /// <summary>Where "change" of the billing contact leads (the contact form on the page).</summary>
+    [Parameter] public string? ContactHref { get; set; }
+
+    private Phase phase = Phase.Summary;
+    private BillingInvoiceDto? invoice;
+    private readonly CancellationTokenSource disposed = new();
+
+    private string PackagesText => Preview.Modules.Count == 0
+        ? L["PreviewBasisOnly"]
+        : $"{L["Basis"]} + {BillingFormat.ModulesText(ModulesLocale, PriceList, Preview.PackageKeys, Preview.Modules)}";
+
+    private string SubmitCaption => phase switch
+    {
+        Phase.Summary => string.Format(L["OrderSubmit"], BillingFormat.Money(Preview.TotalCents, Preview.Currency)),
+        _ when invoice?.HostedUrl is not null => L["OrderPayLater"],
+        _ => SharedLocale["Close"],
+    };
+
+    private async Task<DialogResult?> Submit()
+    {
+        if (phase != Phase.Summary)
+            return DialogResult.Ok(true);
+
+        var result = await Store.StartSubscription(new StartSubscriptionModel { Modules = Modules, Contact = Contact });
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return null;
+        }
+
+        phase = Phase.Waiting;
+        StateHasChanged();
+        await WaitForInvoice(result.Dto);
+        phase = Phase.Done;
+        StateHasChanged();
+        return null;
+    }
+
+    /// <summary>The invoice of the start (the newest one) once it is open at Stripe with its page; nothing to wait for without Stripe.</summary>
+    private async Task WaitForInvoice(ClubBillingDto? billing)
+    {
+        for (var poll = 0; billing is { IsStripeConfigured: true } && poll < MaxPolls && !disposed.IsCancellationRequested; poll++)
+        {
+            var newest = billing.Invoices.OrderByDescending(i => i.Id).FirstOrDefault();
+            if (newest is null || newest.Status != BillingInvoiceStatus.Pending && newest.HostedUrl is null)
+                return;
+            if (newest is { Status: BillingInvoiceStatus.Open, HostedUrl: not null })
+            {
+                invoice = newest;
+                return;
+            }
+
+            try
+            {
+                await Task.Delay(PollInterval, disposed.Token);
+            }
+            catch (TaskCanceledException)
+            {
+                return;
+            }
+
+            await Store.RefreshBilling();
+            billing = Store.Billing;
+        }
+    }
+
+    private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());
+
+    private void ChangeContact()
+    {
+        MudDialog.Cancel();
+        if (ContactHref is not null)
+            NavigationManager.NavigateTo(ContactHref);
+    }
+
+    public void Dispose()
+    {
+        disposed.Cancel();
+        disposed.Dispose();
+    }
+}

@@ -1,0 +1,42 @@
+.billing-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--mud-palette-primary) 40%, transparent);
+    background: color-mix(in srgb, var(--mud-palette-primary) 8%, var(--mud-palette-surface));
+    color: var(--mud-palette-text-primary);
+}
+
+.billing-banner--overdue {
+    border-color: var(--mud-palette-error);
+    background: color-mix(in srgb, var(--mud-palette-error) 10%, var(--mud-palette-surface));
+}
+
+.billing-banner__emoji {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.billing-banner__main {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.billing-banner__text {
+    font-weight: 600;
+}
+
+.billing-banner__hint {
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}

@@ -1,6 +1,7 @@
 using System.Drawing;
 using Bookennis.Api.Data;
 using Bookennis.Api.Tests.TestUtils;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Clubs;
 using Bookennis.Domain.Courts;
 using Bookennis.Domain.Members;
@@ -44,6 +45,9 @@ public class TestDataSeed(AppDbContext dbContext)
 
         await AddCort(clubId, "Court 1", "C1", Court1Id);
         await AddCort(clubId, "Court 2", "C2", Court2Id);
+
+        // The basis, like every club that existed before the basis was a module: without it the club is locked and has no modules
+        await Add(new ClubModuleGrant(clubId, ClubModule.Basis, ModuleGrantSource.Legacy, new DateOnly(2020, 1, 1), null, "Test club", null));
     }
 
     private Task<Court> AddCort(int clubId, string courtName, string courtAlias, int id)

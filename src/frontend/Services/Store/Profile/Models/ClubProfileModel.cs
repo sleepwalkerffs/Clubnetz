@@ -35,4 +35,7 @@ public record ClubProfileModel
 
     /// <summary>See <c>GetClubProfileResult.Modules</c>: the modules the club has today. The pages of the others are hidden (the server refuses them).</summary>
     public List<Bookennis.Shared.Controller.Billing.ClubModule> Modules { get; init; } = [];
+
+    /// <summary>The club has the basis today; without it the club is locked (see <c>IClubProfileStore.IsClubLocked</c>).</summary>
+    public bool HasBasis { get; init; } = true;
 }

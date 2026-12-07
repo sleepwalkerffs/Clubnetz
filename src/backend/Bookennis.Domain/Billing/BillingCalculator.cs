@@ -6,7 +6,7 @@ namespace Bookennis.Domain.Billing;
 public record BillingSelection(IReadOnlyList<BillingPackage> Packages, IReadOnlyList<ClubModule> SingleModules, IReadOnlyList<ClubModule> Modules, long PerCourtCents);
 
 /// <summary>
-/// The list price of one year (net, cents): courts × (basis + modules) + members × price per member, at least the minimum.
+/// The list price of one year (gross incl. VAT, cents): courts × (basis + modules) + members × price per member, at least the minimum.
 /// <see cref="Selection"/> may cover more modules than were asked for, when a package is not dearer than the single modules.
 /// </summary>
 public record BillingYearPrice(int Courts, int Members, BillingSelection Selection, long RatePerCourtCents, long CourtsCents, long MembersCents, long MinimumTopUpCents)

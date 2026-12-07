@@ -71,7 +71,9 @@ public static class BillingInvoiceComposer
         var amount = BillingCalculator.ShareOfYear(Math.Max(0, after.ListPriceCents - before.ListPriceCents), months);
         var lines = new List<BillingInvoiceLine>
         {
-            new(BillingLineKind.AddedCourts, added, after.RatePerCourtCents, amount, [.. after.Selection.Modules], Months: months),
+            // The packages too, so the line reads "Basis + Complete" instead of every module
+            new(BillingLineKind.AddedCourts, added, after.RatePerCourtCents, amount, [.. after.Selection.Modules],
+                after.Selection.Packages.Select(p => p.Key).ToList(), Months: months),
         };
         return Finish(subscription, priceList, year, lines);
     }

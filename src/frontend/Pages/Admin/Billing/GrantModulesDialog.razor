@@ -1,17 +1,32 @@
 @using Bookennis.Client.Components.Billing
 @using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization.Components.Billing
 @using Bookennis.Client.Localization.Pages.Billing
 @using Bookennis.Client.Services.Store.Billing
 @using Bookennis.Shared.Controller.Billing
 
-@* Grants modules to a club for free (a founding club, a favour), from a day and optionally until a day. *@
+@* Grants modules (and the basis) to a club for free (a founding club, a favour, a trial), from a day and optionally until a day. A module
+   that already has a free grant or a purchase in that period is greyed out with the reason: the end of the free grant changes instead. *@
 <BaseDialog CanSubmit="@(modules.Count > 0 && validFrom is not null)" SubmitFunc="Submit" SubmitCaption="@L["GrantModules"]" CancelFunc="Cancel"
             CancelCaption="@SharedLocale["Cancel"]" Loading="@Store.IsSaving" Title="@L["GrantModulesTitle"]">
     <div class="admin-billing-dialog">
-        <ModulePicker Selected="modules" SelectedChanged="v => modules = v" PriceList="PriceList" ShowPrices="false" ShowDescriptions="false" />
+        <ModulePicker Selected="modules" SelectedChanged="v => modules = v" PriceList="PriceList" ShowPrices="false" ShowDescriptions="false"
+                      Modules="ClubModuleInfo.Grantable" DisabledModule="m => Blocking(m) is not null" Note="BlockingNote" />
+
+        @if (ClubModuleInfo.Grantable.Select(Blocking).OfType<ModuleGrantDto>().Where(g => g.IsFree).ToList() is { Count: > 0 } changeable)
+        {
+            <div class="admin-billing-dialog__title">@L["ChangeEndInstead"]</div>
+            @foreach (var grant in changeable)
+            {
+                <div class="admin-billing-dialog__change">
+                    <span>@BillingFormat.ModuleEmoji(ModulesLocale, grant.Module) @BillingFormat.ModuleName(ModulesLocale, grant.Module) · @BlockingNote(grant.Module)</span>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="() => ChangeEnd(grant)">@L["ChangeEnd"]</MudButton>
+                </div>
+            }
+        }
 
         <MudSelect T="ModuleGrantSource" Label="@L["GrantSource"]" @bind-Value="source" Variant="Variant.Outlined">
-            @foreach (var option in new[] { ModuleGrantSource.Granted, ModuleGrantSource.Founding })
+            @foreach (var option in new[] { ModuleGrantSource.Granted, ModuleGrantSource.Founding, ModuleGrantSource.Trial })
             {
                 <MudSelectItem T="ModuleGrantSource" Value="option">@BillingLocale[$"Source_{option}"]</MudSelectItem>
             }
@@ -37,6 +52,39 @@
 
     /// <summary>The packages of the club's price list are quick choices.</summary>
     [Parameter] public PriceListDto? PriceList { get; set; }
+
+    /// <summary>The grants of the club (with the ended ones): a new free grant may not overlap a free grant or a purchase of its module.</summary>
+    [Parameter] public List<ModuleGrantDto> Grants { get; set; } = [];
+
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    /// <summary>The grant of the module in the way of the new period (a purchase first, like the server), <c>null</c> when it fits.</summary>
+    private ModuleGrantDto? Blocking(ClubModule module)
+    {
+        if (validFrom is not { } fromDate)
+            return null;
+        var from = DateOnly.FromDateTime(fromDate);
+        var until = validUntil is { } untilDate ? DateOnly.FromDateTime(untilDate) : DateOnly.MaxValue;
+        var overlapping = Grants.Where(g => g.Module == module && !g.IsRevoked && g.ValidFrom <= until && from <= (g.ValidUntil ?? DateOnly.MaxValue)).ToList();
+        return overlapping.Where(g => !g.IsFree).MaxBy(g => g.ValidUntil ?? DateOnly.MaxValue)
+               ?? overlapping.Where(g => g.IsFree).MaxBy(g => g.ValidUntil ?? DateOnly.MaxValue);
+    }
+
+    private string? BlockingNote(ClubModule module) => Blocking(module) is not { } grant
+        ? null
+        : string.Format(L[grant.IsFree ? "BlockedByFree" : "BlockedByPurchase"],
+            grant.ValidUntil is { } until ? BillingFormat.Date(until) : L["NoEnd"].Value);
+
+    private async Task ChangeEnd(ModuleGrantDto grant)
+    {
+        var parameters = new DialogParameters<ChangeGrantEndDialog> { { d => d.ClubId, ClubId }, { d => d.Grant, grant } };
+        var dialog = await DialogService.ShowAsync<ChangeGrantEndDialog>(L["ChangeEndTitle"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            MudDialog.Close(DialogResult.Ok(true));
+    }
 
     private IReadOnlyCollection<ClubModule> modules = [];
     private ModuleGrantSource source = ModuleGrantSource.Granted;

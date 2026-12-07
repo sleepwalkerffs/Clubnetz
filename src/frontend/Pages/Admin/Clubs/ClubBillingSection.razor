@@ -52,37 +52,69 @@
                 }
 
                 <div class="club-billing__title">@L["GrantsTitle"]</div>
-                @if (billing.Grants.Count == 0)
-                {
-                    <div class="admin-text">@L["NoGrants"]</div>
-                }
-                else
-                {
-                    <div class="admin-list">
-                        @foreach (var grant in billing.Grants.OrderBy(g => GrantOrder(g)).ThenBy(g => g.Module).ThenByDescending(g => g.ValidFrom))
-                        {
-                            var state = GrantState(grant);
-                            <div class="admin-row club-billing__grant">
-                                <div class="admin-row__main">
-                                    <div class="admin-row__title">@BillingFormat.ModuleEmoji(ModulesLocale, grant.Module) @BillingFormat.ModuleName(ModulesLocale, grant.Module)</div>
-                                    <div class="admin-row__text">
-                                        @BillingLocale[$"Source_{grant.Source}"] · @Period(grant)
-                                        @if (!string.IsNullOrWhiteSpace(grant.Note))
+                @* One row per module (the basis first): its state and why; the free grants can end or change their end. Ended grants are history. *@
+                <div class="admin-list">
+                    @foreach (var module in ClubModuleInfo.Grantable)
+                    {
+                        var current = billing.Grants.Where(g => g.Module == module && !g.IsRevoked && GrantState(g) != "GrantEnded").OrderBy(g => g.ValidFrom).ToList();
+                        var state = current.Any(g => g.IsActive) ? "GrantActive" : current.Count > 0 ? "GrantUpcoming" : "GrantNone";
+                        <div class="admin-row club-billing__grant">
+                            <div class="admin-row__main">
+                                <div class="admin-row__title">@BillingFormat.ModuleEmoji(ModulesLocale, module) @BillingFormat.ModuleName(ModulesLocale, module)</div>
+                                @foreach (var grant in current)
+                                {
+                                    <div class="admin-row__text club-billing__why">
+                                        <span>
+                                            @BillingLocale[$"Source_{grant.Source}"] · @Period(grant)
+                                            @if (!string.IsNullOrWhiteSpace(grant.Note))
+                                            {
+                                                <span> · @grant.Note</span>
+                                            }
+                                        </span>
+                                        @if (grant.IsFree)
                                         {
-                                            <span> · @grant.Note</span>
+                                            <span class="club-billing__why-actions">
+                                                <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Disabled="@Store.IsSaving" OnClick="() => ChangeEnd(grant)">@L["ChangeEnd"]</MudButton>
+                                                <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Disabled="@Store.IsSaving" OnClick="() => EndGrant(grant)">@L["EndGrant"]</MudButton>
+                                            </span>
                                         }
                                     </div>
-                                </div>
-                                <div class="admin-row__aside">
-                                    <span class="admin-chip @(state == "GrantActive" ? "admin-chip--ok" : state == "GrantUpcoming" ? "admin-chip--info" : null)">@L[state]</span>
-                                    @if (state != "GrantEnded" && grant.Source != ModuleGrantSource.Purchased)
-                                    {
-                                        <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Disabled="@Store.IsSaving" OnClick="() => EndGrant(grant)">@L["EndGrant"]</MudButton>
-                                    }
-                                </div>
+                                }
                             </div>
-                        }
-                    </div>
+                            <div class="admin-row__aside">
+                                <span class="admin-chip @(state == "GrantActive" ? "admin-chip--ok" : state == "GrantUpcoming" ? "admin-chip--info" : null)">@L[state]</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (billing.Grants.Where(g => g.IsRevoked || GrantState(g) == "GrantEnded").OrderByDescending(g => g.ValidUntil ?? g.ValidFrom).ToList() is { Count: > 0 } history)
+                {
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Class="club-billing__history-toggle" OnClick="() => showHistory = !showHistory"
+                               EndIcon="@(showHistory ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)">
+                        @string.Format(L["GrantHistory"], history.Count)
+                    </MudButton>
+                    @if (showHistory)
+                    {
+                        <div class="admin-list">
+                            @foreach (var grant in history)
+                            {
+                                <div class="admin-row club-billing__grant club-billing__grant--ended">
+                                    <div class="admin-row__main">
+                                        <div class="admin-row__title">@BillingFormat.ModuleEmoji(ModulesLocale, grant.Module) @BillingFormat.ModuleName(ModulesLocale, grant.Module)</div>
+                                        <div class="admin-row__text">
+                                            @BillingLocale[$"Source_{grant.Source}"] ·
+                                            @(grant.IsRevoked ? string.Format(BillingLocale["GrantRevokedOn"], BillingFormat.Date(grant.RevokedOn ?? grant.ValidFrom)) : Period(grant))
+                                            @if (!string.IsNullOrWhiteSpace(grant.Note))
+                                            {
+                                                <span> · @grant.Note</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
                 }
 
                 <div class="club-billing__title">@L["SubscriptionTitle"]</div>
@@ -208,7 +240,6 @@
     private static string GrantState(ModuleGrantDto grant)
         => grant.IsActive ? "GrantActive" : grant.ValidFrom > Today ? "GrantUpcoming" : "GrantEnded";
 
-    private static int GrantOrder(ModuleGrantDto grant) => GrantState(grant) switch { "GrantActive" => 0, "GrantUpcoming" => 1, _ => 2 };
 
     private string Period(ModuleGrantDto grant)
         => grant.ValidUntil is { } until
@@ -230,9 +261,21 @@
         return true;
     }
 
+    private bool showHistory;
+
+    private async Task ChangeEnd(ModuleGrantDto grant)
+    {
+        var parameters = new DialogParameters<ChangeGrantEndDialog> { { d => d.ClubId, ClubId }, { d => d.Grant, grant } };
+        await DialogService.ShowAsync<ChangeGrantEndDialog>(L["ChangeEndTitle"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+    }
+
     private async Task OpenGrantDialog()
     {
-        var parameters = new DialogParameters<GrantModulesDialog> { { d => d.ClubId, ClubId }, { d => d.PriceList, Billing?.PriceList } };
+        var parameters = new DialogParameters<GrantModulesDialog>
+        {
+            { d => d.ClubId, ClubId }, { d => d.PriceList, Billing?.PriceList }, { d => d.Grants, Billing?.Grants ?? [] },
+        };
         await DialogService.ShowAsync<GrantModulesDialog>(L["GrantModulesTitle"], parameters,
             new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true });
     }

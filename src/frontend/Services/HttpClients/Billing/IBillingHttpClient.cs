@@ -6,6 +6,9 @@ namespace Bookennis.Client.Services.HttpClients.Billing;
 public interface IBillingHttpClient
 {
     public Task<HttpResult<ClubBillingDto>> GetBilling(CancellationToken cancellationToken = default);
+
+    /// <summary>Basis and unpaid invoices for the banner of My Club (club admins).</summary>
+    public Task<HttpResult<ClubBillingStatusDto>> GetStatus(CancellationToken cancellationToken = default);
     public Task<HttpResult<BillingPreviewDto>> Preview(BillingPreviewModel model, CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubBillingDto>> StartSubscription(StartSubscriptionModel model, CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubBillingDto>> UpdateContact(BillingContactDto contact, CancellationToken cancellationToken = default);

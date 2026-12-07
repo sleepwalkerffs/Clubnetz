@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Greeting" xml:space="preserve">
+    <value>Hello,</value>
+  </data>
+  <data name="Ready_Subject" xml:space="preserve">
+    <value>Your Clubnetz invoice {0} is ready: {1}, due {2}</value>
+  </data>
+  <data name="Ready_Title" xml:space="preserve">
+    <value>Your invoice is ready</value>
+  </data>
+  <data name="Ready_Text" xml:space="preserve">
+    <value>The invoice {0} for {1} is ready: {2}, due on {3}.</value>
+  </data>
+  <data name="PaymentMethods" xml:space="preserve">
+    <value>On the invoice page you pay by card, SEPA direct debit or bank transfer and download the PDF. All invoices are also in the app under Plan &amp; billing.</value>
+  </data>
+  <data name="Pay" xml:space="preserve">
+    <value>Pay {0}</value>
+  </data>
+  <data name="OpenInApp" xml:space="preserve">
+    <value>Open Plan &amp; billing in the app</value>
+  </data>
+  <data name="AlreadyPaid" xml:space="preserve">
+    <value>Already paid? Then you can ignore this email: a payment can take a few days to arrive.</value>
+  </data>
+  <data name="DueSoon_Subject" xml:space="preserve">
+    <value>Reminder: your Clubnetz invoice {0} is due on {2}</value>
+  </data>
+  <data name="DueSoon_Title" xml:space="preserve">
+    <value>Your invoice is due soon</value>
+  </data>
+  <data name="DueSoon_Text" xml:space="preserve">
+    <value>A short reminder: the invoice {0} for {1} ({2}) is due on {3}.</value>
+  </data>
+  <data name="DueToday_Subject" xml:space="preserve">
+    <value>Your Clubnetz invoice {0} is due today</value>
+  </data>
+  <data name="DueToday_Title" xml:space="preserve">
+    <value>Your invoice is due today</value>
+  </data>
+  <data name="DueToday_Text" xml:space="preserve">
+    <value>The invoice {0} for {1} ({2}) is due today, {3}.</value>
+  </data>
+  <data name="Overdue_Subject" xml:space="preserve">
+    <value>Your Clubnetz invoice {0} is overdue</value>
+  </data>
+  <data name="Overdue_Title" xml:space="preserve">
+    <value>Your invoice is overdue</value>
+  </data>
+  <data name="Overdue_Text" xml:space="preserve">
+    <value>The invoice {0} for {1} ({2}) was due on {3} and has not been paid yet.</value>
+  </data>
+  <data name="Overdue_Paused" xml:space="preserve">
+    <value>The booked modules are paused until it is paid. Booking and everything else of the basis keep working.</value>
+  </data>
+  <data name="Overdue_WillPause" xml:space="preserve">
+    <value>If it stays unpaid, the booked modules are paused a few days after the due date. Booking and everything else of the basis keep working.</value>
+  </data>
+  <data name="Paused_Subject" xml:space="preserve">
+    <value>The modules of {3} are paused</value>
+  </data>
+  <data name="Paused_Title" xml:space="preserve">
+    <value>Modules paused</value>
+  </data>
+  <data name="Paused_Text" xml:space="preserve">
+    <value>The invoice {0} for {1} ({2}) was due on {3} and has not been paid.</value>
+  </data>
+  <data name="Paused_Modules" xml:space="preserve">
+    <value>These booked modules are paused: {0}. Booking and everything else of the basis keep working.</value>
+  </data>
+  <data name="Paused_DataStays" xml:space="preserve">
+    <value>Nothing is lost, all data stays. As soon as the invoice is paid, the modules come back by themselves.</value>
+  </data>
+</root>

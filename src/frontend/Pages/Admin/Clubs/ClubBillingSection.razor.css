@@ -44,3 +44,24 @@
         flex-wrap: wrap;
     }
 }
+
+::deep .club-billing__why {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+}
+
+::deep .club-billing__why-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+}
+
+::deep .club-billing__grant--ended {
+    opacity: 0.75;
+}
+
+::deep .club-billing__history-toggle {
+    align-self: flex-start;
+}

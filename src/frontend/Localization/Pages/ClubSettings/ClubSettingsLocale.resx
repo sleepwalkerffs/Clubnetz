@@ -577,4 +577,10 @@
   <data name="CourtSportHint@Table" xml:space="preserve">
     <value>Members book the table for free when their membership covers its sport. Once the club has tables for several sports, memberships can be sold per sport.</value>
   </data>
+  <data name="LockedSubtitle" xml:space="preserve">
+    <value>Your club is not active right now: here you manage the courts, everything else returns with your plan.</value>
+  </data>
+  <data name="LockedSubtitle@Table" xml:space="preserve">
+    <value>Your club is not active right now: here you manage the tables, everything else returns with your plan.</value>
+  </data>
 </root>

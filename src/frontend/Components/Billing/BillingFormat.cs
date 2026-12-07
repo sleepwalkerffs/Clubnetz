@@ -9,7 +9,7 @@ namespace Bookennis.Client.Components.Billing;
 
 /// <summary>
 /// How the billing pages (club, admin panel, public price page) write modules, packages, amounts and invoice lines, so they all read the same.
-/// Amounts are net cents in the currency of the price list.
+/// Amounts are cents in the currency of the price list, including VAT.
 /// </summary>
 public static class BillingFormat
 {

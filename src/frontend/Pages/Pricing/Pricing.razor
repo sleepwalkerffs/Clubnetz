@@ -10,7 +10,7 @@
 
 @implements IDisposable
 
-@* The public price page (no sign-in): a price calculator for courts, members and modules and how the prices work. All prices net. *@
+@* The public price page (no sign-in): a price calculator for courts, members and modules and how the prices work. All prices include VAT. *@
 <PageTitle>@L["PricingTitle"] · Clubnetz</PageTitle>
 
 <div class="pricing">
@@ -38,12 +38,14 @@
         <div class="pricing__grid">
             <SectionCard Emoji="🧮" Title="@L["CalculatorTitle"]" Class="pricing__calculator">
                 <div class="pricing__inputs">
-                    <NumberStepper Value="courts" ValueChanged="OnCourtsChanged" Min="1" Max="60" Label="@L["CalculatorCourts"]" Unit="@L["CalculatorCourts"]" />
+                    <NumberStepper Value="courts" ValueChanged="OnCourtsChanged" Min="1" Max="60" Label="@L["CalculatorCourts"]" ShowLabel="true" FullWidth="true" />
                     <MudNumericField T="int" Value="members" ValueChanged="OnMembersChanged" Label="@L["CalculatorMembers"]" Variant="Variant.Outlined"
                                      Min="0" Max="10000" Step="10" Immediate="true" DebounceInterval="300" />
                 </div>
                 <div class="pricing__subheading">@L["CalculatorModules"]</div>
-                <ModulePicker Selected="modules" SelectedChanged="OnModulesChanged" PriceList="priceList" />
+                <div class="pricing__modules">
+                    <ModulePicker Selected="modules" SelectedChanged="OnModulesChanged" PriceList="priceList" />
+                </div>
             </SectionCard>
 
             <div class="pricing__result" aria-live="polite">

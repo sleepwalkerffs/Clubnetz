@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Locked_Title" xml:space="preserve">
+    <value>{0} is not active right now</value>
+  </data>
+  <data name="Locked_MemberText" xml:space="preserve">
+    <value>Booking and everything else of the club is paused because its plan has ended. Your club admins can activate it again; nothing was deleted.</value>
+  </data>
+  <data name="Locked_AdminText" xml:space="preserve">
+    <value>The basis of your club (booking, courts, members) is not included right now, so your members can't use the club. Choose a plan to activate it again; nothing was deleted.</value>
+  </data>
+  <data name="Locked_ToBilling" xml:space="preserve">
+    <value>Choose a plan</value>
+  </data>
+  <data name="Locked_ToCourts" xml:space="preserve">
+    <value>Manage courts</value>
+  </data>
+  <data name="Locked_Banner" xml:space="preserve">
+    <value>Your club is not active: until you choose a plan only Plan &amp; billing and the courts are available.</value>
+  </data>
+  <data name="Trial_Banner" xml:space="preserve">
+    <value>Your free trial runs until {0}. Choose a plan so your club stays active.</value>
+  </data>
+  <data name="Trial_Button" xml:space="preserve">
+    <value>Choose a plan</value>
+  </data>
+  <data name="Invoice_Open" xml:space="preserve">
+    <value>Invoice {0} for {1} is open, due on {2}.</value>
+  </data>
+  <data name="Invoice_Overdue" xml:space="preserve">
+    <value>Invoice {0} for {1} was due on {2} and is not paid yet.</value>
+  </data>
+  <data name="Invoice_Paused" xml:space="preserve">
+    <value>The booked modules are paused since {0} and come back as soon as the invoice is paid.</value>
+  </data>
+  <data name="Invoice_WillPause" xml:space="preserve">
+    <value>Booked modules pause {0} days after the due date until the invoice is paid.</value>
+  </data>
+  <data name="Invoice_Processing" xml:space="preserve">
+    <value>Your payment is on its way.</value>
+  </data>
+  <data name="Invoice_Pay" xml:space="preserve">
+    <value>Pay {0}</value>
+  </data>
+  <data name="Invoice_Details" xml:space="preserve">
+    <value>Plan &amp; billing</value>
+  </data>
+  <data name="Locked_AdminText@Table" xml:space="preserve">
+    <value>The basis of your club (booking, tables, members) is not included right now, so your members can't use the club. Choose a plan to activate it again; nothing was deleted.</value>
+  </data>
+  <data name="Locked_ToCourts@Table" xml:space="preserve">
+    <value>Manage tables</value>
+  </data>
+  <data name="Locked_Banner@Table" xml:space="preserve">
+    <value>Your club is not active: until you choose a plan only Plan &amp; billing and the tables are available.</value>
+  </data>
+</root>

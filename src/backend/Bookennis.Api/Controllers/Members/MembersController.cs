@@ -70,7 +70,7 @@ public class MembersController(IMediator mediator, IAuthorizationService authori
         => await mediator.Send(new UpdateMemberBookingOptions(memberId, editMember.AllowedSeasonIds, editMember.BookingsPerWeek,
             editMember.SeasonSports?.GroupBy(s => s.SeasonId).ToDictionary(g => g.Key, g => (g.Last().Sports ?? []).Select(x => (Domain.Courts.Sport)x).ToArray())), cancellationToken);
 
-    [RequiresModule(ClubModule.MemberManagement)]
+    // Giving roles is the basis (a second admin, the host of the clubhouse); UpdateMemberRoles checks the roles of a module
     [HttpPatch("{memberId:int}/Roles")]
     [Authorize(AuthorizationPolicies.ClubAdministrator)]
     public async Task UpdateMemberRoles(int memberId, UpdateMemberRolesRequest request, CancellationToken cancellationToken)

@@ -1,4 +1,13 @@
-<div class="stepper" role="group" aria-label="@Label">
+@* A number with − and + buttons, drawn like an outlined MudBlazor input (56px high, same border and radius):
+   − at the left, the value (and unit) in the middle, + at the right. It fills its container up to 280px on desktop and the whole width
+   on phones; in a row next to a label it stays as small as its content. ShowLabel puts the label into the border like an outlined field. *@
+<div class="@CssClass" role="group" aria-label="@Label">
+    <fieldset class="stepper__outline" aria-hidden="true">
+        @if (ShowLabel && Label is not null)
+        {
+            <legend class="stepper__legend">@Label</legend>
+        }
+    </fieldset>
     <button type="button" class="stepper__button" disabled="@(Disabled || Value <= Min)" aria-label="@DecreaseLabel" @onclick="() => Set(Value - 1)">−</button>
     <div class="stepper__value">
         <span class="stepper__number">@Value</span>
@@ -20,6 +29,20 @@
     [Parameter] public string DecreaseLabel { get; set; } = "-";
     [Parameter] public string IncreaseLabel { get; set; } = "+";
     [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Shows the label in the border, like the label of an outlined MudBlazor field next to it.</summary>
+    [Parameter] public bool ShowLabel { get; set; }
+
+    /// <summary>Fills its container on desktop too, e.g. in a grid next to a full-width field.</summary>
+    [Parameter] public bool FullWidth { get; set; }
+
+    private string CssClass => string.Join(' ', new[]
+    {
+        "stepper",
+        ShowLabel && Label is not null ? "stepper--labelled" : null,
+        FullWidth ? "stepper--full" : null,
+        Disabled ? "stepper--disabled" : null,
+    }.Where(c => c is not null));
 
     private async Task Set(int value)
     {

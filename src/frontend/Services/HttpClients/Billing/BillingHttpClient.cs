@@ -9,6 +9,9 @@ public class BillingHttpClient(HttpClient httpClient, JsonSerializerOptions json
     public async Task<HttpResult<ClubBillingDto>> GetBilling(CancellationToken cancellationToken = default)
         => await (await httpClient.GetAsync("", cancellationToken)).AsHttpResult<ClubBillingDto>(jsonOptions, cancellationToken);
 
+    public async Task<HttpResult<ClubBillingStatusDto>> GetStatus(CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync("status", cancellationToken)).AsHttpResult<ClubBillingStatusDto>(jsonOptions, cancellationToken);
+
     public async Task<HttpResult<BillingPreviewDto>> Preview(BillingPreviewModel model, CancellationToken cancellationToken = default)
         => await (await httpClient.PostAsJsonAsync("preview", model, jsonOptions, cancellationToken)).AsHttpResult<BillingPreviewDto>(jsonOptions, cancellationToken);
 

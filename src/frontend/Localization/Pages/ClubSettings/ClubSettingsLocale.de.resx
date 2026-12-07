@@ -577,4 +577,10 @@
   <data name="CourtSportHint@Table" xml:space="preserve">
     <value>Mitglieder buchen den Tisch kostenlos, wenn ihre Mitgliedschaft seine Sportart umfasst. Sobald der Verein Tische für mehrere Sportarten hat, können Mitgliedschaften pro Sportart verkauft werden.</value>
   </data>
+  <data name="LockedSubtitle" xml:space="preserve">
+    <value>Euer Verein ist gerade nicht aktiv: Hier verwaltest du die Plätze, alles andere kommt mit eurem Paket zurück.</value>
+  </data>
+  <data name="LockedSubtitle@Table" xml:space="preserve">
+    <value>Euer Verein ist gerade nicht aktiv: Hier verwaltest du die Tische, alles andere kommt mit eurem Paket zurück.</value>
+  </data>
 </root>

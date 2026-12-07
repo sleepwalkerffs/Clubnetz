@@ -45,12 +45,12 @@ public class ClubBillingTests : TestBase
     [Fact]
     public async Task NewClub_HasNoModules_UntilOneIsGranted()
     {
-        (await SendAsync(new GetActiveClubModules(ClubId))).Should().BeEmpty();
+        (await SendAsync(new GetActiveClubModules(ClubId))).Should().BeEmpty("the seeded club has the basis only");
 
         await SendAsync(new GrantClubModules(ClubId, new Dto.GrantModulesModel { Modules = [Dto.ClubModule.Statistics], ValidFrom = Today, Note = "Pilot" }, TestDataSeed.AdminId));
 
         (await SendAsync(new GetActiveClubModules(ClubId))).Should().Equal(ClubModule.Statistics);
-        var grant = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().SingleAsync(g => g.ClubId == ClubId));
+        var grant = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().SingleAsync(g => g.ClubId == ClubId && g.Module != ClubModule.Basis));
         grant.Source.Should().Be(ModuleGrantSource.Granted);
         grant.GrantedByUserId.Should().Be(TestDataSeed.AdminId);
     }
@@ -60,11 +60,11 @@ public class ClubBillingTests : TestBase
     {
         var billing = await SendAsync(new GrantClubModules(ClubId, new Dto.GrantModulesModel { Modules = [Dto.ClubModule.Clubhouse], ValidFrom = Today.AddDays(-10) }, TestDataSeed.AdminId));
 
-        var after = await SendAsync(new EndClubModuleGrant(ClubId, billing.Grants.Single().Id));
+        var after = await SendAsync(new EndClubModuleGrant(ClubId, billing.Grants.Single(g => g.Module == Dto.ClubModule.Clubhouse).Id));
 
         after.ActiveModules.Should().BeEmpty();
-        after.Grants.Should().ContainSingle().Which.ValidUntil.Should().Be(Today.AddDays(-1));
-        (await SendAsync(new GetClubBilling(ClubId))).Grants.Should().BeEmpty("the club sees what it has, the platform admin the history");
+        after.Grants.Where(g => g.Module == Dto.ClubModule.Clubhouse).Should().ContainSingle().Which.ValidUntil.Should().Be(Today.AddDays(-1));
+        (await SendAsync(new GetClubBilling(ClubId))).Grants.Should().OnlyContain(g => g.Module == Dto.ClubModule.Basis, "the club sees what it has, the platform admin the history");
     }
 
     [Fact]
@@ -79,8 +79,11 @@ public class ClubBillingTests : TestBase
         subscription.PaidCourts.Should().Be(await Courts());
         subscription.Contact.CountryCode.Should().Be("AT");
 
-        var grants = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().Where(g => g.ClubId == ClubId).ToListAsync());
-        grants.Should().HaveCount(3).And.OnlyContain(g => g.Source == ModuleGrantSource.Purchased && g.ValidFrom == Today && g.ValidUntil == new DateOnly(Today.Year, 12, 31));
+        var grants = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().Where(g => g.ClubId == ClubId && g.Source == ModuleGrantSource.Purchased).ToListAsync());
+        grants.Should().HaveCount(4).And.OnlyContain(g => g.ValidFrom == Today && g.ValidUntil == new DateOnly(Today.Year, 12, 31));
+        grants.Select(g => g.Module).Should().BeEquivalentTo([ClubModule.Basis, ClubModule.Statistics, ClubModule.SubscriptionPlanner, ClubModule.Clubhouse]);
+        var legacyBasis = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().SingleAsync(g => g.ClubId == ClubId && g.Module == ClubModule.Basis && g.Source == ModuleGrantSource.Legacy));
+        legacyBasis.ValidUntil.Should().Be(Today.AddDays(-1), "the purchased basis follows it");
 
         var invoice = (await Invoices()).Should().ContainSingle().Subject;
         invoice.Kind.Should().Be(BillingInvoiceKind.Year);
@@ -112,7 +115,7 @@ public class ClubBillingTests : TestBase
 
         await Start(Dto.ClubModule.Statistics);
 
-        var legacy = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().Where(g => g.ClubId == ClubId && g.Source == ModuleGrantSource.Legacy).ToListAsync());
+        var legacy = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().Where(g => g.ClubId == ClubId && g.Source == ModuleGrantSource.Legacy && g.Module != ClubModule.Basis).ToListAsync());
         legacy.Single(g => g.Module == ClubModule.Statistics).ValidUntil.Should().Be(Today.AddDays(-1), "it is paid for from today");
         legacy.Single(g => g.Module == ClubModule.Accounting).ValidUntil.Should().BeNull("the platform admin decides when it ends");
         (await SendAsync(new GetActiveClubModules(ClubId))).Should().BeEquivalentTo([ClubModule.Statistics, ClubModule.Accounting]);
@@ -302,7 +305,7 @@ public class ClubBillingTests : TestBase
         invoice.Lines.Should().NotContain(l => l.Kind == BillingLineKind.AddedMembers, "the years in between were not paid and not used");
         if (Today.Month > 1)
             invoice.Lines.Should().ContainSingle(l => l.Kind == BillingLineKind.PartOfYear).Which.Months.Should().Be(BillingCalculator.MonthsLeft(Today));
-        var grant = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().SingleAsync(g => g.ClubId == ClubId && g.Source == ModuleGrantSource.Purchased));
+        var grant = await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().SingleAsync(g => g.ClubId == ClubId && g.Source == ModuleGrantSource.Purchased && g.Module != ClubModule.Basis));
         grant.ValidFrom.Should().Be(Today);
     }
 
@@ -388,6 +391,7 @@ public class ClubBillingTests : TestBase
         });
 
         Gateway.IsConfigured.Returns(true);
+        Gateway.CanSendInvoices(Arg.Any<CancellationToken>()).Returns(true);
         Gateway.ParseWebhookEvent("payload", "signature").Returns(new StripeEventInfo("evt_paid", "invoice.paid", null, "in_test"));
         Gateway.GetInvoice("in_test", Arg.Any<CancellationToken>()).Returns(new StripeBillingInvoice("in_test", "CN-0001", "paid", "https://invoice.example.test", null));
 
@@ -403,6 +407,7 @@ public class ClubBillingTests : TestBase
     public async Task Webhook_EventOfAConnectedAccount_IsIgnored()
     {
         Gateway.IsConfigured.Returns(true);
+        Gateway.CanSendInvoices(Arg.Any<CancellationToken>()).Returns(true);
         Gateway.ParseWebhookEvent("payload", "signature").Returns(new StripeEventInfo("evt_connect", "invoice.paid", "acct_club", "in_club"));
 
         await SendAsync(new ReceiveBillingWebhook("payload", "signature"));
@@ -418,6 +423,7 @@ public class ClubBillingTests : TestBase
         var invoiceId = (await Invoices()).Single().Id;
 
         Gateway.IsConfigured.Returns(true);
+        Gateway.CanSendInvoices(Arg.Any<CancellationToken>()).Returns(true);
         Gateway.CreateCustomer(Arg.Any<StripeBillingCustomer>(), Arg.Any<CancellationToken>()).Returns("cus_test");
         Gateway.SendInvoice("cus_test", Arg.Any<StripeBillingInvoiceData>(), null, Arg.Any<Func<string, Task>>(), Arg.Any<CancellationToken>())
             .Returns(new StripeBillingInvoice("in_sent", "CN-0002", "open", "https://pay.example.test", "https://pdf.example.test"));

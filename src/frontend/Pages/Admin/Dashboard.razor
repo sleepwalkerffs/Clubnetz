@@ -104,6 +104,21 @@
                 </div>
             </ChildContent>
         </SectionCard>
+
+        @* Read only on purpose: nobody can make a platform administrator in the app, the server configuration decides *@
+        <SectionCard Emoji="🛡️" Title="@L["PlatformAdministrators"]" Subtitle="@L["PlatformAdministratorsSubtitle"]">
+            <div class="admin-list">
+                @foreach (var user in overview.PlatformAdministrators)
+                {
+                    <a class="admin-row" href="@($"/admin/users/{user.Id}")">
+                        <div class="admin-row__main">
+                            <div class="admin-row__title">@user.FullName</div>
+                            <div class="admin-row__text">@user.Email</div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </SectionCard>
     }
 </div>
 

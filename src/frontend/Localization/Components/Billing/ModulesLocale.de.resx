@@ -118,9 +118,21 @@
     <value>Filter wie &#8222;nicht zurückgekommen&#8220;, Rollen, Altersgruppen und E-Mail gehören zum Modul {0}.</value>
   </data>
   <data name="Notice_MemberDetails" xml:space="preserve">
-    <value>Kontaktdaten, Rollen, Beiträge, Familie, Zahlen und der Buchungsverlauf des Mitglieds gehören zum Modul {0}.</value>
+    <value>Kontaktdaten, Beiträge, Familie, Zahlen und der Buchungsverlauf des Mitglieds gehören zum Modul {0}.</value>
   </data>
   <data name="Notice_MemberQuickEdit" xml:space="preserve">
-    <value>Rollen und Beiträge gehören zum Modul {0}.</value>
+    <value>Beiträge gehören zum Modul {0}.</value>
+  </data>
+  <data name="Module_Basis" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="ModuleEmoji_Basis" xml:space="preserve">
+    <value>🎾</value>
+  </data>
+  <data name="ModuleDesc_Basis" xml:space="preserve">
+    <value>Buchen, Plätze, Mitglieder, Saisonen, Events und News: was jeder Verein braucht. Ohne sie ist der Verein nicht aktiv.</value>
+  </data>
+  <data name="ModuleDesc_Basis@Table" xml:space="preserve">
+    <value>Buchen, Tische, Mitglieder, Saisonen, Events und News: was jeder Verein braucht. Ohne sie ist der Verein nicht aktiv.</value>
   </data>
 </root>

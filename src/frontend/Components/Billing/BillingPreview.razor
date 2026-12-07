@@ -17,7 +17,7 @@
             <BillingLines Lines="preview.Lines" Currency="@preview.Currency" PriceList="PriceList" TotalCents="preview.TotalCents"
                           TotalText="@string.Format(L["PreviewTotal"], preview.Year)" />
             <div class="billing-preview__modules">
-                @string.Format(L["PreviewModules"], preview.Modules.Count == 0 ? L["PreviewBasisOnly"] : $"{L["Basis"]} + {BillingFormat.ModulesText(ModulesLocale, null, [], preview.Modules)}")
+                @string.Format(L["PreviewModules"], preview.Modules.Count == 0 ? L["PreviewBasisOnly"] : $"{L["Basis"]} + {BillingFormat.ModulesText(ModulesLocale, PriceList, preview.PackageKeys, preview.Modules)}")
             </div>
         </div>
     }

@@ -14,6 +14,10 @@ public static class BillingMapper
         ValidUntil = grant.ValidUntil,
         Note = grant.Note,
         IsActive = grant.IsActiveOn(today),
+        IsFree = grant.IsFree,
+        IsRevoked = grant.IsRevoked,
+        // Revoked the day it was changed last (an ended grant is changed by nothing else); a grant made revoked has no change
+        RevokedOn = grant.IsRevoked ? DateOnly.FromDateTime(grant.Metadata.Modified ?? grant.Metadata.Created) : null,
     };
 
     public static Dto.PriceListDto ToDto(BillingPriceList priceList, DateOnly today, bool isInUse, bool isCurrent = false) => new()
@@ -114,6 +118,9 @@ public static class BillingMapper
         PdfUrl = invoice.PdfUrl,
         IsOverdue = invoice.IsOverdue(today),
         PaidOutsideStripe = invoice.PaidOutsideStripe,
+        PaymentProcessing = invoice.PaymentProcessing,
+        ModulesPaused = invoice.HasPausedModules,
+        ModulesPausedOn = invoice.ModulesPausedOn,
         Lines = invoice.Lines.Select(ToDto).ToList(),
     };
 
@@ -129,6 +136,15 @@ public static class BillingMapper
         Months = line.Months,
         Year = line.Year,
     };
+
+    /// <summary>What the platform administrator grants: modules and the basis, each once, the basis first.</summary>
+    public static List<ClubModule> ToGrantModules(IEnumerable<Dto.ClubModule>? modules)
+    {
+        var list = (modules ?? []).Select(m => (ClubModule)m).ToList();
+        if (list.Any(m => !ClubModules.IsGrantable(m)))
+            throw new Domain.Exceptions.PreconditionException(BillingErrorCode.BillingUnknownModule, "Unknown module.");
+        return ClubModules.Grantable.Where(list.Contains).ToList();
+    }
 
     public static List<ClubModule> ToModules(IEnumerable<Dto.ClubModule>? modules)
     {

@@ -41,6 +41,10 @@ public class BillingController(IMediator mediator, IUserAccessor userAccessor) :
     public Task<ClubBillingDto> EndGrant(int clubId, int grantId, CancellationToken cancellationToken)
         => mediator.Send(new EndClubModuleGrant(clubId, grantId), cancellationToken);
 
+    [HttpPut("clubs/{clubId:int}/grants/{grantId:int}/end")]
+    public Task<ClubBillingDto> ChangeGrantEnd(int clubId, int grantId, [FromBody] ChangeGrantEndModel model, CancellationToken cancellationToken)
+        => mediator.Send(new ChangeClubModuleGrantEnd(clubId, grantId, model.ValidUntil), cancellationToken);
+
     [HttpPost("clubs/{clubId:int}/subscription")]
     public Task<ClubBillingDto> StartSubscription(int clubId, [FromBody] AdminStartSubscriptionModel model, CancellationToken cancellationToken)
         => mediator.Send(new AdminStartClubSubscription(clubId, model), cancellationToken);

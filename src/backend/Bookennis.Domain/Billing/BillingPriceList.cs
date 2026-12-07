@@ -4,11 +4,11 @@ using Bookennis.Domain.Exceptions;
 
 namespace Bookennis.Domain.Billing;
 
-/// <summary>What one module costs per court and year (net, cents).</summary>
+/// <summary>What one module costs per court and year (gross incl. VAT, cents).</summary>
 public record ModulePrice(ClubModule Module, long PerCourtCents);
 
 /// <summary>
-/// Several modules for less than their single prices (per court and year, net, cents). <see cref="Key"/> stays the same across
+/// Several modules for less than their single prices (per court and year, incl. VAT, cents). <see cref="Key"/> stays the same across
 /// versions of the price list, so a package can be recognised on invoices of different years.
 /// </summary>
 public record BillingPackage(string Key, string NameEn, string NameDe, List<ClubModule> Modules, long PerCourtCents, int SortOrder)
@@ -21,7 +21,7 @@ public record BillingPackage(string Key, string NameEn, string NameDe, List<Club
 }
 
 /// <summary>
-/// One version of the prices of the platform (net, in <see cref="Currency"/>). The version that is valid on a day is the one with the
+/// One version of the prices of the platform (incl. VAT, in <see cref="Currency"/>). The version that is valid on a day is the one with the
 /// latest <see cref="ValidFrom"/> on or before it. New subscriptions take the valid version and keep it for
 /// <see cref="PriceGuaranteeYears"/> years (price guarantee); a version that subscriptions or invoices use can't be changed any more,
 /// the platform administrator makes a new version instead.
@@ -147,7 +147,7 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
             throw new PreconditionException(BillingErrorCode.BillingInvalidPercent, "Invalid percentage.");
     }
 
-    /// <summary>The prices of the first version (strategy paper of December 2026, net in euros).</summary>
+    /// <summary>The prices of the first version (strategy paper of December 2026, euros incl. VAT).</summary>
     public static PriceData Initial => new(
         BasePerCourtCents: 4900,
         PerMemberCents: 100,

@@ -26,6 +26,12 @@ public record GetClubProfileResult
     /// <summary>What the club is about: the app takes its words (courts or tables) and icons from it.</summary>
     public Sport MainSport { get; set; }
 
+    /// <summary>
+    /// The club's basis is active today. Without it the club is locked: members see that the club is not active, its admins only reach the
+    /// billing and the courts (the server answers everything else with <c>ClubBasisNotIncluded</c>); support mode sees everything.
+    /// </summary>
+    public bool HasBasis { get; set; } = true;
+
     /// <summary>The modules the club has today; the FE hides the pages of the others (the server refuses them anyway).</summary>
     public List<Bookennis.Shared.Controller.Billing.ClubModule> Modules { get; set; } = [];
 

@@ -173,6 +173,37 @@ public class ClubBillingSecurityTests(ApiSecurityFixture app)
     }
 
     [Fact]
+    public async Task Roles_AreTheBasis_ButARoleOfAModuleNeedsTheModule()
+    {
+        var club = app.ClubB;
+        var roles = $"/api/Clubs/{club.Id}/Members/{club.Member.MemberId}/Roles";
+
+        await SetModuleEnded(club, ClubModule.MemberManagement, ended: true);
+        await SetModuleEnded(club, ClubModule.Clubhouse, ended: true);
+        try
+        {
+            using var scope = new AssertionScope();
+
+            // Without Member management the admin still names a trainer (or a second admin)
+            (await Send(HttpMethod.Patch, roles, club.Admin, """{"roles":["User","Trainer"]}""")).Status.Should().Be(HttpStatusCode.OK);
+
+            // The host of the clubhouse only with the module Clubhouse
+            var host = await Send(HttpMethod.Patch, roles, club.Admin, """{"roles":["User","ClubhouseHost"]}""");
+            host.Status.Should().Be(HttpStatusCode.PreconditionFailed);
+            host.Body.Should().Contain("RoleNeedsModule");
+
+            // Still admins only
+            (await Send(HttpMethod.Patch, roles, club.Member, """{"roles":["User","Admin"]}""")).Status.Should().Be(HttpStatusCode.Forbidden);
+        }
+        finally
+        {
+            await Send(HttpMethod.Patch, roles, club.Admin, """{"roles":["User"]}""");
+            await SetModuleEnded(club, ClubModule.MemberManagement, ended: false);
+            await SetModuleEnded(club, ClubModule.Clubhouse, ended: false);
+        }
+    }
+
+    [Fact]
     public async Task Webhook_TakesOnlyEventsSignedWithTheBillingSecret()
     {
         var before = await app.Db(c => c.StripeWebhookEvents.CountAsync());
@@ -205,6 +236,83 @@ public class ClubBillingSecurityTests(ApiSecurityFixture app)
 
         response.Status.Should().Be(HttpStatusCode.OK, response.Body);
         (await app.Db(c => c.StripeWebhookEvents.CountAsync(e => e.EventId == eventId))).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ClubWithoutBasis_IsLocked_ExceptBillingAndCourtsForItsAdmin()
+    {
+        var club = app.ClubB;
+        var announcements = $"/api/Clubs/{club.Id}/ClubAnnouncements";
+        var key = await app.NewKey(club);
+
+        await SetModuleEnded(club, ClubModule.Basis, ended: true);
+        try
+        {
+            using var scope = new AssertionScope();
+
+            // Members and the club admin: everything of the club answers 412
+            foreach (var user in new[] { club.Member, club.Admin })
+            {
+                var locked = await Send(HttpMethod.Get, announcements, user);
+                locked.Status.Should().Be(HttpStatusCode.PreconditionFailed);
+                locked.Body.Should().Contain(nameof(BillingErrorCode.ClubBasisNotIncluded));
+                locked.Body.Should().NotContain(ApiSecurityFixture.Canary);
+            }
+
+            // The profile tells the app that the club is locked
+            var profile = await Send(HttpMethod.Get, $"/api/Clubs/{club.Id}/ClubProfile", club.Member);
+            profile.Status.Should().Be(HttpStatusCode.OK, profile.Body);
+            profile.Body.Should().Contain("\"hasBasis\":false");
+
+            // The club admin reaches billing (to choose a plan) and the courts
+            (await Send(HttpMethod.Get, BillingOf(club), club.Admin)).Status.Should().Be(HttpStatusCode.OK);
+            (await Send(HttpMethod.Get, BillingOf(club) + "/status", club.Admin)).Status.Should().Be(HttpStatusCode.OK);
+            (await Send(HttpMethod.Get, $"/api/Clubs/{club.Id}/Courts", club.Admin)).Status.Should().Be(HttpStatusCode.OK);
+            (await Send(HttpMethod.Get, BillingOf(club), club.Member)).Status.Should().Be(HttpStatusCode.Forbidden);
+
+            // An API key of a locked club has no modules, so no Member management: it does not authenticate
+            var withKey = await app.Send(HttpMethod.Get, announcements, key.Bearer);
+            withKey.Status.Should().Be(HttpStatusCode.Unauthorized);
+            withKey.RanAsKey.Should().BeFalse();
+
+            // The administrator of the installation supports the club (support mode)
+            (await Send(HttpMethod.Get, announcements, app.ClubA.Admin)).Status.Should().Be(HttpStatusCode.OK);
+        }
+        finally
+        {
+            await SetModuleEnded(club, ClubModule.Basis, ended: false);
+        }
+
+        (await Send(HttpMethod.Get, announcements, club.Member)).Status.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task BillingStatus_IsForTheSignedInAdminOfTheClubOnly()
+    {
+        var status = BillingOf(app.ClubB) + "/status";
+        var key = await app.NewKey(app.ClubB);
+
+        using var scope = new AssertionScope();
+        var own = await Send(HttpMethod.Get, status, app.ClubB.Admin);
+        own.Status.Should().Be(HttpStatusCode.OK, own.Body);
+        own.Body.Should().Contain("\"hasBasis\":true");
+        (await Send(HttpMethod.Get, status, app.ClubB.Member)).Status.Should().Be(HttpStatusCode.Forbidden);
+        (await Send(HttpMethod.Get, BillingOf(app.ClubA) + "/status", app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+        var withKey = await app.Send(HttpMethod.Get, status, key.Bearer);
+        withKey.Status.Should().Be(HttpStatusCode.Unauthorized);
+        withKey.RanAsKey.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ChangeGrantEnd_IsForThePlatformAdministratorOnly()
+    {
+        var grantId = await app.Db(c => c.ClubModuleGrants.IgnoreQueryFilters().Where(g => g.ClubId == app.ClubB.Id && g.Module == ClubModule.Basis).Select(g => g.Id).FirstAsync());
+        var url = $"/api/Admin/Billing/clubs/{app.ClubB.Id}/grants/{grantId}/end";
+
+        var response = await Send(HttpMethod.Put, url, app.ClubB.Admin, """{"validUntil":"2020-01-01"}""");
+
+        response.Status.Should().Be(HttpStatusCode.Forbidden);
+        (await app.Db(c => c.ClubModuleGrants.IgnoreQueryFilters().SingleAsync(g => g.Id == grantId))).ValidUntil.Should().BeNull();
     }
 
     private Task SetModuleEnded(SeededClub club, ClubModule module, bool ended) => app.Db(c =>

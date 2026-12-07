@@ -1,0 +1,47 @@
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Shared.Controller.Shared
+
+@* The club has no basis (see IClubProfileStore.IsClubLocked). As a page: members learn that the club is not active, club admins get the way
+   to Billing and the courts. As a banner (Banner="true") above the two pages a club admin still reaches. *@
+@if (Banner)
+{
+    <div class="club-locked-banner" role="status">
+        <span class="club-locked-banner__emoji" aria-hidden="true">🔒</span>
+        <span class="club-locked-banner__text">@L["Locked_Banner"]</span>
+    </div>
+}
+else
+{
+    <div class="club-locked" role="status">
+        <div class="club-locked__emoji" aria-hidden="true">🔒</div>
+        <h1 class="club-locked__title">@string.Format(L["Locked_Title"], ClubProfileStore.SelectedClub?.ClubName)</h1>
+        <p class="club-locked__text">@(IsAdmin ? L["Locked_AdminText"] : L["Locked_MemberText"])</p>
+        @if (IsAdmin)
+        {
+            <div class="club-locked__actions">
+                <MudButton Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/billing")" Variant="Variant.Filled" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.ShoppingCart">@L["Locked_ToBilling"]</MudButton>
+                <MudButton Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/profile#courts")" Variant="Variant.Outlined" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.SportsTennis">@L["Locked_ToCourts"]</MudButton>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IStringLocalizer<ClubAccessLocale> L { get; set; } = null!;
+
+    [Parameter] public bool Banner { get; set; }
+
+    /// <summary>Club admins manage the plan (billing is admin only).</summary>
+    private bool IsAdmin => ClubProfileStore.SelectedClub is not null && ClubProfileStore.Roles.Contains(MemberRole.Admin);
+
+    /// <summary>The pages a club admin of a locked club reaches: its billing and its settings (courts).</summary>
+    public static bool IsOpenWhenLocked(string relativePath)
+    {
+        var segments = relativePath.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return segments is ["clubs", _, "billing" or "profile", ..];
+    }
+}

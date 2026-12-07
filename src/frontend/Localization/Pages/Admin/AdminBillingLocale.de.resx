@@ -151,7 +151,7 @@
     <value>Neue Version der Preisliste</value>
   </data>
   <data name="AmountsHint" xml:space="preserve">
-    <value>Nettobeträge in Euro.</value>
+    <value>Beträge in Euro, inkl. 20 % USt.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Preisliste gespeichert.</value>
@@ -353,5 +353,38 @@
   </data>
   <data name="Confirm" xml:space="preserve">
     <value>Bestätigen</value>
+  </data>
+  <data name="ChangeEnd" xml:space="preserve">
+    <value>Ende ändern</value>
+  </data>
+  <data name="ChangeEndTitle" xml:space="preserve">
+    <value>Ende der Freischaltung ändern</value>
+  </data>
+  <data name="ChangeEndFrom" xml:space="preserve">
+    <value>ab {0}</value>
+  </data>
+  <data name="ChangeEndHint" xml:space="preserve">
+    <value>Leer = ohne Ende. Der Tag vor dem Beginn widerruft die Freischaltung.</value>
+  </data>
+  <data name="ChangeEndDone" xml:space="preserve">
+    <value>Das Ende der Freischaltung wurde geändert.</value>
+  </data>
+  <data name="ChangeEndInstead" xml:space="preserve">
+    <value>In diesem Zeitraum schon kostenlos: Ändere stattdessen das Ende</value>
+  </data>
+  <data name="BlockedByFree" xml:space="preserve">
+    <value>kostenlos {0}</value>
+  </data>
+  <data name="BlockedByPurchase" xml:space="preserve">
+    <value>gebucht bis {0}</value>
+  </data>
+  <data name="NoEnd" xml:space="preserve">
+    <value>ohne Ende</value>
+  </data>
+  <data name="GrantNone" xml:space="preserve">
+    <value>Nicht aktiv</value>
+  </data>
+  <data name="GrantHistory" xml:space="preserve">
+    <value>Verlauf ({0})</value>
   </data>
 </root>

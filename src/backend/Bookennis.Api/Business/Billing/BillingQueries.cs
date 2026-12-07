@@ -94,6 +94,8 @@ public static class BillingQueries
         {
             IsStripeConfigured = gateway.IsConfigured,
             ActiveModules = ClubModuleGrants.ActiveModules(grants, today).Select(m => (Dto.ClubModule)m).ToList(),
+            HasBasis = ClubModuleGrants.HasBasis(grants, today),
+            Today = today,
             Grants = grants.Select(g => BillingMapper.ToDto(g, today)).ToList(),
             Subscription = subscriptionDto,
             Invoices = invoices.Select(i => BillingMapper.ToDto(i, today)).ToList(),

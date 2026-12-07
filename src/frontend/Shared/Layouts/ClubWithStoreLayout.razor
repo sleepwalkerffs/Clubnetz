@@ -6,11 +6,28 @@
 @using Bookennis.Client.Services.Store.Club
 @using Bookennis.Client.Services.Store.ClubProfile
 @using Bookennis.Client.Services.Store.Profile
+@using Bookennis.Client.Components.Billing
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Routing
+
+@implements IDisposable
 
 @if (isClubLoaded)
 {
-    @Body
+    @if (!ClubProfileStore.IsClubLocked)
+    {
+        @Body
+    }
+    else if (IsAdmin && ClubLocked.IsOpenWhenLocked(NavigationManager.ToBaseRelativePath(NavigationManager.Uri)))
+    {
+        @* Without the basis a club admin only reaches Billing and the courts; support mode is never locked *@
+        <ClubLocked Banner="true" />
+        @Body
+    }
+    else
+    {
+        <ClubLocked />
+    }
 }
 
 @code {
@@ -37,8 +54,15 @@
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationState { get; set; }
 
+    private bool IsAdmin => ClubProfileStore.SelectedClub is not null && ClubProfileStore.Roles.Contains(Bookennis.Shared.Controller.Shared.MemberRole.Admin);
+
     protected override async Task OnInitializedAsync()
     {
+        // The pages a locked club reaches depend on the path: the layout stays when the club admin moves between them
+        NavigationManager.LocationChanged += OnLocationChanged;
+        // A started plan unlocks the club: Billing reloads the profile
+        ClubProfileStore.OnClubProfileChanged += OnClubProfileChanged;
+
         if (!ProfileStore.IsProfileLoaded)
             await ProfileStore.LoadProfileAsync();
 
@@ -70,6 +94,20 @@
 
         await ClubStore.LoadClubDetails();
         isClubLoaded = true;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (ClubProfileStore.IsClubLocked)
+            InvokeAsync(StateHasChanged);
+    }
+
+    private void OnClubProfileChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+        ClubProfileStore.OnClubProfileChanged -= OnClubProfileChanged;
     }
 
     private async Task<bool> IsAdministrator()

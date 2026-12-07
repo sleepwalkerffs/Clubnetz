@@ -29,6 +29,14 @@ else
                     {
                         <span class="invoice-chip invoice-chip--overdue">⚠️ @L["InvoiceOverdue"]</span>
                     }
+                    @if (invoice.PaymentProcessing)
+                    {
+                        <span class="invoice-chip invoice-chip--processing">⏳ @L["InvoiceProcessing"]</span>
+                    }
+                    @if (invoice is { ModulesPaused: true, ModulesPausedOn: { } pausedOn })
+                    {
+                        <span class="invoice-chip invoice-chip--overdue">⏸️ @string.Format(L["InvoicePaused"], BillingFormat.Date(pausedOn))</span>
+                    }
                 </div>
 
                 <div class="invoice__dates">

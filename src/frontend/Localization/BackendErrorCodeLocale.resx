@@ -429,6 +429,9 @@
   <data name="LastAdminCannotBeRemoved" xml:space="preserve">
     <value>The last admin of the club can't give up the admin role. Give another member admin rights first.</value>
   </data>
+  <data name="RoleNeedsModule" xml:space="preserve">
+    <value>This role belongs to a module the club has not booked. Book the module in Plan &amp; billing first.</value>
+  </data>
   <data name="PermissionRoleNotEditable" xml:space="preserve">
     <value>The permissions of this role can't be changed.</value>
   </data>
@@ -1169,5 +1172,32 @@
   </data>
   <data name="BillingModuleNotBooked" xml:space="preserve">
     <value>This module isn't part of your subscription.</value>
+  </data>
+  <data name="Module_Basis" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="BillingGrantOverlapsFreeGrant" xml:space="preserve">
+    <value>{0} is already free {1}. Change the end of that grant instead of adding another one.</value>
+  </data>
+  <data name="BillingGrantOverlapsPurchase" xml:space="preserve">
+    <value>{0} is booked {1}. A free grant can only start after that.</value>
+  </data>
+  <data name="BillingGrantNotFree" xml:space="preserve">
+    <value>A booked module follows the subscription: its end can't be changed here.</value>
+  </data>
+  <data name="ClubBasisNotIncluded" xml:space="preserve">
+    <value>Your club is not active right now: its plan has ended. Club admins can choose a plan under Plan &amp; billing.</value>
+  </data>
+  <data name="BillingGrantUntil" xml:space="preserve">
+    <value>until {0}</value>
+  </data>
+  <data name="BillingGrantNoEnd" xml:space="preserve">
+    <value>without an end</value>
+  </data>
+  <data name="BillingPausedInvoiceUnpaid" xml:space="preserve">
+    <value>Pay the open invoice of {0} first: until it is paid, the booked modules are paused and nothing more can be booked.</value>
+  </data>
+  <data name="BillingTaxRateNotInclusive" xml:space="preserve">
+    <value>The Stripe tax rate is not an active inclusive rate (prices include VAT). Replace it in the settings; the invoice stays pending until then.</value>
   </data>
 </root>

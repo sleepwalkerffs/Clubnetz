@@ -118,9 +118,21 @@
     <value>Filters such as &#8220;not back this season&#8221;, roles, age groups and email are part of the module {0}.</value>
   </data>
   <data name="Notice_MemberDetails" xml:space="preserve">
-    <value>Contact details, roles, fees, family, numbers and the booking history of the member are part of the module {0}.</value>
+    <value>Contact details, fees, family, numbers and the booking history of the member are part of the module {0}.</value>
   </data>
   <data name="Notice_MemberQuickEdit" xml:space="preserve">
-    <value>Roles and fees are part of the module {0}.</value>
+    <value>Fees are part of the module {0}.</value>
+  </data>
+  <data name="Module_Basis" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="ModuleEmoji_Basis" xml:space="preserve">
+    <value>🎾</value>
+  </data>
+  <data name="ModuleDesc_Basis" xml:space="preserve">
+    <value>Booking, courts, members, seasons, events and news: what every club needs. Without it the club is not active.</value>
+  </data>
+  <data name="ModuleDesc_Basis@Table" xml:space="preserve">
+    <value>Booking, tables, members, seasons, events and news: what every club needs. Without it the club is not active.</value>
   </data>
 </root>
