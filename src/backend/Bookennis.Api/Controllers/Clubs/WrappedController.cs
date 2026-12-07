@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Wrapped;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.User;
@@ -12,6 +14,7 @@ namespace Bookennis.Api.Controllers.Clubs;
 /// The season review ("Wrapped") of the signed-in member. Club members (not guests) open the seasons the club admins released;
 /// club admins release a season's Wrapped (also of past seasons) and preview the ones that are not released yet.
 /// </summary>
+[RequiresModule(ClubModule.Statistics)]
 public class WrappedController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     [HttpGet]

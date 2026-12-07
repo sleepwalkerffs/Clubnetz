@@ -1,0 +1,42 @@
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* The billing address of a club (who gets the invoices). Changes the given contact in place and calls Changed after each change. *@
+<div class="billing-contact">
+    <MudTextField T="string" Variant="Variant.Outlined" Label="@L["ContactName"]" @bind-Value="Contact.Name" @bind-Value:after="Changed.InvokeAsync" Immediate="true" Required="true" MaxLength="200"
+                  Class="billing-contact__wide" Disabled="Disabled" />
+    <MudTextField T="string" Variant="Variant.Outlined" Label="@L["ContactEmail"]" @bind-Value="Contact.Email" @bind-Value:after="Changed.InvokeAsync" Immediate="true" Required="true" MaxLength="200"
+                  InputType="InputType.Email" Class="billing-contact__wide" Disabled="Disabled" />
+    <MudTextField T="string" Variant="Variant.Outlined" Label="@L["ContactStreet"]" @bind-Value="Contact.Street" @bind-Value:after="Changed.InvokeAsync" Immediate="true" Required="true" MaxLength="200"
+                  Class="billing-contact__wide" Disabled="Disabled" />
+    <MudTextField T="string" Variant="Variant.Outlined" Label="@L["ContactZip"]" @bind-Value="Contact.ZipCode" @bind-Value:after="Changed.InvokeAsync" Immediate="true" Required="true" MaxLength="20" Disabled="Disabled" />
+    <MudTextField T="string" Variant="Variant.Outlined" Label="@L["ContactCity"]" @bind-Value="Contact.City" @bind-Value:after="Changed.InvokeAsync" Immediate="true" Required="true" MaxLength="100" Disabled="Disabled" />
+    <MudSelect T="string" Variant="Variant.Outlined" Label="@L["ContactCountry"]" @bind-Value="Contact.CountryCode" @bind-Value:after="Changed.InvokeAsync" Disabled="Disabled">
+        @foreach (var code in CountryCodes.Append(Contact.CountryCode).Distinct())
+        {
+            <MudSelectItem T="string" Value="code">@CountryName(code)</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField T="string" Variant="Variant.Outlined" Label="@L["ContactVatId"]" @bind-Value="Contact.VatId" @bind-Value:after="Changed.InvokeAsync" Immediate="true" MaxLength="30" Disabled="Disabled" />
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+
+    [Parameter, EditorRequired] public BillingContactDto Contact { get; set; } = new();
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>After every change, so the page can update what depends on the contact (e.g. whether it can be saved).</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    /// <summary>The countries offered (ISO 3166 alpha-2); a contact with another country keeps it.</summary>
+    private static readonly string[] CountryCodes = ["AT", "DE", "CH", "LI", "IT", "LU", "NL", "BE", "FR", "US"];
+
+    private string CountryName(string code) => L[$"Country_{code}"] is { ResourceNotFound: false } name ? name.Value : code;
+
+    /// <summary>Everything the server needs for an invoice (the VAT ID is optional).</summary>
+    public static bool IsComplete(BillingContactDto contact)
+        => !string.IsNullOrWhiteSpace(contact.Name) && !string.IsNullOrWhiteSpace(contact.Email) && contact.Email.Contains('@')
+           && !string.IsNullOrWhiteSpace(contact.Street) && !string.IsNullOrWhiteSpace(contact.ZipCode) && !string.IsNullOrWhiteSpace(contact.City)
+           && !string.IsNullOrWhiteSpace(contact.CountryCode);
+}

@@ -32,4 +32,7 @@ public record ClubProfileModel
 
     /// <summary>See <c>GetClubProfileResult.PermissionScopes</c>: permissions that hold only for some courts or play modes, or not for some.</summary>
     public List<Bookennis.Shared.Controller.Permissions.PermissionScopeDto> PermissionScopes { get; init; } = [];
+
+    /// <summary>See <c>GetClubProfileResult.Modules</c>: the modules the club has today. The pages of the others are hidden (the server refuses them).</summary>
+    public List<Bookennis.Shared.Controller.Billing.ClubModule> Modules { get; init; } = [];
 }

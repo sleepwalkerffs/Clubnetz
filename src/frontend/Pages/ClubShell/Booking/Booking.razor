@@ -23,6 +23,7 @@
 @using Bookennis.Shared.Controller.Club
 @using Bookennis.Shared.Controller.CourtBlockings
 @using Bookennis.Shared.Controller.Shared
+@using Bookennis.Shared.Controller.Billing
 
 @implements IDisposable
 
@@ -102,7 +103,10 @@ else
         {
             <MudAlert Severity="Severity.Info" Dense="true">
                 @SalesLocale["Panel_NotSelling"]
-                <MudLink Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/membership")" Color="Color.Primary">@SalesLocale["Panel_BecomeMember"]</MudLink>
+                @if (ClubProfileStore.HasModule(ClubModule.MemberManagement))
+                {
+                    <MudLink Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/membership")" Color="Color.Primary">@SalesLocale["Panel_BecomeMember"]</MudLink>
+                }
             </MudAlert>
         }
 
@@ -284,6 +288,9 @@ else
     /// <summary>A member who is not active: sees the calendar anonymized and may buy free court time (enrolled members book as always).</summary>
     private bool IsBuyerView => !ClubProfileStore.IsSupportMode && !ClubProfileStore.IsActiveMember;
 
+    /// <summary>Buying court time is the module Online payments: without it nothing of the court sales is loaded or shown.</summary>
+    private bool HasCourtSales => ClubProfileStore.HasModule(ClubModule.OnlinePayments);
+
     private bool CanBuyOnSelectedDate
         => IsBuyerView && !CanBook && IsSaleDay;
 
@@ -342,7 +349,7 @@ else
             ClubStore.LoadClubDetails(),
             ClubStore.LoadPlayModes(),
             loadMember,
-            IsBuyerView ? Task.WhenAll(CourtSalesStore.LoadOptions(), CourtSalesStore.LoadPriceRules()) : Task.CompletedTask,
+            IsBuyerView && HasCourtSales ? Task.WhenAll(CourtSalesStore.LoadOptions(), CourtSalesStore.LoadPriceRules()) : Task.CompletedTask,
             LoadBookings());
 
         var familyId = isSupportMode ? null : MembersStore.MemberDetail?.FamilyId;
@@ -353,7 +360,7 @@ else
         Players = ClubStore.ClubPlayers;
 
         // Courts of a sport the member is not enrolled for can be bought (needs the options of the court sales)
-        if (HasCourtsOfOtherSports)
+        if (HasCourtsOfOtherSports && HasCourtSales)
             await CourtSalesStore.LoadOptions();
         MemberId = ClubProfileStore.MemberId;
         AllowedPlaymodes = ClubStore.PlayModes.Where(mode => mode.AllowedRoles.Any(ClubProfileStore.Roles.Contains)).ToList();
@@ -361,7 +368,7 @@ else
 
         loaded = true;
 
-        if (Purchase is { } purchaseId && Checkout is not null)
+        if (Purchase is { } purchaseId && Checkout is not null && HasCourtSales)
             await HandleCheckoutReturn(purchaseId, Checkout);
     }
 

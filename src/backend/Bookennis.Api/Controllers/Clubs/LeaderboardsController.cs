@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Leaderboards;
 using Bookennis.Api.Business.Shared;
 using Bookennis.Shared.Controller.Shared;
@@ -11,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Bookennis.Api.Controllers.Clubs;
 
 [Authorize(AuthorizationPolicies.ClubMember)]
+[RequiresModule(ClubModule.Statistics)]
 public class LeaderboardsController(IMediator mediator, IUserAccessor userAccessor) : ClubControllerBase
 {
     /// <param name="clubId">The club.</param>

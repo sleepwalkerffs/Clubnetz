@@ -30,7 +30,8 @@
 
         <section class="member-edit__section">
             <h3 class="member-edit__title">⭐ @SharedLocale["Role"]</h3>
-            <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" />
+            @* Editing roles is the module Member management: without it the roles are shown only *@
+            <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" Disabled="@(!CanEditRoles)" />
         </section>
 
         <section class="member-edit__section member-edit__section--inline">
@@ -48,6 +49,7 @@
 
     [Inject] private IMembersStore MembersStore { get; set; } = null!;
     [Inject] private IClubStore ClubStore { get; set; } = null!;
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<MembersAdminLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
@@ -56,6 +58,8 @@
     private int bookingsPerWeek;
     private List<MemberRole> selectedRoles = [];
     private List<int> selectedSeasonIds = [];
+
+    private bool CanEditRoles => ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement);
 
     private bool RolesChanged => !Member.Roles.Order().SequenceEqual(selectedRoles.Order());
     private bool BookingOptionsChanged => bookingsPerWeek != Member.BookingsPerWeek || !Member.AllowedSeasonIds.Order().SequenceEqual(selectedSeasonIds.Order());

@@ -1,0 +1,101 @@
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* The invoices of a club, newest first: a card per invoice (one column on phones, two on wide screens) with status, amount, due date,
+   the lines on demand and the actions (pay and PDF for the club, Actions for the admin panel). *@
+@if (Invoices.Count == 0)
+{
+    <div class="invoice-empty">@L["InvoicesEmpty"]</div>
+}
+else
+{
+    <div class="invoice-list">
+        @foreach (var invoice in Invoices.OrderByDescending(i => i.IssuedOn).ThenByDescending(i => i.Id))
+        {
+            var expanded = expandedIds.Contains(invoice.Id);
+            <div class="invoice @(invoice.IsOverdue ? "invoice--overdue" : null) @(invoice.Status == BillingInvoiceStatus.Void ? "invoice--void" : null)">
+                <div class="invoice__head">
+                    <div class="invoice__title">
+                        <span class="invoice__kind">@string.Format(L[$"InvoiceKind_{invoice.Kind}"], invoice.Year)</span>
+                        <span class="invoice__number">@(invoice.Number ?? L["InvoiceNoNumber"])</span>
+                    </div>
+                    <div class="invoice__amount">@BillingFormat.Money(invoice.TotalCents, invoice.Currency)</div>
+                </div>
+
+                <div class="invoice__chips">
+                    <span class="invoice-chip invoice-chip--@invoice.Status.ToString().ToLowerInvariant()">@L[$"InvoiceStatus_{invoice.Status}"]</span>
+                    @if (invoice.IsOverdue)
+                    {
+                        <span class="invoice-chip invoice-chip--overdue">⚠️ @L["InvoiceOverdue"]</span>
+                    }
+                </div>
+
+                <div class="invoice__dates">
+                    @string.Format(L["InvoiceIssued"], BillingFormat.Date(invoice.IssuedOn))
+                    @if (invoice.PaidAt is { } paidAt)
+                    {
+                        <span> · @string.Format(L["InvoicePaidOn"], paidAt.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture))</span>
+                        @if (invoice.PaidOutsideStripe)
+                        {
+                            <span> (@L["InvoicePaidOutside"])</span>
+                        }
+                    }
+                    else if (invoice.Status is BillingInvoiceStatus.Open or BillingInvoiceStatus.Pending)
+                    {
+                        <span> · @string.Format(L["InvoiceDue"], BillingFormat.Date(invoice.DueOn))</span>
+                    }
+                </div>
+
+                @if (expanded)
+                {
+                    <BillingLines Lines="invoice.Lines" Currency="@invoice.Currency" PriceList="PriceList" TotalCents="invoice.TotalCents" />
+                }
+
+                <div class="invoice__actions">
+                    <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" OnClick="() => Toggle(invoice.Id)"
+                               EndIcon="@(expanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)">
+                        @L[expanded ? "HideLines" : "ShowLines"]
+                    </MudButton>
+                    <span class="invoice__spacer"></span>
+                    @if (invoice.PdfUrl is { } pdfUrl)
+                    {
+                        <MudButton Href="@pdfUrl" Target="_blank" Rel="noopener" Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.PictureAsPdf">@L["Pdf"]</MudButton>
+                    }
+                    @if (ShowPay && invoice is { Status: BillingInvoiceStatus.Open, HostedUrl: { } hostedUrl })
+                    {
+                        @* Stripe's page in a new tab: the app stays open and shows the paid invoice after a reload *@
+                        <MudButton Href="@hostedUrl" Target="_blank" Rel="noopener" Variant="Variant.Filled" Size="Size.Small" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Payment">@L["Pay"]</MudButton>
+                    }
+                    @Actions?.Invoke(invoice)
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    [Parameter, EditorRequired] public List<BillingInvoiceDto> Invoices { get; set; } = [];
+
+    /// <summary>For the names of the packages on the lines.</summary>
+    [Parameter] public PriceListDto? PriceList { get; set; }
+
+    /// <summary>Shows "Pay" (Stripe's page) on open invoices.</summary>
+    [Parameter] public bool ShowPay { get; set; }
+
+    /// <summary>More buttons per invoice, e.g. mark paid / void in the admin panel.</summary>
+    [Parameter] public RenderFragment<BillingInvoiceDto>? Actions { get; set; }
+
+    private readonly HashSet<int> expandedIds = [];
+
+    private void Toggle(int invoiceId)
+    {
+        if (!expandedIds.Remove(invoiceId))
+            expandedIds.Add(invoiceId);
+    }
+}

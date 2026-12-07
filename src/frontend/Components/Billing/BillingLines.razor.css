@@ -1,0 +1,41 @@
+.billing-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.85rem;
+}
+
+.billing-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+}
+
+.billing-line__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--mud-palette-text-primary);
+}
+
+.billing-line__amount {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.billing-line--minus .billing-line__amount {
+    color: var(--bk-dark-green, #047857);
+}
+
+.billing-line--total {
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+    font-weight: 800;
+    font-size: 0.95rem;
+}

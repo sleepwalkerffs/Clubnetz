@@ -1,0 +1,71 @@
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* The administrator starts billing a club, e.g. a founding club that pays from next year at a discount. *@
+<BaseDialog CanSubmit="@BillingContactForm.IsComplete(contact)" SubmitFunc="Submit" SubmitCaption="@L["StartSubscription"]" CancelFunc="Cancel"
+            CancelCaption="@SharedLocale["Cancel"]" Loading="@Store.IsSaving" Title="@L["StartSubscriptionTitle"]">
+    <div class="admin-billing-dialog">
+        <ModulePicker Selected="modules" SelectedChanged="v => modules = v" PriceList="PriceList" ShowDescriptions="false" />
+        <div class="admin-billing-dialog__row">
+            <MudNumericField T="int" Label="@L["StartYear"]" HelperText="@L["StartYearHint"]" @bind-Value="startYear" Variant="Variant.Outlined"
+                             Min="DateTime.Today.Year" Max="DateTime.Today.Year + 5" />
+            <MudNumericField T="int" Label="@L["DiscountPercent"]" @bind-Value="discountPercent" Variant="Variant.Outlined" Min="0" Max="100" />
+        </div>
+        <MudSwitch T="bool" @bind-Value="firstYearDiscount" Label="@L["UseFirstYearDiscount"]" Color="Color.Primary" />
+        <div class="admin-billing-dialog__title">@L["Contact"]</div>
+        <BillingContactForm Contact="contact" Disabled="Store.IsSaving" Changed="StateHasChanged" />
+    </div>
+</BaseDialog>
+
+@code {
+    [Inject] private IAdminBillingStore Store { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminBillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    [Parameter, EditorRequired] public int ClubId { get; set; }
+    [Parameter] public PriceListDto? PriceList { get; set; }
+
+    /// <summary>Preselected: what the club has today.</summary>
+    [Parameter] public List<ClubModule> ActiveModules { get; set; } = [];
+
+    /// <summary>Prefills the billing address, e.g. with the club's name.</summary>
+    [Parameter] public string? ClubName { get; set; }
+
+    private IReadOnlyCollection<ClubModule> modules = [];
+    private int startYear = DateTime.Today.Year;
+    private int discountPercent;
+    private bool firstYearDiscount = true;
+    private BillingContactDto contact = new();
+
+    protected override void OnInitialized()
+    {
+        modules = ActiveModules.ToList();
+        contact = new BillingContactDto { Name = ClubName ?? "" };
+    }
+
+    private async Task<DialogResult?> Submit()
+    {
+        var result = await Store.StartSubscription(ClubId, new AdminStartSubscriptionModel
+        {
+            Modules = modules.ToList(),
+            Contact = contact,
+            StartYear = startYear,
+            DiscountPercent = discountPercent,
+            FirstYearDiscount = firstYearDiscount,
+        });
+        if (result.Success)
+        {
+            Snackbar.Add(L["SubscriptionStarted"], Severity.Success);
+            return DialogResult.Ok(true);
+        }
+
+        Snackbar.ShowErrorDetails(result, BackendLocale);
+        return null;
+    }
+
+    private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());
+}

@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.ClubApiKeys;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.User;
@@ -13,6 +15,7 @@ namespace Bookennis.Api.Controllers.ClubApiKeys;
 /// an API key can't create or revoke keys.
 /// </summary>
 [Authorize(AuthorizationPolicies.ClubApiKeyManager)]
+[RequiresModule(ClubModule.MemberManagement)]
 public class ClubApiKeysController(IMediator mediator, IUserAccessor userAccessor) : ClubControllerBase
 {
     [HttpGet]

@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.SubscriptionPlans;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.Authorization.Models;
@@ -11,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Bookennis.Api.Controllers.SubscriptionPlans;
 
 [Authorize(AuthorizationPolicies.ClubMember)]
+[RequiresModule(ClubModule.SubscriptionPlanner)]
 public class SubscriptionPlansController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     [HttpGet]

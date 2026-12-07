@@ -8,11 +8,14 @@
 @using Bookennis.Client.Services.Store.Statistics
 @using Bookennis.Shared.Controller.Shared
 @using Bookennis.Shared.Controller.Statistics
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @implements IDisposable
 
 <PageTitle>@Locale["Statistics"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Statistics">
 @if (StatisticsStore.IsLoading)
 {
     <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-4" />
@@ -44,8 +47,14 @@
         </MudTabs>
     </div>
 }
+</ModuleGate>
 
 @code {
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>The page belongs to the module Statistics: without it nothing is loaded (see ModuleGate).</summary>
+    private bool HasModule => ClubProfileStore.HasModule(ClubModule.Statistics);
+
     [Parameter]
     public int ClubId { get; set; }
 
@@ -59,6 +68,9 @@
     {
         await base.OnInitializedAsync();
         StatisticsStore.OnStatisticsChanged += StateHasChanged;
+        if (!HasModule)
+            return;
+
         await StatisticsStore.LoadStatistics();
         isLoaded = true;
     }

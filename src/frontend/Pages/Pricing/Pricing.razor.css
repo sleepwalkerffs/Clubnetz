@@ -1,0 +1,159 @@
+.pricing {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.pricing__top {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.pricing__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.pricing__emoji {
+    font-size: 2.4rem;
+    line-height: 1;
+}
+
+.pricing__title {
+    margin: 6px 0 0;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--mud-palette-text-primary);
+}
+
+.pricing__lead {
+    max-width: 620px;
+    margin: 0;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pricing__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+@media (min-width: 960px) {
+    .pricing__grid {
+        grid-template-columns: minmax(0, 1fr) 340px;
+    }
+
+    .pricing__result {
+        position: sticky;
+        top: 80px;
+    }
+}
+
+.pricing__inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+@media (min-width: 600px) {
+    .pricing__inputs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.pricing__subheading {
+    margin-bottom: 8px;
+    font-weight: 800;
+}
+
+.pricing-quote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 20px 16px;
+    border-radius: 20px;
+    border: 2px solid var(--mud-palette-primary);
+    background: var(--mud-palette-surface);
+    text-align: center;
+    transition: opacity 0.15s ease;
+}
+
+.pricing-quote--stale {
+    opacity: 0.6;
+}
+
+.pricing-quote__year {
+    font-size: 2.2rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--mud-palette-text-primary);
+}
+
+.pricing-quote__per,
+.pricing-quote__month {
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pricing-quote__first {
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--mud-palette-success) 16%, transparent);
+    color: var(--bk-dark-green, #047857);
+}
+
+.pricing-quote__lines {
+    align-self: stretch;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+    font-size: 0.82rem;
+}
+
+.pricing-quote__line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 0;
+    text-align: left;
+}
+
+.pricing-quote__line span:last-child {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.pricing-quote__includes {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pricing__net {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pricing__how {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+}

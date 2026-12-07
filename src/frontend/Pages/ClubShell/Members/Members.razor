@@ -38,20 +38,24 @@
         <Aside>
             <div class="copy-panel__caption">@L["CopyCaption"]</div>
             <div class="copy-panel__value">@string.Format(L["ResultCount"], MembersStore.TotalMembers)</div>
-            <div class="copy-panel__text">@(state.ActiveFilterCount > 0 ? L["CopyTextFiltered"] : L["CopyTextAll"])</div>
-            <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Class="copy-panel__menu">
-                <ActivatorContent>
-                    <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy"
-                               EndIcon="@Icons.Material.Filled.ArrowDropDown" Class="copy-panel__button" Disabled="@(MembersStore.TotalMembers == 0 || copying)">
-                        @L["CopyEmails"]
-                    </MudButton>
-                </ActivatorContent>
-                <ChildContent>
-                    <MudMenuItem Icon="@Icons.Material.Filled.Email" OnClick="@(() => CopyEmails(","))">@L["CopyComma"]</MudMenuItem>
-                    <MudMenuItem Icon="@Icons.Material.Filled.MarkEmailRead" OnClick="@(() => CopyEmails(";"))">@L["CopySemicolon"]</MudMenuItem>
-                    <MudMenuItem Icon="@Icons.Material.Filled.FormatListBulleted" OnClick="@(() => CopyEmails("\n"))">@L["CopyLines"]</MudMenuItem>
-                </ChildContent>
-            </MudMenu>
+            @* Exporting the emails is the module Member management *@
+            @if (ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement))
+            {
+                <div class="copy-panel__text">@(state.ActiveFilterCount > 0 ? L["CopyTextFiltered"] : L["CopyTextAll"])</div>
+                <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Class="copy-panel__menu">
+                    <ActivatorContent>
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy"
+                                   EndIcon="@Icons.Material.Filled.ArrowDropDown" Class="copy-panel__button" Disabled="@(MembersStore.TotalMembers == 0 || copying)">
+                            @L["CopyEmails"]
+                        </MudButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <MudMenuItem Icon="@Icons.Material.Filled.Email" OnClick="@(() => CopyEmails(","))">@L["CopyComma"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Filled.MarkEmailRead" OnClick="@(() => CopyEmails(";"))">@L["CopySemicolon"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Filled.FormatListBulleted" OnClick="@(() => CopyEmails("\n"))">@L["CopyLines"]</MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+            }
         </Aside>
     </AdminHero>
 

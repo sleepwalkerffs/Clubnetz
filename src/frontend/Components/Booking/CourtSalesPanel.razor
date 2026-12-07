@@ -46,7 +46,11 @@
         </div>
     }
 
-    <a class="sale-panel__member" href="@($"/clubs/{ClubId}/membership")">⭐ @L["Panel_BecomeMember"] ›</a>
+    @* The membership page is the module Member management *@
+    @if (ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement))
+    {
+        <a class="sale-panel__member" href="@($"/clubs/{ClubId}/membership")">⭐ @L["Panel_BecomeMember"] ›</a>
+    }
 </div>
 
 @code {
@@ -56,6 +60,7 @@
     [Parameter] public List<CourtResult> Courts { get; set; } = [];
 
     [Inject] private IStringLocalizer<CourtSalesLocale> L { get; set; } = null!;
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
 
     private bool showPrices;
 

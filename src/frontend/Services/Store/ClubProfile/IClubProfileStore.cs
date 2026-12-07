@@ -36,6 +36,12 @@ public interface IClubProfileStore : ISemaphoreStore
 
     /// <summary>Whether the member has the permission for this court or play mode (grants can limit it to single ones). The server decides.</summary>
     bool HasPermission(Bookennis.Shared.Controller.Permissions.Permission permission, Bookennis.Shared.Controller.Permissions.PermissionResourceType resourceType, int resourceId);
+    /// <summary>
+    /// Whether the club has the module today (booked, granted or legacy, see <c>GetClubProfileResult.Modules</c>). Pages, links and cards of a
+    /// module the club doesn't have are hidden and their data isn't loaded: the server refuses them with <c>ClubModuleNotIncluded</c>.
+    /// </summary>
+    bool HasModule(Bookennis.Shared.Controller.Billing.ClubModule module);
+
     GetBookingOptionsResult? BookingOptions { get; }
     Task LoadClubProfile(int clubId);
     Task LoadBookingOptions();

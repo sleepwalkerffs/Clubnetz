@@ -1,0 +1,71 @@
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* Grants modules to a club for free (a founding club, a favour), from a day and optionally until a day. *@
+<BaseDialog CanSubmit="@(modules.Count > 0 && validFrom is not null)" SubmitFunc="Submit" SubmitCaption="@L["GrantModules"]" CancelFunc="Cancel"
+            CancelCaption="@SharedLocale["Cancel"]" Loading="@Store.IsSaving" Title="@L["GrantModulesTitle"]">
+    <div class="admin-billing-dialog">
+        <ModulePicker Selected="modules" SelectedChanged="v => modules = v" PriceList="PriceList" ShowPrices="false" ShowDescriptions="false" />
+
+        <MudSelect T="ModuleGrantSource" Label="@L["GrantSource"]" @bind-Value="source" Variant="Variant.Outlined">
+            @foreach (var option in new[] { ModuleGrantSource.Granted, ModuleGrantSource.Founding })
+            {
+                <MudSelectItem T="ModuleGrantSource" Value="option">@BillingLocale[$"Source_{option}"]</MudSelectItem>
+            }
+        </MudSelect>
+        <div class="admin-billing-dialog__row">
+            <MudDatePicker Label="@L["GrantFrom"]" @bind-Date="validFrom" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Required="true" />
+            <MudDatePicker Label="@L["GrantUntil"]" @bind-Date="validUntil" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Clearable="true"
+                           MinDate="validFrom" />
+        </div>
+        <MudTextField T="string" Label="@L["GrantNote"]" @bind-Value="note" Variant="Variant.Outlined" Lines="2" MaxLength="500" />
+    </div>
+</BaseDialog>
+
+@code {
+    [Inject] private IAdminBillingStore Store { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminBillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BillingLocale> BillingLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    [Parameter, EditorRequired] public int ClubId { get; set; }
+
+    /// <summary>The packages of the club's price list are quick choices.</summary>
+    [Parameter] public PriceListDto? PriceList { get; set; }
+
+    private IReadOnlyCollection<ClubModule> modules = [];
+    private ModuleGrantSource source = ModuleGrantSource.Granted;
+    private DateTime? validFrom = DateTime.Today;
+    private DateTime? validUntil;
+    private string? note;
+
+    private async Task<DialogResult?> Submit()
+    {
+        if (validFrom is not { } from)
+            return null;
+
+        var result = await Store.GrantModules(ClubId, new GrantModulesModel
+        {
+            Modules = modules.ToList(),
+            Source = source,
+            ValidFrom = DateOnly.FromDateTime(from),
+            ValidUntil = validUntil is { } until ? DateOnly.FromDateTime(until) : null,
+            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
+        });
+        if (result.Success)
+        {
+            Snackbar.Add(L["Granted"], Severity.Success);
+            return DialogResult.Ok(true);
+        }
+
+        Snackbar.ShowErrorDetails(result, BackendLocale);
+        return null;
+    }
+
+    private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());
+}

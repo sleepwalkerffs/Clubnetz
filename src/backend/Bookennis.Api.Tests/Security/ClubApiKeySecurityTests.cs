@@ -40,7 +40,8 @@ public class ClubApiKeySecurityTests(ApiSecurityFixture app)
         "Wrapped",
 
         // Not open to keys: everything with money (membership fees, plans and their prices, payments, the Stripe account, court sales,
-        // the tabs of the clubhouse host: MembershipPlans, Memberships, MembershipPayments, Payments, PaymentAccount, CourtSales, Clubhouse).
+        // the tabs of the clubhouse host, what the club pays the platform: MembershipPlans, Memberships, MembershipPayments, Payments,
+        // PaymentAccount, CourtSales, Clubhouse, ClubBilling).
         // A key can leak through an integration and must never hand out free memberships or change prices. Play requests and the groups
         // of players (PlayRequests, PlayerGroups) are personal (who plays with whom) and cookie only as well.
     ];

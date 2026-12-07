@@ -3,6 +3,7 @@ using System.Drawing;
 using Bookennis.Api.Business.Badges;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Accounting;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Bookings;
 using Bookennis.Domain.ClubAnnouncements;
 using Bookennis.Domain.ClubEvents;
@@ -108,6 +109,10 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
 
             CreateClub();
             await context.SaveChangesAsync(cancellationToken);
+
+            // The demo shows everything the app can do
+            foreach (var module in ClubModules.All)
+                context.ClubModuleGrants.Add(new ClubModuleGrant(club.Id, module, ModuleGrantSource.Demo, today, null, null, null));
 
             CreateMembers();
             await context.SaveChangesAsync(cancellationToken);

@@ -17,6 +17,8 @@
 @using Bookennis.Shared.Controller.OneTimeBadges
 @using Bookennis.Shared.Controller.Shared
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -24,6 +26,7 @@
 
 <PageTitle>@L["Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Statistics">
 @{
     var tiers = BadgesStore.BadgeTiers?.Tiers.OrderBy(t => t.Level).ToList() ?? [];
     var oneTimeBadges = BadgesStore.OneTimeBadges?.Badges ?? [];
@@ -188,6 +191,7 @@ else
         </SectionCard>
     </div>
 }
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -220,6 +224,10 @@ else
     {
         BadgesStore.OnBadgeTiersChanged += OnChanged;
         BadgesStore.OnOneTimeBadgesChanged += OnChanged;
+        // Badges are the module Statistics (see ModuleGate)
+        if (!ClubProfileStore.HasModule(ClubModule.Statistics))
+            return;
+
         await ClubStore.LoadSeasons();
 
         selectedSeasonId = (ClubStore.Seasons.FirstOrDefault(s => s.IsActive) ?? SeasonsNewestFirst.FirstOrDefault())?.Id;

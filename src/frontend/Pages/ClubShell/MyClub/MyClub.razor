@@ -17,6 +17,7 @@
 @using Bookennis.Client.Services.Store.Profile
 @using Bookennis.Client.Services.Store.Statistics
 @using Bookennis.Client.Services.Store.Memberships
+@using Bookennis.Shared.Controller.Billing
 @using Bookennis.Shared.Controller.Club
 @using Bookennis.Shared.Controller.Memberships
 @using Bookennis.Shared.Controller.Shared
@@ -44,8 +45,8 @@ else
                             ClubId="@ClubId"
                             ClubName="@ClubProfileStore.SelectedClub?.ClubName"
                             ProfilePictureUrl="@ProfileStore.ProfilePictureUrl"
-                            BadgeImageUrl="@BadgesStore.MyDisplayBadgeImageUrl"
-                            BadgeLevel="@BadgesStore.MyDisplayBadgeLevel"
+                            BadgeImageUrl="@(HasStatistics ? BadgesStore.MyDisplayBadgeImageUrl : null)"
+                            BadgeLevel="@(HasStatistics ? BadgesStore.MyDisplayBadgeLevel : null)"
                             ActiveSeasonYear="@ActiveSeason?.StartDate.Year"
                             IsEnrolled="@(ActiveSeason is not null && member.AllowedSeasonIds.Contains(ActiveSeason.Id))"
                             NextBooking="@nextBooking"
@@ -57,16 +58,26 @@ else
 
             @if (IsUser)
             {
-                <MembershipCard ClubId="@ClubId" />
-                <ClubhouseCard />
+                @if (ClubProfileStore.HasModule(ClubModule.MemberManagement))
+                {
+                    <MembershipCard ClubId="@ClubId" />
+                }
+                @if (ClubProfileStore.HasModule(ClubModule.Clubhouse))
+                {
+                    <ClubhouseCard />
+                }
             }
 
             @* Members who are not active get a 403 for statistics, leaderboard and Wrapped *@
             @if (IsActive)
             {
                 <PlayRequestsCard ClubId="@ClubId" />
-                <WrappedTeaser ClubId="@ClubId" />
-                @RenderTiles(seasonStatistics)
+                @* Statistics, leaderboard, Wrapped and badges are the module Statistics *@
+                @if (HasStatistics)
+                {
+                    <WrappedTeaser ClubId="@ClubId" />
+                    @RenderTiles(seasonStatistics)
+                }
             }
 
             <MudItem xs="12" md="@(ShowSnapshot ? 7 : 12)">
@@ -77,7 +88,7 @@ else
                     <LatestNews ClubId="@ClubId" />
                     <UpcomingEvents ClubId="@ClubId" />
 
-                    @if (IsUser)
+                    @if (IsUser && HasStatistics)
                     {
                         <BadgeProgressCard MemberId="@ClubProfileStore.MemberId" ClubId="@ClubId" />
                     }
@@ -121,7 +132,8 @@ else
                         </SectionCard>
                     }
 
-                    <AccountCard Member="@member" Seasons="@ClubStore.Seasons" MembershipPlanName="@MembershipPlanName(member.MemberId)" MembershipUrl="@($"/clubs/{ClubId}/membership")" />
+                    <AccountCard Member="@member" Seasons="@ClubStore.Seasons" MembershipPlanName="@MembershipPlanName(member.MemberId)"
+                                 MembershipUrl="@(ClubProfileStore.HasModule(ClubModule.MemberManagement) ? $"/clubs/{ClubId}/membership" : null)" />
 
                     @if (IsUser)
                     {
@@ -189,6 +201,8 @@ else
 
     private bool IsUser => ClubProfileStore.Roles.Contains(MemberRole.User);
 
+    private bool HasStatistics => ClubProfileStore.HasModule(ClubModule.Statistics);
+
     private bool ShowSnapshot => IsActive && StatisticsStore.Statistics is not null;
 
     private SeasonResult? ActiveSeason => ClubStore.Seasons.FirstOrDefault(s => s.IsActive);
@@ -233,7 +247,7 @@ else
 
         // The dashboard data streams in afterwards, members who are not active have no access to statistics and leaderboards
         var loadDashboard = new List<Task> { BookingStore.LoadUpcomingBookings() };
-        if (IsActive)
+        if (IsActive && HasStatistics)
         {
             loadDashboard.Add(StatisticsStore.LoadStatistics());
             loadDashboard.Add(LeaderboardStore.LoadLeaderboard());

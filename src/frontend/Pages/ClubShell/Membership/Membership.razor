@@ -14,6 +14,8 @@
 @using Bookennis.Shared.Controller.Memberships
 @using Bookennis.Shared.Controller.Shared
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -21,6 +23,7 @@
 
 <PageTitle>@L["My_Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.MemberManagement">
 @if (ClubProfileStore.IsSupportMode || ClubProfileStore.Roles.Contains(MemberRole.Guest))
 {
     <MudAlert Severity="Severity.Info">@L["My_MembersOnly"]</MudAlert>
@@ -118,7 +121,7 @@ else
                                     {
                                         <LoadButton Variant="Variant.Filled" Color="Color.Primary" Loading="@(busyOrderId == order.Id)" Disabled="@IsBusy" OnClick="() => Confirm(order)">@L["My_Confirm"]</LoadButton>
                                     }
-                                    else if (order.CanPay && options.OnlinePaymentAvailable)
+                                    else if (order.CanPay && OnlineCheckout(options))
                                     {
                                         <LoadButton Variant="Variant.Filled" Color="Color.Primary" Loading="@(busyOrderId == order.Id)" Disabled="@IsBusy" OnClick="() => Pay(order)">
                                             @string.Format(L[order.Status == MembershipOrderStatus.Failed ? "My_PayAgain" : "My_Pay"], MembershipHelpers.Amount(order.AmountCents))
@@ -138,7 +141,7 @@ else
 
         @if (canOrder)
         {
-            <SectionCard Emoji="🏷️" Title="@L["My_PlansTitle"]" Subtitle="@L[options.OnlinePaymentAvailable ? "My_PlansSubtitleOnline" : "My_PlansSubtitleOffline"]">
+            <SectionCard Emoji="🏷️" Title="@L["My_PlansTitle"]" Subtitle="@L[OnlineCheckout(options) ? "My_PlansSubtitleOnline" : "My_PlansSubtitleOffline"]">
                 @if (options.Plans.Count == 0)
                 {
                     <div class="my-empty">
@@ -234,6 +237,7 @@ else
         }
     </div>
 }
+</ModuleGate>
 
 @code {
     private const int PollAttempts = 15;
@@ -252,6 +256,9 @@ else
     [Inject] private IMembershipsStore Store { get; set; } = null!;
     [Inject] private IClubStore ClubStore { get; set; } = null!;
     [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>Paying online (Stripe checkout) is the module Online payments: without it members pay the club by bank transfer.</summary>
+    private bool OnlineCheckout(GetMembershipOptionsResult options) => options.OnlinePaymentAvailable && ClubProfileStore.HasModule(ClubModule.OnlinePayments);
     [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Inject] private IDialogService DialogService { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
@@ -287,7 +294,8 @@ else
         ClubProfileStore.OnClubProfileChanged += OnChanged;
         ClubStore.OnCourtsDataChanged += OnChanged;
 
-        if (ClubProfileStore.IsSupportMode || ClubProfileStore.Roles.Contains(MemberRole.Guest))
+        // The page belongs to the module Member management (see ModuleGate)
+        if (ClubProfileStore.IsSupportMode || ClubProfileStore.Roles.Contains(MemberRole.Guest) || !ClubProfileStore.HasModule(ClubModule.MemberManagement))
             return;
 
         seasonId = Season;
@@ -389,7 +397,7 @@ else
     {
         MembershipOrderStatus.AwaitingApproval => L["My_Hint_AwaitingApproval"],
         MembershipOrderStatus.AwaitingPayment when order.IsFree => L["My_Hint_Free"],
-        MembershipOrderStatus.AwaitingPayment or MembershipOrderStatus.Failed when !options.OnlinePaymentAvailable => L["My_Hint_PayToClub"],
+        MembershipOrderStatus.AwaitingPayment or MembershipOrderStatus.Failed when !OnlineCheckout(options) => L["My_Hint_PayToClub"],
         MembershipOrderStatus.Failed => L["My_Hint_Failed"],
         MembershipOrderStatus.Processing => L["My_Hint_Processing"],
         MembershipOrderStatus.Disputed => L["My_Hint_Disputed"],
@@ -412,7 +420,7 @@ else
         return (eligible.FirstOrDefault(c => c.MemberIds.Contains(me ?? 0)) ?? eligible.FirstOrDefault())?.MemberIds ?? [];
     }
 
-    private string ChooseCaption(MembershipPlanDto plan, GetMembershipOptionsResult options) => (plan.RequiresApproval, plan.IsFree, options.OnlinePaymentAvailable) switch
+    private string ChooseCaption(MembershipPlanDto plan, GetMembershipOptionsResult options) => (plan.RequiresApproval, plan.IsFree, OnlineCheckout(options)) switch
     {
         (true, _, _) => L["My_AskForApproval"],
         (false, true, _) => L["My_Confirm"],
@@ -440,7 +448,7 @@ else
                 Snackbar.Add(L["My_ApprovalRequested"], Severity.Success);
             else if (order.IsFree)
                 await ConfirmOrder(order);
-            else if (options.OnlinePaymentAvailable)
+            else if (OnlineCheckout(options))
                 await StartCheckout(order);
             else
                 Snackbar.Add(L["My_Chosen"], Severity.Success);

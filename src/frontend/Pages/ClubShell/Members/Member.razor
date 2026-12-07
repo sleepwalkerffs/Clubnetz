@@ -10,6 +10,7 @@
 @using Bookennis.Client.Services.Store.ClubProfile
 @using Bookennis.Client.Services.Store.Members
 @using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Billing
 @using Bookennis.Shared.Controller.Members
 @using Bookennis.Shared.Controller.Shared
 
@@ -82,14 +83,18 @@
                 {
                     <div class="member-aside__text">@lastPlayed.LocalDateTime.ToString(DateFormats.Localized("dddd, d. MMMM yyyy"), CultureInfo.CurrentCulture)</div>
                 }
-                <div class="member-aside__actions">
-                    <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.Person" Class="member-aside__button" OnClick="OpenProfile">
-                        @SharedLocale["MemberProfile"]
-                    </MudButton>
-                    <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.EmojiEvents" Class="member-aside__button" OnClick="OpenTrophyCase">
-                        @SharedLocale["TrophyCase"]
-                    </MudButton>
-                </div>
+                @* Profile and trophy case are the module Statistics *@
+                @if (ClubProfileStore.HasModule(ClubModule.Statistics))
+                {
+                    <div class="member-aside__actions">
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.Person" Class="member-aside__button" OnClick="OpenProfile">
+                            @SharedLocale["MemberProfile"]
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.EmojiEvents" Class="member-aside__button" OnClick="OpenTrophyCase">
+                            @SharedLocale["TrophyCase"]
+                        </MudButton>
+                    </div>
+                }
             </Aside>
         </AdminHero>
 
@@ -123,7 +128,8 @@
             <MudItem xs="12" md="5">
                 <div class="member-page__stack">
                     <SectionCard Emoji="⭐" Title="@SharedLocale["Role"]" Subtitle="@L["RolesHint"]">
-                        <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" Disabled="@EditingDisabled" />
+                        @* Editing roles is the module Member management: without it the roles are shown only *@
+                        <RoleEditor Values="@selectedRoles" ValuesChanged="@(roles => selectedRoles = roles.ToList())" Disabled="@(EditingDisabled || !CanEditRoles)" />
                         @if (selectedRoles.Count == 0)
                         {
                             <div class="member-page__warning">⚠️ @L["RoleRequired"]</div>
@@ -145,7 +151,10 @@
                     @if (MemberAdminHelpers.CanEdit(ClubProfileStore.Roles))
                     {
                         <Family MemberId="@member.MemberId" FamilyId="@member.FamilyId" LastName="@member.LastName" ManagedByClub="true" OnChanged="FamilyChanged" />
-                        <MemberPermissionGrants @key="member.MemberId" MemberId="@member.MemberId" IsAdminMember="@member.Roles.Contains(MemberRole.Admin)" />
+                        @if (CanEditRoles)
+                        {
+                            <MemberPermissionGrants @key="member.MemberId" MemberId="@member.MemberId" IsAdminMember="@member.Roles.Contains(MemberRole.Admin)" />
+                        }
                     }
                 </div>
             </MudItem>
@@ -216,6 +225,9 @@ else
     private bool IsDirty => RolesChanged || BookingOptionsChanged;
 
     /// <summary>Member viewers without the admin role see the page read-only.</summary>
+    /// <summary>Roles and extra permissions belong to the module Member management.</summary>
+    private bool CanEditRoles => ClubProfileStore.HasModule(ClubModule.MemberManagement);
+
     private bool EditingDisabled => MembersStore.IsSaving || !MemberAdminHelpers.CanEdit(ClubProfileStore.Roles);
 
     protected override void OnInitialized()

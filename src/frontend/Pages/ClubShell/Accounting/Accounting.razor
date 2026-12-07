@@ -6,6 +6,8 @@
 @using Bookennis.Client.Services.Store.ClubProfile
 @using Bookennis.Shared.Controller.Accounting
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -13,6 +15,7 @@
 
 <PageTitle>@L["Page_Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Accounting">
 @if (!CanRead)
 {
     <MudAlert Severity="Severity.Info">@L["NoAccess"]</MudAlert>
@@ -81,6 +84,7 @@ else
         }
     </div>
 }
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -94,7 +98,7 @@ else
 
     private AccountingTab tab = AccountingTab.Overview;
 
-    private bool CanRead => ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.AccountingRead);
+    private bool CanRead => ClubProfileStore.HasModule(ClubModule.Accounting) && ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.AccountingRead);
 
     protected override async Task OnInitializedAsync()
     {

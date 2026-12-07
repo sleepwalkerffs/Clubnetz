@@ -37,8 +37,16 @@ public static class SnackbarExtensions
     /// </summary>
     public static string LocalizeErrorCode(this IStringLocalizer locale, string errorCode, string[]? errorDetails)
         => errorDetails is not null
-            ? locale[errorCode, FormatMoneyDetails(errorCode, errorDetails)]
+            ? locale[errorCode, FormatModuleDetails(locale, errorCode, FormatMoneyDetails(errorCode, errorDetails))]
             : locale[errorCode];
+
+    /// <summary>The module of <c>ClubModuleNotIncluded</c> comes as its enum name: shown with its localized name (<c>Module_{name}</c>).</summary>
+    private static object[] FormatModuleDetails(IStringLocalizer locale, string errorCode, object[] details)
+    {
+        if (errorCode == "ClubModuleNotIncluded" && details is [string module, ..] && locale[$"Module_{module}"] is { ResourceNotFound: false } name)
+            details[0] = name.Value;
+        return details;
+    }
 
     /// <summary>Error codes whose first detail is an amount (invariant, e.g. "12.50"): it is shown in the club's currency and format.</summary>
     private static readonly HashSet<string> MoneyErrorCodes = ["AccountingAmountInvalid", "AccountingBankTransactionAmountMismatch"];

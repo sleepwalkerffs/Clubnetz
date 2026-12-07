@@ -1,0 +1,172 @@
+using System.Runtime.InteropServices;
+using Bookennis.Domain.Base;
+using Bookennis.Domain.Exceptions;
+
+namespace Bookennis.Domain.Billing;
+
+/// <summary>What one module costs per court and year (net, cents).</summary>
+public record ModulePrice(ClubModule Module, long PerCourtCents);
+
+/// <summary>
+/// Several modules for less than their single prices (per court and year, net, cents). <see cref="Key"/> stays the same across
+/// versions of the price list, so a package can be recognised on invoices of different years.
+/// </summary>
+public record BillingPackage(string Key, string NameEn, string NameDe, List<ClubModule> Modules, long PerCourtCents, int SortOrder)
+{
+    public virtual bool Equals(BillingPackage? other)
+        => other is not null && Key == other.Key && NameEn == other.NameEn && NameDe == other.NameDe && PerCourtCents == other.PerCourtCents
+           && SortOrder == other.SortOrder && Modules.SequenceEqual(other.Modules);
+
+    public override int GetHashCode() => HashCode.Combine(Key, NameEn, NameDe, PerCourtCents, SortOrder, Modules.Count);
+}
+
+/// <summary>
+/// One version of the prices of the platform (net, in <see cref="Currency"/>). The version that is valid on a day is the one with the
+/// latest <see cref="ValidFrom"/> on or before it. New subscriptions take the valid version and keep it for
+/// <see cref="PriceGuaranteeYears"/> years (price guarantee); a version that subscriptions or invoices use can't be changed any more,
+/// the platform administrator makes a new version instead.
+/// </summary>
+[Guid("8B1F2C6A-3D4E-4A7B-9E52-6C0D1A2B3F48")]
+public class BillingPriceList : DomainEntity, IAggregateRoot
+{
+    public const long MaxPriceCents = 10_000_000;
+    public const int MaxNameLength = 60;
+    public const int MaxKeyLength = 40;
+    /// <summary>The cheapest selection tries every combination of packages (2^n): kept small, the price calculator is public.</summary>
+    public const int MaxPackages = 10;
+    public const string DefaultCurrency = "eur";
+
+#pragma warning disable CS8618
+    private BillingPriceList() { }
+#pragma warning restore CS8618
+
+    public BillingPriceList(DateOnly validFrom, PriceData data)
+    {
+        ValidFrom = validFrom;
+        Currency = DefaultCurrency;
+        Update(data);
+    }
+
+    public record PriceData(
+        long BasePerCourtCents,
+        long PerMemberCents,
+        long MinimumCents,
+        int FirstYearDiscountPercent,
+        int PriceGuaranteeYears,
+        IReadOnlyList<ModulePrice> ModulePrices,
+        IReadOnlyList<BillingPackage> Packages);
+
+    public DateOnly ValidFrom { get; private set; }
+    public string Currency { get; private set; }
+
+    /// <summary>The basis (booking planner and everything that is not a module) per court and year.</summary>
+    public long BasePerCourtCents { get; private set; }
+
+    /// <summary>Per registered member and year.</summary>
+    public long PerMemberCents { get; private set; }
+
+    /// <summary>A year never costs less (before discounts).</summary>
+    public long MinimumCents { get; private set; }
+
+    /// <summary>Discount in the year a club starts.</summary>
+    public int FirstYearDiscountPercent { get; private set; }
+
+    /// <summary>How many calendar years a subscription keeps this version (the year it starts in counts).</summary>
+    public int PriceGuaranteeYears { get; private set; }
+
+    public List<ModulePrice> ModulePrices { get; private set; } = [];
+    public List<BillingPackage> Packages { get; private set; } = [];
+
+    public long PriceOf(ClubModule module) => ModulePrices.FirstOrDefault(p => p.Module == module)?.PerCourtCents ?? 0;
+
+    public void SetValidFrom(DateOnly validFrom) => ValidFrom = validFrom;
+
+    public void Update(PriceData data)
+    {
+        EnsurePrice(data.BasePerCourtCents);
+        EnsurePrice(data.PerMemberCents);
+        EnsurePrice(data.MinimumCents);
+        EnsurePercent(data.FirstYearDiscountPercent);
+        if (data.PriceGuaranteeYears is < 1 or > 10)
+            throw new PreconditionException(BillingErrorCode.BillingInvalidPercent, "The price guarantee must be between 1 and 10 years.");
+
+        // Every module gets a price; a module that is missing costs nothing
+        var modulePrices = ClubModules.All
+            .Select(m => new ModulePrice(m, data.ModulePrices.LastOrDefault(p => p.Module == m)?.PerCourtCents ?? 0))
+            .ToList();
+        foreach (var price in modulePrices)
+            EnsurePrice(price.PerCourtCents);
+
+        if (data.Packages.Count > MaxPackages)
+            throw new PreconditionException(BillingErrorCode.BillingInvalidPackage, "Too many packages.");
+
+        var packages = new List<BillingPackage>();
+        foreach (var package in data.Packages)
+        {
+            var key = package.Key.Trim().ToLowerInvariant();
+            var modules = ClubModules.Normalize(package.Modules);
+            if (key.Length is 0 or > MaxKeyLength || !key.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')
+                || string.IsNullOrWhiteSpace(package.NameEn) || string.IsNullOrWhiteSpace(package.NameDe)
+                || package.NameEn.Trim().Length > MaxNameLength || package.NameDe.Trim().Length > MaxNameLength
+                || modules.Count < 2 || package.Modules.Any(m => !ClubModules.IsKnown(m)))
+            {
+                throw new PreconditionException(BillingErrorCode.BillingInvalidPackage, "A package needs a key, a name in both languages and at least two modules.");
+            }
+
+            EnsurePrice(package.PerCourtCents);
+            if (packages.Any(p => p.Key == key))
+                throw new PreconditionException(BillingErrorCode.BillingDuplicatePackage, [key], "Two packages have the same key.");
+
+            packages.Add(new BillingPackage(key, package.NameEn.Trim(), package.NameDe.Trim(), modules, package.PerCourtCents, package.SortOrder));
+        }
+
+        BasePerCourtCents = data.BasePerCourtCents;
+        PerMemberCents = data.PerMemberCents;
+        MinimumCents = data.MinimumCents;
+        FirstYearDiscountPercent = data.FirstYearDiscountPercent;
+        PriceGuaranteeYears = data.PriceGuaranteeYears;
+        ModulePrices = modulePrices;
+        Packages = packages.OrderBy(p => p.SortOrder).ThenBy(p => p.Key).ToList();
+    }
+
+    public PriceData ToData() => new(BasePerCourtCents, PerMemberCents, MinimumCents, FirstYearDiscountPercent, PriceGuaranteeYears, ModulePrices, Packages);
+
+    /// <summary>The version valid on <paramref name="day"/>: the latest that starts on or before it.</summary>
+    public static BillingPriceList? ValidOn(IEnumerable<BillingPriceList> priceLists, DateOnly day)
+        => priceLists.Where(p => p.ValidFrom <= day).OrderByDescending(p => p.ValidFrom).FirstOrDefault();
+
+    internal static void EnsurePrice(long cents)
+    {
+        if (cents is < 0 or > MaxPriceCents)
+            throw new PreconditionException(BillingErrorCode.BillingInvalidPrice, "Invalid price.");
+    }
+
+    internal static void EnsurePercent(int percent)
+    {
+        if (percent is < 0 or > 100)
+            throw new PreconditionException(BillingErrorCode.BillingInvalidPercent, "Invalid percentage.");
+    }
+
+    /// <summary>The prices of the first version (strategy paper of December 2026, net in euros).</summary>
+    public static PriceData Initial => new(
+        BasePerCourtCents: 4900,
+        PerMemberCents: 100,
+        MinimumCents: 24900,
+        FirstYearDiscountPercent: 50,
+        PriceGuaranteeYears: 3,
+        ModulePrices:
+        [
+            new(ClubModule.Statistics, 600),
+            new(ClubModule.SubscriptionPlanner, 600),
+            new(ClubModule.Clubhouse, 600),
+            new(ClubModule.MemberManagement, 900),
+            new(ClubModule.OnlinePayments, 900),
+            new(ClubModule.Accounting, 900),
+        ],
+        Packages:
+        [
+            new("clubleben", "Club life", "Clubleben", [ClubModule.Statistics, ClubModule.SubscriptionPlanner, ClubModule.Clubhouse], 1500, 1),
+            new("verwaltung", "Administration", "Verwaltung", [ClubModule.MemberManagement, ClubModule.OnlinePayments, ClubModule.Accounting], 2400, 2),
+            new("komplett", "Complete", "Komplett", [.. ClubModules.All], 3600, 3),
+        ]);
+}

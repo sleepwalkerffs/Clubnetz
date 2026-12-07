@@ -1,0 +1,38 @@
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* The lines of an invoice or of a preview, each as a sentence with its amount, and the total. *@
+<div class="billing-lines">
+    @foreach (var line in Lines)
+    {
+        <div class="billing-line @(line.AmountCents < 0 ? "billing-line--minus" : null)">
+            <span class="billing-line__text">@BillingFormat.LineText(L, ModulesLocale, line, PriceList, Currency)</span>
+            @if (line.AmountCents != 0 || line.Kind is not (BillingLineKind.PartOfYear))
+            {
+                <span class="billing-line__amount">@BillingFormat.Money(line.AmountCents, Currency)</span>
+            }
+        </div>
+    }
+    @if (TotalCents is { } total)
+    {
+        <div class="billing-line billing-line--total">
+            <span class="billing-line__text">@(TotalText ?? "")</span>
+            <span class="billing-line__amount">@BillingFormat.Money(total, Currency)</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    [Parameter, EditorRequired] public List<BillingInvoiceLineDto> Lines { get; set; } = [];
+    [Parameter, EditorRequired] public string Currency { get; set; } = "eur";
+    [Parameter] public PriceListDto? PriceList { get; set; }
+
+    /// <summary>Shown as the last line when set.</summary>
+    [Parameter] public long? TotalCents { get; set; }
+
+    [Parameter] public string? TotalText { get; set; }
+}

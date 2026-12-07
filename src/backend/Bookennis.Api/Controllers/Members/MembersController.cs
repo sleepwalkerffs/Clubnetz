@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Members;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.Authorization.Models;
@@ -18,6 +20,7 @@ public class MembersController(IMediator mediator, IAuthorizationService authori
     public async Task<GetMembersResult> GetMembers([FromQuery] PaginationParameters pagination, [FromQuery] SortParameters? sort, [FromQuery] MemberFilter filter, CancellationToken cancellationToken)
         => await mediator.Send(new GetMembers(pagination, sort, filter), cancellationToken);
 
+    [RequiresModule(ClubModule.MemberManagement)]
     [HttpGet("emails")]
     [Authorize(AuthorizationPolicies.ClubMemberViewer)]
     public async Task<GetMemberEmailsResult> GetMemberEmails([FromQuery] MemberFilter filter, CancellationToken cancellationToken)
@@ -60,6 +63,7 @@ public class MembersController(IMediator mediator, IAuthorizationService authori
         => await mediator.Send(new UpdateMemberBookingOptions(memberId, editMember.AllowedSeasonIds, editMember.BookingsPerWeek,
             editMember.SeasonSports?.GroupBy(s => s.SeasonId).ToDictionary(g => g.Key, g => (g.Last().Sports ?? []).Select(x => (Domain.Courts.Sport)x).ToArray())), cancellationToken);
 
+    [RequiresModule(ClubModule.MemberManagement)]
     [HttpPatch("{memberId:int}/Roles")]
     [Authorize(AuthorizationPolicies.ClubAdministrator)]
     public async Task UpdateMemberRoles(int memberId, UpdateMemberRolesRequest request, CancellationToken cancellationToken)

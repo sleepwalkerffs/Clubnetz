@@ -1,0 +1,174 @@
+@page "/admin/pricing"
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Shared.Controller.Billing
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Administrator")]
+@implements IDisposable
+
+<PageTitle>@AdminLocale["AdminPanel"] - @L["PricingTitle"]</PageTitle>
+
+<div class="admin-page">
+    <AdminHero Emoji="💶" Eyebrow="@AdminLocale["AdminPanel"]" Title="@L["PricingTitle"]" Subtitle="@L["PricingSubtitle"]">
+        <Chips>
+            <span class="hero-chip">🗂️ @L.Count("VersionsChip", Store.PriceLists?.Count ?? 0)</span>
+        </Chips>
+        <Aside>
+            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" Class="admin-hero-button" Disabled="@(Store.PriceLists is null)"
+                       OnClick="() => OpenEditor(null, Latest)">
+                @L["NewVersion"]
+            </MudButton>
+        </Aside>
+    </AdminHero>
+
+    @if (Store.PriceLists is not { } priceLists)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else if (priceLists.Count == 0)
+    {
+        <div class="admin-list-card admin-empty">
+            <div class="admin-empty__emoji" aria-hidden="true">💶</div>
+            <div>@L["NoPriceLists"]</div>
+        </div>
+    }
+    else
+    {
+        <div class="price-lists">
+            @foreach (var priceList in priceLists.OrderByDescending(p => p.ValidFrom))
+            {
+                var state = State(priceList);
+                <div class="price-list @(priceList.IsCurrent ? "price-list--current" : null)">
+                    <div class="price-list__head">
+                        <div class="price-list__title">@string.Format(L["ValidFromTitle"], BillingFormat.Date(priceList.ValidFrom))</div>
+                        <div class="admin-chips">
+                            <span class="admin-chip @(state == "Current" ? "admin-chip--ok" : state == "Upcoming" ? "admin-chip--info" : null)">@L[state]</span>
+                            @if (priceList.IsInUse)
+                            {
+                                <span class="admin-chip admin-chip--warn" title="@L["InUseHint"]">🔒 @L["InUse"]</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="price-list__facts">
+                        <Fact Label="@L["BasePerCourt"]" Value="@Money(priceList, priceList.BasePerCourtCents)" />
+                        <Fact Label="@L["PerMember"]" Value="@Money(priceList, priceList.PerMemberCents)" />
+                        <Fact Label="@L["Minimum"]" Value="@Money(priceList, priceList.MinimumCents)" />
+                        <Fact Label="@L["FirstYearDiscount"]" Value="@($"{priceList.FirstYearDiscountPercent} %")" />
+                        <Fact Label="@L["GuaranteeYears"]" Value="@priceList.PriceGuaranteeYears.ToString(System.Globalization.CultureInfo.CurrentCulture)" />
+                    </div>
+
+                    <div class="price-list__subtitle">@L["ModulePricesTitle"]</div>
+                    <div class="price-list__facts">
+                        @foreach (var module in ClubModuleInfo.All)
+                        {
+                            <Fact Label="@($"{BillingFormat.ModuleEmoji(ModulesLocale, module)} {BillingFormat.ModuleName(ModulesLocale, module)}")"
+                                  Value="@Money(priceList, BillingFormat.ModulePrice(priceList, module))" />
+                        }
+                    </div>
+
+                    <div class="price-list__subtitle">@L["PackagesTitle"]</div>
+                    @if (priceList.Packages.Count == 0)
+                    {
+                        <div class="admin-text">@L["NoPackages"]</div>
+                    }
+                    else
+                    {
+                        <div class="admin-list">
+                            @foreach (var package in priceList.Packages.OrderBy(p => p.SortOrder))
+                            {
+                                <div class="admin-row">
+                                    <div class="admin-row__main">
+                                        <div class="admin-row__title">@package.NameEn / @package.NameDe <span class="price-list__key">@package.Key</span></div>
+                                        <div class="admin-row__text">@string.Join(" · ", BillingFormat.Ordered(package.Modules).Select(m => BillingFormat.ModuleName(ModulesLocale, m)))</div>
+                                    </div>
+                                    <div class="admin-row__aside">
+                                        <span class="admin-chip">@Money(priceList, package.PerCourtCents)</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="admin-actions">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy"
+                                   OnClick="() => OpenEditor(null, priceList)">@L["CopyVersion"]</MudButton>
+                        @if (!priceList.IsInUse)
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit"
+                                       OnClick="() => OpenEditor(priceList.Id, priceList)">@SharedLocale["Edit"]</MudButton>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" Disabled="@Store.IsSaving"
+                                       OnClick="() => Delete(priceList)">@SharedLocale["Delete"]</MudButton>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Inject] private IAdminBillingStore Store { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminBillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminLocale> AdminLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private PriceListDto? Latest => Store.PriceLists?.MaxBy(p => p.ValidFrom);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnPriceListsChanged += OnChanged;
+        await Store.LoadPriceLists();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private static string Money(PriceListDto priceList, long cents) => BillingFormat.Money(cents, priceList.Currency);
+
+    /// <summary>The current version, a later one or one a later version replaced.</summary>
+    private static string State(PriceListDto priceList)
+        => priceList.IsCurrent ? "Current" : priceList.ValidFrom > DateOnly.FromDateTime(DateTime.Today) ? "Upcoming" : "Past";
+
+    private async Task OpenEditor(int? priceListId, PriceListDto? source)
+    {
+        // A new version starts on the 1st of January after the latest one (prices change per calendar year)
+        var nextYear = new DateOnly(Math.Max(DateTime.Today.Year, Latest?.ValidFrom.Year ?? 0) + 1, 1, 1);
+        var parameters = new DialogParameters<PriceListEditorDialog>
+        {
+            { d => d.PriceListId, priceListId },
+            { d => d.Source, source },
+            { d => d.ValidFrom, priceListId is not null && source is not null ? source.ValidFrom : nextYear },
+        };
+        var dialog = await DialogService.ShowAsync<PriceListEditorDialog>(L[priceListId is null ? "CreateTitle" : "EditTitle"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await Store.LoadPriceLists();
+    }
+
+    private async Task Delete(PriceListDto priceList)
+    {
+        var confirmed = await DialogService.ShowMessageBox(L["DeleteTitle"], string.Format(L["DeleteConfirm"], BillingFormat.Date(priceList.ValidFrom)),
+            yesText: SharedLocale["Delete"], cancelText: SharedLocale["Cancel"]);
+        if (confirmed != true)
+            return;
+
+        var result = await Store.DeletePriceList(priceList.Id);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L["Deleted"], Severity.Success);
+        await Store.LoadPriceLists();
+    }
+
+    public void Dispose() => Store.OnPriceListsChanged -= OnChanged;
+}

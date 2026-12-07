@@ -47,6 +47,7 @@ public static class ServicesConfiguration
         container.Register<IBookingEmailNotifier, BookingEmailNotifier>();
         container.Register<IClubEventNotifier, ClubEventNotifier>();
         container.RegisterSingleton<IStripeGateway, StripeGateway>();
+        container.RegisterSingleton<Business.Billing.Stripe.IStripeBillingGateway, Business.Billing.Stripe.StripeBillingGateway>();
         container.Register<IPaymentAvailability, PaymentAvailability>();
         container.Register<IMembershipCheckout, MembershipCheckout>();
         container.Register<IMembershipFulfillment, MembershipFulfillment>();
@@ -67,6 +68,7 @@ public static class ServicesConfiguration
         container.Register<ClubEventReminderJob>();
         container.Register<StripeEventRecoveryJob>();
         container.Register<CourtPurchaseHoldReleaseJob>();
+        container.Register<Business.Billing.ClubBillingJob>();
         container.Register<ClubhouseTabPaymentJob>();
         container.Register<WeatherRefreshJob>();
         container.Register<Bookennis.Api.Business.Demo.DemoReset>();

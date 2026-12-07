@@ -1,0 +1,15 @@
+.billing-contact {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+@media (min-width: 600px) {
+    .billing-contact {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    ::deep .billing-contact__wide {
+        grid-column: 1 / -1;
+    }
+}

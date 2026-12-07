@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Memberships;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Shared.Controller.Memberships;
@@ -10,6 +12,7 @@ namespace Bookennis.Api.Controllers.Memberships;
 /// The price list of the club: membership plans per season. Club members (not guests) read the plans they can choose,
 /// Treasurers and Admins design them.
 /// </summary>
+[RequiresModule(ClubModule.MemberManagement)]
 public class MembershipPlansController(IMediator mediator, IAuthorizationService authorizationService) : ClubControllerBase
 {
     /// <summary>The plans of a season in the order members see them. Treasurers also get the plans only they can assign.</summary>

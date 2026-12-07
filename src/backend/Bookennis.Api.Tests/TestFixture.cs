@@ -117,6 +117,7 @@ public class TestFixture : SimpleInjectorTestFixture
 
                 // Memberships and payments: Stripe is never called and no email is sent in tests
                 container.RegisterSingleton(() => Substitute.For<IStripeGateway>());
+                container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Billing.Stripe.IStripeBillingGateway>());
                 container.RegisterSingleton(() => Substitute.For<IMembershipNotifier>());
                 container.Register<IPaymentAvailability, PaymentAvailability>();
                 container.Register<IMembershipCheckout, MembershipCheckout>();

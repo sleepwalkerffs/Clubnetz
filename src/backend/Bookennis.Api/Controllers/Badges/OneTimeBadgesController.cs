@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Demo;
 using Bookennis.Api.Business.Badges;
 using Bookennis.Api.Infrastructure.Authorization;
@@ -10,6 +12,7 @@ using NetEscapades.AspNetCore.SecurityHeaders;
 namespace Bookennis.Api.Controllers.Badges;
 
 [Authorize(AuthorizationPolicies.Member)]
+[RequiresModule(ClubModule.Statistics)]
 public class OneTimeBadgesController(IMediator mediator) : ClubControllerBase
 {
     /// <summary>The badges of a season with the members who got them: only for active members.</summary>

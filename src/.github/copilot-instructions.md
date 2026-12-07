@@ -134,6 +134,39 @@ The clubhouse host ("Wirt", role `MemberRole.ClubhouseHost` = 8, English "Clubho
 
 Receipts, stock, happy hours, a tab for a whole team, sending the amount to the host's SumUp reader (Cloud API), guests from outside paying in the app, reflecting refunds made in SumUp.
 
+## Modules & Billing (what clubs pay the platform)
+
+### Overview
+
+The **Basis** (booking, courts, members, seasons, events, announcements) is always on. Six modules come on top (`Bookennis.Domain/Billing/ClubModule`): `Statistics` (all gamification: club and member stats, leaderboard, badges, streaks, trophies, Wrapped), `SubscriptionPlanner`, `Clubhouse` (standard, 6 €/court/year) and `MemberManagement` (roles, permissions, API keys, email export, membership plans and fees), `OnlinePayments` (Stripe Connect, court sales, SumUp), `Accounting` (premium, 9 €). Packages (Clubleben, Verwaltung, Komplett) bundle modules for less. Prices: basis per court + per registered member, a yearly minimum, first-year discount, price guarantee. **The calendar year is the billing period; everything is EUR, net.**
+
+### Which modules a club has
+
+- **A module is on when the club has an active `ClubModuleGrant`** (`TenantDomainEntity`: `Module`, `Source` `Purchased`/`Granted`/`Founding`/`Legacy`/`Demo`, `ValidFrom`, `ValidUntil?` inclusive, `Note`, `GrantedByUserId?`, `SubscriptionId?`). `GetActiveClubModules` reads them on the club's local today. New clubs get the basis only; clubs that existed before modules got `Legacy` grants (open end) in the migration; demo clubs get `Demo` grants in `DemoSeeder`.
+- Backend gating: `[RequiresModule(ClubModule.X)]` on controllers or actions, checked by `ClubModuleFilter` (global MVC filter) → 412 `ClubModuleNotIncluded` with the module name as detail 0. **New endpoints of a module need the attribute.** Handlers called directly (tests, jobs) are not gated.
+- FE gating: `IClubProfileStore.HasModule` (from `GetClubProfileResult.Modules`), `ModuleGate` around module pages, nav links hidden. When a module ends its pages are hidden; **the data stays**.
+- The platform admin grants modules for free (`api/Admin/Billing/clubs/{clubId}/grants`, `GrantClubModules`) and ends grants (`EndClubModuleGrant`, ends yesterday).
+
+### Prices (`BillingPriceList`, not a tenant entity)
+
+- Versions with `ValidFrom` (unique), prices in cents, `ModulePrices` and `Packages` as jsonb. Edited in the admin panel (`/admin/pricing`, `api/Admin/Billing/price-lists`); a version used by a subscription or invoice can't be changed or deleted (`BillingPriceListInUse`): make a new version instead.
+- `BillingCalculator`: `Select` (cheapest packages + single modules for the wanted modules), `YearPrice`, `MonthsLeft` (the current month counts), `PercentOf`. `BillingInvoiceComposer` makes the invoice lines (year, added modules, added courts, member top-up, discounts, credit).
+
+### Subscription (`ClubSubscription`, one per club)
+
+- Started by the club admin (`api/Clubs/{clubId}/Billing`, policy `ClubBillingManager`: signed-in Admin, **cookie only, never an API key**, not in `ControllersOpenToKeys`) or by the platform admin (start year, discount, first-year discount, credit, terms). A start in the current year is invoiced right away for the months left and the modules are on at once (purchased grants until 31 December); the invoice is payable within 14 days.
+- **Courts are a limit**: `PaidCourts`. While the subscription covers the current year, `AddCourt` refuses a court above it (`BillingCourtLimitReached`); the club books more courts first (`AddClubCourts`, pro rata; also after cancelling, until the end of the year paid for). The platform admin's `AdminAddCourt` has no limit. Removed courts and modules are never credited.
+- **Members are billed at the peak of the previous year**: the nightly `ClubBillingJob` (03:40 Vienna) writes `ClubUsageSnapshot`s (courts, enrolled members per club and day); the renewal in January bills the new year with that peak and adds the members of the previous year that were not paid for, counted only from `ClubSubscription.BilledFrom` (the day that year was billed from), for those months and with that year's first-year discount. A subscription that lapsed (resumed in a later year) is billed like a start: from today, for the months left, without a top-up.
+- Modules added during the year are charged pro rata; a module removed for next year stays until the end of the paid year and comes back for free. Cancel = not renewed.
+- `ClubBillingJob` runs every club and invoice in its own command (usage, renewal, sending pending invoices, syncing open ones).
+
+### Stripe (the platform's own account)
+
+- **A second gateway, separate from Stripe Connect**: `IStripeBillingGateway` (`Business/Billing/Stripe`) uses the platform account (`Stripe__SecretKey`) with Stripe Invoicing (`send_invoice`, 14 days, customer per club, idempotency keys per invoice). Clubs need no Stripe account. `Billing__WebhookSecret` (endpoint `api/Billing/Webhook`, events of the platform account only, connected-account events are ignored) and optional `Billing__TaxRateId`. Without the webhook secret billing is "not configured": invoices stay `Pending` and are sent once it is.
+- `ClubBillingInvoice` (`Pending` → `Open` → `Paid`/`Void`/`Uncollectible`; total 0 is paid at once): `SendClubBillingInvoice` and `SyncClubBillingInvoice` are `[OutOfBand]`. The platform admin can mark paid (bank transfer), void (gives back the credit the invoice used) and send again. Stripe calls carry fixed idempotency keys and look up the customer and invoice first, so a retry after a rollback creates nothing twice.
+- Public: `api/Billing/catalog` and `api/Billing/quote` (anonymous, the `/pricing` page).
+- `ClubBillingSecurityTests` attack it over HTTP (keys, members, treasurers, another club's admin, the admin side, module gating, webhook signatures).
+
 ## Play Requests (Spielersuche)
 
 ### Overview

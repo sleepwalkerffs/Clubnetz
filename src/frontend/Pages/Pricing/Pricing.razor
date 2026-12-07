@@ -1,0 +1,170 @@
+@page "/pricing"
+@layout NoNavigationLayout
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Client.Shared
+@using Bookennis.Shared.Controller.Billing
+
+@implements IDisposable
+
+@* The public price page (no sign-in): a price calculator for courts, members and modules and how the prices work. All prices net. *@
+<PageTitle>@L["PricingTitle"] · Clubnetz</PageTitle>
+
+<div class="pricing">
+    <div class="pricing__top">
+        <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Login" Href="/account/login">@L["PricingToLogin"]</MudButton>
+    </div>
+
+    <header class="pricing__header">
+        <span class="pricing__emoji" aria-hidden="true">💶</span>
+        <h1 class="pricing__title">@L["PricingHeadline"]</h1>
+        <p class="pricing__lead">@L["PricingLead"]</p>
+    </header>
+
+    @if (!Store.IsCatalogLoaded)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else if (Store.Catalog is not { } priceList)
+    {
+        <MudAlert Severity="Severity.Info">@L["PricingNoPrices"]</MudAlert>
+    }
+    else
+    {
+        var currency = priceList.Currency;
+        <div class="pricing__grid">
+            <SectionCard Emoji="🧮" Title="@L["CalculatorTitle"]" Class="pricing__calculator">
+                <div class="pricing__inputs">
+                    <NumberStepper Value="courts" ValueChanged="OnCourtsChanged" Min="1" Max="60" Label="@L["CalculatorCourts"]" Unit="@L["CalculatorCourts"]" />
+                    <MudNumericField T="int" Value="members" ValueChanged="OnMembersChanged" Label="@L["CalculatorMembers"]" Variant="Variant.Outlined"
+                                     Min="0" Max="10000" Step="10" Immediate="true" DebounceInterval="300" />
+                </div>
+                <div class="pricing__subheading">@L["CalculatorModules"]</div>
+                <ModulePicker Selected="modules" SelectedChanged="OnModulesChanged" PriceList="priceList" />
+            </SectionCard>
+
+            <div class="pricing__result" aria-live="polite">
+                @if (quote is { } result)
+                {
+                    <div class="@(quoteLoading ? "pricing-quote pricing-quote--stale" : "pricing-quote")">
+                        <div class="pricing-quote__year">@BillingFormat.Money(result.YearCents, result.Currency)</div>
+                        <div class="pricing-quote__per">@L["PerYear"]</div>
+                        <div class="pricing-quote__month">@string.Format(L["PerMonth"], BillingFormat.Money((long)Math.Round(result.YearCents / 12m, MidpointRounding.AwayFromZero), result.Currency))</div>
+                        @if (result.FirstYearDiscountPercent > 0)
+                        {
+                            <div class="pricing-quote__first">🎉 @string.Format(L["FirstYear"], BillingFormat.Money(result.FirstYearCents, result.Currency), result.FirstYearDiscountPercent)</div>
+                        }
+                        <div class="pricing-quote__lines">
+                            <div class="pricing-quote__line">
+                                <span>@string.Format(L["QuoteBreakdownCourts"], result.Courts, BillingFormat.Money(result.RatePerCourtCents, result.Currency))</span>
+                                <span>@BillingFormat.Money(result.CourtsCents, result.Currency)</span>
+                            </div>
+                            <div class="pricing-quote__line">
+                                <span>@string.Format(L["QuoteBreakdownMembers"], result.Members, BillingFormat.Money(priceList.PerMemberCents, currency))</span>
+                                <span>@BillingFormat.Money(result.MembersCents, result.Currency)</span>
+                            </div>
+                            @if (result.MinimumTopUpCents > 0)
+                            {
+                                <div class="pricing-quote__line">
+                                    <span>@string.Format(L["QuoteBreakdownMinimum"], BillingFormat.Money(priceList.MinimumCents, currency))</span>
+                                    <span>@BillingFormat.Money(result.MinimumTopUpCents, result.Currency)</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="pricing-quote__includes">
+                            @string.Format(L["QuoteIncludes"], result.PackageKeys.Count + result.SingleModules.Count == 0
+                                ? L["Basis"].Value
+                                : $"{L["Basis"]} + {BillingFormat.ModulesText(ModulesLocale, priceList, result.PackageKeys, result.SingleModules)}")
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+                }
+                <div class="pricing__net">@L["AllNet"]</div>
+            </div>
+        </div>
+
+        <SectionCard Emoji="💡" Title="@L["HowTitle"]">
+            <ul class="pricing__how">
+                <li>@string.Format(L["HowBasis"], BillingFormat.Money(priceList.BasePerCourtCents, currency), BillingFormat.Money(priceList.PerMemberCents, currency), BillingFormat.Money(priceList.MinimumCents, currency))</li>
+                <li>@L["HowModules"]</li>
+                @if (priceList.Packages.Count > 0)
+                {
+                    <li>@L["HowPackages"]</li>
+                }
+                <li>@L["HowYear"]</li>
+                @if (priceList.FirstYearDiscountPercent > 0)
+                {
+                    <li>@string.Format(L["HowFirstYear"], priceList.FirstYearDiscountPercent)</li>
+                }
+                @if (priceList.PriceGuaranteeYears > 0)
+                {
+                    <li>@string.Format(L["GuaranteeHint"], priceList.PriceGuaranteeYears)</li>
+                }
+            </ul>
+        </SectionCard>
+    }
+
+    <LegalLinks Class="mt-6" />
+</div>
+
+@code {
+    [Inject] private IBillingStore Store { get; set; } = null!;
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    private int courts = 4;
+    private int members = 150;
+    private IReadOnlyCollection<ClubModule> modules = [];
+    private PriceQuoteResult? quote;
+    private bool quoteLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnCatalogChanged += OnChanged;
+        if (!Store.IsCatalogLoaded)
+            await Store.LoadCatalog();
+        if (Store.Catalog is not null)
+            await LoadQuote();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private Task OnCourtsChanged(int value)
+    {
+        courts = value;
+        return LoadQuote();
+    }
+
+    private Task OnMembersChanged(int value)
+    {
+        members = Math.Max(0, value);
+        return LoadQuote();
+    }
+
+    private Task OnModulesChanged(IReadOnlyCollection<ClubModule> value)
+    {
+        modules = value;
+        return LoadQuote();
+    }
+
+    private async Task LoadQuote()
+    {
+        quoteLoading = true;
+        var result = await Store.Quote(new PriceQuoteRequest { Courts = courts, Members = members, Modules = modules.ToList() });
+        if (result is null)
+            return; // A newer quote is on its way
+
+        quoteLoading = false;
+        if (result is { Success: true, Dto: not null })
+            quote = result.Dto;
+        StateHasChanged();
+    }
+
+    public void Dispose() => Store.OnCatalogChanged -= OnChanged;
+}

@@ -8,11 +8,14 @@
 @using Bookennis.Client.Services.Store.Leaderboards
 @using Bookennis.Shared.Controller.Leaderboards
 @using Bookennis.Shared.Controller.Shared
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @implements IDisposable
 
 <PageTitle>@Locale["Leaderboard"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Statistics">
 @if (LeaderboardStore.Leaderboard is null)
 {
     @if (LeaderboardStore.IsLoading)
@@ -96,8 +99,14 @@ else
         }
     </div>
 }
+</ModuleGate>
 
 @code {
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>The page belongs to the module Statistics: without it nothing is loaded (see ModuleGate).</summary>
+    private bool HasModule => ClubProfileStore.HasModule(ClubModule.Statistics);
+
     private sealed record Scope(int? SeasonId, string Label);
 
     [Parameter]
@@ -133,6 +142,9 @@ else
     {
         await base.OnInitializedAsync();
         LeaderboardStore.OnLeaderboardChanged += OnLeaderboardChanged;
+        if (!HasModule)
+            return;
+
         await LeaderboardStore.LoadLeaderboard();
         SelectDefaultScope();
         await SelectDefaultSport();

@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.HttpClients.Billing;
 using Bookennis.Client.Services.HttpClients.Demo;
 using Bookennis.Client.Services.HttpClients.Permissions;
 using Bookennis.Client.Services.HttpClients.Weather;
@@ -259,6 +260,27 @@ public static class AddHttpClients
         services.AddClubHttpClient<IPermissionsHttpClient, PermissionsHttpClient>("Permissions");
         services.AddClubHttpClient<IAccountingHttpClient, AccountingHttpClient>("Accounting");
         services.AddClubHttpClient<IPaymentAccountHttpClient, PaymentAccountHttpClient>("Payments");
+        services.AddClubHttpClient<IBillingHttpClient, BillingHttpClient>("Billing");
+
+        // The prices of the platform: anonymous (public price page)
+        services
+            .AddHttpClient<IPublicBillingHttpClient, PublicBillingHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl!);
+                }
+            );
+
+        services
+           .AddHttpClient<IAdminBillingHttpClient, AdminBillingHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl! + "Admin/Billing/");
+                }
+            )
+           .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
 
         services
            .AddHttpClient<IClubApiKeysHttpClient, ClubApiKeysHttpClient>(

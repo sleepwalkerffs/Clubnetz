@@ -1,0 +1,190 @@
+using System.Globalization;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using Bookennis.Domain.Billing;
+using FluentAssertions;
+using FluentAssertions.Execution;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace Bookennis.Api.Tests.Security;
+
+/// <summary>
+/// What a club pays the platform, over HTTP: only a signed-in admin of the club sees or changes it, never an API key, a member or
+/// the admin of another club; the platform side is for the platform administrator; a module the club does not have answers 412;
+/// the billing webhook only takes events signed with its own secret.
+/// </summary>
+[Collection(ApiSecurityTestGroup.Name)]
+public class ClubBillingSecurityTests(ApiSecurityFixture app)
+{
+    private static string BillingOf(SeededClub club) => $"/api/Clubs/{club.Id}/Billing";
+
+    private async Task<ApiResponse> Send(HttpMethod method, string url, SeededUser user, string? body = null)
+    {
+        var cookie = await app.Login(user);
+        return await app.Send(method, url, body: body, configure: request => request.Headers.TryAddWithoutValidation("Cookie", cookie));
+    }
+
+    [Fact]
+    public async Task ApiKey_NeverReachesBilling()
+    {
+        var key = await app.NewKey(app.ClubA);
+
+        using var scope = new AssertionScope();
+        foreach (var (method, url) in new[] { (HttpMethod.Get, ""), (HttpMethod.Post, "/modules"), (HttpMethod.Post, "/courts"), (HttpMethod.Post, "/subscription/cancel") })
+        {
+            var response = await app.Send(method, BillingOf(app.ClubA) + url, key.Bearer, body: "{}");
+            response.Status.Should().Be(HttpStatusCode.Unauthorized, url);
+            response.RanAsKey.Should().BeFalse(url);
+        }
+    }
+
+    [Fact]
+    public async Task MembersAndTreasurers_CannotSeeOrBuy()
+    {
+        var before = await app.Fingerprint(app.ClubA);
+
+        using (new AssertionScope())
+        {
+            foreach (var user in new[] { app.MemberOfA, app.TreasurerOfA, app.ClubA.Member })
+            {
+                (await Send(HttpMethod.Get, BillingOf(app.ClubA), user)).Status.Should().Be(HttpStatusCode.Forbidden);
+                (await Send(HttpMethod.Post, BillingOf(app.ClubA) + "/modules", user, """{"modules":[1]}""")).Status.Should().Be(HttpStatusCode.Forbidden);
+                (await Send(HttpMethod.Post, BillingOf(app.ClubA) + "/subscription/cancel", user)).Status.Should().Be(HttpStatusCode.Forbidden);
+            }
+        }
+
+        (await app.Fingerprint(app.ClubA)).Should().Be(before);
+    }
+
+    [Fact]
+    public async Task Admin_SeesTheOwnBilling_ButNotThatOfAnotherClub()
+    {
+        // The admin of club B: not an administrator of the installation (who may open every club for support)
+        var own = await Send(HttpMethod.Get, BillingOf(app.ClubB), app.ClubB.Admin);
+        own.Status.Should().Be(HttpStatusCode.OK, own.Body);
+        own.Body.Should().Contain($"Billing {ApiSecurityFixture.Canary}");
+
+        var before = await app.Fingerprint(app.ClubA);
+        var other = await Send(HttpMethod.Get, BillingOf(app.ClubA), app.ClubB.Admin);
+        other.Status.Should().Be(HttpStatusCode.Forbidden);
+        other.Body.Should().NotContain(ApiSecurityFixture.Marker);
+        (await Send(HttpMethod.Post, BillingOf(app.ClubA) + "/subscription/cancel", app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+        (await Send(HttpMethod.Post, BillingOf(app.ClubA) + "/modules", app.ClubB.Admin, """{"modules":[1]}""")).Status.Should().Be(HttpStatusCode.Forbidden);
+        (await app.Fingerprint(app.ClubA)).Should().Be(before);
+    }
+
+    [Fact]
+    public async Task PlatformSide_IsForThePlatformAdministratorOnly()
+    {
+        // The admin of club B is not an administrator of the installation
+        (await Send(HttpMethod.Get, "/api/Admin/Billing/price-lists", app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+        (await Send(HttpMethod.Get, $"/api/Admin/Billing/clubs/{app.ClubB.Id}", app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+        (await Send(HttpMethod.Post, $"/api/Admin/Billing/clubs/{app.ClubB.Id}/grants", app.ClubB.Admin, """{"modules":[0],"validFrom":"2026-01-01"}"""))
+            .Status.Should().Be(HttpStatusCode.Forbidden);
+
+        var key = await app.NewKey(app.ClubA);
+        (await app.Send(HttpMethod.Get, "/api/Admin/Billing/price-lists", key.Bearer)).Status.Should().BeOneOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
+
+        // The admin of club A is one
+        (await Send(HttpMethod.Get, "/api/Admin/Billing/price-lists", app.ClubA.Admin)).Status.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task PriceCatalog_IsPublic_AndTellsNothingAboutClubs()
+    {
+        var catalog = await app.Send(HttpMethod.Get, "/api/Billing/catalog");
+        catalog.Status.Should().Be(HttpStatusCode.OK, catalog.Body);
+        catalog.Body.Should().Contain("komplett");
+        catalog.Body.Should().NotContain(ApiSecurityFixture.Canary).And.NotContain(ApiSecurityFixture.Marker);
+    }
+
+    [Fact]
+    public async Task ModuleTheClubDoesNotHave_Answers412()
+    {
+        var url = $"/api/Clubs/{app.ClubB.Id}/Statistics/club";
+        (await Send(HttpMethod.Get, url, app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.OK);
+
+        await SetStatisticsEnded(app.ClubB, ended: true);
+        try
+        {
+            var response = await Send(HttpMethod.Get, url, app.ClubB.Admin);
+            response.Status.Should().Be(HttpStatusCode.PreconditionFailed);
+            response.Body.Should().Contain(nameof(BillingErrorCode.ClubModuleNotIncluded));
+        }
+        finally
+        {
+            await SetStatisticsEnded(app.ClubB, ended: false);
+        }
+    }
+
+    [Fact]
+    public async Task Webhook_TakesOnlyEventsSignedWithTheBillingSecret()
+    {
+        var before = await app.Db(c => c.StripeWebhookEvents.CountAsync());
+        var payload = EventPayload($"evt_{Guid.NewGuid():N}", account: null);
+
+        var attempts = new Dictionary<string, ApiResponse>
+        {
+            ["no signature"] = await SendWebhook(payload, null),
+            ["garbage"] = await SendWebhook(payload, "t=1,v1=deadbeef"),
+            ["signed with the secret of the club payments"] = await SendWebhook(payload, Sign(payload, ApiSecurityFixture.StripeWebhookSecret)),
+            ["an old signature"] = await SendWebhook(payload, Sign(payload, ApiSecurityFixture.BillingWebhookSecret, DateTimeOffset.UtcNow.AddHours(-2))),
+        };
+
+        using (new AssertionScope())
+        {
+            foreach (var (what, response) in attempts)
+                response.Status.Should().Be(HttpStatusCode.BadRequest, what);
+        }
+
+        (await app.Db(c => c.StripeWebhookEvents.CountAsync())).Should().Be(before);
+    }
+
+    [Fact]
+    public async Task Webhook_IgnoresEventsOfConnectedAccounts()
+    {
+        var eventId = $"evt_{Guid.NewGuid():N}";
+        var payload = EventPayload(eventId, account: "acct_of_a_club");
+
+        var response = await SendWebhook(payload, Sign(payload, ApiSecurityFixture.BillingWebhookSecret));
+
+        response.Status.Should().Be(HttpStatusCode.OK, response.Body);
+        (await app.Db(c => c.StripeWebhookEvents.CountAsync(e => e.EventId == eventId))).Should().Be(0);
+    }
+
+    private Task SetStatisticsEnded(SeededClub club, bool ended) => app.Db(c =>
+    {
+        DateOnly? until = ended ? DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2) : null;
+        return c.ClubModuleGrants.IgnoreQueryFilters()
+            .Where(g => g.ClubId == club.Id && g.Module == ClubModule.Statistics)
+            .ExecuteUpdateAsync(u => u.SetProperty(g => g.ValidUntil, until));
+    });
+
+    private Task<ApiResponse> SendWebhook(string payload, string? signature)
+        => app.Send(HttpMethod.Post, "/api/Billing/Webhook", body: payload, configure: request =>
+        {
+            if (signature is not null)
+                request.Headers.TryAddWithoutValidation("Stripe-Signature", signature);
+        });
+
+    private static string EventPayload(string eventId, string? account)
+    {
+        var accountJson = account is null ? "null" : $"\"{account}\"";
+        return $$"""
+            {
+              "id": "{{eventId}}", "object": "event", "api_version": "2025-01-27.acacia", "created": {{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}},
+              "type": "invoice.paid", "account": {{accountJson}}, "livemode": false, "pending_webhooks": 1,
+              "data": { "object": { "id": "in_unknown_{{eventId}}", "object": "invoice" } }
+            }
+            """;
+    }
+
+    private static string Sign(string payload, string secret, DateTimeOffset? at = null)
+    {
+        var timestamp = (at ?? DateTimeOffset.UtcNow).ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
+        var hash = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes($"{timestamp}.{payload}"));
+        return $"t={timestamp},v1={Convert.ToHexStringLower(hash)}";
+    }
+}

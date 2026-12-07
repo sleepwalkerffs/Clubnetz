@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NavPricing" xml:space="preserve">
+    <value>Preise</value>
+  </data>
+  <data name="PricingTitle" xml:space="preserve">
+    <value>Preise</value>
+  </data>
+  <data name="PricingSubtitle" xml:space="preserve">
+    <value>Versionen der Preisliste. Ein Verein zahlt mit der Version, mit der er gestartet ist, solange seine Preisgarantie läuft.</value>
+  </data>
+  <data name="VersionsChip" xml:space="preserve">
+    <value>{0} Versionen</value>
+  </data>
+  <data name="VersionsChipOne" xml:space="preserve">
+    <value>1 Version</value>
+  </data>
+  <data name="NewVersion" xml:space="preserve">
+    <value>Neue Version</value>
+  </data>
+  <data name="CopyVersion" xml:space="preserve">
+    <value>Neue Version davon</value>
+  </data>
+  <data name="NoPriceLists" xml:space="preserve">
+    <value>Noch keine Preisliste. Lege die erste Version an.</value>
+  </data>
+  <data name="ValidFromTitle" xml:space="preserve">
+    <value>Gültig ab {0}</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="Upcoming" xml:space="preserve">
+    <value>Geplant</value>
+  </data>
+  <data name="Past" xml:space="preserve">
+    <value>Abgelöst</value>
+  </data>
+  <data name="InUse" xml:space="preserve">
+    <value>In Verwendung</value>
+  </data>
+  <data name="InUseHint" xml:space="preserve">
+    <value>Vereine zahlen mit dieser Version: Sie kann nicht geändert oder gelöscht werden.</value>
+  </data>
+  <data name="BasePerCourt" xml:space="preserve">
+    <value>Basis pro Platz/Jahr</value>
+  </data>
+  <data name="BasePerCourt@Table" xml:space="preserve">
+    <value>Basis pro Tisch/Jahr</value>
+  </data>
+  <data name="PerMember" xml:space="preserve">
+    <value>Pro registriertem Mitglied/Jahr</value>
+  </data>
+  <data name="Minimum" xml:space="preserve">
+    <value>Mindestpreis pro Jahr</value>
+  </data>
+  <data name="FirstYearDiscount" xml:space="preserve">
+    <value>Rabatt im ersten Jahr (%)</value>
+  </data>
+  <data name="GuaranteeYears" xml:space="preserve">
+    <value>Preisgarantie (Jahre)</value>
+  </data>
+  <data name="ModulePricesTitle" xml:space="preserve">
+    <value>Module pro Platz/Jahr</value>
+  </data>
+  <data name="ModulePricesTitle@Table" xml:space="preserve">
+    <value>Module pro Tisch/Jahr</value>
+  </data>
+  <data name="PackagesTitle" xml:space="preserve">
+    <value>Pakete</value>
+  </data>
+  <data name="NoPackages" xml:space="preserve">
+    <value>Keine Pakete.</value>
+  </data>
+  <data name="AddPackage" xml:space="preserve">
+    <value>Paket hinzufügen</value>
+  </data>
+  <data name="RemovePackage" xml:space="preserve">
+    <value>Paket entfernen</value>
+  </data>
+  <data name="PackageKey" xml:space="preserve">
+    <value>Schlüssel</value>
+  </data>
+  <data name="PackageKeyHint" xml:space="preserve">
+    <value>Kleinbuchstaben, Ziffern, Bindestriche; bleibt über Versionen gleich</value>
+  </data>
+  <data name="PackageNameEn" xml:space="preserve">
+    <value>Name (Englisch)</value>
+  </data>
+  <data name="PackageNameDe" xml:space="preserve">
+    <value>Name (Deutsch)</value>
+  </data>
+  <data name="PackageModules" xml:space="preserve">
+    <value>Module</value>
+  </data>
+  <data name="PackagePrice" xml:space="preserve">
+    <value>Preis pro Platz/Jahr</value>
+  </data>
+  <data name="PackagePrice@Table" xml:space="preserve">
+    <value>Preis pro Tisch/Jahr</value>
+  </data>
+  <data name="PackageSortOrder" xml:space="preserve">
+    <value>Reihenfolge</value>
+  </data>
+  <data name="ValidFrom" xml:space="preserve">
+    <value>Gültig ab</value>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>Preisliste bearbeiten</value>
+  </data>
+  <data name="CreateTitle" xml:space="preserve">
+    <value>Neue Version der Preisliste</value>
+  </data>
+  <data name="AmountsHint" xml:space="preserve">
+    <value>Nettobeträge in Euro.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Preisliste gespeichert.</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Version löschen</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Die Version gültig ab {0} löschen?</value>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>Version gelöscht.</value>
+  </data>
+  <data name="SectionTitle" xml:space="preserve">
+    <value>Module &amp; Abrechnung</value>
+  </data>
+  <data name="SectionSubtitle" xml:space="preserve">
+    <value>Was der Verein hat, warum, und was er zahlt</value>
+  </data>
+  <data name="ActiveModules" xml:space="preserve">
+    <value>Heute aktiv</value>
+  </data>
+  <data name="NoActiveModules" xml:space="preserve">
+    <value>Keine Module: nur Basis.</value>
+  </data>
+  <data name="GrantsTitle" xml:space="preserve">
+    <value>Freischaltungen</value>
+  </data>
+  <data name="NoGrants" xml:space="preserve">
+    <value>Keine Freischaltungen.</value>
+  </data>
+  <data name="GrantModules" xml:space="preserve">
+    <value>Module freischalten</value>
+  </data>
+  <data name="GrantModulesTitle" xml:space="preserve">
+    <value>Module gratis freischalten</value>
+  </data>
+  <data name="GrantSource" xml:space="preserve">
+    <value>Grund</value>
+  </data>
+  <data name="GrantFrom" xml:space="preserve">
+    <value>Von</value>
+  </data>
+  <data name="GrantUntil" xml:space="preserve">
+    <value>Bis (optional)</value>
+  </data>
+  <data name="GrantNote" xml:space="preserve">
+    <value>Notiz (optional)</value>
+  </data>
+  <data name="Granted" xml:space="preserve">
+    <value>Die Module sind freigeschaltet.</value>
+  </data>
+  <data name="GrantActive" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="GrantEnded" xml:space="preserve">
+    <value>Beendet</value>
+  </data>
+  <data name="GrantUpcoming" xml:space="preserve">
+    <value>Geplant</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="PeriodOpen" xml:space="preserve">
+    <value>seit {0}</value>
+  </data>
+  <data name="PeriodOpenFuture" xml:space="preserve">
+    <value>ab {0}</value>
+  </data>
+  <data name="EndGrant" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="EndGrantTitle" xml:space="preserve">
+    <value>Freischaltung beenden</value>
+  </data>
+  <data name="EndGrantConfirm" xml:space="preserve">
+    <value>{0} ({1}) für diesen Verein beenden? Sie endet gestern; die Daten bleiben.</value>
+  </data>
+  <data name="GrantEndedDone" xml:space="preserve">
+    <value>Die Freischaltung ist beendet.</value>
+  </data>
+  <data name="SubscriptionTitle" xml:space="preserve">
+    <value>Abo</value>
+  </data>
+  <data name="NoSubscription" xml:space="preserve">
+    <value>Der Verein hat kein Abo.</value>
+  </data>
+  <data name="StartSubscription" xml:space="preserve">
+    <value>Abo starten</value>
+  </data>
+  <data name="StartSubscriptionTitle" xml:space="preserve">
+    <value>Abo für den Verein starten</value>
+  </data>
+  <data name="StartYear" xml:space="preserve">
+    <value>Startjahr</value>
+  </data>
+  <data name="StartYearHint" xml:space="preserve">
+    <value>Ein späteres Jahr: Der Verein zahlt ab Jänner dieses Jahres</value>
+  </data>
+  <data name="DiscountPercent" xml:space="preserve">
+    <value>Vereinsrabatt (%)</value>
+  </data>
+  <data name="UseFirstYearDiscount" xml:space="preserve">
+    <value>Rabatt im ersten Jahr laut Preisliste</value>
+  </data>
+  <data name="SubscriptionStarted" xml:space="preserve">
+    <value>Das Abo ist gestartet.</value>
+  </data>
+  <data name="EditTerms" xml:space="preserve">
+    <value>Konditionen ändern</value>
+  </data>
+  <data name="EditTermsTitle" xml:space="preserve">
+    <value>Konditionen des Abos</value>
+  </data>
+  <data name="Credit" xml:space="preserve">
+    <value>Guthaben in Euro</value>
+  </data>
+  <data name="GuaranteedUntil" xml:space="preserve">
+    <value>Preisgarantie bis (Jahr)</value>
+  </data>
+  <data name="PaidCourts" xml:space="preserve">
+    <value>Bezahlte Plätze</value>
+  </data>
+  <data name="PaidCourts@Table" xml:space="preserve">
+    <value>Bezahlte Tische</value>
+  </data>
+  <data name="PaidMembers" xml:space="preserve">
+    <value>Bezahlte Mitglieder</value>
+  </data>
+  <data name="TermsSaved" xml:space="preserve">
+    <value>Konditionen gespeichert.</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Rechnungsadresse</value>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Das Abo des Vereins kündigen? Er behält alles bis {0}.</value>
+  </data>
+  <data name="ResumeConfirm" xml:space="preserve">
+    <value>Das Abo des Vereins fortsetzen?</value>
+  </data>
+  <data name="FactStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="FactStartYear" xml:space="preserve">
+    <value>Seit</value>
+  </data>
+  <data name="FactPaidYear" xml:space="preserve">
+    <value>Bezahltes Jahr</value>
+  </data>
+  <data name="FactPaidMembers" xml:space="preserve">
+    <value>Bezahlte Mitglieder</value>
+  </data>
+  <data name="FactCourtLimit" xml:space="preserve">
+    <value>Platzlimit</value>
+  </data>
+  <data name="FactCourtLimit@Table" xml:space="preserve">
+    <value>Tischlimit</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="ClubFacts" xml:space="preserve">
+    <value>{0} Plätze · {1} registrierte Mitglieder · Höchststand heuer {2}</value>
+  </data>
+  <data name="ClubFacts@Table" xml:space="preserve">
+    <value>{0} Tische · {1} registrierte Mitglieder · Höchststand heuer {2}</value>
+  </data>
+  <data name="PriceListOfClub" xml:space="preserve">
+    <value>Preisliste gültig ab {0}</value>
+  </data>
+  <data name="StripeOff" xml:space="preserve">
+    <value>Stripe ist nicht eingerichtet: Rechnungen händisch schicken und als bezahlt markieren.</value>
+  </data>
+  <data name="MarkPaid" xml:space="preserve">
+    <value>Als bezahlt markieren</value>
+  </data>
+  <data name="MarkPaidConfirm" xml:space="preserve">
+    <value>Rechnung {0} über {1} als bezahlt markieren (außerhalb von Stripe)?</value>
+  </data>
+  <data name="Void" xml:space="preserve">
+    <value>Stornieren</value>
+  </data>
+  <data name="VoidConfirm" xml:space="preserve">
+    <value>Rechnung {0} über {1} stornieren? Das lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Erneut an Stripe senden</value>
+  </data>
+  <data name="SendConfirm" xml:space="preserve">
+    <value>Rechnung {0} erneut an Stripe senden?</value>
+  </data>
+  <data name="InvoiceUpdated" xml:space="preserve">
+    <value>Rechnung aktualisiert.</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Bestätigen</value>
+  </data>
+</root>

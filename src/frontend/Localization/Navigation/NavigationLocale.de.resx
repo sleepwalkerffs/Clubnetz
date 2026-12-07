@@ -294,4 +294,7 @@
   <data name="CourtSales@Table" xml:space="preserve">
     <value>Tischverkauf</value>
   </data>
+  <data name="Billing" xml:space="preserve">
+    <value>Paket &amp; Abrechnung</value>
+  </data>
 </root>

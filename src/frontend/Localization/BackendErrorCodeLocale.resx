@@ -1080,4 +1080,94 @@
   <data name="PlayRequestCourtsOfDifferentSports@Table" xml:space="preserve">
     <value>The tables of a play request must all be for the same sport.</value>
   </data>
+  <data name="ClubModuleNotIncluded" xml:space="preserve">
+    <value>This is part of the module {0}, which your club doesn't have.</value>
+  </data>
+  <data name="Module_Statistics" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Module_SubscriptionPlanner" xml:space="preserve">
+    <value>Subscription planner</value>
+  </data>
+  <data name="Module_Clubhouse" xml:space="preserve">
+    <value>Clubhouse &amp; tabs</value>
+  </data>
+  <data name="Module_MemberManagement" xml:space="preserve">
+    <value>Member management</value>
+  </data>
+  <data name="Module_OnlinePayments" xml:space="preserve">
+    <value>Online payments</value>
+  </data>
+  <data name="Module_Accounting" xml:space="preserve">
+    <value>Accounting</value>
+  </data>
+  <data name="BillingUnknownModule" xml:space="preserve">
+    <value>This module doesn't exist.</value>
+  </data>
+  <data name="BillingGrantInvalidPeriod" xml:space="preserve">
+    <value>The end date must be on or after the start date.</value>
+  </data>
+  <data name="BillingNoteTooLong" xml:space="preserve">
+    <value>The note can have at most {0} characters.</value>
+  </data>
+  <data name="BillingInvalidPrice" xml:space="preserve">
+    <value>Prices can't be negative.</value>
+  </data>
+  <data name="BillingInvalidPercent" xml:space="preserve">
+    <value>Enter a percentage between 0 and 100.</value>
+  </data>
+  <data name="BillingInvalidPackage" xml:space="preserve">
+    <value>A package needs a key (lower case letters, digits, dashes), names in English and German and its modules.</value>
+  </data>
+  <data name="BillingDuplicatePackage" xml:space="preserve">
+    <value>The package key {0} is used twice.</value>
+  </data>
+  <data name="BillingPriceListInUse" xml:space="preserve">
+    <value>Clubs already pay with this price list, so it can't be changed or deleted. Create a new version instead.</value>
+  </data>
+  <data name="BillingNoPriceList" xml:space="preserve">
+    <value>There is no price list yet.</value>
+  </data>
+  <data name="BillingPriceListDateTaken" xml:space="preserve">
+    <value>Another version of the price list starts on that day.</value>
+  </data>
+  <data name="BillingInvalidCourtCount" xml:space="preserve">
+    <value>Enter between 1 and {0} courts.</value>
+  </data>
+  <data name="BillingInvalidCourtCount@Table" xml:space="preserve">
+    <value>Enter between 1 and {0} tables.</value>
+  </data>
+  <data name="BillingInvalidMemberCount" xml:space="preserve">
+    <value>Enter between 0 and {0} members.</value>
+  </data>
+  <data name="BillingSubscriptionExists" xml:space="preserve">
+    <value>Your club already has a subscription.</value>
+  </data>
+  <data name="BillingNoSubscription" xml:space="preserve">
+    <value>Your club has no subscription yet.</value>
+  </data>
+  <data name="BillingInvalidAddress" xml:space="preserve">
+    <value>Please fill in the billing address: name, email, street, ZIP code, city and country.</value>
+  </data>
+  <data name="BillingNothingToAdd" xml:space="preserve">
+    <value>Choose something to add.</value>
+  </data>
+  <data name="BillingCourtLimitReached" xml:space="preserve">
+    <value>Your club pays for {0} courts. Book more courts on the billing page (Plan &amp; billing) first.</value>
+  </data>
+  <data name="BillingCourtLimitReached@Table" xml:space="preserve">
+    <value>Your club pays for {0} tables. Book more tables on the billing page (Plan &amp; billing) first.</value>
+  </data>
+  <data name="BillingInvoiceInvalidStatus" xml:space="preserve">
+    <value>This can't be done with the invoice in its current status.</value>
+  </data>
+  <data name="BillingInvalidStartYear" xml:space="preserve">
+    <value>Choose this year or a later one as the start year.</value>
+  </data>
+  <data name="BillingInvalidCredit" xml:space="preserve">
+    <value>The credit can't be negative.</value>
+  </data>
+  <data name="BillingModuleNotBooked" xml:space="preserve">
+    <value>This module isn't part of your subscription.</value>
+  </data>
 </root>

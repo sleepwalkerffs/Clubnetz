@@ -22,6 +22,7 @@ public static class ControllerRoutingConfiguration
             {
                 options.Filters.Add<ExceptionFilter>();
                 options.Filters.Add<ClubApiKeyReadOnlyFilter>();
+                options.Filters.Add<Business.Billing.ClubModuleFilter>();
             })
             .AddJsonOptions(o =>
             {

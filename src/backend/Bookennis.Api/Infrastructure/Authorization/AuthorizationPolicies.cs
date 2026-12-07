@@ -24,6 +24,8 @@ public static class AuthorizationPolicies
     public const string MembershipMember = nameof(MembershipMember);
     /// <summary>Connects and disconnects the Stripe account of the club: a signed-in Admin. Not accepted for requests made with an API key.</summary>
     public const string ClubPaymentAccountManager = nameof(ClubPaymentAccountManager);
+    /// <summary>What the club pays the platform (modules, courts, invoices): a signed-in Admin. Not accepted for requests made with an API key.</summary>
+    public const string ClubBillingManager = nameof(ClubBillingManager);
     public const string OneTimeBadgeManager = nameof(OneTimeBadgeManager);
     /// <summary>Plans events in the club calendar: Maintainer, SportsDirector, YouthSportsDirector or Admin.</summary>
     public const string ClubEventManager = nameof(ClubEventManager);

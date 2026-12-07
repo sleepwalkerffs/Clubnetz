@@ -5,6 +5,7 @@ using System.Text;
 using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure.Identity;
 using Bookennis.Domain.Accounting;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Bookings;
 using Bookennis.Domain.ClubAnnouncements;
 using Bookennis.Domain.ClubEvents;
@@ -59,6 +60,9 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
 
     /// <summary>The signing secret of the Stripe webhook in the app under test. The tests sign their own events with it.</summary>
     public const string StripeWebhookSecret = "whsec_security_test_secret";
+
+    /// <summary>The signing secret of the billing webhook (events of the platform's own Stripe account).</summary>
+    public const string BillingWebhookSecret = "whsec_billing_security_test_secret";
     public static readonly DateOnly ChildBirthday = new(2016, 5, 17);
 
     private string connectionString = null!;
@@ -395,6 +399,16 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         context.AddRange(booking, clubEvent, announcement, blocking);
         await context.SaveChangesAsync();
 
+        // Every module, so the endpoints of the modules answer; and what the club pays the platform (its billing contact is a person)
+        foreach (var module in ClubModules.All)
+            context.Add(new ClubModuleGrant(club.Id, module, ModuleGrantSource.Granted, today.AddDays(-1), null, $"Grant {text}", null));
+        var priceList = await context.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
+        var subscription = new ClubSubscription(club.Id, priceList, today.Year, [ClubModule.Statistics],
+            BillingContact.Create($"Billing {text}", $"billing-{text.ToLowerInvariant()}@example.test", $"Street {text}", "6800", "Feldkirch", "AT", null), 0, false);
+        context.Add(subscription);
+        await context.SaveChangesAsync();
+        seeded.SubscriptionId = subscription.Id;
+
         seeded.BookingId = booking.Id;
         seeded.ClubEventId = clubEvent.Id;
         seeded.ClubAnnouncementId = announcement.Id;
@@ -613,6 +627,7 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
             // Keys that exist nowhere: online payment is switched on, so the webhook checks signatures, but nothing can reach Stripe
             builder.UseSetting("Stripe:SecretKey", "sk_test_security_tests_only");
             builder.UseSetting("Stripe:WebhookSecret", StripeWebhookSecret);
+            builder.UseSetting("Billing:WebhookSecret", BillingWebhookSecret);
 
             // The sweeps set club locations: no weather is fetched from MET Norway
             builder.UseSetting("Weather:IsEnabled", "false");
@@ -670,6 +685,7 @@ public sealed class SeededClub
     public SeededUser Member { get; set; } = null!;
     public int CourtId { get; set; }
     public int SeasonId { get; set; }
+    public int SubscriptionId { get; set; }
     public int BookingId { get; set; }
     public int ClubEventId { get; set; }
     public int ClubAnnouncementId { get; set; }

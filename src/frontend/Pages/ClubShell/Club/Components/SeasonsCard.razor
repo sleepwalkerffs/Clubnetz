@@ -13,7 +13,11 @@
 
 <SectionCard Emoji="🗓️" Title="@L["SeasonsTitle"]" Subtitle="@L["SeasonsSubtitle"]">
     <Actions>
-        <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.AutoAwesome" Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/wrapped")">@L["WrappedLink"]</MudButton>
+        @* The season review (Wrapped) is the module Statistics *@
+        @if (ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.Statistics))
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.AutoAwesome" Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/wrapped")">@L["WrappedLink"]</MudButton>
+        }
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="Add">@L["Add"]</MudButton>
     </Actions>
     <ChildContent>

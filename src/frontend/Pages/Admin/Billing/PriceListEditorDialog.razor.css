@@ -1,0 +1,44 @@
+.price-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.price-editor__hint {
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.price-editor__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+.price-editor__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+@media (min-width: 600px) {
+    .price-editor__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.price-editor__package {
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-background-gray);
+}
+
+.price-editor__package-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+}

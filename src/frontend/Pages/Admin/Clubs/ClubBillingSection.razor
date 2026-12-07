@@ -1,0 +1,315 @@
+@using System.Globalization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Client.Pages.Admin.Billing
+@using Bookennis.Client.Services.HttpClients
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@implements IDisposable
+
+@* The modules of a club (grants), its subscription and invoices in the admin panel. *@
+<SectionCard Emoji="🧩" Title="@L["SectionTitle"]" Subtitle="@L["SectionSubtitle"]">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.CardGiftcard" Disabled="@(Billing is null)"
+                   OnClick="OpenGrantDialog">@L["GrantModules"]</MudButton>
+    </Actions>
+    <ChildContent>
+        @if (Billing is not { } billing)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+        }
+        else
+        {
+            <div class="club-billing">
+                <div class="admin-text">
+                    @string.Format(L["ClubFacts"], billing.Courts, billing.RegisteredMembers, billing.PeakMembersThisYear)
+                    @if (billing.PriceList is { } priceList)
+                    {
+                        <span> · @string.Format(L["PriceListOfClub"], BillingFormat.Date(priceList.ValidFrom))</span>
+                    }
+                </div>
+                @if (!billing.IsStripeConfigured)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">@L["StripeOff"]</MudAlert>
+                }
+
+                <div class="club-billing__title">@L["ActiveModules"]</div>
+                @if (billing.ActiveModules.Count == 0)
+                {
+                    <div class="admin-text">@L["NoActiveModules"]</div>
+                }
+                else
+                {
+                    <div class="admin-chips">
+                        @foreach (var module in BillingFormat.Ordered(billing.ActiveModules))
+                        {
+                            <span class="admin-chip admin-chip--ok">@BillingFormat.ModuleEmoji(ModulesLocale, module) @BillingFormat.ModuleName(ModulesLocale, module)</span>
+                        }
+                    </div>
+                }
+
+                <div class="club-billing__title">@L["GrantsTitle"]</div>
+                @if (billing.Grants.Count == 0)
+                {
+                    <div class="admin-text">@L["NoGrants"]</div>
+                }
+                else
+                {
+                    <div class="admin-list">
+                        @foreach (var grant in billing.Grants.OrderBy(g => GrantOrder(g)).ThenBy(g => g.Module).ThenByDescending(g => g.ValidFrom))
+                        {
+                            var state = GrantState(grant);
+                            <div class="admin-row club-billing__grant">
+                                <div class="admin-row__main">
+                                    <div class="admin-row__title">@BillingFormat.ModuleEmoji(ModulesLocale, grant.Module) @BillingFormat.ModuleName(ModulesLocale, grant.Module)</div>
+                                    <div class="admin-row__text">
+                                        @BillingLocale[$"Source_{grant.Source}"] · @Period(grant)
+                                        @if (!string.IsNullOrWhiteSpace(grant.Note))
+                                        {
+                                            <span> · @grant.Note</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="admin-row__aside">
+                                    <span class="admin-chip @(state == "GrantActive" ? "admin-chip--ok" : state == "GrantUpcoming" ? "admin-chip--info" : null)">@L[state]</span>
+                                    @if (state != "GrantEnded" && grant.Source != ModuleGrantSource.Purchased)
+                                    {
+                                        <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Disabled="@Store.IsSaving" OnClick="() => EndGrant(grant)">@L["EndGrant"]</MudButton>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="club-billing__title">@L["SubscriptionTitle"]</div>
+                @if (billing.Subscription is not { } subscription)
+                {
+                    <div class="club-billing__empty">
+                        <span class="admin-text">@L["NoSubscription"]</span>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="OpenStartDialog">
+                            @L["StartSubscription"]
+                        </MudButton>
+                    </div>
+                }
+                else
+                {
+                    var currency = billing.PriceList?.Currency ?? "eur";
+                    <div class="club-billing__facts">
+                        <Fact Label="@L["FactStatus"]" Value="@BillingLocale[$"Status_{subscription.Status}"]" />
+                        <Fact Label="@L["FactStartYear"]" Value="@Year(subscription.StartYear)" />
+                        <Fact Label="@L["FactPaidYear"]" Value="@Year(subscription.PaidYear)" />
+                        <Fact Label="@BillingLocale["FactPaidUntil"]" Value="@BillingFormat.Date(subscription.PaidUntil)" />
+                        <Fact Label="@BillingLocale["FactPaidCourts"]" Value="@subscription.PaidCourts.ToString(CultureInfo.CurrentCulture)" />
+                        <Fact Label="@L["FactPaidMembers"]" Value="@subscription.PaidMembers.ToString(CultureInfo.CurrentCulture)" />
+                        <Fact Label="@L["FactCourtLimit"]" Value="@L[subscription.HasCourtLimit ? "Yes" : "No"]" />
+                        <Fact Label="@BillingLocale["FactGuarantee"]" Value="@Year(subscription.GuaranteedUntilYear)" />
+                        <Fact Label="@BillingLocale["FactDiscount"]" Value="@($"{subscription.DiscountPercent} %")" />
+                        <Fact Label="@BillingLocale["FactFirstYear"]" Value="@L[subscription.FirstYearDiscount ? "Yes" : "No"]" />
+                        <Fact Label="@BillingLocale["FactCredit"]" Value="@BillingFormat.Money(subscription.CreditCents, currency)" />
+                        @if (subscription.NextYear is { } nextYear)
+                        {
+                            <Fact Label="@BillingLocale["FactNextYear"]" Value="@BillingFormat.Money(nextYear.YearCents, nextYear.Currency)" />
+                        }
+                    </div>
+                    <div class="admin-text">
+                        @BillingLocale["FactModules"]:
+                        @(subscription.Modules.Count == 0 ? BillingLocale["None"] : string.Join(", ", BillingFormat.Ordered(subscription.Modules).Select(m => BillingFormat.ModuleName(ModulesLocale, m))))
+                    </div>
+                    <div class="admin-text">
+                        @L["Contact"]: @subscription.Contact.Name, @subscription.Contact.Email, @subscription.Contact.Street, @subscription.Contact.ZipCode @subscription.Contact.City, @subscription.Contact.CountryCode
+                        @if (!string.IsNullOrWhiteSpace(subscription.Contact.VatId))
+                        {
+                            <span> · @subscription.Contact.VatId</span>
+                        }
+                    </div>
+                    <div class="admin-actions club-billing__actions">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Tune" OnClick="() => OpenTermsDialog(subscription)">
+                            @L["EditTerms"]
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Home" OnClick="() => OpenContactDialog(subscription)">
+                            @L["Contact"]
+                        </MudButton>
+                        @if (subscription.Status == SubscriptionStatus.Active)
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Cancel" Disabled="@Store.IsSaving"
+                                       OnClick="() => Cancel(subscription)">@BillingLocale["Cancel"]</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Replay" Disabled="@Store.IsSaving"
+                                       OnClick="Resume">@BillingLocale["Resume"]</MudButton>
+                        }
+                    </div>
+                }
+
+                <div class="club-billing__title">@BillingLocale["InvoicesTitle"]</div>
+                <BillingInvoiceList Invoices="billing.Invoices" PriceList="billing.PriceList">
+                    <Actions Context="invoice">
+                        @if (invoice.Status is BillingInvoiceStatus.Pending or BillingInvoiceStatus.Open)
+                        {
+                            @if (billing.IsStripeConfigured)
+                            {
+                                <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Disabled="@Store.IsSaving"
+                                           OnClick="() => InvoiceAction(invoice, InvoiceCommand.Send)">@L["Send"]</MudButton>
+                            }
+                            <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" Disabled="@Store.IsSaving"
+                                       OnClick="() => InvoiceAction(invoice, InvoiceCommand.MarkPaid)">@L["MarkPaid"]</MudButton>
+                            <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Error" Disabled="@Store.IsSaving"
+                                       OnClick="() => InvoiceAction(invoice, InvoiceCommand.Void)">@L["Void"]</MudButton>
+                        }
+                    </Actions>
+                </BillingInvoiceList>
+            </div>
+        }
+    </ChildContent>
+</SectionCard>
+
+@code {
+    [Inject] private IAdminBillingStore Store { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminBillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BillingLocale> BillingLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [Parameter, EditorRequired] public int ClubId { get; set; }
+
+    /// <summary>Prefills the billing address when the administrator starts a subscription.</summary>
+    [Parameter] public string? ClubName { get; set; }
+
+    private enum InvoiceCommand
+    {
+        MarkPaid,
+        Void,
+        Send,
+    }
+
+    /// <summary>Only the billing of this club, never the one of the club that was open before.</summary>
+    private ClubBillingDto? Billing => Store.ClubId == ClubId ? Store.ClubBilling : null;
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnClubBillingChanged += OnChanged;
+        await Store.LoadClubBilling(ClubId);
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private static string Year(int year) => year.ToString(CultureInfo.InvariantCulture);
+
+    private static string GrantState(ModuleGrantDto grant)
+        => grant.IsActive ? "GrantActive" : grant.ValidFrom > Today ? "GrantUpcoming" : "GrantEnded";
+
+    private static int GrantOrder(ModuleGrantDto grant) => GrantState(grant) switch { "GrantActive" => 0, "GrantUpcoming" => 1, _ => 2 };
+
+    private string Period(ModuleGrantDto grant)
+        => grant.ValidUntil is { } until
+            ? string.Format(L["Period"], BillingFormat.Date(grant.ValidFrom), BillingFormat.Date(until))
+            : string.Format(L[grant.ValidFrom > Today ? "PeriodOpenFuture" : "PeriodOpen"], BillingFormat.Date(grant.ValidFrom));
+
+    private async Task<bool> Confirm(string title, string text, string yes)
+        => await DialogService.ShowMessageBox(title, text, yesText: yes, cancelText: SharedLocale["Cancel"]) == true;
+
+    private bool Handle(HttpResult result, string successText)
+    {
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return false;
+        }
+
+        Snackbar.Add(successText, Severity.Success);
+        return true;
+    }
+
+    private async Task OpenGrantDialog()
+    {
+        var parameters = new DialogParameters<GrantModulesDialog> { { d => d.ClubId, ClubId }, { d => d.PriceList, Billing?.PriceList } };
+        await DialogService.ShowAsync<GrantModulesDialog>(L["GrantModulesTitle"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true });
+    }
+
+    private async Task EndGrant(ModuleGrantDto grant)
+    {
+        var text = string.Format(L["EndGrantConfirm"], BillingFormat.ModuleName(ModulesLocale, grant.Module), BillingLocale[$"Source_{grant.Source}"]);
+        if (await Confirm(L["EndGrantTitle"], text, L["EndGrant"]))
+            Handle(await Store.EndGrant(ClubId, grant.Id), L["GrantEndedDone"]);
+    }
+
+    private async Task OpenStartDialog()
+    {
+        var parameters = new DialogParameters<AdminStartSubscriptionDialog>
+        {
+            { d => d.ClubId, ClubId },
+            { d => d.PriceList, Billing?.PriceList },
+            { d => d.ActiveModules, Billing?.ActiveModules ?? [] },
+            { d => d.ClubName, ClubName },
+        };
+        await DialogService.ShowAsync<AdminStartSubscriptionDialog>(L["StartSubscriptionTitle"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true });
+    }
+
+    private async Task OpenTermsDialog(SubscriptionDto subscription)
+    {
+        var parameters = new DialogParameters<SubscriptionTermsDialog> { { d => d.ClubId, ClubId }, { d => d.Subscription, subscription } };
+        await DialogService.ShowAsync<SubscriptionTermsDialog>(L["EditTermsTitle"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+    }
+
+    private async Task OpenContactDialog(SubscriptionDto subscription)
+    {
+        var parameters = new DialogParameters<BillingContactDialog>
+        {
+            { d => d.Contact, subscription.Contact },
+            { d => d.Save, async contact => await Store.UpdateContact(ClubId, contact) },
+        };
+        var dialog = await DialogService.ShowAsync<BillingContactDialog>(BillingLocale["ContactEdit"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            Snackbar.Add(BillingLocale["ContactSaved"], Severity.Success);
+    }
+
+    private async Task Cancel(SubscriptionDto subscription)
+    {
+        if (await Confirm(BillingLocale["CancelTitle"], string.Format(L["CancelConfirm"], BillingFormat.Date(subscription.PaidUntil)), BillingLocale["Cancel"]))
+            Handle(await Store.CancelSubscription(ClubId), BillingLocale["Cancelled"]);
+    }
+
+    private async Task Resume()
+    {
+        if (await Confirm(BillingLocale["Resume"], L["ResumeConfirm"], BillingLocale["Resume"]))
+            Handle(await Store.ResumeSubscription(ClubId), BillingLocale["Resumed"]);
+    }
+
+    private async Task InvoiceAction(BillingInvoiceDto invoice, InvoiceCommand command)
+    {
+        var number = invoice.Number ?? $"#{invoice.Id}";
+        var amount = BillingFormat.Money(invoice.TotalCents, invoice.Currency);
+        var (title, text) = command switch
+        {
+            InvoiceCommand.MarkPaid => (L["MarkPaid"].Value, string.Format(L["MarkPaidConfirm"], number, amount)),
+            InvoiceCommand.Void => (L["Void"].Value, string.Format(L["VoidConfirm"], number, amount)),
+            _ => (L["Send"].Value, string.Format(L["SendConfirm"], number)),
+        };
+        if (!await Confirm(title, text, L["Confirm"]))
+            return;
+
+        var result = command switch
+        {
+            InvoiceCommand.MarkPaid => await Store.MarkInvoicePaid(ClubId, invoice.Id),
+            InvoiceCommand.Void => await Store.VoidInvoice(ClubId, invoice.Id),
+            _ => await Store.SendInvoice(ClubId, invoice.Id),
+        };
+        Handle(result, L["InvoiceUpdated"]);
+    }
+
+    public void Dispose() => Store.OnClubBillingChanged -= OnChanged;
+}

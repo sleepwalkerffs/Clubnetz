@@ -1,3 +1,4 @@
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Weather;
 using Bookennis.Api.Infrastructure.Audit;
 using Bookennis.Api.Infrastructure.Tenant;
@@ -120,6 +121,11 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<PermissionGrant> PermissionGrants => Set<PermissionGrant>();
+    public DbSet<ClubModuleGrant> ClubModuleGrants => Set<ClubModuleGrant>();
+    public DbSet<BillingPriceList> BillingPriceLists => Set<BillingPriceList>();
+    public DbSet<ClubSubscription> ClubSubscriptions => Set<ClubSubscription>();
+    public DbSet<ClubBillingInvoice> ClubBillingInvoices => Set<ClubBillingInvoice>();
+    public DbSet<ClubUsageSnapshot> ClubUsageSnapshots => Set<ClubUsageSnapshot>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

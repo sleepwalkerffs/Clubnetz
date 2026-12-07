@@ -12,6 +12,8 @@
 @using Bookennis.Shared.Controller.Club
 @using Bookennis.Shared.Controller.Memberships
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -19,6 +21,7 @@
 
 <PageTitle>@L["Payments_Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.MemberManagement">
 @if (!CanManage)
 {
     <MudAlert Severity="Severity.Info">@L["NoAccess"]</MudAlert>
@@ -206,6 +209,7 @@ else
         }
     </div>
 }
+</ModuleGate>
 
 @code {
     private const int PageSize = 60;
@@ -251,7 +255,7 @@ else
     private string? search;
     private int visibleCount = PageSize;
 
-    private bool CanManage => ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.PaymentsManage);
+    private bool CanManage => ClubProfileStore.HasModule(ClubModule.MemberManagement) && ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.PaymentsManage);
 
     private List<SeasonResult> SeasonsNewestFirst => ClubStore.Seasons.OrderByDescending(s => s.StartDate).ToList();
 

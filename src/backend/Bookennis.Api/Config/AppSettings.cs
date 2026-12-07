@@ -23,6 +23,8 @@ public class AppSettings
 
     public StripeSettings Stripe { get; set; } = new();
 
+    public BillingSettings Billing { get; set; } = new();
+
     public SumUpSettings SumUp { get; set; } = new();
 
     public WeatherSettings Weather { get; set; } = new();

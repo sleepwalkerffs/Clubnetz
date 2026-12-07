@@ -7,6 +7,8 @@
 @using Bookennis.Client.Utils
 @using Microsoft.AspNetCore.Authorization
 @using MudBlazor.Services
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -14,6 +16,7 @@
 
 <PageTitle>@L["SubscriptionPlanner"]</PageTitle>
 
+<ModuleGate Module="ClubModule.SubscriptionPlanner">
 <NavigationLock OnBeforeInternalNavigation="OnBeforeInternalNavigation" ConfirmExternalNavigation="@IsDirty" />
 
 <div class="d-flex align-center gap-1">
@@ -79,8 +82,14 @@ else
         </ActionContent>
     </MudStepper>
 }
+</ModuleGate>
 
 @code {
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>The page belongs to the module SubscriptionPlanner: without it nothing is loaded (see ModuleGate).</summary>
+    private bool HasModule => ClubProfileStore.HasModule(ClubModule.SubscriptionPlanner);
+
     private const int LastStepIndex = 4;
 
     [Parameter]
@@ -125,7 +134,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        if (loadedPlanId == PlanId)
+        if (loadedPlanId == PlanId || !HasModule)
             return;
 
         loadedPlanId = PlanId;
