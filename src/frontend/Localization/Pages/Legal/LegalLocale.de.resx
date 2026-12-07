@@ -73,7 +73,7 @@
     <value>Über Clubnetz</value>
   </data>
   <data name="Imprint_Purpose" xml:space="preserve">
-    <value>Clubnetz ist eine kostenlose App, mit der Sportvereine ihre Mitglieder verwalten und Plätze buchen. Es handelt sich um kein kommerzielles Angebot, die App enthält keine Werbung.</value>
+    <value>Clubnetz ist eine App, mit der Sportvereine ihre Mitglieder verwalten und Plätze buchen. Die App enthält keine Werbung.</value>
   </data>
   <data name="Imprint_ClubContentTitle" xml:space="preserve">
     <value>Inhalte der Vereine</value>
@@ -159,7 +159,7 @@
     <value>Wenn du der Meinung bist, dass die Verarbeitung deiner Daten gegen das Datenschutzrecht verstößt, kannst du dich bei einer Aufsichtsbehörde beschweren, in Österreich bei der Datenschutzbehörde (Barichgasse 40-42, 1030 Wien, www.dsb.gv.at), oder bei der Behörde des Landes, in dem du lebst.</value>
   </data>
   <data name="Imprint_Purpose@Table" xml:space="preserve">
-    <value>Clubnetz ist eine kostenlose App, mit der Sportvereine ihre Mitglieder verwalten und Tische buchen. Es handelt sich um kein kommerzielles Angebot, die App enthält keine Werbung.</value>
+    <value>Clubnetz ist eine App, mit der Sportvereine ihre Mitglieder verwalten und Tische buchen. Die App enthält keine Werbung.</value>
   </data>
   <data name="Privacy_Data_Body@Table" xml:space="preserve">
     <value>- Konto: Vor- und Nachname, E-Mail-Adresse, Geburtsdatum, Geschlecht, Sprache, Passwort (nur als sicherer Hash gespeichert), optional deine Adresse und ein Profilbild.

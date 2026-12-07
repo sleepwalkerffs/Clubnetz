@@ -12,4 +12,4 @@
 - [ ] New texts are localized in English and German
 - [ ] UI changes look good on mobile and desktop, in light and dark mode
 - [ ] No personal data, dumps, keys or passwords are included
-- [ ] I agree that my contribution is licensed under the AGPL-3.0 (see [CONTRIBUTING.md](../blob/master/CONTRIBUTING.md))
+- [ ] I have agreed to the [Contributor License Agreement](../blob/master/CLA.md) in a comment on this or an earlier pull request

@@ -39,4 +39,10 @@ The branches `stage` and `production` are deployment branches and are only updat
 
 ## License of your contribution
 
-Clubnetz is licensed under the [GNU Affero General Public License v3.0](LICENSE). By submitting a contribution you agree that it is licensed under the same license, and you confirm that you have the right to submit it.
+Clubnetz is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+Before your first pull request can be merged, you have to agree to the [Contributor License Agreement](CLA.md) ([Deutsch](CLA.de.md)). You keep the copyright to your contribution. You give the project a license to use it, which also allows offering Clubnetz under other licenses, for example as a commercial license. In return, every accepted contribution stays publicly available under the AGPL-3.0.
+
+To agree, post this comment in your pull request:
+
+> I have read the Clubnetz Contributor License Agreement (CLA.md, version 1.0) and I agree to it.

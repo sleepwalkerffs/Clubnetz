@@ -9,9 +9,9 @@
 **Open-Source-Vereinsverwaltung und Platzbuchung für Tennisvereine.**
 
 Mitglieder buchen Plätze in Sekunden. Der Vorstand verwaltet Mitglieder, Saisonen, Beiträge, Platzverkauf, Termine, Neuigkeiten, das Clubhaus und die Vereinsbuchhaltung an einem Ort.<br />
-Kostenlos, selbst hostbar, auf jedem Handy installierbar, auf Deutsch und Englisch.
+Open Source, selbst hostbar, auf jedem Handy installierbar, auf Deutsch und Englisch.
 
-**Bereits gehostet und für Vereine kostenlos auf [clubnetz.app](https://clubnetz.app/de/)**
+**Bereits gehostet auf [clubnetz.app](https://clubnetz.app/de/), kostenlos testen in der [Live-Demo](https://demo.clubnetz.app/account/login)**
 
 **Auf einen Blick:** rund 1.600 automatische Tests gegen eine echte PostgreSQL-Datenbank · jeder Text auf Deutsch und Englisch · über 300 Endpunkte, mit einer öffentlichen API für Vereine · ein Docker-Image, eine Datenbank
 
@@ -21,11 +21,11 @@ Kostenlos, selbst hostbar, auf jedem Handy installierbar, auf Deutsch und Englis
 
 ## 🎾 Was ist Clubnetz?
 
-Clubnetz ist eine kostenlose Open-Source-Web-App für Tennisvereine und für jeden anderen Sportverein, der Plätze zu vergeben hat. Entstanden ist sie als Platzbuchung für einen Tennisverein. Inzwischen ist daraus eine vollständige Vereinsverwaltung geworden: Platzreservierung, Spielersuche, Mitgliedschaft, Platzverkauf an Nichtmitglieder, Vereinskalender, Neuigkeiten, die Clubhaus-Rechnung, die Vereinsbuchhaltung, Statistiken und ein wenig freundschaftlicher Wettbewerb.
+Clubnetz ist eine Open-Source-Web-App für Tennisvereine und für jeden anderen Sportverein, der Plätze zu vergeben hat. Entstanden ist sie als Platzbuchung für einen Tennisverein. Inzwischen ist daraus eine vollständige Vereinsverwaltung geworden: Platzreservierung, Spielersuche, Mitgliedschaft, Platzverkauf an Nichtmitglieder, Vereinskalender, Neuigkeiten, die Clubhaus-Rechnung, die Vereinsbuchhaltung, Statistiken und ein wenig freundschaftlicher Wettbewerb.
 
 Es gibt zwei Wege, Clubnetz zu nutzen:
 
-- **Die gehostete Version.** Clubnetz läuft bereits auf **[clubnetz.app](https://clubnetz.app/de/)**, kostenlos für Vereine und Mitglieder. Schreibt an [hello@clubnetz.app](mailto:hello@clubnetz.app), und euer Verein bekommt einen eigenen Bereich. Ihr müsst nichts installieren und nichts warten.
+- **Die gehostete Version.** Clubnetz läuft bereits auf **[clubnetz.app](https://clubnetz.app/de/)**, kostenlos testen könnt ihr in der Live-Demo. Schreibt an [hello@clubnetz.app](mailto:hello@clubnetz.app), und euer Verein bekommt einen eigenen Bereich. Ihr müsst nichts installieren und nichts warten.
 - **Selbst hosten** mit Docker ([Anleitung auf Englisch](README.md#-hosting-it-yourself)).
 
 Der Quellcode steht unter der Lizenz AGPL-3.0.
@@ -91,7 +91,7 @@ Technik, lokale Einrichtung, Hosting mit Docker, Projektstruktur und die Hinweis
 - [Project structure](README.md#-project-structure)
 - [Contributing](README.md#-contributing)
 
-Fehler und Ideen könnt ihr auch auf Deutsch als [Issue](https://github.com/sleepwalkerffs/Clubnetz/issues/new/choose) melden.
+Fehler und Ideen könnt ihr auch auf Deutsch als [Issue](https://github.com/sleepwalkerffs/Clubnetz/issues/new/choose) melden. Für Pull Requests braucht es einmalig die Zustimmung zur [Beitragslizenzvereinbarung (CLA)](CLA.de.md).
 
 ## 📄 Lizenz
 

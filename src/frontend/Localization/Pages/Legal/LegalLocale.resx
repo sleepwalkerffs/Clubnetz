@@ -73,7 +73,7 @@
     <value>About Clubnetz</value>
   </data>
   <data name="Imprint_Purpose" xml:space="preserve">
-    <value>Clubnetz is a free app for sports clubs to manage members and book courts. It is not a commercial offer and contains no advertising.</value>
+    <value>Clubnetz is an app for sports clubs to manage members and book courts. It contains no advertising.</value>
   </data>
   <data name="Imprint_ClubContentTitle" xml:space="preserve">
     <value>Content of the clubs</value>
@@ -159,7 +159,7 @@
     <value>If you believe that the processing of your data violates data protection law, you can lodge a complaint with a supervisory authority, in Austria the Austrian Data Protection Authority (Datenschutzbehörde, Barichgasse 40-42, 1030 Vienna, www.dsb.gv.at), or with the authority of the country you live in.</value>
   </data>
   <data name="Imprint_Purpose@Table" xml:space="preserve">
-    <value>Clubnetz is a free app for sports clubs to manage members and book tables. It is not a commercial offer and contains no advertising.</value>
+    <value>Clubnetz is an app for sports clubs to manage members and book tables. It contains no advertising.</value>
   </data>
   <data name="Privacy_Data_Body@Table" xml:space="preserve">
     <value>- Account: first and last name, email address, date of birth, gender, language, password (stored only as a secure hash), optionally your address and a profile picture.

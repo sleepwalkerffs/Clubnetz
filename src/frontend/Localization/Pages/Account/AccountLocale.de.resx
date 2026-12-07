@@ -208,10 +208,10 @@
     <value>Clubnetz bringt deinen ganzen Verein zusammen: Mitglieder buchen Plätze online, der Vorstand verwaltet Mitglieder, Saisonen und Gäste an einem Ort – auf jedem Gerät.</value>
   </data>
   <data name="Pitch_FreeBadge" xml:space="preserve">
-    <value>100% gratis</value>
+    <value>Kostenlos testen</value>
   </data>
   <data name="Pitch_FreeText" xml:space="preserve">
-    <value>Kostenlos für Vereine und Mitglieder. Keine Gebühren, kein Abo, keine versteckten Kosten.</value>
+    <value>Probiere alle Funktionen in der Live-Demo aus, ohne Registrierung.</value>
   </data>
   <data name="Pitch_Feature_Booking" xml:space="preserve">
     <value>Online-Platzbuchung</value>
@@ -274,7 +274,7 @@
     <value>Dein Verein benötigt eventuell deine Adresse für die Mitgliederliste. Du kannst sie auch später in deinem Profil ergänzen.</value>
   </data>
   <data name="Register_FreeHint" xml:space="preserve">
-    <value>Für immer kostenlos – keine Kreditkarte nötig.</value>
+    <value>Keine Kreditkarte nötig.</value>
   </data>
   <data name="Register_HaveAccount" xml:space="preserve">
     <value>Du hast bereits ein Konto?</value>

@@ -9,11 +9,11 @@
 **Open-source club management and court booking for tennis clubs.**
 
 Members book courts in seconds. The board manages members, seasons, fees, court sales, events, news, the clubhouse and the club's books in one place.<br />
-Free, self-hostable, installable on any phone, in English and German.
+Open source, self-hostable, installable on any phone, in English and German.
 
-*Kostenlose Open-Source-Vereinsverwaltung und Platzbuchung für Tennisvereine.*
+*Open-Source-Vereinsverwaltung und Platzbuchung für Tennisvereine.*
 
-**Already hosted and free for clubs at [clubnetz.app](https://clubnetz.app)**
+**Already hosted at [clubnetz.app](https://clubnetz.app), free to test in the [live demo](https://demo.clubnetz.app/account/login)**
 
 [![Build and tests](https://github.com/sleepwalkerffs/Clubnetz/actions/workflows/review_bookennis.yaml/badge.svg)](https://github.com/sleepwalkerffs/Clubnetz/actions/workflows/review_bookennis.yaml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
@@ -33,11 +33,11 @@ Free, self-hostable, installable on any phone, in English and German.
 
 ## 🎾 What is Clubnetz?
 
-Clubnetz is a free and open-source web app for tennis clubs, and for any other sports club with courts to book. It started as a court booking system for a tennis club and grew into a full club management platform: court reservations, finding players, membership, court sales to non-members, a club calendar, news, the clubhouse tab, the club's accounting, statistics and a bit of friendly competition.
+Clubnetz is an open-source web app for tennis clubs, and for any other sports club with courts to book. It started as a court booking system for a tennis club and grew into a full club management platform: court reservations, finding players, membership, court sales to non-members, a club calendar, news, the clubhouse tab, the club's accounting, statistics and a bit of friendly competition.
 
 There are two ways to use it:
 
-- **Use the hosted version.** Clubnetz already runs at **[clubnetz.app](https://clubnetz.app)**, free for clubs and members. Write to [hello@clubnetz.app](mailto:hello@clubnetz.app) and your club gets its own area, with nothing to install or maintain.
+- **Use the hosted version.** Clubnetz already runs at **[clubnetz.app](https://clubnetz.app)**, free to test in the live demo. Write to [hello@clubnetz.app](mailto:hello@clubnetz.app) and your club gets its own area, with nothing to install or maintain.
 - **Host it yourself** with Docker ([see below](#-hosting-it-yourself)).
 
 The code is licensed under the AGPL-3.0.
@@ -270,7 +270,7 @@ The full set of conventions and the domain rules for each feature are documented
 
 ## 🤝 Contributing
 
-Contributions are welcome, whether it is a bug report, an idea, a translation fix or a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report issues and how pull requests are handled.
+Contributions are welcome, whether it is a bug report, an idea, a translation fix or a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report issues and how pull requests are handled. Pull requests need a one-time agreement to the [Contributor License Agreement](CLA.md).
 
 Found a security issue? Please don't open a public issue. Report it privately as described in [SECURITY.md](SECURITY.md).
 
