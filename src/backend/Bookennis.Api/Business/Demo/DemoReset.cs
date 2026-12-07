@@ -12,7 +12,8 @@ namespace Bookennis.Api.Business.Demo;
 public sealed class DemoReset(AppSettings appSettings, ILogger<DemoReset> logger)
 {
     /// <summary>Tables that hold what the migrations put in and the app never changes.</summary>
-    private static readonly string[] KeptTables = ["__EFMigrationsHistory", "AspNetRoles"];
+    /// <summary>Not demo data: the roles and the platform prices (the price page of the demo shows them too).</summary>
+    private static readonly string[] KeptTables = ["__EFMigrationsHistory", "AspNetRoles", "BillingPriceLists"];
 
     public async Task Run(CancellationToken cancellationToken)
     {

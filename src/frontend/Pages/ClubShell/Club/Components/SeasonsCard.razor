@@ -1,4 +1,4 @@
-@using System.Globalization
+﻿@using System.Globalization
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.ClubSettings
@@ -13,7 +13,11 @@
 
 <SectionCard Emoji="🗓️" Title="@L["SeasonsTitle"]" Subtitle="@L["SeasonsSubtitle"]">
     <Actions>
-        <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.AutoAwesome" Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/wrapped")">@L["WrappedLink"]</MudButton>
+        @* The season review (Wrapped) is the module Statistics *@
+        @if (ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.Statistics))
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.AutoAwesome" Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/wrapped")">@L["WrappedLink"]</MudButton>
+        }
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="Add">@L["Add"]</MudButton>
     </Actions>
     <ChildContent>
@@ -40,7 +44,7 @@
                             <div class="season__head">
                                 <span class="season__label">@MemberAdminHelpers.SeasonLabel(season)</span>
                                 <span class="season__state season__state--@state">@L[$"SeasonState_{state}"]</span>
-                                @if (season.WrappedPublishedAt is not null)
+                                @if (season.WrappedPublishedAt is not null && ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.Statistics))
                                 {
                                     <span class="season__wrapped" title="@L["WrappedReleased"]">🎁</span>
                                 }

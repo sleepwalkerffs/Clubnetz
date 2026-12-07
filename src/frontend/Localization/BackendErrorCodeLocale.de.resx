@@ -1080,4 +1080,94 @@
   <data name="PlayRequestCourtsOfDifferentSports@Table" xml:space="preserve">
     <value>Die Tische einer Spielersuche müssen für dieselbe Sportart sein.</value>
   </data>
+  <data name="ClubModuleNotIncluded" xml:space="preserve">
+    <value>Das gehört zum Modul {0}, das euer Verein nicht hat.</value>
+  </data>
+  <data name="Module_Statistics" xml:space="preserve">
+    <value>Statistiken</value>
+  </data>
+  <data name="Module_SubscriptionPlanner" xml:space="preserve">
+    <value>Abo-Planer</value>
+  </data>
+  <data name="Module_Clubhouse" xml:space="preserve">
+    <value>Clubheim &amp; Rechnungen</value>
+  </data>
+  <data name="Module_MemberManagement" xml:space="preserve">
+    <value>Mitgliederverwaltung</value>
+  </data>
+  <data name="Module_OnlinePayments" xml:space="preserve">
+    <value>Online bezahlen</value>
+  </data>
+  <data name="Module_Accounting" xml:space="preserve">
+    <value>Buchhaltung</value>
+  </data>
+  <data name="BillingUnknownModule" xml:space="preserve">
+    <value>Dieses Modul gibt es nicht.</value>
+  </data>
+  <data name="BillingGrantInvalidPeriod" xml:space="preserve">
+    <value>Das Enddatum darf nicht vor dem Startdatum liegen.</value>
+  </data>
+  <data name="BillingNoteTooLong" xml:space="preserve">
+    <value>Die Notiz darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="BillingInvalidPrice" xml:space="preserve">
+    <value>Preise dürfen nicht negativ sein.</value>
+  </data>
+  <data name="BillingInvalidPercent" xml:space="preserve">
+    <value>Gib einen Prozentwert zwischen 0 und 100 ein.</value>
+  </data>
+  <data name="BillingInvalidPackage" xml:space="preserve">
+    <value>Ein Paket braucht einen Schlüssel (Kleinbuchstaben, Ziffern, Bindestriche), Namen auf Englisch und Deutsch und seine Module.</value>
+  </data>
+  <data name="BillingDuplicatePackage" xml:space="preserve">
+    <value>Der Paket-Schlüssel {0} kommt zweimal vor.</value>
+  </data>
+  <data name="BillingPriceListInUse" xml:space="preserve">
+    <value>Vereine zahlen bereits mit dieser Preisliste, sie kann nicht mehr geändert oder gelöscht werden. Lege stattdessen eine neue Version an.</value>
+  </data>
+  <data name="BillingNoPriceList" xml:space="preserve">
+    <value>Es gibt noch keine Preisliste.</value>
+  </data>
+  <data name="BillingPriceListDateTaken" xml:space="preserve">
+    <value>An diesem Tag beginnt schon eine andere Version der Preisliste.</value>
+  </data>
+  <data name="BillingInvalidCourtCount" xml:space="preserve">
+    <value>Gib zwischen 1 und {0} Plätze ein.</value>
+  </data>
+  <data name="BillingInvalidCourtCount@Table" xml:space="preserve">
+    <value>Gib zwischen 1 und {0} Tische ein.</value>
+  </data>
+  <data name="BillingInvalidMemberCount" xml:space="preserve">
+    <value>Gib zwischen 0 und {0} Mitglieder ein.</value>
+  </data>
+  <data name="BillingSubscriptionExists" xml:space="preserve">
+    <value>Euer Verein hat bereits ein Abo.</value>
+  </data>
+  <data name="BillingNoSubscription" xml:space="preserve">
+    <value>Euer Verein hat noch kein Abo.</value>
+  </data>
+  <data name="BillingInvalidAddress" xml:space="preserve">
+    <value>Bitte die Rechnungsadresse ausfüllen: Name, E-Mail, Straße, PLZ, Ort und Land.</value>
+  </data>
+  <data name="BillingNothingToAdd" xml:space="preserve">
+    <value>Wähle etwas zum Hinzufügen aus.</value>
+  </data>
+  <data name="BillingCourtLimitReached" xml:space="preserve">
+    <value>Euer Verein zahlt für {0} Plätze. Bucht zuerst auf der Seite „Paket &amp; Abrechnung“ weitere Plätze dazu.</value>
+  </data>
+  <data name="BillingCourtLimitReached@Table" xml:space="preserve">
+    <value>Euer Verein zahlt für {0} Tische. Bucht zuerst auf der Seite „Paket &amp; Abrechnung“ weitere Tische dazu.</value>
+  </data>
+  <data name="BillingInvoiceInvalidStatus" xml:space="preserve">
+    <value>Das geht mit der Rechnung in ihrem aktuellen Status nicht.</value>
+  </data>
+  <data name="BillingInvalidStartYear" xml:space="preserve">
+    <value>Wähle dieses oder ein späteres Jahr als Startjahr.</value>
+  </data>
+  <data name="BillingInvalidCredit" xml:space="preserve">
+    <value>Das Guthaben darf nicht negativ sein.</value>
+  </data>
+  <data name="BillingModuleNotBooked" xml:space="preserve">
+    <value>Dieses Modul ist nicht Teil eures Abos.</value>
+  </data>
 </root>

@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Demo;
 using Bookennis.Api.Business.Payments;
 using Bookennis.Api.Infrastructure.Authorization;
@@ -14,6 +16,7 @@ namespace Bookennis.Api.Controllers.Memberships;
 /// </summary>
 [Route("api/Clubs/{clubId:int}/Payments/account")]
 [Authorize(AuthorizationPolicies.ClubPaymentAccountManager)]
+[RequiresModule(ClubModule.OnlinePayments)]
 public class PaymentAccountController(IMediator mediator) : ClubControllerBase
 {
     [DisabledInDemo]

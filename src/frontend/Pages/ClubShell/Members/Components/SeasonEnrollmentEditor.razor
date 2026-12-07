@@ -1,4 +1,4 @@
-@using System.Globalization
+﻿@using System.Globalization
 @using Bookennis.Client.Localization.Pages.Members
 @using Bookennis.Shared.Controller.Club
 @using Bookennis.Client.Localization
@@ -33,7 +33,7 @@ else
                         }
                     </span>
                     <span class="enrollment__dates">@season.StartDate.ToString("d", CultureInfo.CurrentCulture) – @season.EndDate.ToString("d", CultureInfo.CurrentCulture)</span>
-                    @if (enrolled && Source(season.Id) is { } source)
+                    @if (enrolled && ShowSources && Source(season.Id) is { } source)
                     {
                         <span class="enrollment__source @(source == MembershipEnrollmentSource.ByHand ? null : "enrollment__source--paid")">@SourceEmoji(source) @L[$"Enrollment_{source}"]</span>
                     }
@@ -80,6 +80,9 @@ else
 
     /// <summary>The seasons that came from a membership order. Switching one of them off asks for confirmation.</summary>
     [Parameter] public IReadOnlyCollection<int> PaidSeasonIds { get; set; } = [];
+
+    /// <summary>How each enrollment came about (paid online, marked as paid, by hand): the fees are the module Member management.</summary>
+    [Parameter] public bool ShowSources { get; set; } = true;
 
     /// <summary>
     /// The sports of each enrolled season (empty = every sport); only for a club with courts of several sports.

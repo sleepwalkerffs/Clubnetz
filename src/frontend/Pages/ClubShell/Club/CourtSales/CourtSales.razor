@@ -12,6 +12,8 @@
 @using Bookennis.Shared.Controller.Booking.Shared
 @using Bookennis.Shared.Controller.CourtSales
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -19,6 +21,7 @@
 
 <PageTitle>@L["Page_Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.OnlinePayments">
 @if (!CanManage)
 {
     <MudAlert Severity="Severity.Info">@L["NoAccess"]</MudAlert>
@@ -58,6 +61,7 @@ else
         }
     </div>
 }
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -114,7 +118,7 @@ else
     private int maxDaysInAdvance = 14;
     private int maxUpcomingBookings = 1;
 
-    private bool CanManage => ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.CourtSalesManage);
+    private bool CanManage => ClubProfileStore.HasModule(ClubModule.OnlinePayments) && ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.CourtSalesManage);
 
     protected override async Task OnInitializedAsync()
     {

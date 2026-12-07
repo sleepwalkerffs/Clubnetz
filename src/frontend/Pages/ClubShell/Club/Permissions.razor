@@ -8,6 +8,8 @@
 @using Bookennis.Shared.Controller.Permissions
 @using Bookennis.Shared.Controller.Shared
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -15,6 +17,7 @@
 
 <PageTitle>@L["Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.MemberManagement">
 @if (!CanManage)
 {
     <MudAlert Severity="Severity.Info">@L["NoAccess"]</MudAlert>
@@ -148,6 +151,7 @@ else
         </SectionCard>
     </div>
 }
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -161,7 +165,7 @@ else
     [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
 
     /// <summary>Same as the backend policy <c>PermissionManager</c> (support mode reports the role Admin).</summary>
-    private bool CanManage => ClubProfileStore.Roles.Contains(MemberRole.Admin);
+    private bool CanManage => ClubProfileStore.HasModule(ClubModule.MemberManagement) && ClubProfileStore.Roles.Contains(MemberRole.Admin);
 
     protected override async Task OnInitializedAsync()
     {

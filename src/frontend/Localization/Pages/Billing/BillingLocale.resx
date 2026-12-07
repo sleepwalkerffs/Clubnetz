@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Plan &amp; billing</value>
+  </data>
+  <data name="Subtitle" xml:space="preserve">
+    <value>Your modules, the courts you pay for and your invoices.</value>
+  </data>
+  <data name="Subtitle@Table" xml:space="preserve">
+    <value>Your modules, the tables you pay for and your invoices.</value>
+  </data>
+  <data name="NoAccess" xml:space="preserve">
+    <value>Only admins can see the plan and billing of the club.</value>
+  </data>
+  <data name="ChipModules" xml:space="preserve">
+    <value>{0} modules active</value>
+  </data>
+  <data name="ChipModulesOne" xml:space="preserve">
+    <value>1 module active</value>
+  </data>
+  <data name="ChipNoSubscription" xml:space="preserve">
+    <value>No subscription yet</value>
+  </data>
+  <data name="ChipActive" xml:space="preserve">
+    <value>Subscription active</value>
+  </data>
+  <data name="ChipCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="StripeNotConfigured" xml:space="preserve">
+    <value>The Clubnetz team sends your invoices by email.</value>
+  </data>
+  <data name="AllNet" xml:space="preserve">
+    <value>All prices net, plus VAT where it applies.</value>
+  </data>
+  <data name="ModulesTitle" xml:space="preserve">
+    <value>Modules</value>
+  </data>
+  <data name="ModulesSubtitle" xml:space="preserve">
+    <value>What your club has today. The basis (booking, members, news, calendar) is always included.</value>
+  </data>
+  <data name="ModuleActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ModuleInactive" xml:space="preserve">
+    <value>Not active</value>
+  </data>
+  <data name="Source_Purchased" xml:space="preserve">
+    <value>Booked</value>
+  </data>
+  <data name="Source_Granted" xml:space="preserve">
+    <value>Free from Clubnetz</value>
+  </data>
+  <data name="Source_Founding" xml:space="preserve">
+    <value>Founding club</value>
+  </data>
+  <data name="Source_Legacy" xml:space="preserve">
+    <value>Included</value>
+  </data>
+  <data name="Source_Demo" xml:space="preserve">
+    <value>Demo</value>
+  </data>
+  <data name="Until" xml:space="preserve">
+    <value>until {0}</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="EndsOn" xml:space="preserve">
+    <value>ends on {0}</value>
+  </data>
+  <data name="TakeOff" xml:space="preserve">
+    <value>Remove for next year</value>
+  </data>
+  <data name="TakeOffTitle" xml:space="preserve">
+    <value>Remove module</value>
+  </data>
+  <data name="TakeOffConfirm" xml:space="preserve">
+    <value>Remove {0} for next year? Your club keeps it until {1} and it's not on the next invoice. The data stays.</value>
+  </data>
+  <data name="TakenOff" xml:space="preserve">
+    <value>The module ends on {0}.</value>
+  </data>
+  <data name="ClubTitle" xml:space="preserve">
+    <value>Your club</value>
+  </data>
+  <data name="ClubSubtitle" xml:space="preserve">
+    <value>What the price is based on</value>
+  </data>
+  <data name="StatCourts" xml:space="preserve">
+    <value>Courts</value>
+  </data>
+  <data name="StatCourts@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="StatPaidCourts" xml:space="preserve">
+    <value>paid for: {0}</value>
+  </data>
+  <data name="StatMembers" xml:space="preserve">
+    <value>Registered members</value>
+  </data>
+  <data name="StatPeak" xml:space="preserve">
+    <value>Most this year</value>
+  </data>
+  <data name="PeakHint" xml:space="preserve">
+    <value>Next year's invoice counts the most registered members of this year.</value>
+  </data>
+  <data name="CourtLimitHint" xml:space="preserve">
+    <value>Your club can have up to {0} courts this year. Book more courts here before you add one.</value>
+  </data>
+  <data name="CourtLimitHint@Table" xml:space="preserve">
+    <value>Your club can have up to {0} tables this year. Book more tables here before you add one.</value>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Choose your plan</value>
+  </data>
+  <data name="StartSubtitle" xml:space="preserve">
+    <value>Basis plus the modules you need. You pay per calendar year.</value>
+  </data>
+  <data name="BasisTitle" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="BasisText" xml:space="preserve">
+    <value>Booking, members, seasons, news and calendar: {0} per court and year plus {1} per registered member, at least {2} a year.</value>
+  </data>
+  <data name="BasisText@Table" xml:space="preserve">
+    <value>Booking, members, seasons, news and calendar: {0} per table and year plus {1} per registered member, at least {2} a year.</value>
+  </data>
+  <data name="FirstYearHint" xml:space="preserve">
+    <value>The first year costs {0} % less.</value>
+  </data>
+  <data name="GuaranteeHint" xml:space="preserve">
+    <value>Prices are guaranteed for {0} years.</value>
+  </data>
+  <data name="PartOfYearHint" xml:space="preserve">
+    <value>You start now and pay for the months left of this year.</value>
+  </data>
+  <data name="PerCourtYear" xml:space="preserve">
+    <value>{0} per court/year</value>
+  </data>
+  <data name="PerCourtYear@Table" xml:space="preserve">
+    <value>{0} per table/year</value>
+  </data>
+  <data name="PackagesTitle" xml:space="preserve">
+    <value>Packages</value>
+  </data>
+  <data name="PackagesText" xml:space="preserve">
+    <value>Modules together cost less. We always charge the cheapest combination.</value>
+  </data>
+  <data name="PackageInstead" xml:space="preserve">
+    <value>instead of {0}</value>
+  </data>
+  <data name="SelectPackage" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="PackageSelected" xml:space="preserve">
+    <value>Chosen</value>
+  </data>
+  <data name="FreeForNow" xml:space="preserve">
+    <value>Free for now</value>
+  </data>
+  <data name="AlreadyActive" xml:space="preserve">
+    <value>Already active</value>
+  </data>
+  <data name="ActiveUntil" xml:space="preserve">
+    <value>Active until {0}</value>
+  </data>
+  <data name="Booked" xml:space="preserve">
+    <value>Booked</value>
+  </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>Your price</value>
+  </data>
+  <data name="PreviewLoading" xml:space="preserve">
+    <value>Calculating …</value>
+  </data>
+  <data name="PreviewTotal" xml:space="preserve">
+    <value>Total for {0}</value>
+  </data>
+  <data name="PreviewModules" xml:space="preserve">
+    <value>You get: {0}</value>
+  </data>
+  <data name="PreviewBasisOnly" xml:space="preserve">
+    <value>Basis only</value>
+  </data>
+  <data name="ContactTitle" xml:space="preserve">
+    <value>Billing address</value>
+  </data>
+  <data name="ContactSubtitle" xml:space="preserve">
+    <value>Who gets the invoices</value>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Name of the club or person</value>
+  </data>
+  <data name="ContactEmail" xml:space="preserve">
+    <value>Email for invoices</value>
+  </data>
+  <data name="ContactStreet" xml:space="preserve">
+    <value>Street and number</value>
+  </data>
+  <data name="ContactZip" xml:space="preserve">
+    <value>ZIP code</value>
+  </data>
+  <data name="ContactCity" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="ContactCountry" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="ContactVatId" xml:space="preserve">
+    <value>VAT ID (optional)</value>
+  </data>
+  <data name="ContactEdit" xml:space="preserve">
+    <value>Edit billing address</value>
+  </data>
+  <data name="ContactSaved" xml:space="preserve">
+    <value>Billing address saved.</value>
+  </data>
+  <data name="Country_AT" xml:space="preserve">
+    <value>Austria</value>
+  </data>
+  <data name="Country_DE" xml:space="preserve">
+    <value>Germany</value>
+  </data>
+  <data name="Country_CH" xml:space="preserve">
+    <value>Switzerland</value>
+  </data>
+  <data name="Country_LI" xml:space="preserve">
+    <value>Liechtenstein</value>
+  </data>
+  <data name="Country_IT" xml:space="preserve">
+    <value>Italy</value>
+  </data>
+  <data name="Country_LU" xml:space="preserve">
+    <value>Luxembourg</value>
+  </data>
+  <data name="Country_NL" xml:space="preserve">
+    <value>Netherlands</value>
+  </data>
+  <data name="Country_BE" xml:space="preserve">
+    <value>Belgium</value>
+  </data>
+  <data name="Country_FR" xml:space="preserve">
+    <value>France</value>
+  </data>
+  <data name="Country_US" xml:space="preserve">
+    <value>United States</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Start subscription</value>
+  </data>
+  <data name="StartConfirmTitle" xml:space="preserve">
+    <value>Start subscription</value>
+  </data>
+  <data name="StartConfirm" xml:space="preserve">
+    <value>Start the subscription for {0}? You get the first invoice for this year right away.</value>
+  </data>
+  <data name="Started" xml:space="preserve">
+    <value>Welcome! Your subscription is active.</value>
+  </data>
+  <data name="SubscriptionTitle" xml:space="preserve">
+    <value>Subscription</value>
+  </data>
+  <data name="SubscriptionSubtitle" xml:space="preserve">
+    <value>Runs per calendar year and renews by itself</value>
+  </data>
+  <data name="Status_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Status_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="CancelledHint" xml:space="preserve">
+    <value>Cancelled: your club keeps everything until {0}, then the modules end. You can resume until then.</value>
+  </data>
+  <data name="FactSince" xml:space="preserve">
+    <value>Customer since</value>
+  </data>
+  <data name="FactModules" xml:space="preserve">
+    <value>Booked modules</value>
+  </data>
+  <data name="FactPaidCourts" xml:space="preserve">
+    <value>Courts paid for</value>
+  </data>
+  <data name="FactPaidCourts@Table" xml:space="preserve">
+    <value>Tables paid for</value>
+  </data>
+  <data name="FactPaidUntil" xml:space="preserve">
+    <value>Paid until</value>
+  </data>
+  <data name="FactGuarantee" xml:space="preserve">
+    <value>Prices guaranteed until</value>
+  </data>
+  <data name="FactDiscount" xml:space="preserve">
+    <value>Club discount</value>
+  </data>
+  <data name="FactFirstYear" xml:space="preserve">
+    <value>First-year discount</value>
+  </data>
+  <data name="FactCredit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="FactNextYear" xml:space="preserve">
+    <value>Next year (estimate)</value>
+  </data>
+  <data name="NextYearHint" xml:space="preserve">
+    <value>With the courts of today and the most members of this year, before discounts and credit.</value>
+  </data>
+  <data name="NextYearHint@Table" xml:space="preserve">
+    <value>With the tables of today and the most members of this year, before discounts and credit.</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel subscription</value>
+  </data>
+  <data name="CancelTitle" xml:space="preserve">
+    <value>Cancel subscription</value>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Cancel the subscription? Your club keeps everything until {0}. After that the modules end; booking and members stay. The data of the modules isn't deleted.</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>The subscription is cancelled.</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Resume subscription</value>
+  </data>
+  <data name="Resumed" xml:space="preserve">
+    <value>The subscription continues.</value>
+  </data>
+  <data name="AddModulesTitle" xml:space="preserve">
+    <value>Add modules</value>
+  </data>
+  <data name="AddModulesSubtitle" xml:space="preserve">
+    <value>You pay for the months left of this year</value>
+  </data>
+  <data name="AllModulesBooked" xml:space="preserve">
+    <value>Your club has every module. 🎉</value>
+  </data>
+  <data name="AddModules" xml:space="preserve">
+    <value>Add for {0}</value>
+  </data>
+  <data name="AddModulesConfirmTitle" xml:space="preserve">
+    <value>Add modules</value>
+  </data>
+  <data name="AddModulesConfirm" xml:space="preserve">
+    <value>Add {0} for {1}? They are active right away.</value>
+  </data>
+  <data name="ModulesAdded" xml:space="preserve">
+    <value>The modules are active.</value>
+  </data>
+  <data name="AddCourtsTitle" xml:space="preserve">
+    <value>Book more courts</value>
+  </data>
+  <data name="AddCourtsTitle@Table" xml:space="preserve">
+    <value>Book more tables</value>
+  </data>
+  <data name="AddCourtsSubtitle" xml:space="preserve">
+    <value>Needed before you add courts. You pay for the months left of this year; there is no credit for courts you remove.</value>
+  </data>
+  <data name="AddCourtsSubtitle@Table" xml:space="preserve">
+    <value>Needed before you add tables. You pay for the months left of this year; there is no credit for tables you remove.</value>
+  </data>
+  <data name="AddCourtsCount" xml:space="preserve">
+    <value>More courts</value>
+  </data>
+  <data name="AddCourtsCount@Table" xml:space="preserve">
+    <value>More tables</value>
+  </data>
+  <data name="AddCourts" xml:space="preserve">
+    <value>Book for {0}</value>
+  </data>
+  <data name="AddCourtsConfirmTitle" xml:space="preserve">
+    <value>Book more courts</value>
+  </data>
+  <data name="AddCourtsConfirmTitle@Table" xml:space="preserve">
+    <value>Book more tables</value>
+  </data>
+  <data name="AddCourtsConfirm" xml:space="preserve">
+    <value>Book {0} more courts for {1}?</value>
+  </data>
+  <data name="AddCourtsConfirm@Table" xml:space="preserve">
+    <value>Book {0} more tables for {1}?</value>
+  </data>
+  <data name="CourtsAdded" xml:space="preserve">
+    <value>Your club can now have {0} courts.</value>
+  </data>
+  <data name="CourtsAdded@Table" xml:space="preserve">
+    <value>Your club can now have {0} tables.</value>
+  </data>
+  <data name="InvoicesTitle" xml:space="preserve">
+    <value>Invoices</value>
+  </data>
+  <data name="InvoicesSubtitle" xml:space="preserve">
+    <value>Pay by card, SEPA debit or bank transfer</value>
+  </data>
+  <data name="InvoicesEmpty" xml:space="preserve">
+    <value>No invoices yet.</value>
+  </data>
+  <data name="InvoiceKind_Year" xml:space="preserve">
+    <value>Year {0}</value>
+  </data>
+  <data name="InvoiceKind_Modules" xml:space="preserve">
+    <value>Modules added {0}</value>
+  </data>
+  <data name="InvoiceKind_Courts" xml:space="preserve">
+    <value>More courts {0}</value>
+  </data>
+  <data name="InvoiceKind_Courts@Table" xml:space="preserve">
+    <value>More tables {0}</value>
+  </data>
+  <data name="InvoiceStatus_Pending" xml:space="preserve">
+    <value>In preparation</value>
+  </data>
+  <data name="InvoiceStatus_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="InvoiceStatus_Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="InvoiceStatus_Void" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="InvoiceStatus_Uncollectible" xml:space="preserve">
+    <value>Uncollectible</value>
+  </data>
+  <data name="InvoiceOverdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="InvoiceIssued" xml:space="preserve">
+    <value>Issued {0}</value>
+  </data>
+  <data name="InvoiceDue" xml:space="preserve">
+    <value>due {0}</value>
+  </data>
+  <data name="InvoicePaidOn" xml:space="preserve">
+    <value>paid {0}</value>
+  </data>
+  <data name="InvoicePaidOutside" xml:space="preserve">
+    <value>paid by transfer</value>
+  </data>
+  <data name="InvoiceNoNumber" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="Pay" xml:space="preserve">
+    <value>Pay</value>
+  </data>
+  <data name="Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="ShowLines" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="HideLines" xml:space="preserve">
+    <value>Hide details</value>
+  </data>
+  <data name="Line_Courts" xml:space="preserve">
+    <value>{0} courts × {1} ({2})</value>
+  </data>
+  <data name="Line_Courts@Table" xml:space="preserve">
+    <value>{0} tables × {1} ({2})</value>
+  </data>
+  <data name="Line_CourtsOne" xml:space="preserve">
+    <value>1 court × {1} ({2})</value>
+  </data>
+  <data name="Line_CourtsOne@Table" xml:space="preserve">
+    <value>1 table × {1} ({2})</value>
+  </data>
+  <data name="Line_Members" xml:space="preserve">
+    <value>{0} registered members × {1}</value>
+  </data>
+  <data name="Line_MembersOne" xml:space="preserve">
+    <value>1 registered member × {1}</value>
+  </data>
+  <data name="Line_Minimum" xml:space="preserve">
+    <value>Top-up to the minimum price</value>
+  </data>
+  <data name="Line_PartOfYear" xml:space="preserve">
+    <value>{0} of 12 months</value>
+  </data>
+  <data name="Line_FirstYearDiscount" xml:space="preserve">
+    <value>Discount first year −{0} %</value>
+  </data>
+  <data name="Line_ClubDiscount" xml:space="preserve">
+    <value>Club discount −{0} %</value>
+  </data>
+  <data name="Line_Credit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="Line_AddedModules" xml:space="preserve">
+    <value>{2} for {0} courts × {1}</value>
+  </data>
+  <data name="Line_AddedModules@Table" xml:space="preserve">
+    <value>{2} for {0} tables × {1}</value>
+  </data>
+  <data name="Line_AddedModulesOne" xml:space="preserve">
+    <value>{2} for 1 court × {1}</value>
+  </data>
+  <data name="Line_AddedModulesOne@Table" xml:space="preserve">
+    <value>{2} for 1 table × {1}</value>
+  </data>
+  <data name="Line_AddedCourts" xml:space="preserve">
+    <value>{0} more courts × {1} ({2})</value>
+  </data>
+  <data name="Line_AddedCourts@Table" xml:space="preserve">
+    <value>{0} more tables × {1} ({2})</value>
+  </data>
+  <data name="Line_AddedCourtsOne" xml:space="preserve">
+    <value>1 more court × {1} ({2})</value>
+  </data>
+  <data name="Line_AddedCourtsOne@Table" xml:space="preserve">
+    <value>1 more table × {1} ({2})</value>
+  </data>
+  <data name="Line_AddedMembers" xml:space="preserve">
+    <value>{0} more members in {1}</value>
+  </data>
+  <data name="Line_AddedMembersOne" xml:space="preserve">
+    <value>1 more member in {1}</value>
+  </data>
+  <data name="Line_Months" xml:space="preserve">
+    <value>{0} of 12 months</value>
+  </data>
+  <data name="Basis" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="PricingTitle" xml:space="preserve">
+    <value>Prices</value>
+  </data>
+  <data name="PricingHeadline" xml:space="preserve">
+    <value>What Clubnetz costs</value>
+  </data>
+  <data name="PricingLead" xml:space="preserve">
+    <value>One price per year for your club: the basis plus the modules you want. You can add modules any time.</value>
+  </data>
+  <data name="PricingNoPrices" xml:space="preserve">
+    <value>The prices are not published yet.</value>
+  </data>
+  <data name="CalculatorTitle" xml:space="preserve">
+    <value>Price calculator</value>
+  </data>
+  <data name="CalculatorCourts" xml:space="preserve">
+    <value>Courts</value>
+  </data>
+  <data name="CalculatorCourts@Table" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="CalculatorMembers" xml:space="preserve">
+    <value>Registered members</value>
+  </data>
+  <data name="CalculatorModules" xml:space="preserve">
+    <value>Modules</value>
+  </data>
+  <data name="PerYear" xml:space="preserve">
+    <value>per year</value>
+  </data>
+  <data name="PerMonth" xml:space="preserve">
+    <value>{0} per month</value>
+  </data>
+  <data name="FirstYear" xml:space="preserve">
+    <value>First year: {0} (−{1} %)</value>
+  </data>
+  <data name="QuoteBreakdownCourts" xml:space="preserve">
+    <value>{0} courts × {1}</value>
+  </data>
+  <data name="QuoteBreakdownCourts@Table" xml:space="preserve">
+    <value>{0} tables × {1}</value>
+  </data>
+  <data name="QuoteBreakdownMembers" xml:space="preserve">
+    <value>{0} members × {1}</value>
+  </data>
+  <data name="QuoteBreakdownMinimum" xml:space="preserve">
+    <value>Top-up to the minimum of {0}</value>
+  </data>
+  <data name="QuoteIncludes" xml:space="preserve">
+    <value>Includes: {0}</value>
+  </data>
+  <data name="HowTitle" xml:space="preserve">
+    <value>How it works</value>
+  </data>
+  <data name="HowBasis" xml:space="preserve">
+    <value>Basis: booking, members, seasons, news and calendar for {0} per court and year plus {1} per registered member, at least {2} a year.</value>
+  </data>
+  <data name="HowBasis@Table" xml:space="preserve">
+    <value>Basis: booking, members, seasons, news and calendar for {0} per table and year plus {1} per registered member, at least {2} a year.</value>
+  </data>
+  <data name="HowModules" xml:space="preserve">
+    <value>Modules: add what your club needs, priced per court and year.</value>
+  </data>
+  <data name="HowModules@Table" xml:space="preserve">
+    <value>Modules: add what your club needs, priced per table and year.</value>
+  </data>
+  <data name="HowPackages" xml:space="preserve">
+    <value>Packages: modules together cost less, the cheapest combination is charged automatically.</value>
+  </data>
+  <data name="HowYear" xml:space="preserve">
+    <value>Billed per calendar year. If you start during the year, you only pay for the months left.</value>
+  </data>
+  <data name="HowFirstYear" xml:space="preserve">
+    <value>The first year costs {0} % less.</value>
+  </data>
+  <data name="PricingToLogin" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="PricingLink" xml:space="preserve">
+    <value>Prices</value>
+  </data>
+  <data name="ConfirmBook" xml:space="preserve">
+    <value>Book</value>
+  </data>
+</root>

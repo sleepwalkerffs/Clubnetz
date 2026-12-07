@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Demo;
 using Bookennis.Api.Business.Clubhouse;
 using Bookennis.Api.Infrastructure;
@@ -17,6 +19,7 @@ namespace Bookennis.Api.Controllers.Clubhouse;
 /// The money goes to the host, Clubnetz only keeps the list; members can also pay in the app, to the host's own SumUp account.
 /// Signed-in users only, never with an API key. Members read and pay their own tabs.
 /// </summary>
+[RequiresModule(ClubModule.Clubhouse)]
 public class ClubhouseController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     // ---------- menu ----------
@@ -98,6 +101,7 @@ public class ClubhouseController(IMediator mediator, IUserAccessor userAccessor,
     // ---------- the host's SumUp account ----------
 
     /// <summary>Whether the host connected a SumUp account (status only, never a token).</summary>
+    [RequiresModule(ClubModule.OnlinePayments)]
     [HttpGet("sumup")]
     [Authorize(AuthorizationPolicies.ClubhouseHost)]
     public Task<ClubhouseSumUpAccountDto> GetClubhouseSumUpAccount(int clubId, CancellationToken cancellationToken)
@@ -105,11 +109,13 @@ public class ClubhouseController(IMediator mediator, IUserAccessor userAccessor,
 
     /// <summary>The page of SumUp where the host allows Clubnetz to take payments to their account; it leads back to <c>api/SumUp/Callback</c>.</summary>
     [DisabledInDemo]
+    [RequiresModule(ClubModule.OnlinePayments)]
     [HttpPost("sumup/connect")]
     [Authorize(AuthorizationPolicies.ClubhouseHost)]
     public Task<ClubhouseRedirectResult> ConnectClubhouseSumUp(int clubId, CancellationToken cancellationToken)
         => mediator.Send(new StartClubhouseSumUpConnect(clubId, userAccessor.GetUserId()), cancellationToken);
 
+    [RequiresModule(ClubModule.OnlinePayments)]
     [HttpDelete("sumup")]
     [Authorize(AuthorizationPolicies.ClubhouseHost)]
     public Task DisconnectClubhouseSumUp(int clubId, CancellationToken cancellationToken)
@@ -127,6 +133,7 @@ public class ClubhouseController(IMediator mediator, IUserAccessor userAccessor,
     /// Pays an open tab in the app: locks it and returns SumUp's payment page (open it with a full page load). Only the guest of the tab
     /// or a parent of their family.
     /// </summary>
+    [RequiresModule(ClubModule.OnlinePayments)]
     [HttpPost("tabs/{tabId:int}/online-payment")]
     [Authorize(AuthorizationPolicies.ClubhouseGuest)]
     public async Task<ClubhouseRedirectResult> StartClubhouseTabPayment(int clubId, int tabId, CancellationToken cancellationToken)
@@ -136,6 +143,7 @@ public class ClubhouseController(IMediator mediator, IUserAccessor userAccessor,
     }
 
     /// <summary>An online payment of the tab, for the member coming back from SumUp. SumUp is asked first.</summary>
+    [RequiresModule(ClubModule.OnlinePayments)]
     [HttpGet("tabs/{tabId:int}/online-payment/{paymentId:int}")]
     [Authorize(AuthorizationPolicies.ClubhouseGuest)]
     public async Task<ClubhouseTabPaymentDto> GetClubhouseTabPayment(int clubId, int tabId, int paymentId, CancellationToken cancellationToken)

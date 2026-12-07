@@ -10,6 +10,8 @@
 @using Bookennis.Shared.Controller.Club
 @using Bookennis.Shared.Controller.Memberships
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -17,6 +19,7 @@
 
 <PageTitle>@L["Plans_Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.MemberManagement">
 @if (!CanManage)
 {
     <MudAlert Severity="Severity.Info">@L["NoAccess"]</MudAlert>
@@ -131,9 +134,14 @@ else
             </SectionCard>
         }
 
-        <PaymentAccountCard ClubId="@ClubId" ReturnedFromStripe="@Stripe" />
+        @* The Stripe account for paying online is the module Online payments; without it members pay by bank transfer *@
+        @if (ClubProfileStore.HasModule(ClubModule.OnlinePayments))
+        {
+            <PaymentAccountCard ClubId="@ClubId" ReturnedFromStripe="@Stripe" />
+        }
     </div>
 }
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -154,7 +162,7 @@ else
     private int? selectedSeasonId;
     private bool seasonsLoaded;
 
-    private bool CanManage => ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.PaymentsManage);
+    private bool CanManage => ClubProfileStore.HasModule(ClubModule.MemberManagement) && ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.PaymentsManage);
 
     private List<SeasonResult> SeasonsNewestFirst => ClubStore.Seasons.OrderByDescending(s => s.StartDate).ToList();
     private List<SeasonResult> OtherSeasons => SeasonsNewestFirst.Where(s => s.Id != selectedSeasonId).ToList();

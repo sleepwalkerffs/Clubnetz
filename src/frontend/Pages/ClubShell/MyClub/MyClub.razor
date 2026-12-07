@@ -1,4 +1,4 @@
-@page "/clubs/{ClubId:int}"
+﻿@page "/clubs/{ClubId:int}"
 @page "/clubs/{ClubId:int}/my-club"
 @using System.Globalization
 @using Bookennis.Client.Components.BookingHistory
@@ -17,6 +17,7 @@
 @using Bookennis.Client.Services.Store.Profile
 @using Bookennis.Client.Services.Store.Statistics
 @using Bookennis.Client.Services.Store.Memberships
+@using Bookennis.Shared.Controller.Billing
 @using Bookennis.Shared.Controller.Club
 @using Bookennis.Shared.Controller.Memberships
 @using Bookennis.Shared.Controller.Shared
@@ -44,8 +45,8 @@ else
                             ClubId="@ClubId"
                             ClubName="@ClubProfileStore.SelectedClub?.ClubName"
                             ProfilePictureUrl="@ProfileStore.ProfilePictureUrl"
-                            BadgeImageUrl="@BadgesStore.MyDisplayBadgeImageUrl"
-                            BadgeLevel="@BadgesStore.MyDisplayBadgeLevel"
+                            BadgeImageUrl="@(HasStatistics ? BadgesStore.MyDisplayBadgeImageUrl : null)"
+                            BadgeLevel="@(HasStatistics ? BadgesStore.MyDisplayBadgeLevel : null)"
                             ActiveSeasonYear="@ActiveSeason?.StartDate.Year"
                             IsEnrolled="@(ActiveSeason is not null && member.AllowedSeasonIds.Contains(ActiveSeason.Id))"
                             NextBooking="@nextBooking"
@@ -57,16 +58,26 @@ else
 
             @if (IsUser)
             {
-                <MembershipCard ClubId="@ClubId" />
-                <ClubhouseCard />
+                @if (ClubProfileStore.HasModule(ClubModule.MemberManagement))
+                {
+                    <MembershipCard ClubId="@ClubId" />
+                }
+                @if (ClubProfileStore.HasModule(ClubModule.Clubhouse))
+                {
+                    <ClubhouseCard />
+                }
             }
 
             @* Members who are not active get a 403 for statistics, leaderboard and Wrapped *@
             @if (IsActive)
             {
                 <PlayRequestsCard ClubId="@ClubId" />
-                <WrappedTeaser ClubId="@ClubId" />
-                @RenderTiles(seasonStatistics)
+                @* Statistics, leaderboard, Wrapped and badges are the module Statistics *@
+                @if (HasStatistics)
+                {
+                    <WrappedTeaser ClubId="@ClubId" />
+                    @RenderTiles(seasonStatistics)
+                }
             }
 
             <MudItem xs="12" md="@(ShowSnapshot ? 7 : 12)">
@@ -77,7 +88,7 @@ else
                     <LatestNews ClubId="@ClubId" />
                     <UpcomingEvents ClubId="@ClubId" />
 
-                    @if (IsUser)
+                    @if (IsUser && HasStatistics)
                     {
                         <BadgeProgressCard MemberId="@ClubProfileStore.MemberId" ClubId="@ClubId" />
                     }
@@ -114,14 +125,16 @@ else
 
             <MudItem xs="12" md="5">
                 <div class="myclub-stack">
-                    @if (seasonStatistics is { PlayModeQuotas.Count: > 0 })
+                    @* Booking limits are the basis: loaded on their own, not with the statistics (the module Statistics) *@
+                    @if (playModeQuotas is { Count: > 0 })
                     {
                         <SectionCard Emoji="🎟️" Title="@StatisticsLocale["PlayModeQuotas"]" Subtitle="@SeasonSubtitle">
-                            <PlayModeQuotaRings Quotas="@seasonStatistics.PlayModeQuotas" />
+                            <PlayModeQuotaRings Quotas="@playModeQuotas" />
                         </SectionCard>
                     }
 
-                    <AccountCard Member="@member" Seasons="@ClubStore.Seasons" MembershipPlanName="@MembershipPlanName(member.MemberId)" MembershipUrl="@($"/clubs/{ClubId}/membership")" />
+                    <AccountCard Member="@member" Seasons="@ClubStore.Seasons" MembershipPlanName="@MembershipPlanName(member.MemberId)"
+                                 MembershipUrl="@(ClubProfileStore.HasModule(ClubModule.MemberManagement) ? $"/clubs/{ClubId}/membership" : null)" />
 
                     @if (IsUser)
                     {
@@ -140,6 +153,11 @@ else
 @code {
     [Parameter]
     public int ClubId { get; set; }
+
+    [Inject] private Bookennis.Client.Services.HttpClients.Bookings.IBookingsHttpClient BookingsHttpClient { get; set; } = null!;
+
+    /// <summary>The play mode quotas of the active season (null until loaded).</summary>
+    private List<PlayModeQuotaEntry>? playModeQuotas;
 
     [Inject]
     private IClubProfileStore ClubProfileStore { get; set; } = null!;
@@ -189,6 +207,8 @@ else
 
     private bool IsUser => ClubProfileStore.Roles.Contains(MemberRole.User);
 
+    private bool HasStatistics => ClubProfileStore.HasModule(ClubModule.Statistics);
+
     private bool ShowSnapshot => IsActive && StatisticsStore.Statistics is not null;
 
     private SeasonResult? ActiveSeason => ClubStore.Seasons.FirstOrDefault(s => s.IsActive);
@@ -232,14 +252,21 @@ else
         StateHasChanged();
 
         // The dashboard data streams in afterwards, members who are not active have no access to statistics and leaderboards
-        var loadDashboard = new List<Task> { BookingStore.LoadUpcomingBookings() };
-        if (IsActive)
+        var loadDashboard = new List<Task> { BookingStore.LoadUpcomingBookings(), LoadPlayModeQuotas() };
+        if (IsActive && HasStatistics)
         {
             loadDashboard.Add(StatisticsStore.LoadStatistics());
             loadDashboard.Add(LeaderboardStore.LoadLeaderboard());
         }
 
         await Task.WhenAll(loadDashboard);
+    }
+
+    private async Task LoadPlayModeQuotas()
+    {
+        var result = await BookingsHttpClient.GetMyPlayModeQuotas();
+        playModeQuotas = result is { Success: true, Dto: { } quotas } ? quotas : null;
+        StateHasChanged();
     }
 
     private RenderFragment RenderTiles(SeasonStatisticsResult? season) => __builder =>

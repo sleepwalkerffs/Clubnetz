@@ -1,0 +1,10 @@
+@* A label and a value of the billing in the admin panel (price lists, subscription). *@
+<div class="billing-fact">
+    <div class="billing-fact__label">@Label</div>
+    <div class="billing-fact__value">@Value</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+}

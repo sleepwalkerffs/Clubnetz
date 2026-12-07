@@ -1,0 +1,37 @@
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* What a change costs before the admin confirms it: the lines, the total and the modules the club will have. *@
+<div class="billing-preview" aria-live="polite">
+    <div class="billing-preview__head">
+        <span class="billing-preview__title">💶 @L["PreviewTitle"]</span>
+        @if (Loading)
+        {
+            <MudProgressCircular Size="Size.Small" Indeterminate="true" Color="Color.Primary" />
+        }
+    </div>
+    @if (Preview is { } preview)
+    {
+        <div class="@(Loading ? "billing-preview__body billing-preview__body--stale" : "billing-preview__body")">
+            <BillingLines Lines="preview.Lines" Currency="@preview.Currency" PriceList="PriceList" TotalCents="preview.TotalCents"
+                          TotalText="@string.Format(L["PreviewTotal"], preview.Year)" />
+            <div class="billing-preview__modules">
+                @string.Format(L["PreviewModules"], preview.Modules.Count == 0 ? L["PreviewBasisOnly"] : $"{L["Basis"]} + {BillingFormat.ModulesText(ModulesLocale, null, [], preview.Modules)}")
+            </div>
+        </div>
+    }
+    else if (Loading)
+    {
+        <div class="billing-preview__loading">@L["PreviewLoading"]</div>
+    }
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    [Parameter] public BillingPreviewDto? Preview { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public PriceListDto? PriceList { get; set; }
+}

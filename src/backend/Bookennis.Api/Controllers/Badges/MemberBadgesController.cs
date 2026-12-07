@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Badges;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.Authorization.Models;
@@ -10,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Bookennis.Api.Controllers.Badges;
 
 [Authorize(AuthorizationPolicies.Member)]
+[RequiresModule(ClubModule.Statistics)]
 public class MemberBadgesController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     [HttpGet("Members/{memberId:int}/badges")]

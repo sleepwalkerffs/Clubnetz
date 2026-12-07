@@ -1,0 +1,21 @@
+.billing-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--mud-palette-background-gray);
+    min-width: 0;
+}
+
+.billing-fact__label {
+    font-size: 0.72rem;
+    color: var(--mud-palette-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.billing-fact__value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}

@@ -7,6 +7,8 @@
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Clubhouse
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -16,6 +18,7 @@
 
 <PageTitle>@L["Page_Title"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Clubhouse">
 @if (!CanManage)
 {
     <MudAlert Severity="Severity.Info">@L["NoAccess"]</MudAlert>
@@ -45,7 +48,7 @@ else
         {
             <ClubhouseMenu />
         }
-        else if (view == View.SumUp)
+        else if (view == View.SumUp && Views.Contains(View.SumUp))
         {
             <ClubhouseSumUp ClubId="ClubId" />
         }
@@ -55,6 +58,7 @@ else
         }
     </div>
 }
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -78,7 +82,8 @@ else
         SumUp,
     }
 
-    private static readonly View[] Views = Enum.GetValues<View>();
+    /// <summary>SumUp (paying tabs in the app) is the module Online payments as well.</summary>
+    private View[] Views => ClubProfileStore.HasModule(ClubModule.OnlinePayments) ? Enum.GetValues<View>() : Enum.GetValues<View>().Where(v => v != View.SumUp).ToArray();
 
     /// <summary>The search shows up to this many members; typing more narrows it down.</summary>
     private const int MaxSearchResults = 24;
@@ -88,7 +93,8 @@ else
     private string search = "";
     private int? openingMemberId;
 
-    private bool CanManage => ClubProfileStore.IsSupportMode || ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.ClubhouseHost);
+    private bool CanManage => ClubProfileStore.HasModule(ClubModule.Clubhouse)
+                              && (ClubProfileStore.IsSupportMode || ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.ClubhouseHost));
 
     private bool IsSearching => !string.IsNullOrWhiteSpace(search);
 

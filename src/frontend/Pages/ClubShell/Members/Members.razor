@@ -1,4 +1,4 @@
-@page "/clubs/{ClubId:int}/members"
+﻿@page "/clubs/{ClubId:int}/members"
 @using System.Globalization
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Localization
@@ -27,9 +27,13 @@
                 @if (summary.ActiveSeasonId is not null)
                 {
                     <span class="hero-chip hero-chip--ok">✅ @string.Format(L["ActiveChip"], summary.ActiveSeasonMembers)</span>
-                    <span class="hero-chip">🆕 @string.Format(L["NewChip"], summary.NewMembers)</span>
+                    @if (HasMemberManagement)
+                    {
+                        <span class="hero-chip">🆕 @string.Format(L["NewChip"], summary.NewMembers)</span>
+                    }
                 }
-                @if (summary.LapsedMembers > 0)
+                @* Who did not come back is the module Member management, like the filters *@
+                @if (summary.LapsedMembers > 0 && HasMemberManagement)
                 {
                     <span class="hero-chip hero-chip--warn">👋 @string.Format(L["LapsedChip"], summary.LapsedMembers)</span>
                 }
@@ -38,24 +42,28 @@
         <Aside>
             <div class="copy-panel__caption">@L["CopyCaption"]</div>
             <div class="copy-panel__value">@string.Format(L["ResultCount"], MembersStore.TotalMembers)</div>
-            <div class="copy-panel__text">@(state.ActiveFilterCount > 0 ? L["CopyTextFiltered"] : L["CopyTextAll"])</div>
-            <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Class="copy-panel__menu">
-                <ActivatorContent>
-                    <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy"
-                               EndIcon="@Icons.Material.Filled.ArrowDropDown" Class="copy-panel__button" Disabled="@(MembersStore.TotalMembers == 0 || copying)">
-                        @L["CopyEmails"]
-                    </MudButton>
-                </ActivatorContent>
-                <ChildContent>
-                    <MudMenuItem Icon="@Icons.Material.Filled.Email" OnClick="@(() => CopyEmails(","))">@L["CopyComma"]</MudMenuItem>
-                    <MudMenuItem Icon="@Icons.Material.Filled.MarkEmailRead" OnClick="@(() => CopyEmails(";"))">@L["CopySemicolon"]</MudMenuItem>
-                    <MudMenuItem Icon="@Icons.Material.Filled.FormatListBulleted" OnClick="@(() => CopyEmails("\n"))">@L["CopyLines"]</MudMenuItem>
-                </ChildContent>
-            </MudMenu>
+            @* Exporting the emails is the module Member management *@
+            @if (HasMemberManagement)
+            {
+                <div class="copy-panel__text">@(state.ActiveFilterCount > 0 ? L["CopyTextFiltered"] : L["CopyTextAll"])</div>
+                <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Class="copy-panel__menu">
+                    <ActivatorContent>
+                        <MudButton Variant="Variant.Filled" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy"
+                                   EndIcon="@Icons.Material.Filled.ArrowDropDown" Class="copy-panel__button" Disabled="@(MembersStore.TotalMembers == 0 || copying)">
+                            @L["CopyEmails"]
+                        </MudButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <MudMenuItem Icon="@Icons.Material.Filled.Email" OnClick="@(() => CopyEmails(","))">@L["CopyComma"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Filled.MarkEmailRead" OnClick="@(() => CopyEmails(";"))">@L["CopySemicolon"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Filled.FormatListBulleted" OnClick="@(() => CopyEmails("\n"))">@L["CopyLines"]</MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+            }
         </Aside>
     </AdminHero>
 
-    <MemberFilterPanel State="@state" StateChanged="@ApplyState" Seasons="@SeasonsNewestFirst" Summary="@MembersStore.Summary" />
+    <MemberFilterPanel State="@state" StateChanged="@ApplyState" Seasons="@SeasonsNewestFirst" Summary="@MembersStore.Summary" ShowFilters="@HasMemberManagement" />
 
     <div class="results">
         <div class="results__toolbar">
@@ -228,6 +236,9 @@
 
     private bool CanEdit => MemberAdminHelpers.CanEdit(ClubProfileStore.Roles);
 
+    /// <summary>The filters, the email export and who did not come back are the module Member management; the basis lists and searches.</summary>
+    private bool HasMemberManagement => ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement);
+
     private List<SeasonResult> SeasonsNewestFirst => ClubStore.Seasons.OrderByDescending(s => s.StartDate).ToList();
 
     private int PageCount => Math.Max(1, (int)Math.Ceiling(MembersStore.TotalMembers / (double)state.PageSize));
@@ -255,6 +266,10 @@
     {
         state = MemberListState.FromQuery(QuerySearch, QueryRoles, QueryNew, QueryIn, QueryNotIn, QueryNoBookingsIn,
             QueryGenders, QueryAges, QueryEmail, QueryPage, QuerySize, QuerySort);
+
+        // A link with filters (bookmark, from before the module ended) lists by the search only: the server refuses the filters
+        if (!HasMemberManagement)
+            state = state.WithoutFilters() with { Search = state.Search, Page = state.Page };
 
         var query = NavigationManager.GetUriWithQueryParameters(state.ToQuery());
         if (query == loadedQuery)

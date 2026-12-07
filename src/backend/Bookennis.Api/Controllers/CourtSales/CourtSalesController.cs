@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.CourtSales;
 using Bookennis.Api.Infrastructure;
 using Bookennis.Api.Infrastructure.Authorization;
@@ -16,6 +18,7 @@ namespace Bookennis.Api.Controllers.CourtSales;
 /// Treasurers and admins set the prices, see the sales and give credits. Signed-in users only, never with an API key: it is about money
 /// and holds on courts. A purchase is only open to its buyer and the treasurers (<see cref="AuthorizationPolicies.OwnsCourtPurchase"/>).
 /// </summary>
+[RequiresModule(ClubModule.OnlinePayments)]
 public class CourtSalesController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     // ---------- settings and prices ----------

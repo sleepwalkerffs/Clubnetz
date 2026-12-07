@@ -1,5 +1,7 @@
-using Bookennis.Api.Business.ClubEmails;
+﻿using Bookennis.Api.Business.ClubEmails;
 using Bookennis.Api.Tests.TestUtils;
+using Bookennis.Domain.Billing;
+
 using Bookennis.Domain.Clubs.EmailTemplates;
 using Bookennis.Domain.Exceptions;
 using Bookennis.Domain.User;
@@ -19,9 +21,21 @@ public class ClubEmailTemplatesTests(TestFixture fixture) : TestBase(fixture)
         var clubId = await SeedTemplate(ClubEmailType.Welcome, Language.German, "Hallo", "Hallo {{ member.first_name }}");
         await SendAsync(new UpdateClubEmailSettings(clubId, "https://tc-test.at", "office@tc-test.at"));
 
+        // Without modules: the emails of the basis only
+        var basis = await SendAsync(new GetClubEmailTemplates(clubId));
+        basis.Templates.Select(t => t.Type).Should().BeEquivalentTo(Enum.GetValues<SharedClubEmailType>().Where(t => Bookennis.Shared.Controller.ClubEmailTemplates.ClubEmailTypeModule.Module(t) is null));
+        basis.Templates.Should().NotContain(t => t.Type == SharedClubEmailType.CourtPurchaseConfirmed);
+
+        await QueryAsync(async ctx =>
+        {
+            foreach (var module in Enum.GetValues<ClubModule>())
+                ctx.Add(new ClubModuleGrant(clubId, module, ModuleGrantSource.Granted, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2), null, null, null));
+            await ctx.SaveChangesAsync();
+        });
+
         var result = await SendAsync(new GetClubEmailTemplates(clubId));
 
-        // Every type the server knows (the removed guest card email is not one of them any more)
+        // With every module: every type the server knows (the removed guest card email is not one of them any more)
         result.Templates.Select(t => t.Type).Should().BeEquivalentTo(Enum.GetValues<ClubEmailType>().Select(t => (SharedClubEmailType)t));
         result.Templates.Single(t => t.Type == SharedClubEmailType.Welcome).CustomizedLanguages.Should().Equal(SharedLanguage.German);
         result.Templates.Single(t => t.Type == SharedClubEmailType.CourtPurchaseConfirmed).CustomizedLanguages.Should().BeEmpty();

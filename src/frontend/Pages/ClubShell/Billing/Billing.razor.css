@@ -1,0 +1,222 @@
+.billing-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.billing-modules {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+@media (min-width: 600px) {
+    .billing-modules {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .billing-modules {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.billing-module {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-surface);
+    opacity: 0.75;
+}
+
+.billing-module--active {
+    opacity: 1;
+    border-left: 4px solid var(--mud-palette-primary);
+}
+
+.billing-module__emoji {
+    font-size: 1.3rem;
+    line-height: 1.2;
+}
+
+.billing-module__main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.billing-module__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.billing-module__name {
+    font-weight: 700;
+}
+
+.billing-module__source {
+    font-size: 0.78rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-chip {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--mud-palette-background-gray);
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-chip--ok {
+    background: color-mix(in srgb, var(--mud-palette-success) 16%, transparent);
+    color: var(--bk-dark-green, #047857);
+}
+
+.billing-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.billing-stat {
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--mud-palette-background-gray);
+    text-align: center;
+}
+
+.billing-stat__value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.billing-stat__label {
+    font-size: 0.75rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-stat__hint {
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--mud-palette-primary);
+}
+
+.billing-note {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-start {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.billing-basis {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.88rem;
+}
+
+.billing-basis__title {
+    margin-bottom: 4px;
+    font-weight: 800;
+}
+
+.billing-basis__hints {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 0.8rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-subheading__title {
+    font-weight: 800;
+}
+
+.billing-subheading__text {
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.billing-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+@media (min-width: 960px) {
+    .billing-facts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.billing-fact {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--mud-palette-background-gray);
+}
+
+.billing-fact--wide {
+    grid-column: 1 / -1;
+}
+
+.billing-fact dt {
+    font-size: 0.72rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-fact dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.billing-fact__hint {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-contact-summary {
+    margin-top: 12px;
+    font-size: 0.85rem;
+}
+
+.billing-contact-summary__title {
+    font-weight: 800;
+    margin-bottom: 2px;
+}
+
+.billing-contact-summary__muted {
+    color: var(--mud-palette-text-secondary);
+}
+
+.billing-net {
+    font-size: 0.78rem;
+    text-align: center;
+    color: var(--mud-palette-text-secondary);
+}

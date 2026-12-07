@@ -7,11 +7,14 @@
 @using Bookennis.Client.Services.Store.Wrapped
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Wrapped
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @implements IDisposable
 
 <PageTitle>@L["PageTitle"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Statistics">
 <div class="wrapped-list">
     <div class="wrapped-hero">
         <div class="wrapped-hero__text">
@@ -100,8 +103,14 @@
         }
     }
 </div>
+</ModuleGate>
 
 @code {
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>The page belongs to the module Statistics: without it nothing is loaded (see ModuleGate).</summary>
+    private bool HasModule => ClubProfileStore.HasModule(ClubModule.Statistics);
+
     [Parameter] public int ClubId { get; set; }
 
     [Inject] private IWrappedStore WrappedStore { get; set; } = null!;
@@ -114,7 +123,8 @@
     protected override async Task OnInitializedAsync()
     {
         WrappedStore.OnSeasonsChanged += OnChanged;
-        await WrappedStore.LoadSeasons();
+        if (HasModule)
+            await WrappedStore.LoadSeasons();
     }
 
     private void OnChanged() => InvokeAsync(StateHasChanged);

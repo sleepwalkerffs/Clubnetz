@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Memberships;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.User;
@@ -15,6 +17,7 @@ namespace Bookennis.Api.Controllers.Memberships;
 /// arrived outside of the app. For Treasurers and Admins. The lists carry names, plan and payment - no email, birthday or address.
 /// </summary>
 [Authorize(AuthorizationPolicies.ClubTreasurer)]
+[RequiresModule(ClubModule.MemberManagement)]
 public class MembershipPaymentsController(IMediator mediator, IUserAccessor userAccessor) : ClubControllerBase
 {
     /// <summary>Every club member with how they got into the season, and the orders of the season (optionally only those in one status).</summary>

@@ -1,0 +1,126 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Module_Statistics" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Module_SubscriptionPlanner" xml:space="preserve">
+    <value>Subscription planner</value>
+  </data>
+  <data name="Module_Clubhouse" xml:space="preserve">
+    <value>Clubhouse &amp; tabs</value>
+  </data>
+  <data name="Module_MemberManagement" xml:space="preserve">
+    <value>Member management</value>
+  </data>
+  <data name="Module_OnlinePayments" xml:space="preserve">
+    <value>Online payments</value>
+  </data>
+  <data name="Module_Accounting" xml:space="preserve">
+    <value>Accounting</value>
+  </data>
+  <data name="ModuleEmoji_Statistics" xml:space="preserve">
+    <value>📊</value>
+  </data>
+  <data name="ModuleEmoji_SubscriptionPlanner" xml:space="preserve">
+    <value>🔁</value>
+  </data>
+  <data name="ModuleEmoji_Clubhouse" xml:space="preserve">
+    <value>🍺</value>
+  </data>
+  <data name="ModuleEmoji_MemberManagement" xml:space="preserve">
+    <value>🗂️</value>
+  </data>
+  <data name="ModuleEmoji_OnlinePayments" xml:space="preserve">
+    <value>💳</value>
+  </data>
+  <data name="ModuleEmoji_Accounting" xml:space="preserve">
+    <value>📒</value>
+  </data>
+  <data name="ModuleDesc_Statistics" xml:space="preserve">
+    <value>Statistics for members and the club, leaderboard, badges, trophies and the season review.</value>
+  </data>
+  <data name="ModuleDesc_SubscriptionPlanner" xml:space="preserve">
+    <value>Plans the subscriptions of the season: who plays with whom and when.</value>
+  </data>
+  <data name="ModuleDesc_Clubhouse" xml:space="preserve">
+    <value>Tabs for food and drinks in the clubhouse, with menu and history.</value>
+  </data>
+  <data name="ModuleDesc_MemberManagement" xml:space="preserve">
+    <value>Roles and permissions, membership plans and fees, email export and API keys.</value>
+  </data>
+  <data name="ModuleDesc_OnlinePayments" xml:space="preserve">
+    <value>Members pay fees online, buy court time and pay their clubhouse tab in the app.</value>
+  </data>
+  <data name="ModuleDesc_OnlinePayments@Table" xml:space="preserve">
+    <value>Members pay fees online, buy table time and pay their clubhouse tab in the app.</value>
+  </data>
+  <data name="ModuleDesc_Accounting" xml:space="preserve">
+    <value>Bookkeeping of the club: entries, receipts, bank import, invoices and reports.</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Tier_Premium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="Gate_Title" xml:space="preserve">
+    <value>Part of the module {0}</value>
+  </data>
+  <data name="Gate_Text" xml:space="preserve">
+    <value>Your club doesn't have this module right now. Nothing is lost: everything is back as soon as the module is active again.</value>
+  </data>
+  <data name="Gate_TextAdmin" xml:space="preserve">
+    <value>Your club doesn't have this module right now. You can add it on the billing page. Nothing is lost: everything is back as soon as the module is active again.</value>
+  </data>
+  <data name="Gate_ToBilling" xml:space="preserve">
+    <value>Plan &amp; billing</value>
+  </data>
+  <data name="Notice_MemberFilters" xml:space="preserve">
+    <value>Filters such as &#8220;not back this season&#8221;, roles, age groups and email are part of the module {0}.</value>
+  </data>
+  <data name="Notice_MemberDetails" xml:space="preserve">
+    <value>Contact details, roles, fees, family, numbers and the booking history of the member are part of the module {0}.</value>
+  </data>
+  <data name="Notice_MemberQuickEdit" xml:space="preserve">
+    <value>Roles and fees are part of the module {0}.</value>
+  </data>
+</root>

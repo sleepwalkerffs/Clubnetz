@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Demo;
 using Bookennis.Api.Business.Accounting;
 using Bookennis.Api.Infrastructure.Authorization;
@@ -14,6 +16,7 @@ namespace Bookennis.Api.Controllers.Accounting;
 /// Treasurers and admins keep the books, auditors (Rechnungsprüfer) read everything and record their audit.
 /// Signed-in users only, never with an API key.
 /// </summary>
+[RequiresModule(ClubModule.Accounting)]
 public class AccountingController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     // ---------- basics ----------

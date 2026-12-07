@@ -52,6 +52,12 @@ select 900001, 1, date_trunc('year', now())::date, (date_trunc('year', now()) + 
 where not exists (
     select 1 from "Seasons" where "ClubId" = 1 and "Period_From" <= current_date and "Period_To" >= current_date);
 
+-- Every module for club 1 (source 1 = Granted, Bookennis.Domain.Billing), so every page can be checked. Billing pages: end a grant.
+insert into "ClubModuleGrants" ("Id", "ClubId", "Module", "Source", "ValidFrom", "ValidUntil", "Note", "Metadata_Created")
+select 900000 + m.module, 1, m.module, 1, current_date - 1, null, 'UI check', now()
+from (values (0), (1), (2), (3), (4), (5)) as m(module)
+where not exists (select 1 from "ClubModuleGrants" g where g."ClubId" = 1 and g."Module" = m.module);
+
 -- Members: roles are 0 = User, 2 = Admin (Bookennis.Domain.Members.MemberRole), member type 0 = club member
 insert into "Members" ("Id", "ClubId", "UserId", "MemberType", "IsAllowedToBook", "UserRoles")
 select 900000 + u."Id", 1, u."Id", 0, true,

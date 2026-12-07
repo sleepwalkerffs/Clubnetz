@@ -26,6 +26,9 @@ public record GetClubProfileResult
     /// <summary>What the club is about: the app takes its words (courts or tables) and icons from it.</summary>
     public Sport MainSport { get; set; }
 
+    /// <summary>The modules the club has today; the FE hides the pages of the others (the server refuses them anyway).</summary>
+    public List<Bookennis.Shared.Controller.Billing.ClubModule> Modules { get; set; } = [];
+
 
     /// <summary>
     /// The member may see the other members: enrolled in the active season, a parent of an enrolled child, a staff role (anything but

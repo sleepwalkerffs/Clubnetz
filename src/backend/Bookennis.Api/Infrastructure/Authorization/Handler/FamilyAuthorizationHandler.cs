@@ -1,4 +1,6 @@
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Data;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Infrastructure.Authorization.Models;
 using Bookennis.Api.Infrastructure.Authorization.Requirements;
 using Bookennis.Api.Infrastructure.Tenant;
@@ -11,8 +13,8 @@ namespace Bookennis.Api.Infrastructure.Authorization.Handler;
 
 /// <summary>
 /// A family belongs to its members: they may read it, its parents may change it, and a member may take themself out of it.
-/// Everybody else in the club has no access to it, except the admins and the treasurers of the club: a treasurer sets up
-/// the family when a fee for a couple or a family is recorded.
+/// Everybody else in the club has no access to it, except the admins and the treasurers of the club (with the module Member
+/// management): a treasurer sets up the family when a fee for a couple or a family is recorded.
 /// </summary>
 public class FamilyAuthorizationHandler(AppDbContext dbContext, ITenantService tenantService, AuthorizationHandlerService handlerService)
     : AuthorizationHandler<FamilyAccessRequirement, FamilyAuthorizationModel>
@@ -35,7 +37,9 @@ public class FamilyAuthorizationHandler(AppDbContext dbContext, ITenantService t
         if (memberId is null || roles is null)
             return;
 
-        if (await Bookennis.Api.Business.Permissions.PermissionEvaluator.Has(dbContext, clubId, memberId.Value, roles, Bookennis.Domain.Permissions.Permission.PaymentsManage, null, null, CancellationToken.None))
+        // Managing the families of others is the module Member management; without it staff only reach their own family
+        if (await Bookennis.Api.Business.Permissions.PermissionEvaluator.Has(dbContext, clubId, memberId.Value, roles, Bookennis.Domain.Permissions.Permission.PaymentsManage, null, null, CancellationToken.None)
+            && (await dbContext.GetActiveClubModules(clubId, CancellationToken.None)).Contains(ClubModule.MemberManagement))
         {
             context.Succeed(requirement);
             return;

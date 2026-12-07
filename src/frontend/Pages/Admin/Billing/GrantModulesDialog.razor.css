@@ -1,0 +1,22 @@
+.admin-billing-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-billing-dialog__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+@media (min-width: 600px) {
+    .admin-billing-dialog__row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.admin-billing-dialog__title {
+    margin-top: 4px;
+    font-weight: 700;
+}

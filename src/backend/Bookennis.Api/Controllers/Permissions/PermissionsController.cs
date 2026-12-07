@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Permissions;
 using Bookennis.Api.Infrastructure.Authorization;
 using Bookennis.Api.Infrastructure.User;
@@ -15,6 +17,7 @@ namespace Bookennis.Api.Controllers.Permissions;
 /// Admin always has every permission and can't be changed, so the admins can't lock themselves out.
 /// </summary>
 [Authorize(AuthorizationPolicies.PermissionManager)]
+[RequiresModule(ClubModule.MemberManagement)]
 public class PermissionsController(IMediator mediator, IUserAccessor userAccessor) : ClubControllerBase
 {
     [HttpGet("roles")]

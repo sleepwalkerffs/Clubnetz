@@ -1,3 +1,5 @@
+using Bookennis.Api.Business.Billing;
+using Bookennis.Domain.Billing;
 using Bookennis.Api.Business.Memberships;
 using Bookennis.Api.Business.Payments;
 using Bookennis.Api.Infrastructure.Authorization;
@@ -16,6 +18,7 @@ namespace Bookennis.Api.Controllers.Memberships;
 /// the members it covers and the parents of a covered child. Treasurers manage all orders with <c>MembershipPayments</c>.
 /// </summary>
 [Authorize(AuthorizationPolicies.MembershipMember)]
+[RequiresModule(ClubModule.MemberManagement)]
 public class MembershipsController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     /// <summary>The plans of a season with who they can be ordered for, and the orders that exist. Without a season: the running one, else the next.</summary>
@@ -38,6 +41,7 @@ public class MembershipsController(IMediator mediator, IUserAccessor userAccesso
     }
 
     /// <summary>Returns the address of the payment page for the order. The result of the payment is reported to the app by the payment provider.</summary>
+    [RequiresModule(ClubModule.OnlinePayments)]
     [HttpPost("orders/{orderId:int}/checkout")]
     public async Task<StartMembershipCheckoutResult> StartMembershipCheckout(int clubId, int orderId, CancellationToken cancellationToken)
     {

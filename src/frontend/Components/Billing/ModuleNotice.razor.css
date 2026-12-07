@@ -1,0 +1,26 @@
+.module-notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px dashed var(--mud-palette-lines-inputs);
+    background: var(--mud-palette-surface);
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.module-notice__emoji {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.module-notice__text {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.module-notice ::deep .module-notice__button {
+    flex: 0 0 auto;
+}

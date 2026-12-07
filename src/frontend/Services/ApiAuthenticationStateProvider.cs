@@ -65,7 +65,8 @@ public class ApiAuthenticationStateProvider(IAccountHttpClient accountHttpClient
             Name = authState.User.FindFirst(c => c.Type == JwtRegisteredClaimNames.Name)?.Value;
             FirstName = authState.User.FindFirst(c => c.Type == JwtRegisteredClaimNames.GivenName)?.Value;
             LastName = authState.User.FindFirst(c => c.Type == JwtRegisteredClaimNames.FamilyName)?.Value;
-            Email = authState.User.FindFirst(c => c.Type == JwtRegisteredClaimNames.GivenName)?.Value;
+            // An account without an address carries "no email" in the claim
+            Email = authState.User.FindFirst(c => c.Type == JwtRegisteredClaimNames.Email)?.Value is { } email && email.Contains('@') ? email : null;
             Salutation = authState.User.FindFirst(c => c.Type == JwtRegisteredClaimNames.Gender)?.Value;
         }
     }

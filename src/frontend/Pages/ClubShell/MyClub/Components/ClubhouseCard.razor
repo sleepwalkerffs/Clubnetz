@@ -25,7 +25,7 @@
                     <div class="clubhouse-card__title">@L["Card_Title"]</div>
                     @if (tabs.Open.Count > 0)
                     {
-                        <div class="clubhouse-card__text">@string.Format(L[tabs.CanPayOnline ? "Card_OpenOnline" : "Card_Open"], ClubhouseHelpers.Amount(openTotal))</div>
+                        <div class="clubhouse-card__text">@string.Format(L[CanPayOnline(tabs) ? "Card_OpenOnline" : "Card_Open"], ClubhouseHelpers.Amount(openTotal))</div>
                     }
                     @if (lastPaid is { PaidAt: { } paidAt })
                     {
@@ -41,7 +41,7 @@
                 }
             </div>
 
-            @if (tabs.CanPayOnline)
+            @if (CanPayOnline(tabs))
             {
                 @foreach (var tab in tabs.Open.Where(t => t.TotalCents > 0))
                 {
@@ -97,6 +97,12 @@
     [SupplyParameterFromQuery(Name = "clubhousePayment")] public int? ReturnedPaymentId { get; set; }
 
     [Inject] private IClubhouseStore Store { get; set; } = null!;
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>Paying a tab in the app (SumUp) needs the module Online payments as well.</summary>
+    private bool HasOnlinePayments => ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.OnlinePayments);
+
+    private bool CanPayOnline(MyClubhouseTabsResult tabs) => tabs.CanPayOnline && HasOnlinePayments;
     [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<ClubhouseLocale> L { get; set; } = null!;
@@ -118,7 +124,7 @@
         Store.OnClubhouseChanged += OnChanged;
         await Store.LoadMyTabs();
 
-        if (ReturnedTabId is { } tabId && ReturnedPaymentId is { } paymentId)
+        if (ReturnedTabId is { } tabId && ReturnedPaymentId is { } paymentId && HasOnlinePayments)
             await CheckReturnedPayment(tabId, paymentId);
     }
 

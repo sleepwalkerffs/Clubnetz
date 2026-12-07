@@ -1,0 +1,131 @@
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* Choose modules: the packages of the price list as quick choices, then a card per module (name, tier, what it does, price per court).
+   Used by the billing page, the public price page and the grant dialog of the admin panel. *@
+<div class="module-picker">
+    @if (ShowPackages && PriceList is { Packages.Count: > 0 } priceList)
+    {
+        <div class="module-picker__packages">
+            @foreach (var package in priceList.Packages.OrderBy(p => p.SortOrder))
+            {
+                var available = package.Modules.Where(m => !IsDisabled(m)).ToList();
+                // A package inside a bigger chosen one (Club life in Complete) is not shown as chosen on its own
+                var chosen = IsChosen(package) && !priceList.Packages.Any(other => other.Modules.Count > package.Modules.Count
+                    && package.Modules.All(other.Modules.Contains) && IsChosen(other));
+                <div class="package @(chosen ? "package--chosen" : null)">
+                    <div class="package__head">
+                        <span class="package__name">@BillingFormat.PackageName(package)</span>
+                        @if (ShowPrices)
+                        {
+                            <span class="package__price">@string.Format(L["PerCourtYear"], BillingFormat.Money(package.PerCourtCents, priceList.Currency))</span>
+                        }
+                    </div>
+                    <div class="package__modules">
+                        @string.Join(" · ", BillingFormat.Ordered(package.Modules).Select(m => BillingFormat.ModuleName(ModulesLocale, m)))
+                    </div>
+                    <div class="package__foot">
+                        @if (ShowPrices && package.Modules.Sum(m => BillingFormat.ModulePrice(priceList, m)) is var sum && sum > package.PerCourtCents)
+                        {
+                            <span class="package__instead">@string.Format(L["PackageInstead"], BillingFormat.Money(sum, priceList.Currency))</span>
+                        }
+                        <span class="package__spacer"></span>
+                        <MudButton Variant="@(chosen ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small" Disabled="@(Disabled || available.Count == 0)"
+                                   StartIcon="@(chosen ? Icons.Material.Filled.Check : null)" OnClick="() => TogglePackage(package, chosen)">
+                            @L[chosen ? "PackageSelected" : "SelectPackage"]
+                        </MudButton>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="module-picker__modules">
+        @foreach (var module in Modules ?? ClubModuleInfo.All)
+        {
+            var selected = Selected.Contains(module);
+            var disabled = Disabled || IsDisabled(module);
+            <button type="button" class="module-card @(selected ? "module-card--selected" : null)" disabled="@disabled" aria-pressed="@(selected ? "true" : "false")"
+                    @onclick="() => Toggle(module)">
+                <span class="module-card__check" aria-hidden="true">
+                    <MudIcon Icon="@(selected ? Icons.Material.Filled.CheckBox : Icons.Material.Filled.CheckBoxOutlineBlank)" Size="Size.Small" />
+                </span>
+                <span class="module-card__body">
+                    <span class="module-card__head">
+                        <span class="module-card__emoji" aria-hidden="true">@BillingFormat.ModuleEmoji(ModulesLocale, module)</span>
+                        <span class="module-card__name">@BillingFormat.ModuleName(ModulesLocale, module)</span>
+                        <span class="module-card__tier module-card__tier--@module.Tier().ToString().ToLowerInvariant()">@ModulesLocale[$"Tier_{module.Tier()}"]</span>
+                    </span>
+                    @if (ShowDescriptions)
+                    {
+                        <span class="module-card__text">@BillingFormat.ModuleDescription(ModulesLocale, module)</span>
+                    }
+                    @if (ShowPrices && PriceList is { } list)
+                    {
+                        <span class="module-card__price">@string.Format(L["PerCourtYear"], BillingFormat.Money(BillingFormat.ModulePrice(list, module), list.Currency))</span>
+                    }
+                    @if (Note?.Invoke(module) is { } note)
+                    {
+                        <span class="module-card__note">@note</span>
+                    }
+                </span>
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    [Parameter, EditorRequired] public IReadOnlyCollection<ClubModule> Selected { get; set; } = [];
+    [Parameter] public EventCallback<IReadOnlyCollection<ClubModule>> SelectedChanged { get; set; }
+
+    /// <summary>Prices and packages; without it the picker shows the modules only.</summary>
+    [Parameter] public PriceListDto? PriceList { get; set; }
+
+    /// <summary>The modules offered (all by default).</summary>
+    [Parameter] public IReadOnlyCollection<ClubModule>? Modules { get; set; }
+
+    /// <summary>Modules that can't be chosen, e.g. already booked.</summary>
+    [Parameter] public Func<ClubModule, bool>? DisabledModule { get; set; }
+
+    /// <summary>A short note below a module, e.g. "Already active".</summary>
+    [Parameter] public Func<ClubModule, string?>? Note { get; set; }
+
+    [Parameter] public bool ShowPrices { get; set; } = true;
+    [Parameter] public bool ShowPackages { get; set; } = true;
+    [Parameter] public bool ShowDescriptions { get; set; } = true;
+    [Parameter] public bool Disabled { get; set; }
+
+    private bool IsDisabled(ClubModule module) => DisabledModule?.Invoke(module) ?? false;
+
+    // Modules that can't be chosen (e.g. booked already) count as part of the choice
+    private bool IsChosen(BillingPackageDto package)
+        => package.Modules.Where(m => !IsDisabled(m)).ToList() is { Count: > 0 } available && available.All(Selected.Contains);
+
+    private Task Toggle(ClubModule module)
+    {
+        var selection = Selected.ToHashSet();
+        if (!selection.Remove(module))
+            selection.Add(module);
+        return Changed(selection);
+    }
+
+    private Task TogglePackage(BillingPackageDto package, bool chosen)
+    {
+        var selection = Selected.ToHashSet();
+        foreach (var module in package.Modules.Where(m => !IsDisabled(m)))
+        {
+            if (chosen)
+                selection.Remove(module);
+            else
+                selection.Add(module);
+        }
+
+        return Changed(selection);
+    }
+
+    private Task Changed(HashSet<ClubModule> selection) => SelectedChanged.InvokeAsync(BillingFormat.Ordered(selection).ToList());
+}

@@ -9,6 +9,7 @@
 @using Bookennis.Client.Services.UserAccessor
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Shared.Controller.Shared
+@using Bookennis.Shared.Controller.Billing
 @using System.Globalization
 
 @implements IDisposable
@@ -18,7 +19,7 @@
         <Authorized>
             <div class="bookennis-nav-profile">
                 <button type="button" class="bookennis-nav-profile__user" @onclick="NavigateToProfile" title="@Locale["MyProfile"]">
-                    <UserAvatar FirstName="@(UserDataAccessor.FirstName ?? "")" LastName="@(UserDataAccessor.LastName ?? "")" ProfilePictureUrl="@ProfileStore.ProfilePictureUrl" BadgeImageUrl="@BadgesStore.MyDisplayBadgeImageUrl" BadgeLevel="@BadgesStore.MyDisplayBadgeLevel" Size="Size.Large" AvatarClass="bookennis-nav-avatar" />
+                    <UserAvatar FirstName="@(UserDataAccessor.FirstName ?? "")" LastName="@(UserDataAccessor.LastName ?? "")" ProfilePictureUrl="@ProfileStore.ProfilePictureUrl" BadgeImageUrl="@(HasBadges ? BadgesStore.MyDisplayBadgeImageUrl : null)" BadgeLevel="@(HasBadges ? BadgesStore.MyDisplayBadgeLevel : null)" Size="Size.Large" AvatarClass="bookennis-nav-avatar" />
                     <span class="bookennis-nav-profile__text">
                         <span class="bookennis-nav-profile__name">@context.User.Identity?.Name</span>
                         <span class="bookennis-nav-profile__link">@Locale["MyProfile"]</span>
@@ -99,6 +100,9 @@
 
     private bool Has(MemberRole role) => ClubProfileStore.Roles.Contains(role);
 
+    /// <summary>Badges belong to the module Statistics: without it the avatar shows no badge and none is loaded.</summary>
+    private bool HasBadges => ClubProfileStore.SelectedClub is not null && ClubProfileStore.HasModule(ClubModule.Statistics);
+
     /// <summary>
     /// What a member uses first, then what they manage, grouped by topic, so every role finds its pages in the same place.
     /// In support mode there is no member, so only the management pages are shown, as for a club admin.
@@ -119,6 +123,10 @@
             var isSportsDirector = Has(MemberRole.SportsDirector);
             var canManagePayments = Can(Bookennis.Shared.Controller.Permissions.Permission.PaymentsManage);
             var canManageCourtSales = Can(Bookennis.Shared.Controller.Permissions.Permission.CourtSalesManage);
+            // The pages of a module the club doesn't have are hidden (the server refuses them), also in support mode
+            bool Module(ClubModule module) => ClubProfileStore.HasModule(module);
+            var hasStatistics = Module(ClubModule.Statistics);
+            var hasMemberManagement = Module(ClubModule.MemberManagement);
 
             // My Club is the start page of a club, it is also served under /clubs/{id}
             var clubItems = isSupport
@@ -128,32 +136,38 @@
             clubItems.Add(new($"{club}/calendar", Icons.Material.Filled.CalendarMonth, Locale["Calendar"]));
             if (isActive && !isSupport)
                 clubItems.Add(new($"{club}/play-requests", Icons.Material.Filled.PersonSearch, Locale["PlayRequests"]));
-            if (isActive && !isSupport)
+            if (isActive && !isSupport && hasStatistics)
                 clubItems.Add(new($"{club}/leaderboard", Icons.Material.Filled.EmojiEvents, Locale["Leaderboard"]));
             yield return new(null, clubItems);
 
             if (!isSupport)
             {
-                var personal = new List<NavItem> { new($"{club}/membership", Icons.Material.Filled.CardMembership, Locale["Membership"]) };
+                var personal = new List<NavItem>();
+                if (hasMemberManagement)
+                    personal.Add(new($"{club}/membership", Icons.Material.Filled.CardMembership, Locale["Membership"]));
                 if (isActive)
                 {
-                    personal.Add(new($"{club}/statistics", Icons.Material.Filled.BarChart, Locale["MyStatistics"]));
-                    personal.Add(new($"{club}/wrapped", Icons.Material.Filled.AutoAwesome, Locale["Wrapped"]));
-                    personal.Add(new($"{club}/subscription-planner", Icons.Material.Filled.EventRepeat, Locale["SubscriptionPlanner"]));
+                    if (hasStatistics)
+                    {
+                        personal.Add(new($"{club}/statistics", Icons.Material.Filled.BarChart, Locale["MyStatistics"]));
+                        personal.Add(new($"{club}/wrapped", Icons.Material.Filled.AutoAwesome, Locale["Wrapped"]));
+                    }
+                    if (Module(ClubModule.SubscriptionPlanner))
+                        personal.Add(new($"{club}/subscription-planner", Icons.Material.Filled.EventRepeat, Locale["SubscriptionPlanner"]));
                 }
                 yield return new(Locale["Section_Personal"], personal);
             }
 
             // The clubhouse host ("Wirt") books food and drinks onto tabs; admins set it up (same as the backend policy ClubhouseHost)
-            if (Can(Bookennis.Shared.Controller.Permissions.Permission.ClubhouseHost))
+            if (Module(ClubModule.Clubhouse) && Can(Bookennis.Shared.Controller.Permissions.Permission.ClubhouseHost))
                 yield return new(Locale["Section_Clubhouse"], [new($"{club}/clubhouse", Icons.Material.Filled.LocalBar, Locale["ClubhouseTabs"])]);
 
             var membersAndFees = new List<NavItem>();
             if (Can(Bookennis.Shared.Controller.Permissions.Permission.MembersView))
                 membersAndFees.Add(new($"{club}/members", Icons.Material.Filled.Groups2, Locale["Members"]));
-            if (canManageCourtSales)
+            if (canManageCourtSales && Module(ClubModule.OnlinePayments))
                 membersAndFees.Add(new($"{club}/court-sales", Icons.Material.Filled.PointOfSale, Locale["CourtSales"]));
-            if (canManagePayments)
+            if (canManagePayments && hasMemberManagement)
             {
                 membersAndFees.Add(new($"{club}/membership-plans", Icons.Material.Filled.ReceiptLong, Locale["MembershipPlans"]));
                 membersAndFees.Add(new($"{club}/membership-payments", Icons.Material.Filled.Payments, Locale["MembershipPayments"]));
@@ -161,7 +175,7 @@
             yield return new(Locale["Section_MembersAndFees"], membersAndFees);
 
             // The books of the club: treasurers and admins keep them, auditors read them (same as the backend policy AccountingReader)
-            if (Can(Bookennis.Shared.Controller.Permissions.Permission.AccountingRead))
+            if (Module(ClubModule.Accounting) && Can(Bookennis.Shared.Controller.Permissions.Permission.AccountingRead))
                 yield return new(Locale["Section_Finances"], [new($"{club}/finances", Icons.Material.Filled.AccountBalance, Locale["Finances"])]);
 
             var courtsAndPlay = new List<NavItem>();
@@ -170,9 +184,9 @@
                 courtsAndPlay.Add(new($"{club}/planner", Icons.Material.Filled.ViewTimeline, Locale["Planner"]));
             if (Can(Bookennis.Shared.Controller.Permissions.Permission.CourtBlockingsManage))
                 courtsAndPlay.Add(new($"{club}/court-blockings", Icons.Material.Filled.Lock, Locale["CourtBlockings"]));
-            if (Can(Bookennis.Shared.Controller.Permissions.Permission.OneTimeBadgesManage))
+            if (hasStatistics && Can(Bookennis.Shared.Controller.Permissions.Permission.OneTimeBadgesManage))
                 courtsAndPlay.Add(new($"{club}/badge-settings", Icons.Material.Filled.MilitaryTech, Locale["Badges"]));
-            if (Can(Bookennis.Shared.Controller.Permissions.Permission.StatisticsView))
+            if (hasStatistics && Can(Bookennis.Shared.Controller.Permissions.Permission.StatisticsView))
                 courtsAndPlay.Add(new($"{club}/club-statistics", Icons.Material.Filled.Analytics, Locale["ClubStatistics"]));
             yield return new(Locale["Section_CourtsAndPlay"], courtsAndPlay);
 
@@ -182,8 +196,15 @@
                 [
                     new($"{club}/profile", Icons.Material.Filled.Tune, Locale["ClubSettings"]),
                     new($"{club}/email-templates", Icons.Material.Filled.MarkEmailRead, Locale["EmailTemplates"]),
-                    new($"{club}/permissions", Icons.Material.Filled.AdminPanelSettings, Locale["Permissions"]),
-                    new($"{club}/api-keys", Icons.Material.Filled.Key, Locale["ApiKeys"])
+                    .. hasMemberManagement
+                        ? new NavItem[]
+                        {
+                            new($"{club}/permissions", Icons.Material.Filled.AdminPanelSettings, Locale["Permissions"]),
+                            new($"{club}/api-keys", Icons.Material.Filled.Key, Locale["ApiKeys"])
+                        }
+                        : [],
+                    // Modules, courts paid for and invoices: club admins and support mode (the server lets only them in)
+                    new($"{club}/billing", Icons.Material.Filled.ShoppingCart, Locale["Billing"])
                 ]);
             }
         }
@@ -199,7 +220,7 @@
     private async void OnClubProfileChanged()
     {
         StateHasChanged();
-        if (ClubProfileStore.MemberId > 0)
+        if (ClubProfileStore.MemberId > 0 && HasBadges)
         {
             try
             {

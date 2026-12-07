@@ -7,6 +7,8 @@
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Clubhouse
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -19,6 +21,7 @@
 
 <PageTitle>@(Tab is { } t ? $"{ClubhouseHelpers.TabName(L, t.Name)} · {L["Page_Title"]}" : L["Page_Title"])</PageTitle>
 
+<ModuleGate Module="ClubModule.Clubhouse">
 @if (!CanManage)
 {
     <MudAlert Severity="Severity.Info">@L["NoAccess"]</MudAlert>
@@ -137,6 +140,7 @@ else
         }
     </div>
 }
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -158,7 +162,8 @@ else
     private bool notFound;
     private bool itemsLoaded;
 
-    private bool CanManage => ClubProfileStore.IsSupportMode || ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.ClubhouseHost);
+    private bool CanManage => ClubProfileStore.HasModule(ClubModule.Clubhouse)
+                              && (ClubProfileStore.IsSupportMode || ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.ClubhouseHost));
 
     private ClubhouseTabDto? Tab => Store.Tab?.Id == TabId ? Store.Tab : null;
 

@@ -7,6 +7,8 @@
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.SubscriptionPlans
 @using Microsoft.AspNetCore.Authorization
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @attribute [Authorize]
 
@@ -14,6 +16,7 @@
 
 <PageTitle>@L["SubscriptionPlanner"]</PageTitle>
 
+<ModuleGate Module="ClubModule.SubscriptionPlanner">
 <MudText Typo="Typo.body1" Class="mb-4">@L["PlannerIntro"]</MudText>
 
 <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreatePlan" Class="mb-4">
@@ -65,8 +68,14 @@ else
         }
     </MudGrid>
 }
+</ModuleGate>
 
 @code {
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>The page belongs to the module SubscriptionPlanner: without it nothing is loaded (see ModuleGate).</summary>
+    private bool HasModule => ClubProfileStore.HasModule(ClubModule.SubscriptionPlanner);
+
     [Parameter]
     public int ClubId { get; set; }
 
@@ -94,7 +103,8 @@ else
     protected override async Task OnInitializedAsync()
     {
         Store.OnPlansChanged += StateHasChanged;
-        await Store.LoadPlans();
+        if (HasModule)
+            await Store.LoadPlans();
     }
 
     private void Open(SubscriptionPlanSummaryDto plan)

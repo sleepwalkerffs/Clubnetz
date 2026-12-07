@@ -13,11 +13,14 @@
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Statistics
 @using Bookennis.Shared.Controller.Wrapped
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 @implements IDisposable
 
 <PageTitle>@L["PageTitle"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Statistics">
 <div class="wrapped" tabindex="0" @ref="root" @onkeydown="OnKeyDown" role="dialog" aria-modal="true" aria-label="@L["PageTitle"]">
     @if (WrappedStore.Wrapped is { SeasonId: var loadedId } wrapped && loadedId == SeasonId && slides.Count > 0)
     {
@@ -99,8 +102,14 @@
         </div>
     }
 </div>
+</ModuleGate>
 
 @code {
+    [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
+
+    /// <summary>The page belongs to the module Statistics: without it nothing is loaded (see ModuleGate).</summary>
+    private bool HasModule => ClubProfileStore.HasModule(ClubModule.Statistics);
+
     [Parameter] public int ClubId { get; set; }
     [Parameter] public int SeasonId { get; set; }
 
@@ -134,13 +143,14 @@
         index = 0;
         // The store may still hold this season from an earlier visit: render it right away instead of waiting for the reload
         slides = WrappedStore.Wrapped is { } cached && cached.SeasonId == SeasonId ? BuildSlides(cached) : [];
-        await WrappedStore.LoadWrapped(SeasonId);
+        if (HasModule)
+            await WrappedStore.LoadWrapped(SeasonId);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // Focus the player so the arrow keys work right away
-        if (!focused && WrappedStore.Wrapped is not null)
+        if (!focused && HasModule && WrappedStore.Wrapped is not null)
         {
             focused = true;
             await root.FocusAsync();

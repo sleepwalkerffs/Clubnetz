@@ -4,11 +4,15 @@
 @using Bookennis.Client.Localization.Pages.Trophies
 @using Bookennis.Client.Pages.ClubShell.Members.Components
 @using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Shared.Controller.Billing
 
 <PageTitle>@SharedLocale["MemberProfile"]</PageTitle>
 
+<ModuleGate Module="ClubModule.Statistics">
 <TrophyCaseView ClubId="@ClubId" MemberId="@MemberId"
                 Eyebrow="@(ClubProfileStore.SelectedClub is { } club ? string.Format(Locale["ProfileEyebrow"], club.ClubName) : SharedLocale["MemberProfile"].Value)" />
+</ModuleGate>
 
 @code {
     [Parameter]

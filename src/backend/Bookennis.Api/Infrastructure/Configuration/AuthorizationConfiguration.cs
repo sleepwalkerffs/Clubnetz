@@ -70,6 +70,14 @@ public static class AuthorizationConfiguration
                            .RequireAssertion(context => !context.User.IsClubApiKey())
                            .AddRequirements(new ClubAssignmentRequirement { LimitToMemberRoles = [MemberRole.Admin] }))
 
+                // Club Billing Manager Policy: what the club buys from the platform is money, so only a signed-in admin, never an API key
+                .AddPolicy(AuthorizationPolicies.ClubBillingManager, policy =>
+                     policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.Cookie)
+                           .RequireAuthenticatedUser()
+                           .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
+                           .RequireAssertion(context => !context.User.IsClubApiKey())
+                           .AddRequirements(new ClubAssignmentRequirement { LimitToMemberRoles = [MemberRole.Admin] }))
+
                 // Club Treasurer Policy: membership fees, plans (prices) and payments are money, so never open to a club API key
                 .AddPolicy(AuthorizationPolicies.ClubTreasurer, policy =>
                     policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.Cookie)

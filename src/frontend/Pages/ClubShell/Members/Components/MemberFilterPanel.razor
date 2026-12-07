@@ -1,3 +1,4 @@
+﻿@using Bookennis.Client.Components.Billing
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.Members
@@ -11,17 +12,24 @@
                       Placeholder="@L["SearchPlaceholder"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
                       Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Class="filter-panel__search" />
 
-        <MudButton Variant="@(expanded ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Tune"
-                   OnClick="() => expanded = !expanded" Class="filter-panel__toggle">
-            @L["Filters"]
-            @if (AdvancedFilterCount > 0)
-            {
-                <span class="filter-panel__count">@AdvancedFilterCount</span>
-            }
-        </MudButton>
+        @if (ShowFilters)
+        {
+            <MudButton Variant="@(expanded ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Tune"
+                       OnClick="() => expanded = !expanded" Class="filter-panel__toggle">
+                @L["Filters"]
+                @if (AdvancedFilterCount > 0)
+                {
+                    <span class="filter-panel__count">@AdvancedFilterCount</span>
+                }
+            </MudButton>
+        }
     </div>
 
-    @if (Presets.Count > 0)
+    @if (!ShowFilters)
+    {
+        <ModuleNotice Module="Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement" TextKey="Notice_MemberFilters" />
+    }
+    else if (Presets.Count > 0)
     {
         <div class="filter-panel__presets" role="group" aria-label="@L["QuickFilters"]">
             @foreach (var preset in Presets)
@@ -40,7 +48,7 @@
         </div>
     }
 
-    @if (expanded)
+    @if (expanded && ShowFilters)
     {
         <div class="filter-panel__advanced">
             @if (Seasons.Count > 0)
@@ -103,6 +111,9 @@
     /// <summary>Seasons of the club, newest first.</summary>
     [Parameter, EditorRequired] public List<SeasonResult> Seasons { get; set; } = [];
     [Parameter] public GetMembersSummaryResult? Summary { get; set; }
+
+    /// <summary>Quick and advanced filters (the module Member management); without them the search only.</summary>
+    [Parameter] public bool ShowFilters { get; set; } = true;
 
     [Inject] private IStringLocalizer<MembersAdminLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;

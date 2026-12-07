@@ -1,0 +1,36 @@
+.billing-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--mud-palette-primary);
+    background: color-mix(in srgb, var(--mud-palette-primary) 5%, var(--mud-palette-surface));
+}
+
+.billing-preview__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.billing-preview__title {
+    font-weight: 800;
+}
+
+.billing-preview__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: opacity 0.15s ease;
+}
+
+.billing-preview__body--stale {
+    opacity: 0.55;
+}
+
+.billing-preview__modules,
+.billing-preview__loading {
+    font-size: 0.8rem;
+    color: var(--mud-palette-text-secondary);
+}

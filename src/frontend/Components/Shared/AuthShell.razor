@@ -1,4 +1,5 @@
 @using Bookennis.Client.Localization.Pages.Account
+@using Bookennis.Client.Localization.Pages.Billing
 
 @* Branded two-column frame for the account pages (login, registration, password reset, ...).
    Left: what Clubnetz is and that it can be tested for free. Right: the page's card. Stacks on mobile. *@
@@ -17,6 +18,7 @@
         <div class="auth-hero__free">
             <span class="auth-hero__free-badge">@Locale["Pitch_FreeBadge"]</span>
             <span class="auth-hero__free-text">@Locale["Pitch_FreeText"]</span>
+            <a class="auth-hero__pricing" href="/pricing">@BillingLocale["PricingLink"] →</a>
         </div>
 
         @if (ShowFeatures)
@@ -72,6 +74,7 @@
     ];
 
     [Inject] private IStringLocalizer<AccountLocale> Locale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BillingLocale> BillingLocale { get; set; } = null!;
 
     [Parameter, EditorRequired] public string Title { get; set; } = null!;
     [Parameter] public string? Subtitle { get; set; }

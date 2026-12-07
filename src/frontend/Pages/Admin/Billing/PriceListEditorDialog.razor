@@ -1,0 +1,160 @@
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Services.Store.Billing
+@using Bookennis.Shared.Controller.Billing
+
+@* Creates a version of the price list or edits one no club pays with yet. Amounts are entered in euros and sent as cents. *@
+<BaseDialog CanSubmit="@(validFrom is not null)" SubmitFunc="Submit" SubmitCaption="@SharedLocale["Save"]" CancelFunc="Cancel"
+            CancelCaption="@SharedLocale["Cancel"]" Loading="@Store.IsSaving" Title="@(PriceListId is null ? L["CreateTitle"] : L["EditTitle"])">
+    <div class="price-editor">
+        <div class="price-editor__hint">@L["AmountsHint"]</div>
+        <div class="price-editor__grid">
+            <MudDatePicker Label="@L["ValidFrom"]" @bind-Date="validFrom" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Required="true" />
+            <MudNumericField T="decimal" Label="@L["BasePerCourt"]" @bind-Value="basePerCourt" Variant="Variant.Outlined" Min="0" Format="N2" />
+            <MudNumericField T="decimal" Label="@L["PerMember"]" @bind-Value="perMember" Variant="Variant.Outlined" Min="0" Format="N2" />
+            <MudNumericField T="decimal" Label="@L["Minimum"]" @bind-Value="minimum" Variant="Variant.Outlined" Min="0" Format="N2" />
+            <MudNumericField T="int" Label="@L["FirstYearDiscount"]" @bind-Value="firstYearDiscount" Variant="Variant.Outlined" Min="0" Max="100" />
+            <MudNumericField T="int" Label="@L["GuaranteeYears"]" @bind-Value="guaranteeYears" Variant="Variant.Outlined" Min="0" Max="20" />
+        </div>
+
+        <div class="price-editor__title">@L["ModulePricesTitle"]</div>
+        <div class="price-editor__grid">
+            @foreach (var module in ClubModuleInfo.All)
+            {
+                var current = module;
+                <MudNumericField T="decimal" Label="@($"{BillingFormat.ModuleEmoji(ModulesLocale, module)} {BillingFormat.ModuleName(ModulesLocale, module)} · {ModulesLocale[$"Tier_{module.Tier()}"]}")"
+                                 Value="modulePrices[current]" ValueChanged="v => modulePrices[current] = v" Variant="Variant.Outlined" Min="0" Format="N2" />
+            }
+        </div>
+
+        <div class="price-editor__title">
+            <span>@L["PackagesTitle"]</span>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="AddPackage">@L["AddPackage"]</MudButton>
+        </div>
+        @if (packages.Count == 0)
+        {
+            <div class="price-editor__hint">@L["NoPackages"]</div>
+        }
+        @foreach (var package in packages)
+        {
+            <div class="price-editor__package">
+                <div class="price-editor__grid">
+                    <MudTextField T="string" Label="@L["PackageKey"]" @bind-Value="package.Key" Variant="Variant.Outlined" HelperText="@L["PackageKeyHint"]" MaxLength="40" />
+                    <MudNumericField T="int" Label="@L["PackageSortOrder"]" @bind-Value="package.SortOrder" Variant="Variant.Outlined" />
+                    <MudTextField T="string" Label="@L["PackageNameEn"]" @bind-Value="package.NameEn" Variant="Variant.Outlined" MaxLength="100" />
+                    <MudTextField T="string" Label="@L["PackageNameDe"]" @bind-Value="package.NameDe" Variant="Variant.Outlined" MaxLength="100" />
+                    <MudSelect T="ClubModule" Label="@L["PackageModules"]" MultiSelection="true" @bind-SelectedValues="package.Modules" Variant="Variant.Outlined"
+                               ToStringFunc="@(m => BillingFormat.ModuleName(ModulesLocale, m))">
+                        @foreach (var module in ClubModuleInfo.All)
+                        {
+                            <MudSelectItem T="ClubModule" Value="module">@BillingFormat.ModuleName(ModulesLocale, module)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudNumericField T="decimal" Label="@L["PackagePrice"]" @bind-Value="package.Price" Variant="Variant.Outlined" Min="0" Format="N2" />
+                </div>
+                <div class="price-editor__package-actions">
+                    <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="() => packages.Remove(package)">
+                        @L["RemovePackage"]
+                    </MudButton>
+                </div>
+            </div>
+        }
+    </div>
+</BaseDialog>
+
+@code {
+    [Inject] private IAdminBillingStore Store { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminBillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    /// <summary>The version to edit; <c>null</c> creates a new one.</summary>
+    [Parameter] public int? PriceListId { get; set; }
+
+    /// <summary>The prices to start with (the version itself, or the one a new version copies).</summary>
+    [Parameter] public PriceListDto? Source { get; set; }
+
+    [Parameter] public DateOnly ValidFrom { get; set; }
+
+    private sealed class PackageModel
+    {
+        public string Key { get; set; } = "";
+        public string NameEn { get; set; } = "";
+        public string NameDe { get; set; } = "";
+        public IEnumerable<ClubModule> Modules { get; set; } = [];
+        public decimal Price { get; set; }
+        public int SortOrder { get; set; }
+    }
+
+    private DateTime? validFrom;
+    private decimal basePerCourt;
+    private decimal perMember;
+    private decimal minimum;
+    private int firstYearDiscount;
+    private int guaranteeYears = 3;
+    private readonly Dictionary<ClubModule, decimal> modulePrices = ClubModuleInfo.All.ToDictionary(m => m, _ => 0m);
+    private readonly List<PackageModel> packages = [];
+
+    protected override void OnInitialized()
+    {
+        validFrom = ValidFrom.ToDateTime(TimeOnly.MinValue);
+        if (Source is not { } source)
+            return;
+
+        basePerCourt = Euros(source.BasePerCourtCents);
+        perMember = Euros(source.PerMemberCents);
+        minimum = Euros(source.MinimumCents);
+        firstYearDiscount = source.FirstYearDiscountPercent;
+        guaranteeYears = source.PriceGuaranteeYears;
+        foreach (var price in source.ModulePrices)
+            modulePrices[price.Module] = Euros(price.PerCourtCents);
+        packages.AddRange(source.Packages.OrderBy(p => p.SortOrder).Select(p => new PackageModel
+        {
+            Key = p.Key, NameEn = p.NameEn, NameDe = p.NameDe, Modules = p.Modules.ToList(), Price = Euros(p.PerCourtCents), SortOrder = p.SortOrder,
+        }));
+    }
+
+    private static decimal Euros(long cents) => cents / 100m;
+
+    private static long Cents(decimal euros) => (long)Math.Round(euros * 100m, MidpointRounding.AwayFromZero);
+
+    private void AddPackage()
+        => packages.Add(new PackageModel { SortOrder = packages.Count == 0 ? 1 : packages.Max(p => p.SortOrder) + 1 });
+
+    private async Task<DialogResult?> Submit()
+    {
+        if (validFrom is not { } from)
+            return null;
+
+        var model = new SavePriceListModel
+        {
+            ValidFrom = DateOnly.FromDateTime(from),
+            BasePerCourtCents = Cents(basePerCourt),
+            PerMemberCents = Cents(perMember),
+            MinimumCents = Cents(minimum),
+            FirstYearDiscountPercent = firstYearDiscount,
+            PriceGuaranteeYears = guaranteeYears,
+            ModulePrices = modulePrices.Select(p => new ModulePriceDto { Module = p.Key, PerCourtCents = Cents(p.Value) }).ToList(),
+            Packages = packages.Select(p => new BillingPackageDto
+            {
+                Key = p.Key.Trim(), NameEn = p.NameEn.Trim(), NameDe = p.NameDe.Trim(), Modules = BillingFormat.Ordered(p.Modules).ToList(),
+                PerCourtCents = Cents(p.Price), SortOrder = p.SortOrder,
+            }).ToList(),
+        };
+
+        var result = PriceListId is { } id ? await Store.UpdatePriceList(id, model) : await Store.CreatePriceList(model);
+        if (result.Success)
+        {
+            Snackbar.Add(L["Saved"], Severity.Success);
+            return DialogResult.Ok(true);
+        }
+
+        Snackbar.ShowErrorDetails(result, BackendLocale);
+        return null;
+    }
+
+    private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());
+}

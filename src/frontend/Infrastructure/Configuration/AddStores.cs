@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.Store.Billing;
 using Bookennis.Client.Services.Store.Demo;
 using Bookennis.Client.Services.Store.Weather;
 using Bookennis.Client.Services;
@@ -70,5 +71,7 @@ public static class AddStores
         builder.Services.AddSingleton<IClubhouseStore, ClubhouseStore>();
         builder.Services.AddSingleton<IAccountingStore, AccountingStore>();
         builder.Services.AddSingleton<IPaymentAccountStore, PaymentAccountStore>();
+        builder.Services.AddSingleton<IBillingStore, BillingStore>();
+        builder.Services.AddSingleton<IAdminBillingStore, AdminBillingStore>();
     }
 }

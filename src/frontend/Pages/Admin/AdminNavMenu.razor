@@ -14,6 +14,7 @@
     <MudNavMenu Bordered="true" Rounded="true" Color="Color.Primary">
         <MudNavLink Match="NavLinkMatch.All" Href="/admin" Icon="@Icons.Material.Filled.Dashboard">@L["Overview"]</MudNavLink>
         <MudNavLink Match="NavLinkMatch.Prefix" Href="/admin/clubs" Icon="@Icons.Material.Filled.Stadium">@L["Clubs"]</MudNavLink>
+        <MudNavLink Match="NavLinkMatch.Prefix" Href="/admin/pricing" Icon="@Icons.Material.Filled.Sell">@BillingLocale["NavPricing"]</MudNavLink>
         <MudNavLink Match="NavLinkMatch.Prefix" Href="/admin/users" Icon="@Icons.Material.Filled.People">@L["Users"]</MudNavLink>
         <MudNavLink Match="NavLinkMatch.Prefix" Href="/admin/audit" Icon="@Icons.Material.Filled.ManageSearch">@L["AuditLog"]</MudNavLink>
         <MudDivider Class="my-2" Style="border-color: rgba(110, 231, 183, 0.15);" />
@@ -25,4 +26,5 @@
 
 @code {
     [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminBillingLocale> BillingLocale { get; set; } = null!;
 }

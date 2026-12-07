@@ -1,4 +1,7 @@
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Data;
+using Bookennis.Domain.Billing;
+using Bookennis.Domain.Exceptions;
 using Bookennis.Domain.Clubs;
 using Bookennis.Domain.Members;
 using Bookennis.Shared.Controller.Booking.Shared;
@@ -8,7 +11,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.Members;
 
-public record GetMemberBookingHistory(int MemberId, int SeasonId) : ICommand<GetMemberBookingHistoryResult>
+/// <summary>The bookings of a member in a season. With <c>ViewerUserId</c> (a member viewer asking) the history of somebody else is the module Member management.</summary>
+public record GetMemberBookingHistory(int MemberId, int SeasonId, int? ViewerUserId = null) : ICommand<GetMemberBookingHistoryResult>
 {
     public class Handler(AppDbContext context) : IRequestHandler<GetMemberBookingHistory, GetMemberBookingHistoryResult>
     {
@@ -26,6 +30,10 @@ public record GetMemberBookingHistory(int MemberId, int SeasonId) : ICommand<Get
                 .Where(m => m.Id == request.MemberId)
                 .Select(m => m.UserId)
                 .SingleRequiredAsync(cancellationToken);
+
+            if (request.ViewerUserId is { } viewerUserId && viewerUserId != userId
+                && !(await context.GetActiveClubModules(currentClub.Id, cancellationToken)).Contains(ClubModule.MemberManagement))
+                throw new PreconditionException(BillingErrorCode.ClubModuleNotIncluded, [nameof(ClubModule.MemberManagement)], "The club has not booked the module MemberManagement.");
 
             var bookings = await (
                 from booking in context.Bookings

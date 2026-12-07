@@ -214,6 +214,20 @@ update "MembershipOrders" set
     "StripeCheckoutSessionId" = case when "StripeCheckoutSessionId" is null then null else 'cs_review_' || "Id" end,
     "StripePaymentIntentId" = case when "StripePaymentIntentId" is null then null else 'pi_review_' || "Id" end;
 
+-- What the clubs pay the platform: the billing contact is a person, the Stripe ids belong to the platform account of production
+update "ClubSubscriptions" set
+    "Contact_Name" = 'Rechnung Verein ' || "ClubId",
+    "Contact_Email" = 'billing' || "ClubId" || '@example.test',
+    "Contact_Street" = 'Teststraße ' || "ClubId",
+    "Contact_ZipCode" = '6800',
+    "Contact_City" = 'Feldkirch',
+    "Contact_VatId" = null,
+    "StripeCustomerId" = case when "StripeCustomerId" is null then null else 'cus_review_' || "Id" end;
+update "ClubBillingInvoices" set
+    "StripeInvoiceId" = case when "StripeInvoiceId" is null then null else 'in_review_' || "Id" end,
+    "HostedUrl" = null,
+    "PdfUrl" = null;
+
 update "ClubhouseSumUpAccounts" set
     "AccessToken" = 'removed',
     "RefreshToken" = 'removed',

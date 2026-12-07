@@ -1,4 +1,6 @@
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Data;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Members;
 using Bookennis.Domain.Permissions;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +11,8 @@ namespace Bookennis.Api.Business.Permissions;
 /// The one place that decides whether a member has a permission. Order: Admin always has everything; an explicit deny wins;
 /// a grant for the resource or a general grant allows; otherwise the role matrix of the club decides.
 /// The matrix is read on every call (two small indexed queries), so a change takes effect at once on every server.
+/// Grants and a changed matrix are the module Member management: without it the default matrix decides (they are kept and count again
+/// once the module is back).
 /// </summary>
 public static class PermissionEvaluator
 {
@@ -17,7 +21,8 @@ public static class PermissionEvaluator
     /// </summary>
     public static async Task<Dictionary<MemberRole, HashSet<Permission>>> GetRoleMatrix(AppDbContext context, int clubId, CancellationToken cancellationToken)
     {
-        var isCustom = await context.Clubs.IgnoreQueryFilters().Where(c => c.Id == clubId).Select(c => c.HasCustomPermissions).SingleOrDefaultAsync(cancellationToken);
+        var isCustom = await context.Clubs.IgnoreQueryFilters().Where(c => c.Id == clubId).Select(c => c.HasCustomPermissions).SingleOrDefaultAsync(cancellationToken)
+                       && await HasMemberManagement(context, clubId, cancellationToken);
 
         // Rows only count once the admin changed something: a matrix emptied on purpose stays empty
         var rows = isCustom
@@ -31,6 +36,24 @@ public static class PermissionEvaluator
         return cells.GroupBy(c => c.Role).ToDictionary(g => g.Key, g => g.Select(c => c.Permission).ToHashSet());
     }
 
+    /// <summary>Custom permissions (grants, a changed matrix) count only with the module Member management.</summary>
+    private static async Task<bool> HasMemberManagement(AppDbContext context, int clubId, CancellationToken cancellationToken)
+        => (await context.GetActiveClubModules(clubId, cancellationToken)).Contains(ClubModule.MemberManagement);
+
+    /// <summary>The grants of the member as <paramref name="select"/> makes them, none without the module Member management.</summary>
+    private static async Task<List<T>> Grants<T>(AppDbContext context, int clubId, int memberId, Permission? permission,
+        System.Linq.Expressions.Expression<Func<PermissionGrant, T>> select, CancellationToken cancellationToken)
+    {
+        if (!await HasMemberManagement(context, clubId, cancellationToken))
+            return [];
+
+        return await context.PermissionGrants
+            .IgnoreQueryFilters()
+            .Where(g => g.ClubId == clubId && g.MemberId == memberId && (permission == null || g.Permission == permission))
+            .Select(select)
+            .ToListAsync(cancellationToken);
+    }
+
     /// <summary>
     /// Whether the member has the permission. Without a resource it answers "may the member do this at all": a grant limited to one resource
     /// lets the member through the door (<see cref="PermissionInfo.ResourceType"/> must exist), the code that touches the resource checks it again.
@@ -42,11 +65,7 @@ public static class PermissionEvaluator
         if (roles.Contains(MemberRole.Admin))
             return true;
 
-        var grants = await context.PermissionGrants
-            .IgnoreQueryFilters()
-            .Where(g => g.ClubId == clubId && g.MemberId == memberId && g.Permission == permission)
-            .Select(g => new { g.ResourceType, g.ResourceId, g.Effect })
-            .ToListAsync(cancellationToken);
+        var grants = await Grants(context, clubId, memberId, permission, g => new { g.ResourceType, g.ResourceId, g.Effect }, cancellationToken);
 
         bool Applies(PermissionResourceType? type, int? id) => type is null || (resourceType == type && resourceId == id);
 
@@ -71,11 +90,7 @@ public static class PermissionEvaluator
         if (roles.Contains(MemberRole.Admin))
             return PermissionCatalog.All.Select(p => p.Permission).ToList();
 
-        var grants = await context.PermissionGrants
-            .IgnoreQueryFilters()
-            .Where(g => g.ClubId == clubId && g.MemberId == memberId)
-            .Select(g => new { g.Permission, g.ResourceType, g.Effect })
-            .ToListAsync(cancellationToken);
+        var grants = await Grants(context, clubId, memberId, null, g => new { g.Permission, g.ResourceType, g.Effect }, cancellationToken);
         var matrix = await GetRoleMatrix(context, clubId, cancellationToken);
 
         var result = new List<Permission>();
@@ -103,11 +118,7 @@ public static class PermissionEvaluator
         if (roles.Contains(MemberRole.Admin))
             return [];
 
-        var grants = await context.PermissionGrants
-            .IgnoreQueryFilters()
-            .Where(g => g.ClubId == clubId && g.MemberId == memberId)
-            .Select(g => new { g.Permission, g.ResourceType, g.ResourceId, g.Effect })
-            .ToListAsync(cancellationToken);
+        var grants = await Grants(context, clubId, memberId, null, g => new { g.Permission, g.ResourceType, g.ResourceId, g.Effect }, cancellationToken);
         if (grants.Count == 0)
             return [];
 

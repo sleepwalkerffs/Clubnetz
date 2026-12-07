@@ -1,4 +1,6 @@
+﻿using Bookennis.Api.Business.Billing;
 using Bookennis.Api.Data;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Clubs;
 using Bookennis.Domain.Members;
 using Bookennis.Shared.Controller.Booking.Shared;
@@ -35,11 +37,13 @@ public record GetBooking(int Id, int? AnonymousViewerUserId = null) : IQuery<Boo
 
             var allMemberIds = booking.Users.Select(u => u.Id).ToList();
 
+            // Badges are the module Statistics: without it the players show no badge (its image would be refused anyway)
+            var showBadges = (await context.GetActiveClubModules(currentClub.Id, cancellationToken)).Contains(ClubModule.Statistics);
             var displayBadgeByMember = await (
                 from settings in context.MemberBadgeSettings
                 join mb in context.MemberBadges on settings.DisplayBadgeId equals mb.Id
                 join bt in context.BadgeTiers on mb.BadgeTierId equals bt.Id
-                where allMemberIds.Contains(settings.MemberId)
+                where showBadges && allMemberIds.Contains(settings.MemberId)
                 select new { settings.MemberId, TierId = bt.Id, bt.ClubId, bt.Level, HasImage = context.BadgeTierImages.Any(i => i.BadgeTierId == bt.Id) }
             ).ToDictionaryAsync(x => x.MemberId, cancellationToken);
 

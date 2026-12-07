@@ -1,5 +1,6 @@
-@page "/clubs/{ClubId:int}/email-templates/{Type}"
+﻿@page "/clubs/{ClubId:int}/email-templates/{Type}"
 @using System.Globalization
+@using Bookennis.Client.Components.Billing
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.ClubEmailTemplates
@@ -19,6 +20,8 @@
 
 <NavigationLock OnBeforeInternalNavigation="OnBeforeInternalNavigation" ConfirmExternalNavigation="@HasChanges" />
 
+@* The emails of a module (court purchases, fees, ...) need the module; the list leaves them out *@
+<ModuleGate Module="@(emailType?.Module() ?? default)" Enabled="@(emailType?.Module() is not null)">
 <div class="editor-page">
     <div class="editor-top">
         <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack" Href="@($"/clubs/{ClubId}/email-templates")">@L["Back"]</MudButton>
@@ -155,6 +158,7 @@
         </div>
     }
 </div>
+</ModuleGate>
 
 @code {
     [Parameter] public int ClubId { get; set; }
@@ -203,6 +207,9 @@
         }
 
         emailType = type;
+        if (type.Module() is { } module && !ClubProfileStore.HasModule(module))
+            return;
+
         await Store.LoadTemplate(type);
         ResetDrafts();
     }

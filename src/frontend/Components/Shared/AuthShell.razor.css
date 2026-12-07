@@ -117,6 +117,21 @@
     line-height: 1.4;
 }
 
+/* Subtle: the prices are there for who looks for them, the pitch stays "free to test" */
+.auth-hero__pricing {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: inherit;
+    opacity: 0.85;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+.auth-hero__pricing:hover {
+    opacity: 1;
+}
+
 .auth-hero__features {
     display: flex;
     flex-wrap: wrap;

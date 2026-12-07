@@ -1,0 +1,48 @@
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Billing
+@using Bookennis.Client.Services.HttpClients
+@using Bookennis.Shared.Controller.Billing
+
+@* Edits the billing address; the caller saves it (club page or admin panel) and the dialog closes when that worked. *@
+<BaseDialog CanSubmit="@BillingContactForm.IsComplete(contact)" SubmitFunc="Submit" SubmitCaption="@SharedLocale["Save"]" CancelFunc="Cancel"
+            CancelCaption="@SharedLocale["Cancel"]" Loading="@saving" Title="@L["ContactEdit"]">
+    <BillingContactForm Contact="contact" Disabled="saving" Changed="StateHasChanged" />
+</BaseDialog>
+
+@code {
+    [Inject] private IStringLocalizer<BillingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+
+    [Parameter, EditorRequired] public BillingContactDto Contact { get; set; } = new();
+
+    /// <summary>Saves the edited contact.</summary>
+    [Parameter, EditorRequired] public Func<BillingContactDto, Task<HttpResult>> Save { get; set; } = null!;
+
+    private BillingContactDto contact = new();
+    private bool saving;
+
+    protected override void OnInitialized() => contact = Contact with { };
+
+    private async Task<DialogResult?> Submit()
+    {
+        saving = true;
+        try
+        {
+            var result = await Save(contact);
+            if (result.Success)
+                return DialogResult.Ok(contact);
+
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return null;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());
+}
