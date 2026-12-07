@@ -91,7 +91,7 @@ Technik, lokale Einrichtung, Hosting mit Docker, Projektstruktur und die Hinweis
 - [Project structure](README.md#-project-structure)
 - [Contributing](README.md#-contributing)
 
-Fehler und Ideen könnt ihr auch auf Deutsch als [Issue](https://github.com/sleepwalkerffs/Clubnetz/issues/new/choose) melden.
+Fehler und Ideen könnt ihr auch auf Deutsch als [Issue](https://github.com/sleepwalkerffs/Clubnetz/issues/new/choose) melden. Für Pull Requests braucht es einmalig die Zustimmung zur [Beitragslizenzvereinbarung (CLA)](CLA.de.md).
 
 ## 📄 Lizenz
 

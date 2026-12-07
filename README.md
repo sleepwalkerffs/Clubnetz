@@ -270,7 +270,7 @@ The full set of conventions and the domain rules for each feature are documented
 
 ## 🤝 Contributing
 
-Contributions are welcome, whether it is a bug report, an idea, a translation fix or a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report issues and how pull requests are handled.
+Contributions are welcome, whether it is a bug report, an idea, a translation fix or a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report issues and how pull requests are handled. Pull requests need a one-time agreement to the [Contributor License Agreement](CLA.md).
 
 Found a security issue? Please don't open a public issue. Report it privately as described in [SECURITY.md](SECURITY.md).
 
