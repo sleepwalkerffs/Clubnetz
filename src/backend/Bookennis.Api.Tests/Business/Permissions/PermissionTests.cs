@@ -1,6 +1,7 @@
-using Bookennis.Api.Business.Members;
+﻿using Bookennis.Api.Business.Members;
 using Bookennis.Api.Business.Permissions;
 using Bookennis.Api.Tests.TestUtils;
+using Bookennis.Domain.Billing;
 using Bookennis.Domain.Exceptions;
 using Bookennis.Domain.Members;
 using Bookennis.Domain.Permissions;
@@ -11,8 +12,20 @@ using SharedPermission = Bookennis.Shared.Controller.Permissions.Permission;
 
 namespace Bookennis.Api.Tests.Business.Permissions;
 
-public class PermissionTests(TestFixture fixture) : TestBase(fixture)
+public class PermissionTests : TestBase
 {
+    /// <summary>Custom permissions are the module Member management: the club of these tests has it (except where a test ends it).</summary>
+    public PermissionTests(TestFixture fixture) : base(fixture)
+        => QueryAsync(async ctx =>
+        {
+            ctx.Add(new ClubModuleGrant(TestDataSeed.ClubId, ClubModule.MemberManagement, ModuleGrantSource.Granted, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2), null, null, null));
+            await ctx.SaveChangesAsync();
+        }).GetAwaiter().GetResult();
+
+    private Task EndMemberManagement() => QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters()
+        .Where(g => g.ClubId == TestDataSeed.ClubId && g.Module == ClubModule.MemberManagement)
+        .ExecuteUpdateAsync(u => u.SetProperty(g => g.ValidUntil, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1))));
+
     private static Task<bool> Has(Bookennis.Api.Data.AppDbContext ctx, int memberId, MemberRole[] roles, Permission permission, PermissionResourceType? type = null, int? id = null)
         => PermissionEvaluator.Has(ctx, TestDataSeed.ClubId, memberId, roles, permission, type, id, CancellationToken.None);
 
@@ -151,6 +164,37 @@ public class PermissionTests(TestFixture fixture) : TestBase(fixture)
 
         has.Should().BeTrue();
         note.Should().Be("Press");
+    }
+
+    [Fact]
+    public async Task WithoutMemberManagement_GrantsAndAChangedMatrixDoNotCount_TheDefaultsDecide_AndTheyAreBackWithTheModule()
+    {
+        await SendAsync(new CreatePermissionGrant(TestDataSeed.ClubId, TestDataSeed.UserId, TestDataSeed.Member1Id, Permission.StatisticsView, null, null, PermissionEffect.Allow, null));
+        await SendAsync(new CreatePermissionGrant(TestDataSeed.ClubId, TestDataSeed.UserId, TestDataSeed.Member1Id, Permission.PaymentsManage, null, null, PermissionEffect.Deny, null));
+        await SendAsync(new UpdateRolePermissions(TestDataSeed.ClubId, MemberRole.Maintainer, []));
+
+        await EndMemberManagement();
+
+        var (grant, deny, matrix, effective) = await QueryAsync(async ctx => (
+            await Has(ctx, TestDataSeed.Member1Id, [MemberRole.User], Permission.StatisticsView),
+            await Has(ctx, TestDataSeed.Member1Id, [MemberRole.Treasurer], Permission.PaymentsManage),
+            await Has(ctx, TestDataSeed.Member1Id, [MemberRole.Maintainer], Permission.MembersView),
+            await PermissionEvaluator.GetEffective(ctx, TestDataSeed.ClubId, TestDataSeed.Member1Id, [MemberRole.User], CancellationToken.None)));
+
+        grant.Should().BeFalse("the grant counts only with the module");
+        deny.Should().BeTrue("the deny counts only with the module, the treasurer role allows it by default");
+        matrix.Should().BeTrue("the default matrix decides");
+        effective.Should().NotContain(Permission.StatisticsView);
+        (await QueryAsync(ctx => ctx.PermissionGrants.CountAsync())).Should().Be(2, "the grants are kept");
+
+        await QueryAsync(async ctx =>
+        {
+            ctx.Add(new ClubModuleGrant(TestDataSeed.ClubId, ClubModule.MemberManagement, ModuleGrantSource.Granted, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1), null, null, null));
+            await ctx.SaveChangesAsync();
+        });
+
+        (await QueryAsync(ctx => Has(ctx, TestDataSeed.Member1Id, [MemberRole.User], Permission.StatisticsView))).Should().BeTrue();
+        (await QueryAsync(ctx => Has(ctx, TestDataSeed.Member1Id, [MemberRole.Maintainer], Permission.MembersView))).Should().BeFalse();
     }
 
     [Fact]
