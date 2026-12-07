@@ -208,10 +208,10 @@
     <value>Clubnetz brings your whole club together: members book courts online, and the board manages members, seasons and guests in one place – on any device.</value>
   </data>
   <data name="Pitch_FreeBadge" xml:space="preserve">
-    <value>100% free</value>
+    <value>Free to test</value>
   </data>
   <data name="Pitch_FreeText" xml:space="preserve">
-    <value>Free to use for clubs and members. No fees, no subscriptions, no hidden costs.</value>
+    <value>Try every feature in the live demo, without registration.</value>
   </data>
   <data name="Pitch_Feature_Booking" xml:space="preserve">
     <value>Online court booking</value>
@@ -274,7 +274,7 @@
     <value>Your club may need your address for its member list. You can also add it later in your profile.</value>
   </data>
   <data name="Register_FreeHint" xml:space="preserve">
-    <value>Free forever – no credit card required.</value>
+    <value>No credit card required.</value>
   </data>
   <data name="Register_HaveAccount" xml:space="preserve">
     <value>Already have an account?</value>
