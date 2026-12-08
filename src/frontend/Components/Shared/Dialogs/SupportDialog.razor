@@ -1,0 +1,102 @@
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Navigation
+@using Bookennis.Client.Services.HttpClients.Support
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Support
+
+@* A staff role of the selected club writes to the support of the platform. The page and the browser go along as context. *@
+<BaseDialog Title="@Locale["Support_Title"]"
+            SubmitFunc="Submit"
+            SubmitCaption="@Locale["Support_Send"]"
+            CancelFunc="Cancel"
+            CancelCaption="@SharedLocale["Cancel"]"
+            Loading="@saving">
+    <MudText Typo="Typo.body2" Class="mb-4 mud-text-secondary">@Locale["Support_Description"]</MudText>
+    <div class="d-flex flex-column gap-3">
+        <MudToggleGroup T="SupportRequestType" @bind-Value="type" Color="Color.Primary" Size="Size.Small" FixedContent="true" aria-label="@Locale["Support_Type"]">
+            @foreach (var option in Enum.GetValues<SupportRequestType>())
+            {
+                <MudToggleItem Value="@option" Text="@Locale[$"Support_Type_{option}"]" />
+            }
+        </MudToggleGroup>
+        <MudTextField Variant="Variant.Outlined" T="string" Label="@Locale["Support_Subject"]"
+                      @bind-Value="subject" MaxLength="MaxSubjectLength" Counter="MaxSubjectLength"
+                      Error="@(subjectError is not null)" ErrorText="@subjectError" Immediate="true" />
+        <MudTextField Variant="Variant.Outlined" T="string" Label="@Locale["Support_Message"]"
+                      @bind-Value="message" Lines="7" AutoGrow="true" MaxLines="16"
+                      MaxLength="MaxMessageLength" Counter="MaxMessageLength"
+                      Error="@(messageError is not null)" ErrorText="@messageError" Immediate="true" />
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">@Locale["Support_Context"]</MudText>
+    </div>
+</BaseDialog>
+
+@code {
+    private const int MaxSubjectLength = ContactSupportRequest.MaxSubjectLength;
+    private const int MaxMessageLength = ContactSupportRequest.MaxMessageLength;
+
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Inject] private ISupportHttpClient SupportHttpClient { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private IJSRuntime JS { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<NavigationLocale> Locale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private SupportRequestType type = SupportRequestType.Question;
+    private string? subject;
+    private string? message;
+    private string? subjectError;
+    private string? messageError;
+    private bool saving;
+
+    private async Task<DialogResult?> Submit()
+    {
+        subjectError = string.IsNullOrWhiteSpace(subject) ? Locale["Support_SubjectRequired"] : null;
+        messageError = string.IsNullOrWhiteSpace(message) ? Locale["Support_MessageRequired"] : null;
+        if (subjectError is not null || messageError is not null)
+            return null;
+
+        saving = true;
+        StateHasChanged();
+        try
+        {
+            // The path only: a query could hold a token
+            var page = "/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Split('?', '#')[0];
+            string? browser = null;
+            try
+            {
+                browser = await JS.InvokeAsync<string>("App.getUserAgent");
+            }
+            catch (Exception)
+            {
+                // Only context: the message goes out without it
+            }
+
+            var result = await SupportHttpClient.ContactSupport(new ContactSupportRequest
+            {
+                Type = type,
+                Subject = subject!.Trim(),
+                Message = message!.Trim(),
+                Page = page,
+                Browser = browser,
+            });
+            if (!result.Success)
+            {
+                Snackbar.ShowErrorDetails(result, BackendLocale);
+                return null;
+            }
+
+            Snackbar.Add(string.Format(Locale["Support_Sent"], result.Dto), Severity.Success);
+            return DialogResult.Ok(true);
+        }
+        finally
+        {
+            saving = false;
+            StateHasChanged();
+        }
+    }
+
+    private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());
+}

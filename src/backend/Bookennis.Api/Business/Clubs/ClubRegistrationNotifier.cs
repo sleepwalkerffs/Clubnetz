@@ -28,19 +28,8 @@ public class ClubRegistrationNotifier(AppDbContext context, IMediator mediator, 
         var appUrl = appSettings.AppUri.AbsoluteUri.TrimEnd('/');
         var userName = $"{user.FirstName} {user.LastName}".Trim();
 
-        // The news goes to the support mailbox of the platform; an installation without one sends it to its platform administrators
-        // (the role is synced from the setting Platform__AdministratorEmails)
-        var supportEmail = string.IsNullOrWhiteSpace(appSettings.Platform.SupportEmail) ? null : appSettings.Platform.SupportEmail.Trim();
-        var recipients = supportEmail is not null
-            ? [new Recipient(supportEmail, "Clubnetz Support", "Team", Language.German)]
-            : (await (
-                from role in context.UserRoles
-                join admin in context.Users on role.UserId equals admin.Id
-                where role.RoleId == (int)UserRoles.Administrator && admin.Email != null
-                orderby admin.Id
-                select new Recipient(admin.Email!, (admin.FirstName + " " + admin.LastName).Trim(), admin.FirstName, admin.Language)
-            ).ToListAsync(cancellationToken))
-            .DistinctBy(a => a.Email.Trim().ToLowerInvariant()).ToList();
+        // The news goes to the support mailbox of the platform (or its platform administrators)
+        var recipients = await Support.SupportRecipients.Get(context, appSettings, cancellationToken);
         // Replies to the welcome go to support, replies to the news go to whoever registered
         var platformReplyTo = recipients.FirstOrDefault()?.Email;
 
@@ -100,8 +89,6 @@ public class ClubRegistrationNotifier(AppDbContext context, IMediator mediator, 
                 texts.Get("New_OpenClub")), texts.Get("New_Subject", club.Name), user.Email, cancellationToken);
         }
     }
-
-    private sealed record Recipient(string Email, string Name, string FirstName, Language Language);
 
     private static LocalTexts Local(Language language, ClubRegion region)
         => new(language.ToCultureInfo(region), language == Language.German);

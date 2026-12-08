@@ -130,7 +130,7 @@ truncate "AccountingEntryChanges", "AccountingEntryLines", "AccountingReceiptCon
          "BankCsvLayouts", "InvoiceLines", "Invoices", "InvoiceSettings", "AccountingEntries", "FiscalYearOpeningBalances",
          "FiscalYears", "AccountingSettings", "AccountingCategories", "CostCenters", "MoneyAccounts",
          "ClubhouseTabPayments", "ClubhouseTabLines", "ClubhouseTabs", "ClubhouseItems", "ClubhouseSumUpAccounts",
-         "PlayRequestInvitees", "PlayRequests", "PlayerGroupMembers", "PlayerGroups" cascade;
+         "PlayRequestInvitees", "PlayRequests", "PlayerGroupMembers", "PlayerGroups", "SupportRequests" cascade;
 
 commit;
 

@@ -303,4 +303,46 @@
   <data name="AddModules_Hint" xml:space="preserve">
     <value>{0} modules not booked yet</value>
   </data>
+  <data name="Support" xml:space="preserve">
+    <value>Contact support</value>
+  </data>
+  <data name="Support_Title" xml:space="preserve">
+    <value>Contact support</value>
+  </data>
+  <data name="Support_Description" xml:space="preserve">
+    <value>Questions, problems or ideas? Write to us. We reply to your email address.</value>
+  </data>
+  <data name="Support_Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Support_Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Support_SubjectRequired" xml:space="preserve">
+    <value>Please enter a subject.</value>
+  </data>
+  <data name="Support_MessageRequired" xml:space="preserve">
+    <value>Please enter a message.</value>
+  </data>
+  <data name="Support_Context" xml:space="preserve">
+    <value>The club, the current page and your browser are sent along, so we can help you faster.</value>
+  </data>
+  <data name="Support_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Support_Sent" xml:space="preserve">
+    <value>Thank you! Your request #{0} has been sent to support. You'll get a confirmation by email.</value>
+  </data>
+  <data name="Support_Type" xml:space="preserve">
+    <value>What is it about?</value>
+  </data>
+  <data name="Support_Type_Question" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="Support_Type_Problem" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="Support_Type_Wish" xml:space="preserve">
+    <value>Wish</value>
+  </data>
 </root>

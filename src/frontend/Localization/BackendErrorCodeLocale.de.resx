@@ -1227,4 +1227,10 @@
   <data name="PlatformAdministratorCannotBeBlocked" xml:space="preserve">
     <value>Plattform-Administratoren können nicht gesperrt werden: Sie kommen aus der Einstellung Platform__AdministratorEmails.</value>
   </data>
+  <data name="SupportRequestInvalid" xml:space="preserve">
+    <value>Bitte wähle, worum es geht, und gib einen Betreff (höchstens 120 Zeichen) und eine Nachricht (höchstens 4.000 Zeichen) ein.</value>
+  </data>
+  <data name="SupportUnavailable" xml:space="preserve">
+    <value>Der Support ist gerade nicht erreichbar. Bitte wende dich an den Betreiber dieser Installation.</value>
+  </data>
 </root>

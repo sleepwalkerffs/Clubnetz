@@ -992,4 +992,70 @@
   <data name="FailedDeactivateClub" xml:space="preserve">
     <value>Could not change whether the club is active</value>
   </data>
+  <data name="Support" xml:space="preserve">
+    <value>Support</value>
+  </data>
+  <data name="SupportSubtitle" xml:space="preserve">
+    <value>Questions, problems and wishes from the clubs. Answer by email, then mark them as done.</value>
+  </data>
+  <data name="SupportFilter_Open" xml:space="preserve">
+    <value>Open ({0})</value>
+  </data>
+  <data name="SupportFilter_Done" xml:space="preserve">
+    <value>Done ({0})</value>
+  </data>
+  <data name="SupportFilter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="SupportNoOpenRequests" xml:space="preserve">
+    <value>No open requests. Well done!</value>
+  </data>
+  <data name="SupportNoRequests" xml:space="preserve">
+    <value>No requests yet.</value>
+  </data>
+  <data name="SupportType_Question" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="SupportType_Problem" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="SupportType_Wish" xml:space="preserve">
+    <value>Wish</value>
+  </data>
+  <data name="SupportOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="SupportDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="SupportDoneBy" xml:space="preserve">
+    <value>Done on {0} by {1}</value>
+  </data>
+  <data name="SupportRequestNotFound" xml:space="preserve">
+    <value>This request no longer exists.</value>
+  </data>
+  <data name="SupportPage" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="SupportBrowser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="SupportAppVersion" xml:space="preserve">
+    <value>App version</value>
+  </data>
+  <data name="SupportReply" xml:space="preserve">
+    <value>Reply by email</value>
+  </data>
+  <data name="SupportMarkDone" xml:space="preserve">
+    <value>Mark as done</value>
+  </data>
+  <data name="SupportReopen" xml:space="preserve">
+    <value>Open again</value>
+  </data>
+  <data name="SupportMarkedDone" xml:space="preserve">
+    <value>Marked as done.</value>
+  </data>
+  <data name="SupportReopened" xml:space="preserve">
+    <value>The request is open again.</value>
+  </data>
 </root>

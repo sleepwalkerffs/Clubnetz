@@ -42,12 +42,19 @@ public class ExportPersonalDataTests(TestFixture fixture) : TestBase(fixture)
             await MemberSeed.AddBooking(ctx, bookingFrom, TestDataSeed.Member1Id, TestDataSeed.Member2Id);
             await MemberSeed.AddChild(ctx, TestDataSeed.UserId, "Kid");
             await ClubEventSeed.SeedEventWithRegistrations(ctx);
+            ctx.Add(new Bookennis.Domain.Support.SupportRequest(TestDataSeed.ClubId, TestDataSeed.UserId, Bookennis.Domain.Support.SupportRequestType.Wish,
+                "Dark mode", "Please add it", "/clubs/1", "Test browser", null));
+            ctx.Add(new Bookennis.Domain.Support.SupportRequest(TestDataSeed.ClubId, TestDataSeed.AdminId, Bookennis.Domain.Support.SupportRequestType.Question,
+                "Not mine", "Of another user", null, null, null));
+            await ctx.SaveChangesAsync();
         });
         SetCurrentUser(TestDataSeed.UserId);
 
         var export = await SendAsync(new ExportPersonalData());
 
         export.Account.Email.Should().Be("user@bookennis.com");
+        export.SupportRequests.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new { Club = "TestClub", Subject = "Dark mode", Message = "Please add it", Page = "/clubs/1", Browser = "Test browser" }, o => o.ExcludingMissingMembers());
         export.Account.City.Should().Be("Graz");
 
         var membership = export.Memberships.Should().ContainSingle().Which;

@@ -38,6 +38,11 @@ public static class AuthorizationPolicies
     /// <summary>Reads the statistics of the whole club: Maintainer or Admin.</summary>
     public const string ClubStatisticsViewer = nameof(ClubStatisticsViewer);
     /// <summary>
+    /// A staff role of the club (<see cref="Business.Members.ActiveMembership.StaffRoles"/>) or an application administrator, signed in
+    /// (not with an API key): writes to the support of the platform.
+    /// </summary>
+    public const string ClubStaff = nameof(ClubStaff);
+    /// <summary>
     /// An active member of the club (<see cref="Business.Members.ActiveMembership"/>: enrolled in the active season, parent of an enrolled
     /// child, or a staff role) or an application administrator. Required for everything that shows other members.
     /// </summary>

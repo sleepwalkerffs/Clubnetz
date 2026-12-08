@@ -136,6 +136,14 @@ public static class AuthorizationConfiguration
                           .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
                           .AddRequirements(new PermissionRequirement(Permission.StatisticsView)))
 
+                // Club Staff Policy: cookie only, a staff role writes to the support of the platform in their own name
+                .AddPolicy(AuthorizationPolicies.ClubStaff, policy =>
+                    policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.Cookie)
+                          .RequireAuthenticatedUser()
+                          .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
+                          .RequireAssertion(context => !context.User.IsClubApiKey())
+                          .AddRequirements(new ClubAssignmentRequirement { LimitToMemberRoles = Business.Members.ActiveMembership.StaffRoles }))
+
                 // Active Member Policy: everything that shows other members
                 .AddPolicy(AuthorizationPolicies.ActiveMember, policy =>
                     policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.CookieOrClubApiKey)

@@ -135,6 +135,8 @@ update "ClubAnnouncements" set
     "Body" = 'Dieser Text ersetzt den Inhalt der Neuigkeit in der Review-Umgebung. '
           || 'Die Platzpflege beginnt nächste Woche, bitte die Hinweise am Clubhaus beachten.';
 delete from "ClubAnnouncementAttachmentContents";
+-- What staff wrote to the platform support (often with names, emails and phone numbers)
+delete from "SupportRequests";
 delete from "ClubAnnouncementAttachments";
 
 update "ClubEvents" set

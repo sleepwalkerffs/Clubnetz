@@ -126,6 +126,7 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<ClubSubscription> ClubSubscriptions => Set<ClubSubscription>();
     public DbSet<ClubBillingInvoice> ClubBillingInvoices => Set<ClubBillingInvoice>();
     public DbSet<ClubUsageSnapshot> ClubUsageSnapshots => Set<ClubUsageSnapshot>();
+    public DbSet<Domain.Support.SupportRequest> SupportRequests => Set<Domain.Support.SupportRequest>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

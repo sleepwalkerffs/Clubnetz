@@ -1,0 +1,134 @@
+@page "/admin/support"
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Services.HttpClients.Admin
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Admin.Support
+
+@* The support requests of all clubs (ContactSupport). The answer goes by email; here they are marked as done. The link of the support email
+   opens a request directly (?request=<id>). *@
+<PageTitle>@L["AdminPanel"] - @L["Support"]</PageTitle>
+
+<div class="admin-page">
+    <AdminHero Emoji="🛟" Eyebrow="@L["PlatformAdministration"]" Title="@L["Support"]" Subtitle="@L["SupportSubtitle"]" />
+
+    <div class="admin-toolbar">
+        <MudToggleGroup T="SupportRequestFilter" Value="filter" ValueChanged="OnFilterChanged" Color="Color.Primary" Size="Size.Small" FixedContent="true">
+            <MudToggleItem Value="SupportRequestFilter.Open" Text="@string.Format(CultureInfo.CurrentCulture, L["SupportFilter_Open"], list?.OpenCount ?? 0)" />
+            <MudToggleItem Value="SupportRequestFilter.Done" Text="@string.Format(CultureInfo.CurrentCulture, L["SupportFilter_Done"], list?.DoneCount ?? 0)" />
+            <MudToggleItem Value="SupportRequestFilter.All" Text="@L["SupportFilter_All"]" />
+        </MudToggleGroup>
+    </div>
+
+    <div class="admin-list-card">
+        @if (loading)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+        }
+
+        @if (list is not null && list.Requests.Count == 0)
+        {
+            <div class="admin-empty">
+                <div class="admin-empty__emoji" aria-hidden="true">@(filter == SupportRequestFilter.Open ? "🎉" : "📭")</div>
+                <div>@(filter == SupportRequestFilter.Open ? L["SupportNoOpenRequests"] : L["SupportNoRequests"])</div>
+            </div>
+        }
+        else if (list is not null)
+        {
+            <div class="admin-list">
+                @foreach (var request in list.Requests)
+                {
+                    <div class="admin-row admin-row--clickable" role="button" tabindex="0" @key="request.Id"
+                         @onclick="() => Open(request.Id)" @onkeydown="e => OnRowKey(e, request.Id)">
+                        <span class="support-row__emoji" aria-hidden="true">@SupportRequestDialog.Emoji(request.Type)</span>
+                        <div class="admin-row__main">
+                            <div class="admin-row__title">#@request.Id · @request.Subject</div>
+                            <div class="admin-row__text">@request.ClubName · @request.SenderName · @request.Created.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</div>
+                        </div>
+                        <div class="admin-row__aside">
+                            <span class="admin-chip">@L[$"SupportType_{request.Type}"]</span>
+                            @if (request.DoneAt is null)
+                            {
+                                <span class="admin-chip admin-chip--warn">@L["SupportOpen"]</span>
+                            }
+                            else
+                            {
+                                <span class="admin-chip admin-chip--ok">✓ @L["SupportDone"]</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "request")] public int? RequestId { get; set; }
+
+    [Inject] private IAdminSupportHttpClient SupportHttpClient { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private SupportRequestFilter filter = SupportRequestFilter.Open;
+    private AdminSupportRequestList? list;
+    private bool loading;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The link of the support email opens the request once; the list stays without the query afterwards.
+        // The query goes only after the dialog closed: changing the address first re-renders the layout on a
+        // fresh start of the app, and that drops the dialog that was just opened.
+        if (firstRender && RequestId is { } id)
+        {
+            await Open(id);
+            NavigationManager.NavigateTo("/admin/support", replace: true);
+        }
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        StateHasChanged();
+        try
+        {
+            var result = await SupportHttpClient.GetRequests(filter);
+            if (result is { Success: true, Dto: not null })
+                list = result.Dto;
+            else
+                Snackbar.ShowErrorDetails(result, BackendLocale);
+        }
+        finally
+        {
+            loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnFilterChanged(SupportRequestFilter value)
+    {
+        filter = value;
+        await Load();
+    }
+
+    private async Task OnRowKey(KeyboardEventArgs e, int id)
+    {
+        if (e.Key is "Enter" or " ")
+            await Open(id);
+    }
+
+    private async Task Open(int id)
+    {
+        var parameters = new DialogParameters<SupportRequestDialog> { { d => d.RequestId, id } };
+        var dialog = await DialogService.ShowAsync<SupportRequestDialog>(string.Empty, parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true });
+        var result = await dialog.Result;
+        if (result is { Canceled: false })
+            await Load();
+    }
+}

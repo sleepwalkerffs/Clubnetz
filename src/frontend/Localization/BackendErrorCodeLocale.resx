@@ -1227,4 +1227,10 @@
   <data name="PlatformAdministratorCannotBeBlocked" xml:space="preserve">
     <value>Platform administrators can't be blocked: they come from the setting Platform__AdministratorEmails.</value>
   </data>
+  <data name="SupportRequestInvalid" xml:space="preserve">
+    <value>Please choose what it is about and enter a subject (at most 120 characters) and a message (at most 4,000 characters).</value>
+  </data>
+  <data name="SupportUnavailable" xml:space="preserve">
+    <value>Support can't be reached right now. Please contact the operator of this installation.</value>
+  </data>
 </root>

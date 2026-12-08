@@ -93,3 +93,8 @@ App.localizeErrorBar = function () {
 };
 
 App.localizeErrorBar();
+
+// The browser and device, sent along with a message to support
+App.getUserAgent = function () {
+  return navigator.userAgent;
+}

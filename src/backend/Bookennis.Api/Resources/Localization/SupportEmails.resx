@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Intro" xml:space="preserve">
+    <value>{0} from {1} writes to support:</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>[Support #{0}] {1}: {2}</value>
+  </data>
+  <data name="Button" xml:space="preserve">
+    <value>Open the request in the admin area</value>
+  </data>
+  <data name="OpenClub" xml:space="preserve">
+    <value>Open the club in the admin area</value>
+  </data>
+  <data name="NotGiven" xml:space="preserve">
+    <value>not given</value>
+  </data>
+  <data name="Note_Club" xml:space="preserve">
+    <value>Club: {0} (ID {1})</value>
+  </data>
+  <data name="Note_User" xml:space="preserve">
+    <value>Sender: {0}, {1} (user ID {2})</value>
+  </data>
+  <data name="Note_Roles" xml:space="preserve">
+    <value>Roles: {0}</value>
+  </data>
+  <data name="Note_Page" xml:space="preserve">
+    <value>Page: {0}</value>
+  </data>
+  <data name="Note_Browser" xml:space="preserve">
+    <value>Browser: {0}</value>
+  </data>
+  <data name="Note_Version" xml:space="preserve">
+    <value>App version: {0}</value>
+  </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Reply to this email to answer the sender directly. Mark the request as done in the admin area.</value>
+  </data>
+  <data name="Role_User" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Role_Maintainer" xml:space="preserve">
+    <value>Maintainer</value>
+  </data>
+  <data name="Role_Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Role_SportsDirector" xml:space="preserve">
+    <value>Sports director</value>
+  </data>
+  <data name="Role_YouthSportsDirector" xml:space="preserve">
+    <value>Youth sports director</value>
+  </data>
+  <data name="Role_Trainer" xml:space="preserve">
+    <value>Trainer</value>
+  </data>
+  <data name="Role_Guest" xml:space="preserve">
+    <value>Guest</value>
+  </data>
+  <data name="Role_Treasurer" xml:space="preserve">
+    <value>Treasurer</value>
+  </data>
+  <data name="Role_ClubhouseHost" xml:space="preserve">
+    <value>Clubhouse host</value>
+  </data>
+  <data name="Role_Auditor" xml:space="preserve">
+    <value>Auditor</value>
+  </data>
+  <data name="Role_PlatformAdministrator" xml:space="preserve">
+    <value>Platform administrator</value>
+  </data>
+  <data name="Note_Request" xml:space="preserve">
+    <value>Request #{0}, {1}</value>
+  </data>
+  <data name="Type_Question" xml:space="preserve">
+    <value>question</value>
+  </data>
+  <data name="Type_Problem" xml:space="preserve">
+    <value>problem</value>
+  </data>
+  <data name="Type_Wish" xml:space="preserve">
+    <value>wish</value>
+  </data>
+  <data name="Confirmation_Subject" xml:space="preserve">
+    <value>We received your request #{0}: {1}</value>
+  </data>
+  <data name="Confirmation_Title" xml:space="preserve">
+    <value>Thank you for your message</value>
+  </data>
+  <data name="Confirmation_Greeting" xml:space="preserve">
+    <value>Hello {0},</value>
+  </data>
+  <data name="Confirmation_Text" xml:space="preserve">
+    <value>We have received your request #{0} “{1}” and will get back to you by email.</value>
+  </data>
+  <data name="Confirmation_Reply" xml:space="preserve">
+    <value>If you want to add something, simply reply to this email.</value>
+  </data>
+  <data name="Confirmation_Copy" xml:space="preserve">
+    <value>Your message:</value>
+  </data>
+  <data name="OpenApp" xml:space="preserve">
+    <value>Open Clubnetz</value>
+  </data>
+</root>
