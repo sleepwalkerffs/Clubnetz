@@ -7,7 +7,7 @@ namespace Bookennis.Api.Business.ClubApiKeys;
 
 /// <summary>
 /// Checks an API key for a request to the club and returns who it acts as, or <c>null</c> when it must be rejected:
-/// unknown, expired, a key of another club, or its creator is no longer an admin of the club.
+/// unknown, expired, a key of another club, its creator is no longer an admin of the club or is blocked, or the club is deactivated.
 /// </summary>
 [NotAudited]
 public record AuthenticateClubApiKey(string Token, int ClubId) : ICommand<AuthenticatedClubApiKey?>
@@ -36,11 +36,13 @@ public record AuthenticateClubApiKey(string Token, int ClubId) : ICommand<Authen
                     k.ExpiresAt,
                     k.LastUsedAt,
                     CreatorIsAdmin = context.ClubAdmins(request.ClubId).Any(m => m.UserId == k.CreatedByUserId),
+                    CreatorIsBlocked = context.Users.Any(u => u.Id == k.CreatedByUserId && u.BlockedAt != null),
+                    ClubIsDeactivated = context.Clubs.IgnoreQueryFilters().Any(c => c.Id == request.ClubId && c.DeactivatedAt != null),
                     CreatorName = context.Users.Where(u => u.Id == k.CreatedByUserId).Select(u => u.FirstName + " " + u.LastName).FirstOrDefault(),
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (key is null || !key.CreatorIsAdmin || (key.ExpiresAt is not null && key.ExpiresAt <= now))
+            if (key is null || !key.CreatorIsAdmin || key.CreatorIsBlocked || key.ClubIsDeactivated || (key.ExpiresAt is not null && key.ExpiresAt <= now))
                 return null;
 
             if (key.LastUsedAt is null || now - key.LastUsedAt > LastUsedPrecision)

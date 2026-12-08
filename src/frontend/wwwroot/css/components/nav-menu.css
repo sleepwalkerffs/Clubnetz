@@ -372,3 +372,15 @@
 .club-picker__option--selected .club-picker__check {
   color: var(--mud-palette-primary);
 }
+
+/* "Your club is not listed yet? Register your club" below the clubs of the picker */
+.club-picker__register {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--mud-palette-lines-default);
+}

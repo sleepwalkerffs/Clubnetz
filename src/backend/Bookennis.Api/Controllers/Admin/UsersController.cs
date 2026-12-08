@@ -41,6 +41,14 @@ public class UsersController(IMediator mediator) : ControllerBase
     public Task ChangeEmail(int userId, ChangeUserEmailRequest request, CancellationToken cancellationToken)
         => mediator.Send(new ChangeUserEmail(userId, request.NewEmail), cancellationToken);
 
+    [HttpPost("{userId:int}/Block")]
+    public Task BlockUser(int userId, CancellationToken cancellationToken)
+        => mediator.Send(new SetAdminUserBlocked(userId, Blocked: true), cancellationToken);
+
+    [HttpPost("{userId:int}/Unblock")]
+    public Task UnblockUser(int userId, CancellationToken cancellationToken)
+        => mediator.Send(new SetAdminUserBlocked(userId, Blocked: false), cancellationToken);
+
     [HttpPost("{userId:int}/Impersonate")]
     public Task Impersonate(int userId, CancellationToken cancellationToken)
         => mediator.Send(new ImpersonateUser(userId), cancellationToken);

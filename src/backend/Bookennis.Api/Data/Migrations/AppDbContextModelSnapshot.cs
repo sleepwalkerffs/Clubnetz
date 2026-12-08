@@ -2579,6 +2579,9 @@ namespace Bookennis.Api.Data.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
+                    b.Property<DateTimeOffset?>("DeactivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("HasCustomPermissions")
                         .HasColumnType("boolean");
 
@@ -4005,6 +4008,9 @@ namespace Bookennis.Api.Data.Migrations
 
                     b.Property<DateOnly>("Birthday")
                         .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("BlockedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("City")
                         .IsRequired()

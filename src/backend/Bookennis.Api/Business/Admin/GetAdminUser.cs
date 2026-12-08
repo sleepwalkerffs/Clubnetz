@@ -30,7 +30,9 @@ public record GetAdminUser(int UserId) : IQuery<AdminUserDetailResult>
                     City = u.City,
                     ZipCode = u.ZipCode,
                     Country = (Country)u.Country,
-                    RegisteredAt = u.Metadata.Created
+                    RegisteredAt = u.Metadata.Created,
+                    BlockedAt = u.BlockedAt,
+                    IsPlatformAdministrator = context.UserRoles.Any(r => r.UserId == u.Id && r.RoleId == (int)Domain.User.UserRoles.Administrator)
                 })
                 .AsNoTracking()
                 .SingleOrDefaultAsync(cancellationToken)

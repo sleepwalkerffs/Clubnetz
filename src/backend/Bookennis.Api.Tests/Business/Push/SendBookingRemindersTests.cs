@@ -43,6 +43,24 @@ public class SendBookingRemindersTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task SendBookingReminders_DeactivatedClub_SendsNoReminder()
+    {
+        await QueryAsync(async ctx =>
+        {
+            await PushTestHelper.AddSubscription(ctx, TestDataSeed.UserId);
+            var id = await MemberSeed.AddBooking(ctx, DateTimeOffset.UtcNow.AddMinutes(90), TestDataSeed.Member1Id);
+            await PushTestHelper.BackdateBooking(ctx, id);
+            var club = await ctx.Clubs.SingleAsync(c => c.Id == TestDataSeed.ClubId);
+            club.Deactivate();
+            await ctx.SaveChangesAsync();
+        });
+
+        var sent = await Run();
+
+        sent.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task SendBookingReminders_BookedOnShortNotice_SendsNoReminder()
     {
         var bookingId = await QueryAsync(async ctx =>

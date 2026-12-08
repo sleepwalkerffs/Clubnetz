@@ -49,6 +49,14 @@ public class ClubsController(IMediator mediator) : ControllerBase
                 (Domain.Courts.Sport?)request.MainSport),
             cancellationToken);
 
+    [HttpPost("{clubId:int}/Deactivate")]
+    public Task DeactivateClub(int clubId, CancellationToken cancellationToken)
+        => mediator.Send(new SetAdminClubDeactivated(clubId, Deactivated: true), cancellationToken);
+
+    [HttpPost("{clubId:int}/Activate")]
+    public Task ActivateClub(int clubId, CancellationToken cancellationToken)
+        => mediator.Send(new SetAdminClubDeactivated(clubId, Deactivated: false), cancellationToken);
+
     [HttpDelete("{clubId:int}")]
     public Task DeleteClub(int clubId, CancellationToken cancellationToken)
         => mediator.Send(new DeleteAdminClub(clubId), cancellationToken);

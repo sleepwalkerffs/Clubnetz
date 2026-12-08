@@ -119,6 +119,8 @@ public class TestFixture : SimpleInjectorTestFixture
                 container.RegisterSingleton(() => Substitute.For<IStripeGateway>());
                 container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Billing.Stripe.IStripeBillingGateway>());
                 container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Billing.IBillingNotifier>());
+                container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Clubs.IClubRegistrationNotifier>());
+                container.RegisterSingleton<Microsoft.Extensions.Caching.Memory.IMemoryCache>(() => new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
                 container.RegisterSingleton(() => Substitute.For<IMembershipNotifier>());
                 container.Register<IPaymentAvailability, PaymentAvailability>();
                 container.Register<IMembershipCheckout, MembershipCheckout>();

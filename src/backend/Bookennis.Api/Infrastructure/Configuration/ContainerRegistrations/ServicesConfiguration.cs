@@ -49,6 +49,7 @@ public static class ServicesConfiguration
         container.RegisterSingleton<IStripeGateway, StripeGateway>();
         container.RegisterSingleton<Business.Billing.Stripe.IStripeBillingGateway, Business.Billing.Stripe.StripeBillingGateway>();
         container.Register<Business.Billing.IBillingNotifier, Business.Billing.BillingNotifier>();
+        container.Register<Business.Clubs.IClubRegistrationNotifier, Business.Clubs.ClubRegistrationNotifier>();
         container.Register<IPaymentAvailability, PaymentAvailability>();
         container.Register<IMembershipCheckout, MembershipCheckout>();
         container.Register<IMembershipFulfillment, MembershipFulfillment>();

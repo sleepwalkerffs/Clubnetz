@@ -29,7 +29,8 @@ public record SendBookingReminders : ICommand
                 from booking in context.Bookings.IgnoreQueryFilters()
                 join court in context.Courts.IgnoreQueryFilters() on booking.CourtId equals court.Id
                 join club in context.Clubs.IgnoreQueryFilters() on booking.ClubId equals club.Id
-                where booking.ReminderSentAt == null && booking.Interval.From > now && booking.Interval.From <= until
+                // A deactivated club sends no reminders
+                where booking.ReminderSentAt == null && booking.Interval.From > now && booking.Interval.From <= until && club.DeactivatedAt == null
                 orderby booking.Interval.From
                 select new
                 {

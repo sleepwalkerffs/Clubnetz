@@ -19,6 +19,12 @@ public record AdminUserDetailResult
     public required Country Country { get; init; }
     public DateTime RegisteredAt { get; init; }
 
+    /// <summary>When a platform administrator blocked the user; <c>null</c> = not blocked.</summary>
+    public DateTimeOffset? BlockedAt { get; init; }
+
+    /// <summary>A platform administrator (from the configuration): can't be blocked.</summary>
+    public bool IsPlatformAdministrator { get; init; }
+
     /// <summary>The clubs the user belongs to, as club member or as guest.</summary>
     public List<AdminUserClubResult> Clubs { get; init; } = [];
 }

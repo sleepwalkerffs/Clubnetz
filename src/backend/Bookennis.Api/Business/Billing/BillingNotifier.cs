@@ -41,7 +41,13 @@ public record BillingEmailViewModel(
     string? ButtonUrl,
     IReadOnlyList<string> Notes,
     string AppUrl,
-    string AppLinkText);
+    string AppLinkText)
+{
+    // Hangfire stores the email as JSON (Newtonsoft) and reads it back in the background job: a list made with a collection expression
+    // ([a, b]) is a type of the compiler that can't be read back, so the job failed. Plain lists can.
+    public IReadOnlyList<string> Paragraphs { get; init; } = Paragraphs.ToList();
+    public IReadOnlyList<string> Notes { get; init; } = Notes.ToList();
+}
 
 public class BillingNotifier(AppDbContext context, IMediator mediator, AppSettings appSettings) : IBillingNotifier
 {
@@ -103,7 +109,9 @@ public class BillingNotifier(AppDbContext context, IMediator mediator, AppSettin
     private async Task Send(ClubBillingInvoice invoice, string kind, string emoji, bool withPayButton,
         Func<LocalTexts, Facts, IReadOnlyList<string>> paragraphs, Func<LocalTexts, Facts, IReadOnlyList<string>> notes, CancellationToken cancellationToken)
     {
-        var clubName = await context.Clubs.IgnoreQueryFilters().Where(c => c.Id == invoice.ClubId).Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
+        // A club a platform administrator deactivated gets no billing emails: its admins can't open the billing page they link to.
+        // The invoices themselves go on (support settles them with the club, e.g. cancels at Stripe).
+        var clubName = await context.Clubs.IgnoreQueryFilters().Where(c => c.Id == invoice.ClubId && c.DeactivatedAt == null).Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
         if (clubName is null)
             return;
 

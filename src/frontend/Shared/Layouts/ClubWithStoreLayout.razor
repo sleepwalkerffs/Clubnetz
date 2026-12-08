@@ -18,7 +18,7 @@
     {
         @Body
     }
-    else if (IsAdmin && ClubLocked.IsOpenWhenLocked(NavigationManager.ToBaseRelativePath(NavigationManager.Uri)))
+    else if (IsAdmin && !ClubProfileStore.IsClubDeactivated && ClubLocked.IsOpenWhenLocked(NavigationManager.ToBaseRelativePath(NavigationManager.Uri)))
     {
         @* Without the basis a club admin only reaches Billing and the courts; support mode is never locked *@
         <ClubLocked Banner="true" />

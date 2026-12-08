@@ -4,7 +4,20 @@
 
 @* The club has no basis (see IClubProfileStore.IsClubLocked). As a page: members learn that the club is not active, club admins get the way
    to Billing and the courts. As a banner (Banner="true") above the two pages a club admin still reaches. *@
-@if (Banner)
+@if (ClubProfileStore.IsClubDeactivated)
+{
+    @* A platform administrator deactivated the club: nobody but support mode uses it *@
+    <div class="club-locked" role="status">
+        <div class="club-locked__emoji" aria-hidden="true">⏸️</div>
+        <h1 class="club-locked__title">@string.Format(L["Deactivated_Title"], ClubProfileStore.SelectedClub?.ClubName)</h1>
+        <p class="club-locked__text">@L["Deactivated_Text"]</p>
+        <div class="club-locked__actions">
+            <MudButton Href="mailto:support@clubnetz.app" Variant="Variant.Outlined" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Email">support@clubnetz.app</MudButton>
+        </div>
+    </div>
+}
+else if (Banner)
 {
     <div class="club-locked-banner" role="status">
         <span class="club-locked-banner__emoji" aria-hidden="true">🔒</span>

@@ -929,4 +929,67 @@
   <data name="SupportCardText@Table" xml:space="preserve">
     <value>Opens the club with the rights of a club admin: settings, tables, seasons, members, badges, emails, news and events. A banner shows that you are in support mode.</value>
   </data>
+  <data name="Blocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="BlockedSince" xml:space="preserve">
+    <value>Blocked since {0}</value>
+  </data>
+  <data name="BlockUser" xml:space="preserve">
+    <value>Block user</value>
+  </data>
+  <data name="BlockUserHint" xml:space="preserve">
+    <value>A blocked user can't sign in, is signed out at once and their API keys stop working. They stay in their clubs and are not told. You can lift the block at any time.</value>
+  </data>
+  <data name="BlockUserConfirm" xml:space="preserve">
+    <value>Block {0}? They are signed out at once and can't sign in until you lift the block.</value>
+  </data>
+  <data name="BlockUserAdministratorHint" xml:space="preserve">
+    <value>Platform administrators can't be blocked: they come from the setting Platform__AdministratorEmails.</value>
+  </data>
+  <data name="UnblockUser" xml:space="preserve">
+    <value>Lift block</value>
+  </data>
+  <data name="UnblockUserHint" xml:space="preserve">
+    <value>The user is blocked: they can't sign in and their API keys don't work. Lift the block to let them in again.</value>
+  </data>
+  <data name="UserBlocked" xml:space="preserve">
+    <value>User blocked</value>
+  </data>
+  <data name="UserUnblocked" xml:space="preserve">
+    <value>Block lifted</value>
+  </data>
+  <data name="FailedBlockUser" xml:space="preserve">
+    <value>Could not change the block</value>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>Deactivated</value>
+  </data>
+  <data name="DeactivatedSince" xml:space="preserve">
+    <value>Deactivated since {0}</value>
+  </data>
+  <data name="DeactivateClub" xml:space="preserve">
+    <value>Deactivate club</value>
+  </data>
+  <data name="DeactivateClubHint" xml:space="preserve">
+    <value>A deactivated club is no longer offered to join. Its members and admins only see that it is deactivated, its API keys stop working and it sends no reminders. Its data and billing stay; you can activate it again at any time.</value>
+  </data>
+  <data name="DeactivateClubConfirm" xml:space="preserve">
+    <value>Deactivate {0}? Nobody but platform administrators can use it until you activate it again.</value>
+  </data>
+  <data name="ActivateClub" xml:space="preserve">
+    <value>Activate club</value>
+  </data>
+  <data name="ActivateClubHint" xml:space="preserve">
+    <value>The club is deactivated: its members and admins can't use it. Activate it to open it to them again.</value>
+  </data>
+  <data name="ClubDeactivated" xml:space="preserve">
+    <value>Club deactivated</value>
+  </data>
+  <data name="ClubActivated" xml:space="preserve">
+    <value>Club activated</value>
+  </data>
+  <data name="FailedDeactivateClub" xml:space="preserve">
+    <value>Could not change whether the club is active</value>
+  </data>
 </root>

@@ -51,6 +51,12 @@ public interface IClubProfileStore : ISemaphoreStore
     /// </summary>
     bool IsClubLocked { get; }
 
+    /// <summary>
+    /// A platform administrator deactivated the club: it is locked for everybody, its admins too (no billing, no settings). Support mode
+    /// sees everything.
+    /// </summary>
+    bool IsClubDeactivated { get; }
+
     GetBookingOptionsResult? BookingOptions { get; }
     Task LoadClubProfile(int clubId);
     Task LoadBookingOptions();

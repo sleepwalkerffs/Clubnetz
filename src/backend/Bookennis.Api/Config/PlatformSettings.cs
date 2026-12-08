@@ -9,4 +9,10 @@ public class PlatformSettings
     /// administrator in the app. Not set or empty = the administrators stay as they are (a missing setting never locks everybody out).
     /// </summary>
     public string? AdministratorEmails { get; set; }
+
+    /// <summary>
+    /// The support mailbox of the platform (<c>Platform__SupportEmail</c>): it gets the news of a club that registered itself and the replies
+    /// to the welcome email. Not set = the platform administrators get the news instead.
+    /// </summary>
+    public string? SupportEmail { get; set; }
 }

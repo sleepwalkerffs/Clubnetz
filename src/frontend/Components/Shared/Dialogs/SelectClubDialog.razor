@@ -1,6 +1,7 @@
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Components.Shared.Dialogs
 @using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.ClubRegistration
 @using Bookennis.Client.Services.Store.Profile
 @using Bookennis.Shared.Controller.Profile
 
@@ -44,6 +45,16 @@
             }
         </div>
     }
+
+    @if (clubs is not null)
+    {
+        <div class="club-picker__register">
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@RegistrationLocale["NotListed"]</MudText>
+            <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddBusiness" OnClick="RegisterClub">
+                @RegistrationLocale["RegisterButton"]
+            </MudButton>
+        </div>
+    }
 </BaseDialog>
 
 @code {
@@ -54,6 +65,15 @@
 
     [Inject]
     private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+
+    [Inject]
+    private IStringLocalizer<ClubRegistrationLocale> RegistrationLocale { get; set; } = null!;
+
+    [Inject]
+    private NavigationManager NavigationManager { get; set; } = null!;
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = null!;
 
     private List<AvailableClubDto>? clubs;
     private int? selectedClubId;
@@ -89,6 +109,13 @@
         loading = false;
 
         return DialogResult.Ok(selectedClubId.Value);
+    }
+
+    /// <summary>Closes the dialog without a club (the result carries no club id) and opens the page to register one.</summary>
+    private void RegisterClub()
+    {
+        MudDialog.Close(DialogResult.Ok("register"));
+        NavigationManager.NavigateTo("/register-club");
     }
 
     private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());

@@ -19,7 +19,10 @@ public record LoginUser([Required, EmailAddress] string Email, [Required] string
     {
         InvalidCredentials,
         LockedOut,
-        NotAllowed
+        NotAllowed,
+
+        /// <summary>A platform administrator blocked the account (<see cref="User.BlockedAt"/>). Only told with the right password.</summary>
+        AccountBlocked
     }
 
     public class Handler(UserManager<User> userManager, SignInManager<User> signInManager, IAuditContext auditContext) : IRequestHandler<LoginUser>
@@ -32,6 +35,8 @@ public record LoginUser([Required, EmailAddress] string Email, [Required] string
 
             if (result.Succeeded)
             {
+                if (user.IsBlocked)
+                    throw Blocked();
                 await signInManager.SignInAsync(user, new AuthenticationProperties { IsPersistent = request.RememberMe });
                 return default;
             }
@@ -49,13 +54,15 @@ public record LoginUser([Required, EmailAddress] string Email, [Required] string
                     throw new PreconditionException(ErrorCode.LockedOut, "User is locked out");
 
                 if (await userManager.CheckPasswordAsync(user, request.Password))
-                    throw new PreconditionException(ErrorCode.NotAllowed, "User is not allowed");
+                    throw user.IsBlocked ? Blocked() : new PreconditionException(ErrorCode.NotAllowed, "User is not allowed");
 
                 await userManager.AccessFailedAsync(user);
             }
 
             throw InvalidCredentials();
         }
+
+        private static PreconditionException Blocked() => new(ErrorCode.AccountBlocked, "The account is blocked");
 
         private static PreconditionException InvalidCredentials() => new(ErrorCode.InvalidCredentials, "Invalid email or password");
     }

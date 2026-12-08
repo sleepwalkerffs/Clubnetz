@@ -105,6 +105,17 @@ public class Club : DomainEntity, IAggregateRoot
     public void SetIsAtpClub(bool isAtpClub) => IsAtpClub = isAtpClub;
 
     /// <summary>
+    /// When a platform administrator deactivated the club: it is not listed to join, its members and admins (and its API keys) can't use it,
+    /// and it sends no reminders. Its data stays; it can be activated again. <c>null</c> = active.
+    /// </summary>
+    public DateTimeOffset? DeactivatedAt { get; private set; }
+    public bool IsDeactivated => DeactivatedAt is not null;
+
+    public void Deactivate() => DeactivatedAt ??= DateTimeOffset.UtcNow;
+
+    public void Activate() => DeactivatedAt = null;
+
+    /// <summary>
     /// What the club is about: new courts are for it, and the app takes its words (courts or tables) and icons from it, also when some
     /// courts are for another sport. Which sport a court is for decides the rest (<see cref="Courts.Court.Sport"/>).
     /// </summary>

@@ -38,6 +38,8 @@ public record SendClubEventReminders : ICommand
             var candidates = await context.ClubEvents
                 .IgnoreQueryFilters()
                 .Where(e => e.ReminderSentAt == null && e.StartDate >= today.AddDays(-1) && e.StartDate <= today.AddDays(2))
+                // A deactivated club sends no reminders
+                .Where(e => context.Clubs.IgnoreQueryFilters().Any(c => c.Id == e.ClubId && c.DeactivatedAt == null))
                 .OrderBy(e => e.StartDate)
                 .ToListAsync(cancellationToken);
 
@@ -68,6 +70,7 @@ public record SendClubEventReminders : ICommand
             var dueEvents = await context.ClubEvents
                 .IgnoreQueryFilters()
                 .Include(e => e.Registrations)
+                .Where(e => context.Clubs.IgnoreQueryFilters().Any(c => c.Id == e.ClubId && c.DeactivatedAt == null))
                 .Where(e => e.DeadlineReminderSentAt == null
                             && e.RegistrationEnabled
                             && e.RegistrationDeadline > now

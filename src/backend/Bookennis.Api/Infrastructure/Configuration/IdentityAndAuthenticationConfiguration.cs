@@ -42,6 +42,9 @@ public static class IdentityAndAuthenticationConfiguration
             return Task.CompletedTask;
         });
 
+        // Whether a user is blocked, for a few seconds (BlockedUsers)
+        services.AddMemoryCache();
+
         var demo = builder.Configuration.GetValue<bool>("Demo:Enabled");
 
         // Club API keys: not a default scheme, it is only used by the policies that list it
@@ -76,18 +79,25 @@ public static class IdentityAndAuthenticationConfiguration
 
                 // Replacing the events dropped the check Identity installs: without it a changed password, email or a deleted account
                 // never ended the other sessions. It compares the security stamp every ValidationInterval (30 minutes by default).
-                OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync,
+                // A blocked user is signed out first, on the next request (BlockedUsers).
+                OnValidatePrincipal = async context =>
+                {
+                    await BlockedUsers.RejectWhenBlocked(context);
+                    if (context.Principal is not null)
+                        await SecurityStampValidator.ValidatePrincipalAsync(context);
+                },
             };
 
             // The public demo replaces all users every night: the cookie of a user that is gone ends, instead of a signed-in visitor without
-            // an account. Chained in front of the stamp check, never instead of it.
+            // an account. Chained in front of the other checks, never instead of them.
             if (demo)
             {
+                var check = options.Events.OnValidatePrincipal;
                 options.Events.OnValidatePrincipal = async context =>
                 {
                     await Business.Demo.DemoSignIn.EndWhenIssuedBeforeReset(context);
                     if (context.Principal is not null)
-                        await SecurityStampValidator.ValidatePrincipalAsync(context);
+                        await check(context);
                 };
             }
         });

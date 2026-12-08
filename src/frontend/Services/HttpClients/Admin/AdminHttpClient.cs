@@ -38,6 +38,12 @@ public class AdminHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOp
     public async Task<HttpResult> DeleteUser(int userId, CancellationToken cancellationToken = default)
         => await (await httpClient.DeleteAsync($"Users/{userId}", cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
 
+    public async Task<HttpResult> SetUserBlocked(int userId, bool blocked, CancellationToken cancellationToken = default)
+        => await (await httpClient.PostAsync($"Users/{userId}/{(blocked ? "Block" : "Unblock")}", null, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult> SetClubDeactivated(int clubId, bool deactivated, CancellationToken cancellationToken = default)
+        => await (await httpClient.PostAsync($"Clubs/{clubId}/{(deactivated ? "Deactivate" : "Activate")}", null, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+
     public async Task<HttpResult> ResendConfirmationEmail(int userId, CancellationToken cancellationToken = default)
         => await (await httpClient.PostAsync($"Users/{userId}/ResendConfirmationEmail", null, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
 

@@ -1206,4 +1206,25 @@
   <data name="CourtHasBookings@Table" xml:space="preserve">
     <value>Dieser Tisch hat Buchungen und kann nicht gelöscht werden. Sperre ihn stattdessen, dann bleiben Buchungen und Statistiken erhalten.</value>
   </data>
+  <data name="ClubRegistrationEmailNotConfirmed" xml:space="preserve">
+    <value>Bestätige zuerst deine E-Mail-Adresse, dann registriere den Verein.</value>
+  </data>
+  <data name="ClubRegistrationTooSoon" xml:space="preserve">
+    <value>Du hast in den letzten 7 Tagen schon einen Verein eingerichtet. Schreib uns, wenn du einen weiteren brauchst.</value>
+  </data>
+  <data name="ClubRegistrationInvalid" xml:space="preserve">
+    <value>Bitte prüfe deine Angaben: Eine davon ist nicht gültig.</value>
+  </data>
+  <data name="AccountBlocked" xml:space="preserve">
+    <value>Dein Konto ist gesperrt. Wenn du glaubst, dass das ein Irrtum ist, schreib an support@clubnetz.app.</value>
+  </data>
+  <data name="UserBlocked" xml:space="preserve">
+    <value>Der Benutzer ist gesperrt. Heb die Sperre zuerst auf, um dich als er anzumelden.</value>
+  </data>
+  <data name="ClubDeactivated" xml:space="preserve">
+    <value>Dieser Verein wurde deaktiviert. Fragen? Schreib an support@clubnetz.app.</value>
+  </data>
+  <data name="PlatformAdministratorCannotBeBlocked" xml:space="preserve">
+    <value>Plattform-Administratoren können nicht gesperrt werden: Sie kommen aus der Einstellung Platform__AdministratorEmails.</value>
+  </data>
 </root>

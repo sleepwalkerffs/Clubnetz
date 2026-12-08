@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.HttpClients.ClubRegistration;
 using Bookennis.Client.Services.HttpClients.Billing;
 using Bookennis.Client.Services.HttpClients.Demo;
 using Bookennis.Client.Services.HttpClients.Permissions;
@@ -62,6 +63,16 @@ public static class AddHttpClients
                 client.BaseAddress = new Uri(apiUrl! + "Account/");
             }
         );
+
+        services
+            .AddHttpClient<IClubRegistrationHttpClient, ClubRegistrationHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl! + "ClubRegistration");
+                }
+            )
+            .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
 
         services
             .AddHttpClient<IProfileHttpClient, ProfileHttpClient>(

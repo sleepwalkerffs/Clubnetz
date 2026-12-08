@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.Store.ClubRegistration;
 using Bookennis.Client.Services.Store.Billing;
 using Bookennis.Client.Services.Store.Demo;
 using Bookennis.Client.Services.Store.Weather;
@@ -39,6 +40,7 @@ public static class AddStores
         builder.Services.AddSingleton<TenantProvider>();
         builder.Services.AddSingleton<ITenantProvider>(sp => sp.GetRequiredService<TenantProvider>());
         builder.Services.AddSingleton<IProfileStore, ProfileStore>();
+        builder.Services.AddSingleton<IClubRegistrationStore, ClubRegistrationStore>();
         builder.Services.AddSingleton<IClubProfileStore, ClubProfileStore>();
         builder.Services.AddSingleton<IBookingStore, BookingStore>();
         builder.Services.AddSingleton<IMembersStore, MembersStore>();

@@ -1,0 +1,231 @@
+@page "/register-club"
+@layout NoNavigationLayout
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Sports
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Components.Sports
+@using Bookennis.Client.Localization.Pages.ClubRegistration
+@using Bookennis.Client.Services.Store.ClubRegistration
+@using Bookennis.Client.Shared
+@using Bookennis.Global.Intervals
+@using Bookennis.Shared.Controller.ClubRegistration
+@using Bookennis.Shared.Controller.Shared
+@using Bookennis.Shared.Utils
+
+@* A club registers itself: whoever registers it becomes its admin, the club gets its courts, a first season and a 30-day trial. Linked from the landing page, the club picker and the club switcher. *@
+<PageTitle>@L["PageTitle"] · Clubnetz</PageTitle>
+
+<div class="register-club">
+    <header class="register-club__header">
+        <span class="register-club__emoji" aria-hidden="true">@mainSport.Emoji()</span>
+        <h1 class="register-club__title">@L["Headline"]</h1>
+        <p class="register-club__lead">@L["Lead"]</p>
+    </header>
+
+    <AuthorizeView>
+        <NotAuthorized>
+            <SectionCard Emoji="👤" Title="@L["Account_Title"]">
+                <MudText Typo="Typo.body2" Class="mb-4">@L["Account_Text"]</MudText>
+                <div class="register-club__actions">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/account/register">@L["CreateAccount"]</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="@LoginHref">@L["SignIn"]</MudButton>
+                </div>
+            </SectionCard>
+        </NotAuthorized>
+        <Authorized>
+            <SectionCard Emoji="🏠" Title="@L["Club_Title"]">
+                <div class="register-club__fields">
+                    <MudTextField @bind-Value="name" Label="@L["ClubName"]" HelperText="@L["ClubNameHint"]" Variant="Variant.Outlined"
+                                  MaxLength="80" Required="true" Class="register-club__wide" />
+                    <MainSportSelect Value="mainSport" ValueChanged="OnSportChanged" HelperText="@L["MainSportHint"]" />
+                    <MudSelect T="Country" Label="@SharedLocale["Country"]" Value="country" ValueChanged="OnCountryChanged" Variant="Variant.Outlined"
+                               HelperText="@L["RegionHint"]">
+                        @foreach (var option in Enum.GetValues<Country>())
+                        {
+                            <MudSelectItem T="Country" Value="option">@RegionNames.Country(SharedLocale, option)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="string" Label="@SharedLocale["TimeZone"]" @bind-Value="timeZoneId" Variant="Variant.Outlined"
+                               ToStringFunc="@(id => id is null ? string.Empty : RegionNames.TimeZone(SharedLocale, id))">
+                        @foreach (var zone in RegionalCulture.SupportedTimeZones)
+                        {
+                            <MudSelectItem T="string" Value="zone">@RegionNames.TimeZone(SharedLocale, zone)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="string" Label="@SharedLocale["Currency"]" @bind-Value="currency" Variant="Variant.Outlined"
+                               ToStringFunc="@(code => code is null ? string.Empty : RegionNames.Currency(SharedLocale, code))">
+                        @foreach (var code in RegionalCulture.SupportedCurrencies)
+                        {
+                            <MudSelectItem T="string" Value="code">@RegionNames.Currency(SharedLocale, code)</MudSelectItem>
+                        }
+                    </MudSelect>
+                </div>
+            </SectionCard>
+
+            <SectionCard Emoji="🕗" Title="@Term("Courts_Title")">
+                <div class="register-club__fields">
+                    <div class="register-club__wide">
+                        <NumberStepper @bind-Value="courtCount" Min="1" Max="40" Label="@Term("CourtCount")" ShowLabel="true" FullWidth="true" />
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary register-club__hint">@Term("CourtCountHint")</MudText>
+                    </div>
+                    <MudTimePicker @bind-Time="openStart" AmPm="@UsesTwelveHourClock" Label="@L["OpeningStart"]" Variant="Variant.Outlined" />
+                    <MudTimePicker @bind-Time="openEnd" AmPm="@UsesTwelveHourClock" Label="@L["OpeningEnd"]" Variant="Variant.Outlined" />
+                    <MudTimePicker @bind-Time="primeStart" AmPm="@UsesTwelveHourClock" Label="@L["PrimeTimeStart"]" Variant="Variant.Outlined" />
+                    <MudTimePicker @bind-Time="primeEnd" AmPm="@UsesTwelveHourClock" Label="@L["PrimeTimeEnd"]" Variant="Variant.Outlined"
+                                   HelperText="@L["PrimeTimeHint"]" />
+                </div>
+            </SectionCard>
+
+            <SectionCard Emoji="📅" Title="@L["Season_Title"]" Subtitle="@L["SeasonHint"]">
+                <div class="register-club__fields">
+                    <MudDatePicker @bind-Date="seasonStart" Label="@L["SeasonStart"]" Variant="Variant.Outlined" />
+                    <MudDatePicker @bind-Date="seasonEnd" Label="@L["SeasonEnd"]" Variant="Variant.Outlined" />
+                </div>
+            </SectionCard>
+
+            <SectionCard Emoji="💬" Title="@L["About_Title"]" Subtitle="@L["About_Subtitle"]">
+                <div class="register-club__fields">
+                    <MudNumericField T="int?" @bind-Value="memberCount" Label="@L["MemberCount"]" Variant="Variant.Outlined" Min="0" Max="100000" />
+                    <MudTextField @bind-Value="phone" Label="@L["Phone"]" HelperText="@L["PhoneHint"]" Variant="Variant.Outlined" MaxLength="40"
+                                  InputType="InputType.Telephone" />
+                    <MudTextField @bind-Value="currentSystem" Label="@L["CurrentSystem"]" HelperText="@L["CurrentSystemHint"]" Variant="Variant.Outlined"
+                                  MaxLength="200" Class="register-club__wide" />
+                </div>
+            </SectionCard>
+
+            <MudAlert Severity="Severity.Info" Dense="true">
+                @L["TrialNote"]
+                <MudLink Href="/pricing" Class="ml-1">@L["SeePrices"]</MudLink>
+            </MudAlert>
+
+            <div class="register-club__submit">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" OnClick="Submit" Disabled="@Store.IsSaving"
+                           StartIcon="@Icons.Material.Filled.CheckCircle">
+                    @L["Submit"]
+                </MudButton>
+            </div>
+        </Authorized>
+    </AuthorizeView>
+</div>
+
+@code {
+    [Inject] private IClubRegistrationStore Store { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<ClubRegistrationLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private string name = "";
+    private Sport mainSport = Sport.Tennis;
+    private Country country = Country.Austria;
+    private string timeZoneId = RegionalCulture.DefaultTimeZoneOf(Country.Austria);
+    private string currency = RegionalCulture.DefaultCurrencyOf(Country.Austria);
+    private int courtCount = 4;
+    private TimeSpan? openStart = new TimeSpan(8, 0, 0);
+    private TimeSpan? openEnd = new TimeSpan(22, 0, 0);
+    private TimeSpan? primeStart = new TimeSpan(17, 0, 0);
+    private TimeSpan? primeEnd = new TimeSpan(20, 0, 0);
+    private DateTime? seasonStart;
+    private DateTime? seasonEnd;
+    private int? memberCount;
+    private string? currentSystem;
+    private string? phone;
+
+    // The hours are entered on the clock of the new club
+    private bool UsesTwelveHourClock => country == Country.UnitedStates;
+
+    private static string LoginHref => $"/account/login?returnUrl={Uri.EscapeDataString("/register-club")}";
+
+    protected override void OnInitialized() => SuggestSeason();
+
+    /// <summary>The text for courts or tables, as the chosen sport calls them (the club does not exist yet, so the app's club words don't apply).</summary>
+    private string Term(string key) => mainSport.Term().KeySuffix() is { } suffix ? L[key + suffix] : L[key];
+
+    private void OnSportChanged(Sport value)
+    {
+        mainSport = value;
+        SuggestSeason();
+    }
+
+    // The country suggests its time zone and currency, the user can still change both
+    private void OnCountryChanged(Country value)
+    {
+        country = value;
+        timeZoneId = RegionalCulture.DefaultTimeZoneOf(value);
+        currency = RegionalCulture.DefaultCurrencyOf(value);
+    }
+
+    /// <summary>Outdoor sports play from April to October, indoor sports from September to June: the season that is running or comes next.</summary>
+    private void SuggestSeason()
+    {
+        var today = DateTime.Today;
+        if (mainSport.IsIndoorSport())
+        {
+            var startYear = today.Month >= 7 ? today.Year : today.Year - 1;
+            seasonStart = new DateTime(startYear, 9, 1);
+            seasonEnd = new DateTime(startYear + 1, 6, 30);
+        }
+        else
+        {
+            var year = today.Month >= 10 ? today.Year + 1 : today.Year;
+            seasonStart = new DateTime(year, 4, 1);
+            seasonEnd = new DateTime(year, 10, 31);
+        }
+    }
+
+    private static TimeOnly At(TimeSpan? time) => TimeOnly.FromTimeSpan(time ?? TimeSpan.Zero);
+
+    // 00:00 as the end is midnight
+    private static TimeSpan End(TimeSpan? time) => time is null || time == TimeSpan.Zero ? TimeSpan.FromHours(24) : time.Value;
+
+    private string? Problem()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return L["NameRequired"];
+        if (openStart is null || openStart >= End(openEnd))
+            return L["InvalidOpeningHours"];
+        if (primeStart is null || primeStart >= End(primeEnd) || primeStart < openStart || End(primeEnd) > End(openEnd))
+            return L["InvalidPrimeTime"];
+        if (seasonStart is null || seasonEnd is null || seasonEnd <= seasonStart || seasonEnd > seasonStart.Value.AddYears(1)
+            || seasonEnd < DateTime.Today || seasonStart > DateTime.Today.AddYears(1))
+            return L["InvalidSeason"];
+        return null;
+    }
+
+    private async Task Submit()
+    {
+        if (Problem() is { } problem)
+        {
+            Snackbar.Add(problem, Severity.Warning);
+            return;
+        }
+
+        var result = await Store.RegisterClub(new RegisterClubRequest
+        {
+            Name = name.Trim(),
+            MainSport = mainSport,
+            Country = country,
+            TimeZoneId = timeZoneId,
+            Currency = currency,
+            OpeningHours = new TimeOnlyInterval(At(openStart), At(openEnd)),
+            PrimeTimeHours = new TimeOnlyInterval(At(primeStart), At(primeEnd)),
+            CourtCount = courtCount,
+            SeasonStart = DateOnly.FromDateTime(seasonStart!.Value),
+            SeasonEnd = DateOnly.FromDateTime(seasonEnd!.Value),
+            MemberCount = memberCount,
+            CurrentSystem = currentSystem,
+            ContactPhone = phone,
+        });
+
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L["Success"], Severity.Success);
+        // A full load: the stores hold the profile without the new club, and the app runs on the clock of the club
+        NavigationManager.NavigateTo($"/clubs/{result.Dto}/profile", forceLoad: true);
+    }
+}

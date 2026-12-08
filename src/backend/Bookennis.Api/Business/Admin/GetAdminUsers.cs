@@ -37,7 +37,8 @@ public class GetAdminUsers(PaginationParameters pagination, SortParameters? sort
                     Email = u.Email,
                     EmailConfirmed = u.EmailConfirmed,
                     Birthday = u.Birthday,
-                    Gender = (Gender)u.Gender
+                    Gender = (Gender)u.Gender,
+                    IsBlocked = u.BlockedAt != null
                 })
                 .Sort(request.Sort)
                 .ToPagedResultAsync(request, cancellationToken);

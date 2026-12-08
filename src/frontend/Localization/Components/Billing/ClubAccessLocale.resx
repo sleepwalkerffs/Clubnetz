@@ -93,4 +93,10 @@
   <data name="Locked_Banner@Table" xml:space="preserve">
     <value>Your club is not active: until you choose a plan only Plan &amp; billing and the tables are available.</value>
   </data>
+  <data name="Deactivated_Title" xml:space="preserve">
+    <value>{0} is deactivated</value>
+  </data>
+  <data name="Deactivated_Text" xml:space="preserve">
+    <value>Clubnetz has deactivated this club, so it can't be used right now. Nothing was deleted. If you have questions, write to our support.</value>
+  </data>
 </root>

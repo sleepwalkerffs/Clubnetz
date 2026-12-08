@@ -9,6 +9,7 @@ public record AdminClubResult
     public int CourtCount { get; init; }
     public bool HasActiveSeason { get; init; }
     public int BookingsLast30Days { get; init; }
+    public bool IsDeactivated { get; init; }
 
     /// <summary>The club admins, the people to talk to when supporting the club.</summary>
     public List<AdminClubContact> Admins { get; init; } = [];

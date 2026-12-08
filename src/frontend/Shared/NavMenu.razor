@@ -250,7 +250,8 @@
             // Locked club (no basis): the server only lets club admins into Billing and the club settings (courts)
             if (ClubProfileStore.IsClubLocked)
             {
-                if (isAdmin)
+                // A deactivated club is closed to its admins too
+                if (isAdmin && !ClubProfileStore.IsClubDeactivated)
                     yield return new("settings", Locale["Group_Settings"],
                     [
                         new($"{club}/profile", Icons.Material.Filled.Tune, Locale["ClubSettings"]),

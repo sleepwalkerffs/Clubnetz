@@ -32,6 +32,10 @@ else
                 <span class="hero-chip">🎟️ @L.Count("GuestsCount", club.GuestCount)</span>
                 <span class="hero-chip">🏟️ @string.Format(L["CourtsCount"], club.CourtCount)</span>
                 <span class="hero-chip">📅 @L.Count("BookingsCount", club.BookingsLast30Days)</span>
+                @if (club.DeactivatedAt is { } deactivatedAt)
+                {
+                    <span class="hero-chip hero-chip--warn">⏸️ @string.Format(L["DeactivatedSince"], deactivatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))</span>
+                }
                 @if (!hasActiveSeason)
                 {
                     <span class="hero-chip hero-chip--warn">⛔ @L["NoActiveSeason"]</span>
@@ -144,6 +148,20 @@ else
 
             <MudItem xs="12" md="6">
                 <SectionCard Emoji="⚠️" Title="@L["DangerZone"]" Class="admin-danger">
+                    @if (club.DeactivatedAt is not null)
+                    {
+                        <div class="admin-text">@L["ActivateClubHint"]</div>
+                        <div class="admin-actions">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => SetDeactivated(false))" StartIcon="@Icons.Material.Filled.PlayArrow">@L["ActivateClub"]</MudButton>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="admin-text">@L["DeactivateClubHint"]</div>
+                        <div class="admin-actions">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => SetDeactivated(true))" StartIcon="@Icons.Material.Filled.Pause">@L["DeactivateClub"]</MudButton>
+                        </div>
+                    }
                     <div class="admin-text">@L["DeleteClubHint"]</div>
                     <div class="admin-actions">
                         <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="DeleteClub" StartIcon="@Icons.Material.Filled.DeleteForever">@L["DeleteClub"]</MudButton>
@@ -292,6 +310,22 @@ else
         {
             Snackbar.Add(L["FailedAddMember"], Severity.Error);
         }
+    }
+
+    private async Task SetDeactivated(bool deactivated)
+    {
+        if (deactivated)
+        {
+            var confirmed = await DialogService.ShowMessageBox(
+                L["DeactivateClub"],
+                string.Format(L["DeactivateClubConfirm"], Club?.Name),
+                yesText: L["DeactivateClub"], cancelText: SharedLocale["Cancel"]);
+            if (confirmed != true)
+                return;
+        }
+
+        var success = await AdminStore.SetClubDeactivated(ClubId, deactivated);
+        Snackbar.Add(success ? (deactivated ? L["ClubDeactivated"] : L["ClubActivated"]) : L["FailedDeactivateClub"], success ? Severity.Success : Severity.Error);
     }
 
     private async Task DeleteClub()
