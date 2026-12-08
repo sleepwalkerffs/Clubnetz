@@ -87,6 +87,13 @@ public class CourtBlocking : TenantDomainEntity, IAggregateRoot
     public bool IsAllDay => StartTime is null;
     public bool IsRecurring => RecurrenceIntervalWeeks is not null;
 
+    /// <summary>Takes a deleted court out of the blocking. Returns <c>false</c> when no court is left, then the blocking has to go too.</summary>
+    public bool RemoveCourt(int courtId)
+    {
+        courts.RemoveAll(c => c.CourtId == courtId);
+        return courts.Count > 0;
+    }
+
     /// <summary>
     /// Replaces all data. The occurrences are only regenerated when the blocked time changed.
     /// Raises <see cref="CourtBlockedDomainEvent"/> when courts or times were added, so bookings in the blocked time can be removed.

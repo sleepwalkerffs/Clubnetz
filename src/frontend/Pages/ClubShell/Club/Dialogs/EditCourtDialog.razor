@@ -51,6 +51,15 @@
                 }
             }
         </section>
+
+        <section class="court-edit__delete">
+            <div class="court-edit__delete-text">
+                <span class="court-edit__delete-title">@L["DeleteCourt"]</span>
+                <p class="court-edit__hint">@L["DeleteCourtHint"]</p>
+            </div>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Delete"
+                       Disabled="@ClubStore.IsSaving" OnClick="Delete">@SharedLocale["Delete"]</MudButton>
+        </section>
         }
     </div>
 </BaseDialog>
@@ -64,6 +73,9 @@
     [Inject] private IStringLocalizer<ClubSettingsLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
     [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
 
     private DateTimeOffset? From;
     private DateTimeOffset? To;
@@ -117,6 +129,28 @@
         }
 
         return DialogResult.Ok(true);
+    }
+
+    /// <summary>The server only deletes a court that was never booked and answers <c>CourtHasBookings</c> for the others.</summary>
+    private async Task Delete()
+    {
+        var confirmed = await DialogService.ShowMessageBox(
+            SharedLocale["Delete"],
+            string.Format(L["DeleteCourtConfirmation"], Court!.Name),
+            yesText: SharedLocale["Delete"],
+            cancelText: SharedLocale["Cancel"]);
+        if (confirmed != true)
+            return;
+
+        var result = await ClubStore.DeleteCourt(Court.CourtId);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(string.Format(L["CourtDeleted"], Court.Name), Severity.Success);
+        MudDialog.Close(DialogResult.Ok(true));
     }
 
     private Task<DialogResult?> Cancel() => Task.FromResult<DialogResult?>(DialogResult.Cancel());

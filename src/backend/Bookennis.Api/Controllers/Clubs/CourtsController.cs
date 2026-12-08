@@ -23,4 +23,10 @@ public class CourtsController(IMediator mediator) : ClubControllerBase
     [Authorize(AuthorizationPolicies.ClubAdministrator)]
     public Task EditCourt(int courtId, UpdateCourtRequest updateCourt, CancellationToken cancellationToken)
         => mediator.Send(new UpdateCourt(courtId, updateCourt.Name, updateCourt.Alias, updateCourt.Interval, updateCourt.SortOrder, updateCourt.IsIndoor, (Domain.Courts.Sport?)updateCourt.Sport), cancellationToken);
+
+    /// <summary>Only a court that was never booked; one with bookings is closed instead (412 <c>CourtHasBookings</c>).</summary>
+    [HttpDelete("{courtId:int}")]
+    [Authorize(AuthorizationPolicies.ClubAdministrator)]
+    public Task DeleteCourt(int courtId, CancellationToken cancellationToken)
+        => mediator.Send(new DeleteCourt(courtId), cancellationToken);
 }

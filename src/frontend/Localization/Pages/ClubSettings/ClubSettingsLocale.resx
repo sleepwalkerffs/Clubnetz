@@ -173,7 +173,7 @@
     <value>Courts</value>
   </data>
   <data name="CourtsSubtitle" xml:space="preserve">
-    <value>{0} courts – tap a court to rename or close it</value>
+    <value>{0} courts – tap a court to rename, close or delete it</value>
   </data>
   <data name="NoCourts" xml:space="preserve">
     <value>This club has no courts yet.</value>
@@ -530,7 +530,7 @@
     <value>Tables</value>
   </data>
   <data name="CourtsSubtitle@Table" xml:space="preserve">
-    <value>{0} tables – tap a table to rename or close it</value>
+    <value>{0} tables – tap a table to rename, close or delete it</value>
   </data>
   <data name="NoCourts@Table" xml:space="preserve">
     <value>This club has no tables yet.</value>
@@ -582,5 +582,29 @@
   </data>
   <data name="LockedSubtitle@Table" xml:space="preserve">
     <value>Your club is not active right now: here you manage the tables, everything else returns with your plan.</value>
+  </data>
+  <data name="DeleteCourt" xml:space="preserve">
+    <value>Delete court</value>
+  </data>
+  <data name="DeleteCourt@Table" xml:space="preserve">
+    <value>Delete table</value>
+  </data>
+  <data name="DeleteCourtHint" xml:space="preserve">
+    <value>Only a court that was never booked can be deleted. Close a court with bookings instead.</value>
+  </data>
+  <data name="DeleteCourtHint@Table" xml:space="preserve">
+    <value>Only a table that was never booked can be deleted. Close a table with bookings instead.</value>
+  </data>
+  <data name="DeleteCourtConfirmation" xml:space="preserve">
+    <value>Do you really want to delete the court "{0}"?</value>
+  </data>
+  <data name="DeleteCourtConfirmation@Table" xml:space="preserve">
+    <value>Do you really want to delete the table "{0}"?</value>
+  </data>
+  <data name="CourtDeleted" xml:space="preserve">
+    <value>Court {0} deleted</value>
+  </data>
+  <data name="CourtDeleted@Table" xml:space="preserve">
+    <value>Table {0} deleted</value>
   </data>
 </root>

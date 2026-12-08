@@ -15,6 +15,7 @@ public interface IClubsHttpClient
     public Task<HttpResult<GetCourtsResult>> GetCourts(int clubId, CancellationToken cancellationToken = default);
     public Task<HttpResult<int>> AddCourt(AddCourtRequest request, CancellationToken cancellationToken = default);
     public Task<HttpResult> UpdateCourt(int courtId, UpdateCourtRequest request, CancellationToken cancellationToken = default);
+    public Task<HttpResult> DeleteCourt(int courtId, CancellationToken cancellationToken = default);
     public Task<HttpResult<GetSeasonsResult>> GetSeasons(int clubId, CancellationToken cancellationToken = default);
     public Task<HttpResult<int>> AddSeason(int clubId, SeasonRequest request, CancellationToken cancellationToken = default);
     public Task<HttpResult> UpdateSeason(int clubId, int seasonId, SeasonRequest request, CancellationToken cancellationToken = default);

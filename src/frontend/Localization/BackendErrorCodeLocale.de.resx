@@ -1200,4 +1200,10 @@
   <data name="BillingTaxRateNotInclusive" xml:space="preserve">
     <value>Der Steuersatz in Stripe ist kein aktiver Bruttosteuersatz (die Preise sind inkl. USt.). Ersetze ihn in den Einstellungen; bis dahin bleibt die Rechnung ausstehend.</value>
   </data>
+  <data name="CourtHasBookings" xml:space="preserve">
+    <value>Dieser Platz hat Buchungen und kann nicht gelöscht werden. Sperre ihn stattdessen, dann bleiben Buchungen und Statistiken erhalten.</value>
+  </data>
+  <data name="CourtHasBookings@Table" xml:space="preserve">
+    <value>Dieser Tisch hat Buchungen und kann nicht gelöscht werden. Sperre ihn stattdessen, dann bleiben Buchungen und Statistiken erhalten.</value>
+  </data>
 </root>

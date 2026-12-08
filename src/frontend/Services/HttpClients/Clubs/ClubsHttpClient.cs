@@ -39,6 +39,9 @@ public class ClubsHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOp
     public async Task<HttpResult> UpdateCourt(int courtId, UpdateCourtRequest request, CancellationToken cancellationToken = default)
         => await (await httpClient.PatchAsJsonAsync($"Courts/{courtId}/Update", request, jsonOptions, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
 
+    public async Task<HttpResult> DeleteCourt(int courtId, CancellationToken cancellationToken = default)
+        => await (await httpClient.DeleteAsync($"Courts/{courtId}", cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+
     public async Task<HttpResult<GetSeasonsResult>> GetSeasons(int clubId, CancellationToken cancellationToken = default)
         => await (await httpClient.GetAsync("Seasons", cancellationToken)).AsHttpResult<GetSeasonsResult>(jsonOptions, cancellationToken);
 
