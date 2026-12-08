@@ -494,6 +494,10 @@ Sports directors, admins and the other elevated booking roles plan bookings (e.g
 - Never send a comment for a play mode with `CommentAllowed = false` (the domain throws).
 - `BookCourtsTests`, `EditRecurringBookingTests` and `BookingPlannerSecurityTests` cover it.
 
+## Deleting courts
+
+- The club admin deletes a court in `EditCourtDialog` (`DELETE api/Clubs/{clubId}/Courts/{courtId}`, `DeleteCourt`, policy `ClubAdministrator`) **only when it was never used**: no booking (also none in the past), no recurring series, no court purchase and no play request names it, otherwise `CourtHasBookings` (the foreign keys would delete bookings and purchases with the court; such a court is closed instead). Play modes, price rules and blockings for some courts no longer list it; a price rule or blocking that only had this court is deleted (an empty price rule would be for every court). Grants for the court go too. The platform admin's `AdminDeleteCourt` has no such check. `CourtDeleteSecurityTests` attack it over HTTP.
+
 ## Court Blockings
 
 ### Overview

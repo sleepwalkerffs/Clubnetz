@@ -173,7 +173,7 @@
     <value>Plätze</value>
   </data>
   <data name="CourtsSubtitle" xml:space="preserve">
-    <value>{0} Plätze – tippe auf einen Platz, um ihn umzubenennen oder zu sperren</value>
+    <value>{0} Plätze – tippe auf einen Platz, um ihn umzubenennen, zu sperren oder zu löschen</value>
   </data>
   <data name="NoCourts" xml:space="preserve">
     <value>Dieser Verein hat noch keine Plätze.</value>
@@ -530,7 +530,7 @@
     <value>Tische</value>
   </data>
   <data name="CourtsSubtitle@Table" xml:space="preserve">
-    <value>{0} Tische – tippe auf einen Tisch, um ihn umzubenennen oder zu sperren</value>
+    <value>{0} Tische – tippe auf einen Tisch, um ihn umzubenennen, zu sperren oder zu löschen</value>
   </data>
   <data name="NoCourts@Table" xml:space="preserve">
     <value>Dieser Verein hat noch keine Tische.</value>
@@ -582,5 +582,29 @@
   </data>
   <data name="LockedSubtitle@Table" xml:space="preserve">
     <value>Euer Verein ist gerade nicht aktiv: Hier verwaltest du die Tische, alles andere kommt mit eurem Paket zurück.</value>
+  </data>
+  <data name="DeleteCourt" xml:space="preserve">
+    <value>Platz löschen</value>
+  </data>
+  <data name="DeleteCourt@Table" xml:space="preserve">
+    <value>Tisch löschen</value>
+  </data>
+  <data name="DeleteCourtHint" xml:space="preserve">
+    <value>Nur ein Platz, der nie gebucht wurde, kann gelöscht werden. Einen Platz mit Buchungen sperrst du stattdessen.</value>
+  </data>
+  <data name="DeleteCourtHint@Table" xml:space="preserve">
+    <value>Nur ein Tisch, der nie gebucht wurde, kann gelöscht werden. Einen Tisch mit Buchungen sperrst du stattdessen.</value>
+  </data>
+  <data name="DeleteCourtConfirmation" xml:space="preserve">
+    <value>Möchtest du den Platz „{0}“ wirklich löschen?</value>
+  </data>
+  <data name="DeleteCourtConfirmation@Table" xml:space="preserve">
+    <value>Möchtest du den Tisch „{0}“ wirklich löschen?</value>
+  </data>
+  <data name="CourtDeleted" xml:space="preserve">
+    <value>Platz {0} gelöscht</value>
+  </data>
+  <data name="CourtDeleted@Table" xml:space="preserve">
+    <value>Tisch {0} gelöscht</value>
   </data>
 </root>

@@ -53,3 +53,26 @@
 .court-edit__indoor > :not(:first-child) {
     margin-left: 10px;
 }
+
+.court-edit__delete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px dashed var(--mud-palette-lines-inputs);
+}
+
+.court-edit__delete-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.court-edit__delete .court-edit__hint {
+    margin: 2px 0 0;
+}
+
+.court-edit__delete ::deep .mud-button-root {
+    flex-shrink: 0;
+}

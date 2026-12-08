@@ -86,6 +86,19 @@ public class CourtPriceRule : TenantDomainEntity, IAggregateRoot
         Name = name;
     }
 
+    /// <summary>
+    /// Takes a deleted court out of a rule for some courts. Returns <c>false</c> when it was the rule's only court: the rule has to go,
+    /// because an empty list would mean every court.
+    /// </summary>
+    public bool RemoveCourt(int courtId)
+    {
+        if (IsForAllCourts || !CourtIds.Contains(courtId))
+            return true;
+
+        CourtIds = CourtIds.Where(id => id != courtId).ToArray();
+        return CourtIds.Length > 0;
+    }
+
     public bool AppliesTo(int courtId, DayOfWeek day, int minuteOfDay)
         => Weekdays.Contains(day)
         && (IsForAllCourts || CourtIds.Contains(courtId))

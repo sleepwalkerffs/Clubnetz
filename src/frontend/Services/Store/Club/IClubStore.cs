@@ -32,6 +32,9 @@ public interface IClubStore : ISemaphoreStore
     public Task LoadCourts();
     public Task<HttpResult> AddCourt(string courtName, string alias, bool isIndoor, Sport sport);
     public Task<HttpResult> UpdateCourt(int courtId, string courtName, string alias, DateTimeOffsetInterval? inactive, int sortOrder, bool isIndoor, Sport sport);
+
+    /// <summary>Only a court that was never booked; the server refuses the others (<c>CourtHasBookings</c>).</summary>
+    public Task<HttpResult> DeleteCourt(int courtId);
     public void ClearCourts();
     public Task LoadPlayers();
     public void ClearClubPlayers();

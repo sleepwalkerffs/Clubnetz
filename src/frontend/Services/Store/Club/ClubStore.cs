@@ -148,6 +148,20 @@ public class ClubStore(IClubsHttpClient clubsHttpClient, IClubProfileStore clubP
         return result;
     }, nameof(UpdateCourt));
 
+    public Task<HttpResult> DeleteCourt(int courtId) => RunInSavingContextAsync(async cancellationToken =>
+    {
+        var result = await clubsHttpClient.DeleteCourt(courtId, cancellationToken);
+        if (result.Success)
+        {
+            Courts = Courts.Where(c => c.CourtId != courtId).ToList();
+            OnCourtsDataChanged?.Invoke();
+            // Play modes limited to the court no longer list it
+            await LoadPlayModes();
+        }
+
+        return result;
+    }, nameof(DeleteCourt));
+
     public Task LoadPlayers() => RunInLoadingContextAsync(async cancellationToken =>
     {
         var players = await clubsHttpClient.GetPlayers(clubProfileStore.SelectedClubId, cancellationToken);

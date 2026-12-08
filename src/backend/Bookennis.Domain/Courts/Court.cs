@@ -21,6 +21,12 @@ public class Court : TenantDomainEntity, IAggregateRoot
         SortOrder = sortOrder;
     }
 
+    public enum ErrorCode
+    {
+        /// <summary>A court that was ever booked (also bought, part of a series or asked for in a play request) can't be deleted: close it instead.</summary>
+        CourtHasBookings = 0,
+    }
+
     public string Name { get; private set; }
     public string Alias { get; private set; }
     public int SortOrder { get; private set; }
