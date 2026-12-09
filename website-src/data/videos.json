@@ -1,0 +1,344 @@
+[
+  {
+    "slug": "overview",
+    "slugDe": "ueberblick",
+    "order": 1,
+    "audience": "everyone",
+    "en": {
+      "title": "Clubnetz in 90 seconds",
+      "description": "A quick tour: booking on the phone, finding players, members and fees, the calendar and the season statistics.",
+      "seconds": 90,
+      "duration": "PT1M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/overview.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Clubnetz in 90 seconds"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Clubnetz in 90 Sekunden",
+      "description": "Ein schneller Rundgang: Buchen am Handy, Spielersuche, Mitglieder und Beiträge, Kalender und Saisonstatistik.",
+      "seconds": 90,
+      "duration": "PT1M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/overview.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Clubnetz in 90 Sekunden"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "set-up-your-club",
+    "slugDe": "verein-einrichten",
+    "order": 2,
+    "audience": "board",
+    "en": {
+      "title": "Set up your club in Clubnetz",
+      "description": "Register your club, add courts, play modes and a season, then invite your members.",
+      "seconds": 330,
+      "duration": "PT5M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/set-up-your-club.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Set up your club in Clubnetz"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Euren Verein in Clubnetz einrichten",
+      "description": "Verein registrieren, Plätze, Spielmodi und Saison anlegen, dann die Mitglieder einladen.",
+      "seconds": 330,
+      "duration": "PT5M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/set-up-your-club.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Euren Verein in Clubnetz einrichten"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "book-a-court",
+    "slugDe": "platz-buchen",
+    "order": 3,
+    "audience": "members",
+    "en": {
+      "title": "Book a court on your phone",
+      "description": "How members book a court with partners, set up a weekly booking and add Clubnetz to the home screen.",
+      "seconds": 100,
+      "duration": "PT1M40S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/book-a-court.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Book a court on your phone"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Einen Platz am Handy buchen",
+      "description": "So buchen Mitglieder einen Platz mit Partnern, legen eine wöchentliche Buchung an und holen Clubnetz auf den Startbildschirm.",
+      "seconds": 100,
+      "duration": "PT1M40S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/book-a-court.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Einen Platz am Handy buchen"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "find-players",
+    "slugDe": "spielersuche",
+    "order": 4,
+    "audience": "members",
+    "en": {
+      "title": "Find players without the group chat",
+      "description": "Ask members to play at a set time. When the last spot is filled, Clubnetz books the court.",
+      "seconds": 90,
+      "duration": "PT1M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/find-players.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Find players without the group chat"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Spielersuche ohne Gruppenchat",
+      "description": "Fragt Mitglieder für eine bestimmte Zeit an. Sobald der letzte Platz voll ist, bucht Clubnetz den Platz.",
+      "seconds": 90,
+      "duration": "PT1M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/find-players.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Spielersuche ohne Gruppenchat"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "membership-fees",
+    "slugDe": "mitgliedsbeitraege",
+    "order": 5,
+    "audience": "treasurer",
+    "en": {
+      "title": "Membership fees in Clubnetz",
+      "description": "Plans per season, members choose their plan, and the treasurer sees who has paid.",
+      "seconds": 180,
+      "duration": "PT3M0S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/membership-fees.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Membership fees in Clubnetz"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Mitgliedsbeiträge in Clubnetz",
+      "description": "Tarife je Saison, Mitglieder wählen ihren Tarif, und der Kassier sieht, wer bezahlt hat.",
+      "seconds": 180,
+      "duration": "PT3M0S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/membership-fees.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Mitgliedsbeiträge in Clubnetz"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "events-and-news",
+    "slugDe": "veranstaltungen-und-news",
+    "order": 6,
+    "audience": "board",
+    "en": {
+      "title": "Events and news",
+      "description": "Create an event with registration and send club news by email.",
+      "seconds": 150,
+      "duration": "PT2M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/events-and-news.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Events and news"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Veranstaltungen und News",
+      "description": "Eine Veranstaltung mit Anmeldung anlegen und Club-News per E-Mail verschicken.",
+      "seconds": 150,
+      "duration": "PT2M30S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/events-and-news.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Veranstaltungen und News"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "clubhouse",
+    "slugDe": "clubhaus",
+    "order": 7,
+    "audience": "clubhouse",
+    "en": {
+      "title": "Clubhouse tabs",
+      "description": "The clubhouse host books drinks on tabs, and members see what they owe.",
+      "seconds": 110,
+      "duration": "PT1M50S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/clubhouse.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Clubhouse tabs"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Deckel im Clubhaus",
+      "description": "Der Clubhauswirt bucht Getränke auf den Deckel, und Mitglieder sehen, was offen ist.",
+      "seconds": 110,
+      "duration": "PT1M50S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/clubhouse.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Deckel im Clubhaus"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "accounting",
+    "slugDe": "buchhaltung",
+    "order": 8,
+    "audience": "treasurer",
+    "en": {
+      "title": "The club's books in Clubnetz",
+      "description": "Entries, suggested entries from fees and sales, bank import and the yearly report.",
+      "seconds": 220,
+      "duration": "PT3M40S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/accounting.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "The club's books in Clubnetz"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Die Vereinsbuchhaltung in Clubnetz",
+      "description": "Buchungen, Vorschläge aus Beiträgen und Verkäufen, Bankimport und Jahresbericht.",
+      "seconds": 220,
+      "duration": "PT3M40S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/accounting.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Die Vereinsbuchhaltung in Clubnetz"
+        }
+      ],
+      "transcript": []
+    }
+  },
+  {
+    "slug": "court-sales",
+    "slugDe": "platzverkauf",
+    "order": 9,
+    "audience": "board",
+    "en": {
+      "title": "Sell court time to non-members",
+      "description": "Set prices for non-members and let them buy free court time.",
+      "seconds": 110,
+      "duration": "PT1M50S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/en/court-sales.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Sell court time to non-members"
+        }
+      ],
+      "transcript": []
+    },
+    "de": {
+      "title": "Platzzeit an Nichtmitglieder verkaufen",
+      "description": "Preise für Nichtmitglieder festlegen und freie Platzzeit verkaufen.",
+      "seconds": 110,
+      "duration": "PT1M50S",
+      "uploadDate": "2026-12-10",
+      "poster": "/videos/de/court-sales.jpg",
+      "youtubeId": null,
+      "chapters": [
+        {
+          "start": 0,
+          "title": "Platzzeit an Nichtmitglieder verkaufen"
+        }
+      ],
+      "transcript": []
+    }
+  }
+]
