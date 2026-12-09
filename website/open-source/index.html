@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open source club software you can host yourself | Clubnetz</title>
+    <meta name="description" content="The complete source code of Clubnetz is public under the AGPL-3.0. Read it, improve it or run it on your own server with one Docker image and PostgreSQL." />
+    <link rel="canonical" href="https://clubnetz.app/open-source/" />
+    <link rel="alternate" hreflang="en" href="https://clubnetz.app/open-source/" />
+    <link rel="alternate" hreflang="de" href="https://clubnetz.app/de/open-source/" />
+    <link rel="alternate" hreflang="x-default" href="https://clubnetz.app/open-source/" />
+    <meta name="theme-color" content="#064e3b" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Clubnetz" />
+    <meta property="og:title" content="Open source club software you can host yourself | Clubnetz" />
+    <meta property="og:description" content="The complete source code of Clubnetz is public under the AGPL-3.0. Read it, improve it or run it on your own server with one Docker image and PostgreSQL." />
+    <meta property="og:url" content="https://clubnetz.app/open-source/" />
+    <meta property="og:image" content="https://clubnetz.app/og/en.jpg" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/styles.css?v=6fdca465" />
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+        <div class="wrap top__bar">
+            <a class="brand" href="/">
+                <img src="/icon.svg" alt="" width="34" height="34" />
+                Clubnetz
+            </a>
+            <nav class="top__nav" aria-label="Main">
+                <a class="nav-section" href="/features/" aria-current="page">Features</a>
+                <a class="nav-section" href="/pricing/">Pricing</a>
+                <a class="nav-section" href="/tutorials/">Tutorials</a>
+                <a class="nav-section" href="/help/">Help</a>
+                <a class="nav-section nav-demo" href="/demo/">Demo</a>
+                <a class="lang" href="/de/open-source/" hreflang="de" lang="de">Deutsch</a>
+                <a class="login" href="https://my.clubnetz.app/">Log in</a>
+                <details class="menu">
+                    <summary aria-label="Menu"><span class="menu__icon" aria-hidden="true"></span></summary>
+                    <div class="menu__panel">
+                        <a href="/features/">Features</a>
+                        <a href="/pricing/">Pricing</a>
+                        <a href="/tutorials/">Tutorials</a>
+                        <a href="/demo/">Demo – no registration</a>
+                        <a href="/help/">Help</a>
+                        <a href="/padel/">Padel</a>
+                        <a href="/sports/">Other sports</a>
+                    </div>
+                </details>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="page-hero page-hero--slim">
+            <div class="wrap">
+                
+                <h1>Your club's data is not locked in</h1>
+                <p class="page-hero__lead">The complete source code of Clubnetz is public under the AGPL-3.0 license. You can read it, improve it and run it on your own server.</p>
+            </div>
+        </div>
+
+        <section>
+            <div class="wrap split">
+                <div>
+                    <p class="eyebrow">Hosting it yourself</p>
+                    <h2>One image runs the whole app</h2>
+                    <p class="soft" style="margin-top: 12px">One Docker image runs the whole app. It needs a PostgreSQL database and an SMTP server for emails. The hosted Clubnetz at my.clubnetz.app runs on servers in the EU and is looked after for you.</p>
+                    <ul class="stack" aria-label="Technology">
+                        <li>ASP.NET Core</li>
+                        <li>Blazor WebAssembly</li>
+                        <li>PostgreSQL</li>
+                        <li>Docker</li>
+                    </ul>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="https://github.com/sleepwalkerffs/Clubnetz#-hosting-it-yourself">Hosting guide on GitHub</a></p>
+                </div>
+                <pre><code>git clone https://github.com/sleepwalkerffs/Clubnetz.git
+cd Clubnetz
+docker build -t clubnetz .</code></pre>
+            </div>
+        </section>
+
+        <section id="api" class="alt">
+            <div class="wrap split">
+                <div>
+                    <p class="eyebrow">For tinkerers</p>
+                    <h2>An API for your own ideas</h2>
+                    <p class="soft" style="margin-top: 12px">Somebody in your club knows a little programming? With an API key, your own scripts and tools can read and change what the app shows: bookings, members, events, news and court blockings. API keys are part of the module Member management.</p>
+                    <ul class="checks">
+                        <li>Show free courts or the next events on your club website</li>
+                        <li>Export members to a spreadsheet or your accounting tool</li>
+                        <li>Read-only keys for displays and exports</li>
+                        <li>Each key belongs to one club and can be revoked at any time</li>
+                        <li>Payments, prices and the books are never reachable with a key</li>
+                    </ul>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="/docs/api/">Read the API documentation</a></p>
+                </div>
+                <pre><code># How many members do we have?
+curl -H "Authorization: Bearer cnz_..." \
+  https://my.clubnetz.app/api/Clubs/12/Members/summary
+
+# Which courts can be booked?
+curl -H "Authorization: Bearer cnz_..." \
+  https://my.clubnetz.app/api/Clubs/12/Courts</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap blocks">
+                <article class="block">
+                    <h2>Your data, exportable</h2>
+                    <p>Members export their own personal data from their profile, and the board exports members, fees and the books to Excel.</p>
+                </article>
+                <article class="block">
+                    <h2>Contributions welcome</h2>
+                    <p>Found a bug or have an idea? Open an issue or a pull request on <a href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>.</p>
+                </article>
+            </div>
+        </section>
+
+    </main>
+    <footer>
+        <div class="wrap foot">
+            <div class="foot__cols">
+                <div>
+                    <p class="foot__title">Clubnetz</p>
+                    <a href="/features/">Features</a>
+                    <a href="/pricing/">Pricing</a>
+                    <a href="/demo/">Demo</a>
+                    <a href="https://my.clubnetz.app/register-club">Register your club</a>
+                </div>
+                <div>
+                    <p class="foot__title">For your sport</p>
+                    <a href="/features/court-booking/">Tennis court booking</a>
+                    <a href="/padel/">Padel</a>
+                    <a href="/sports/">Squash, badminton, pickleball, table tennis</a>
+                </div>
+                <div>
+                    <p class="foot__title">Learn</p>
+                    <a href="/tutorials/">Tutorials</a>
+                    <a href="/help/">Help</a>
+                    <a href="/docs/api/">API</a>
+                    <a href="/open-source/">Open source</a>
+                </div>
+                <div>
+                    <p class="foot__title">Contact</p>
+                    <a href="mailto:hello@clubnetz.app">hello@clubnetz.app</a>
+                    <a href="https://my.clubnetz.app/legal/imprint?lang=en">Imprint</a>
+                    <a href="https://my.clubnetz.app/legal/privacy?lang=en">Privacy</a>
+                    <a href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>
+                    <a class="lang" href="/de/open-source/" hreflang="de" lang="de">Deutsch</a>
+                </div>
+            </div>
+            <p class="foot__note">Clubnetz is free software under the AGPL-3.0. All prices include 20&nbsp;% VAT.</p>
+        </div>
+    </footer>
+
+    <script src="/site.js?v=3236f6c8" defer></script>
+</body>
+</html>

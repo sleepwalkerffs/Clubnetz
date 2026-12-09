@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Clubnetz – Open-Source-Vereinsverwaltung und Platzbuchung für Tennis- und Padelvereine</title>
-    <meta name="description" content="Clubnetz ist eine Open-Source-Web-App für Tennis- und Padelvereine. Mitglieder buchen Plätze am Handy und zahlen den Mitgliedsbeitrag online, der Vorstand verwaltet Mitglieder, Saisonen, Beiträge, Platzverkauf, Termine, Neuigkeiten, das Clubhaus und die Buchhaltung. Auch zum Selbsthosten." />
+    <title>Platzbuchung und Vereinssoftware f&#252;r Tennis und Padel | Clubnetz</title>
+    <meta name="description" content="Mitglieder buchen Pl&#228;tze am Handy und zahlen den Beitrag online. Der Vorstand f&#252;hrt Mitglieder, Termine, Clubheim und Buchhaltung in einer App. Demo ohne Anmeldung." />
     <link rel="canonical" href="https://clubnetz.app/de/" />
     <link rel="alternate" hreflang="en" href="https://clubnetz.app/" />
     <link rel="alternate" hreflang="de" href="https://clubnetz.app/de/" />
@@ -14,49 +14,61 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Clubnetz" />
-    <meta property="og:title" content="Clubnetz – Vereinsverwaltung und Platzbuchung für Tennis- und Padelvereine" />
-    <meta property="og:description" content="Open Source und kostenlos testen. Mitglieder buchen Plätze am Handy, der Vorstand verwaltet den Verein an einem Ort." />
+    <meta property="og:title" content="Platzbuchung und Vereinssoftware f&#252;r Tennis und Padel | Clubnetz" />
+    <meta property="og:description" content="Mitglieder buchen Pl&#228;tze am Handy und zahlen den Beitrag online. Der Vorstand f&#252;hrt Mitglieder, Termine, Clubheim und Buchhaltung in einer App. Demo ohne Anmeldung." />
     <meta property="og:url" content="https://clubnetz.app/de/" />
-    <meta property="og:image" content="https://clubnetz.app/icon-512.png" />
-    <meta property="og:locale" content="de" />
-    <meta property="og:locale:alternate" content="en" />
-    <link rel="stylesheet" href="/styles.css" />
+    <meta property="og:image" content="https://clubnetz.app/og/de.jpg" />
+    <meta property="og:locale" content="de_AT" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/styles.css?v=6fdca465" />
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Clubnetz",
-        "url": "https://clubnetz.app/de/",
-        "description": "Open-Source-Web-App für Vereinsverwaltung und Platzbuchung in Tennis- und Padelvereinen und anderen Sportvereinen mit Plätzen.",
-        "applicationCategory": "BusinessApplication",
-        "applicationSubCategory": "Vereinsverwaltung, Platzbuchung",
-        "operatingSystem": "Web, Android, iOS (installierbare Web-App)",
-        "inLanguage": ["de", "en"],
-        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
-        "codeRepository": "https://github.com/sleepwalkerffs/Clubnetz",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-        "featureList": [
-            "Platzbuchung mit Spielarten, Öffnungszeiten und Prime-Time-Regeln",
-            "Tennis- und Padelplätze mit Mitgliedschaften, Statistik und Abzeichen je Sportart",
-            "Serienbuchungen",
-            "Verwaltung von Mitgliedern, Saisonen und Familien",
-            "Mitgliedstarife und Online-Zahlung des Mitgliedsbeitrags",
-            "Verkauf von Platzzeiten an Nichtmitglieder mit Online-Zahlung und Guthaben",
-            "Vereinskalender mit Anmeldung zu Terminen",
-            "Vereinsneuigkeiten und Aussendungen per E-Mail",
-            "Platzsperren für Turniere, Wartung und Wetter",
-            "Statistiken, Ranglisten und Abzeichen",
-            "Abo-Planer für gemeinsame Winterabos",
-            "Planer zum Verschieben und Sammelbuchen über mehrere Tage",
-            "Spielersuche: Mitglieder zum Spielen fragen, der Platz wird gebucht, sobald alle zugesagt haben",
-            "Clubhaus-Rechnungen für den Wirt, bezahlt bar, mit Karte oder online mit SumUp",
-            "Buchhaltung: Rechnungsjahre, Buchungen, Belege, Auswertungen, Jahresabschluss und Rechnungsprüfer",
-            "Automatische Buchungen und Import von Kontoauszügen (camt.053, MT940, CSV)",
-            "Rechnungen als PDF mit Zahlungs-QR-Code und Zahlungserinnerungen",
-            "Saisonrückblick als Story für jedes Mitglied",
-            "Benachrichtigungen per Push und E-Mail",
-            "API mit API-Schlüsseln für eigene Skripte und Anbindungen",
-            "Mandantenfähig: eine Installation für viele Vereine"
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "https://clubnetz.app/#organization",
+                "name": "Clubnetz",
+                "url": "https://clubnetz.app/",
+                "logo": "https://clubnetz.app/icon-512.png",
+                "email": "hello@clubnetz.app",
+                "sameAs": ["https://github.com/sleepwalkerffs/Clubnetz"]
+            },
+            {
+                "@type": "SoftwareApplication",
+                "name": "Clubnetz",
+                "url": "https://clubnetz.app/de/",
+                "publisher": { "@id": "https://clubnetz.app/#organization" },
+                "description": "Platzbuchung und Vereinsverwaltung als Web-App für Tennis- und Padelvereine und andere Vereine mit Plätzen oder Tischen zum Buchen.",
+                "applicationCategory": "BusinessApplication",
+                "applicationSubCategory": "Vereinsverwaltung, Platzbuchung",
+                "operatingSystem": "Web, Android, iOS (installierbare Web-App)",
+                "inLanguage": ["de", "en"],
+                "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+                "codeRepository": "https://github.com/sleepwalkerffs/Clubnetz",
+                "offers": {
+                    "@type": "AggregateOffer",
+                    "priceCurrency": "EUR",
+                    "lowPrice": "249",
+                    "url": "https://clubnetz.app/de/preise/",
+                    "description": "Jahrespreis pro Verein: eine Basis pro Platz und pro registriertem Mitglied, Module dazu. 30 Tage kostenlos testen."
+                },
+                "featureList": [
+                    "Platzbuchung mit Spielmodi, Öffnungszeiten, Primetime und Kontingenten",
+                    "Tennis, Padel, Squash, Badminton, Pickleball, Tischtennis und Billard",
+                    "Serienbuchungen und Platzsperren",
+                    "Spielersuche: Der Platz wird gebucht, sobald der letzte Platz voll ist",
+                    "Mitglieder, Saisonen und Familien",
+                    "Mitgliedschaften und Online-Zahlung des Mitgliedsbeitrags",
+                    "Platzzeit an Nichtmitglieder verkaufen",
+                    "Vereinskalender mit Anmeldung, News und E-Mails",
+                    "Clubheim-Rechnungen, bar, mit Karte oder mit SumUp bezahlt",
+                    "Buchhaltung mit Bankimport, Rechnungen und Jahresabschluss",
+                    "Statistiken, Abzeichen und Saisonrückblick für jedes Mitglied",
+                    "Push- und E-Mail-Benachrichtigungen",
+                    "API mit API-Schlüsseln"
+                ]
+            }
         ]
     }
     </script>
@@ -65,53 +77,44 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "Können wir Clubnetz kostenlos testen?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Ja. Die Live-Demo zeigt alle Funktionen mit zwei Beispielvereinen, ohne Registrierung. Clubnetz enthält keine Werbung, und der Quellcode ist unter der Lizenz AGPL-3.0 öffentlich." }
-            },
-            {
-                "@type": "Question",
-                "name": "Ist Clubnetz nur für Tennisvereine?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Nein. Ein Verein kann Tennis- und Padelplätze nebeneinander haben und Mitgliedschaften je Sportart verkaufen: nur Tennis, nur Padel oder beides. Buchung, Statistik und Abzeichen kennen die Sportart jedes Platzes. Clubnetz eignet sich für jeden Verein, der Plätze zu vergeben und Mitglieder zu verwalten hat." }
-            },
-            {
-                "@type": "Question",
-                "name": "Müssen Mitglieder eine App installieren?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Nein. Clubnetz läuft im Browser auf jedem Handy, Tablet und Computer. Wer möchte, legt es auf den Startbildschirm. Dort verhält es sich wie eine App und kann Push-Benachrichtigungen senden." }
-            },
-            {
-                "@type": "Question",
-                "name": "Können wir Clubnetz selbst hosten?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Ja. Im Repository liegt ein Dockerfile, das ein Image für die gesamte App baut. Benötigt werden eine PostgreSQL-Datenbank und ein SMTP-Server für E-Mails." }
-            },
-            {
-                "@type": "Question",
-                "name": "Wie steht es um den Datenschutz?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Das gehostete Clubnetz läuft auf Servern in der EU. Andere Mitglieder sehen nur Name und Profilbild. Mitglieder können ihre personenbezogenen Daten selbst exportieren, einen Verein verlassen und ihr Konto löschen." }
-            }
+            { "@type": "Question", "name": "Können wir Clubnetz kostenlos testen?", "acceptedAnswer": { "@type": "Answer", "text": "Ja, auf zwei Arten. Die Live-Demo zeigt jede Funktion mit zwei Beispielvereinen, ohne Anmeldung. Und wenn ihr euren Verein registriert, könnt ihr Clubnetz 30 Tage kostenlos nutzen, bevor ihr euch entscheidet." } },
+            { "@type": "Question", "name": "Was kostet Clubnetz?", "acceptedAnswer": { "@type": "Answer", "text": "Einen Jahrespreis pro Verein: eine Basis pro Platz und ein kleiner Betrag pro registriertem Mitglied, mit einem Mindestpreis im Jahr. Module wie Buchhaltung oder Online bezahlen kommen pro Platz dazu. Im ersten Jahr gibt es einen Rabatt. Mitglieder zahlen nie etwas an Clubnetz." } },
+            { "@type": "Question", "name": "Ist Clubnetz nur für Tennisvereine?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Tennis- und Padelplätze werden nebeneinander gebucht, und Clubnetz funktioniert auch für Squash, Badminton, Pickleball, Tischtennis und Billard. Mitgliedschaften lassen sich pro Sportart verkaufen." } },
+            { "@type": "Question", "name": "Müssen Mitglieder eine App installieren?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Clubnetz läuft im Browser auf jedem Handy, Tablet und Computer. Wer will, legt es auf den Startbildschirm, dann verhält es sich wie eine App und schickt Push-Nachrichten." } },
+            { "@type": "Question", "name": "Wie kommen unsere Mitglieder hinein?", "acceptedAnswer": { "@type": "Answer", "text": "Mitglieder erstellen mit ihrer E-Mail-Adresse ein kostenloses Konto und treten eurem Verein bei. Der Vorstand trägt sie für die Saison ein, oder sie zahlen ihren Mitgliedsbeitrag online und sind damit automatisch eingetragen." } },
+            { "@type": "Question", "name": "Wie steht es um den Datenschutz?", "acceptedAnswer": { "@type": "Answer", "text": "Clubnetz läuft auf Servern in der EU. Andere Mitglieder sehen nur Name und Profilbild. Mitglieder können ihre Daten exportieren, aus einem Verein austreten und ihr Konto selbst löschen." } }
         ]
     }
     </script>
 </head>
 <body>
-    <a class="skip" href="#main">Zum Inhalt springen</a>
-
+    <a class="skip" href="#main">Zum Inhalt</a>
     <header class="top">
         <div class="wrap top__bar">
             <a class="brand" href="/de/">
                 <img src="/icon.svg" alt="" width="34" height="34" />
                 Clubnetz
             </a>
-            <nav class="top__nav" aria-label="Hauptnavigation">
-                <a class="nav-section" href="#tour">Rundgang</a>
-                <a class="nav-section" href="https://demo.clubnetz.app/account/login">Demo</a>
-                <a class="nav-section" href="#features">Funktionen</a>
-                <a class="nav-section" href="#open-source">Open Source</a>
-                <a class="nav-section" href="/de/docs/api/">API</a>
-                <a class="nav-section" href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>
+            <nav class="top__nav" aria-label="Hauptmenü">
+                <a class="nav-section" href="/de/funktionen/">Funktionen</a>
+                <a class="nav-section" href="/de/preise/">Preise</a>
+                <a class="nav-section" href="/de/anleitungen/">Anleitungen</a>
+                <a class="nav-section" href="/de/hilfe/">Hilfe</a>
+                <a class="nav-section nav-demo" href="/de/demo/">Demo</a>
                 <a class="lang" href="/" hreflang="en" lang="en">English</a>
                 <a class="login" href="https://my.clubnetz.app/">Anmelden</a>
+                <details class="menu">
+                    <summary aria-label="Menü"><span class="menu__icon" aria-hidden="true"></span></summary>
+                    <div class="menu__panel">
+                        <a href="/de/funktionen/">Funktionen</a>
+                        <a href="/de/preise/">Preise</a>
+                        <a href="/de/anleitungen/">Anleitungen</a>
+                        <a href="/de/demo/">Demo – ohne Anmeldung</a>
+                        <a href="/de/hilfe/">Hilfe</a>
+                        <a href="/de/padel/">Padel</a>
+                        <a href="/de/sportarten/">Weitere Sportarten</a>
+                    </div>
+                </details>
             </nav>
         </div>
     </header>
@@ -120,21 +123,23 @@
         <div class="hero">
             <div class="wrap hero__grid">
                 <div>
-                    <h1>Vereinsverwaltung und Platzbuchung für Tennis- und Padelvereine</h1>
-                    <p class="hero__lead">Clubnetz ist eine Open-Source-Web-App. Mitglieder buchen einen Platz mit wenigen Klicks am Handy und zahlen ihren Mitgliedsbeitrag online. Der Vorstand verwaltet Mitglieder, Saisonen, Beiträge, Platzverkauf, Termine, Neuigkeiten, das Clubhaus und die Buchhaltung an einem Ort.</p>
+                    <h1>Platzbuchung und Vereinsverwaltung für Tennis- und Padelvereine</h1>
+                    <p class="hero__lead">Eine App für den ganzen Verein, auf jedem Handy. Weniger Zettelwirtschaft für den Vorstand, keine Anrufe und Papierlisten mehr für die Mitglieder.</p>
+                    <ul class="hero__points">
+                        <li>Mitglieder buchen einen Platz mit wenigen Klicks und finden Mitspieler ohne WhatsApp-Gruppe</li>
+                        <li>Mitgliedsbeiträge werden online bezahlt, und der Kassier sieht, wer bezahlt hat</li>
+                        <li>Mitglieder, Kalender, News, Clubheim und Buchhaltung an einem Ort</li>
+                    </ul>
                     <div class="hero__actions">
-                        <a class="btn btn--primary" href="https://demo.clubnetz.app/account/login">Demo ausprobieren <span aria-hidden="true">→</span></a>
-                        <a class="btn btn--ghost" href="https://my.clubnetz.app/register-club">Verein registrieren</a>
+                        <a class="btn btn--primary" href="https://demo.clubnetz.app/account/login?club=eu">Demo öffnen <span aria-hidden="true">→</span></a>
+                        <a class="btn btn--ghost" href="/de/preise/">Preise ansehen</a>
                     </div>
-                    <p class="hero__note"><span class="demo-badge">Live-Demo</span> Ohne Registrierung: zwei Beispielvereine, Person wählen und mit einem Klick drin.</p>
-                    <p class="hero__note">Kostenlos testen. Ohne Werbung.</p>
+                    <p class="hero__note"><span class="demo-badge">Ohne Anmeldung</span> Zwei Beispielvereine: Person wählen und mit einem Klick drin.</p>
                 </div>
 
                 <figure class="shot shot--hero">
-                    <img class="shot__desktop" src="/screenshots/de/dashboard.webp" width="2560" height="1600" fetchpriority="high"
-                         alt="Die Startseite eines Mitglieds in Clubnetz: Begrüßung, das nächste Spiel, Statistik der Saison und kommende Buchungen" />
-                    <img class="shot__phone" src="/screenshots/de/phone-booking.webp" width="780" height="1688"
-                         alt="Der Buchungsplan am Handy: die Tennisplätze 6 und 7 und Padel-Doppel auf den Plätzen P1 und P2" />
+                    <img class="shot__desktop" src="/screenshots/de/dashboard.webp" srcset="/screenshots/de/dashboard-1280.webp 1280w, /screenshots/de/dashboard.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" fetchpriority="high" alt="Die Startseite eines Mitglieds in Clubnetz: Begr&#252;&#223;ung, das n&#228;chste Spiel, Statistik der Saison und kommende Buchungen" />
+                    <img class="shot__phone" src="/screenshots/de/phone-booking.webp" srcset="/screenshots/de/phone-booking-390.webp 390w, /screenshots/de/phone-booking.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Der Buchungsplan am Handy: die Tennispl&#228;tze 6 und 7 und Padel-Doppel auf den Pl&#228;tzen P1 und P2" />
                 </figure>
             </div>
         </div>
@@ -142,228 +147,182 @@
         <div class="facts">
             <div class="wrap">
                 <ul>
-                    <li>Kostenlos testen</li>
-                    <li>Open Source (AGPL-3.0)</li>
-                    <li>Deutsch und Englisch</li>
+                    <li>30 Tage kostenlos testen</li>
+                    <li>Ab <span data-price="minimum">249 €</span> im Jahr</li>
                     <li>Läuft auf jedem Handy</li>
-                    <li>In der EU gehostet</li>
+                    <li>Server in der EU</li>
+                    <li>Open Source</li>
                 </ul>
             </div>
         </div>
 
-        <section id="tour">
+        <section id="was-ihr-bekommt">
             <div class="wrap">
                 <div class="section-head">
-                    <p class="eyebrow">Ein Blick hinein</p>
-                    <h2>Das bekommt euer Verein</h2>
-                    <p>Echte Ansichten eines Vereins mit über 600 Mitgliedern. Die Namen sind erfunden, ebenso die Zahlen in der Buchhaltung und im Clubhaus.</p>
+                    <p class="eyebrow">Was euer Verein bekommt</p>
+                    <h2>Für jede Rolle im Verein das Richtige</h2>
+                    <p>Echte Ansichten eines Vereins mit über 600 Mitgliedern. Die Namen sind erfunden, ebenso die Zahlen in der Buchhaltung und im Clubheim.</p>
                 </div>
 
-                <div class="tour">
-                    <article class="tour__row">
+                <div class="tabs" data-tabs>
+                    <div class="tabs__list" role="tablist" aria-label="Wer Clubnetz nutzt">
+                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true">Mitglieder</button>
+                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Vorstand</button>
+                        <button type="button" role="tab" id="tab-treasurer" aria-controls="panel-treasurer" aria-selected="false" tabindex="-1">Kassier</button>
+                        <button type="button" role="tab" id="tab-clubhouse" aria-controls="panel-clubhouse" aria-selected="false" tabindex="-1">Clubheim</button>
+                    </div>
+
+                    <article class="tabs__panel tour__row" id="panel-members" role="tabpanel" aria-labelledby="tab-members">
                         <div class="tour__text">
-                            <p class="tour__new">Neu: Padel</p>
-                            <h3>Alle Plätze und Buchungen auf einen Blick</h3>
-                            <p>Der Buchungsplan zeigt alle Plätze eines Tages mit Spielarten, Prime Time, gesperrten Plätzen und den eigenen Spielen. Ein Tipp auf einen freien Platz bucht ihn, samt Mitspielern.</p>
+                            <h3>Platz in Sekunden gebucht, Mitspieler ohne Gruppenchat gefunden</h3>
+                            <p>Der Buchungsplan zeigt alle Plätze des Tages mit Spielmodi, Primetime und gesperrten Plätzen. Freien Platz antippen, Mitspieler dazu, fertig. Mitspieler gesucht? Ein paar Mitglieder fragen, und der Platz wird gebucht, sobald alle zugesagt haben.</p>
                             <ul class="checks">
-                                <li>Öffnungszeiten, Prime Time und Kontingente werden automatisch geprüft</li>
-                                <li>Serien, Platzsperren und Turniere im selben Plan</li>
-                                <li>Tennis- und Padelplätze nebeneinander, jedes Mitglied bucht die Sportarten seiner Mitgliedschaft</li>
-                                <li>Alle kommenden Vereinstermine im Kalender</li>
+                                <li>Serienbuchungen, Familien und Kinder, Erinnerungen per Push</li>
+                                <li>Vereinskalender mit Anmeldung zu Veranstaltungen</li>
+                                <li>Abzeichen, Statistiken und ein Saisonrückblick als Story</li>
                             </ul>
+                            <p class="tabs__links"><a href="/de/funktionen/platzbuchung/">Platzbuchung</a> · <a href="/de/funktionen/spielersuche/">Spielersuche</a> · <a href="https://demo.clubnetz.app/account/login?club=eu&amp;as=Member">Als Mitglied in der Demo ansehen</a></p>
                         </div>
                         <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/de/booking.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Buchungsplan eines Tages mit sieben Tennis- und zwei Padelplätzen und Einzel-, Doppel-, Training- und Turnierbuchungen" />
-                            <img class="shot__phone" src="/screenshots/de/phone-calendar.webp" width="780" height="1688" loading="lazy"
-                                 alt="Der Vereinskalender am Handy mit der Clubmeisterschaft und dem Saisonabschluss" />
+                            <img class="shot__desktop" src="/screenshots/de/booking.webp" srcset="/screenshots/de/booking-1280.webp 1280w, /screenshots/de/booking.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" loading="lazy" alt="Buchungsplan eines Tages mit sieben Tennis- und zwei Padelpl&#228;tzen und Einzel-, Doppel-, Training- und Turnierbuchungen" />
+                    <img class="shot__phone" src="/screenshots/de/phone-play-requests.webp" srcset="/screenshots/de/phone-play-requests-390.webp 390w, /screenshots/de/phone-play-requests.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Eine Doppel-Anfrage am Handy: drei von vier Spielern, wer dabei ist und wer noch nicht geantwortet hat" />
                         </figure>
                     </article>
 
-                    <article class="tour__row">
+                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
                         <div class="tour__text">
-                            <p class="tour__new">Neu</p>
-                            <h3>Mitspieler finden ohne Gruppenchat</h3>
-                            <p>Fragt ein paar Mitglieder oder eine eurer gespeicherten Gruppen für eine genaue Uhrzeit. Alle antworten mit einem Tipp, und sobald der letzte Platz vergeben ist, bucht Clubnetz den ersten freien Platz eurer Wahl.</p>
+                            <h3>Der Verein an einem Ort statt in fünf Listen</h3>
+                            <p>Mitglieder und Saisonen, Plätze und Regeln, Rollen und Rechte, Veranstaltungen, News und E-Mails. Platzsperren für Turniere und Instandhaltung, und Statistiken, die zeigen, wie die Plätze wirklich genutzt werden.</p>
                             <ul class="checks">
-                                <li>Solange ihr auf Antworten wartet, wird nichts blockiert</li>
-                                <li>Buchungsregeln, Kontingente und Spielarten werden wie bei jeder Buchung geprüft</li>
-                                <li>Gruppen zum Wiederverwenden, etwa die Donnerstagsrunde oder die Mannschaft</li>
+                                <li>Öffnungszeiten, Primetime und Kontingente werden automatisch geprüft</li>
+                                <li>News per E-Mail an alle, die Jugend oder ausgewählte Rollen</li>
+                                <li>Nichtmitglieder kaufen freie Platzzeit zu euren Preisen</li>
                             </ul>
+                            <p class="tabs__links"><a href="/de/funktionen/mitglieder-und-beitraege/">Mitglieder und Beiträge</a> · <a href="/de/funktionen/veranstaltungen-und-news/">Veranstaltungen und News</a> · <a href="https://demo.clubnetz.app/account/login?club=eu&amp;as=Admin">Als Vereins-Admin in der Demo ansehen</a></p>
                         </div>
                         <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/de/play-requests.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Spielersuche: eine Einzel-Anfrage eines anderen Mitglieds zum Beantworten und die eigene Doppel-Anfrage" />
-                            <img class="shot__phone" src="/screenshots/de/phone-play-requests.webp" width="780" height="1688" loading="lazy"
-                                 alt="Eine Doppel-Anfrage am Handy: drei von vier Spielern, wer dabei ist und wer noch nicht geantwortet hat" />
+                            <img class="shot__desktop" src="/screenshots/de/members.webp" srcset="/screenshots/de/members-1280.webp 1280w, /screenshots/de/members.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" loading="lazy" alt="Die Mitgliederliste eines Vereins mit 626 Mitgliedern: Schnellfilter f&#252;r diese Saison, neue Mitglieder und die noch nicht zur&#252;ck sind, und E-Mails kopieren" />
+                    <img class="shot__phone" src="/screenshots/de/phone-news.webp" srcset="/screenshots/de/phone-news-390.webp 390w, /screenshots/de/phone-news.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Vereinsnews am Handy: eine angeheftete Nachricht zum Online-Bezahlen des Mitgliedsbeitrags, Platzsperren und Mannschaftsnews" />
                         </figure>
                     </article>
 
-                    <article class="tour__row">
+                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
                         <div class="tour__text">
-                            <h3>Mitgliedsbeiträge ohne Excel-Liste</h3>
-                            <p>Der Verein trägt seine Tarife einmal pro Saison ein. Mitglieder wählen ihren Tarif, für sich oder die ganze Familie, und zahlen online. Der Kassier sieht auf einen Blick, wer bezahlt hat und wer nicht.</p>
+                            <h3>Beiträge und Buchhaltung fast von selbst</h3>
+                            <p>Mitglieder wählen ihren Tarif und zahlen mit Karte oder SEPA-Lastschrift. Bezahlte Beiträge, Platzverkäufe und Auszahlungen kommen als Buchungsvorschläge in die Buchhaltung, und importierte Kontoauszüge werden Zeile für Zeile zugeordnet.</p>
                             <ul class="checks">
-                                <li>Karte und SEPA-Lastschrift über das eigene Stripe-Konto des Vereins</li>
-                                <li>Ein bezahlter Beitrag schaltet die Mitglieder für die Saison frei, für Tennis, Padel oder beides</li>
-                                <li>Überweisung und Barzahlung von Hand eintragen, Export nach Excel</li>
-                                <li>Spieler ohne Mitgliedschaft kaufen freie Platzzeiten zu den Preisen des Vereins</li>
+                                <li>Wer bezahlt hat und wer nicht, Überweisungen und Barzahlungen mit einem Klick erfasst</li>
+                                <li>Belege mit der Handykamera, Rechnungen mit Zahlungs-QR-Code</li>
+                                <li>Jahresabschluss zum Ausdrucken und eine Rolle für die Rechnungsprüfer</li>
                             </ul>
+                            <p class="tabs__links"><a href="/de/funktionen/mitglieder-und-beitraege/">Mitgliedsbeiträge</a> · <a href="/de/funktionen/buchhaltung/">Buchhaltung</a> · <a href="https://demo.clubnetz.app/account/login?club=eu&amp;as=Treasurer">Als Kassier in der Demo ansehen</a></p>
                         </div>
                         <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/de/membership-fees.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Die Übersicht des Kassiers über die Mitgliedsbeiträge: eingegangene und offene Beträge und wer bezahlt hat" />
-                            <img class="shot__phone" src="/screenshots/de/phone-membership.webp" width="780" height="1688" loading="lazy"
-                                 alt="Ein Mitglied wählt am Handy seinen Tarif und bezahlt ihn online" />
+                            <img class="shot__desktop" src="/screenshots/de/membership-fees.webp" srcset="/screenshots/de/membership-fees-1280.webp 1280w, /screenshots/de/membership-fees.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" loading="lazy" alt="Die &#220;bersicht des Kassiers &#252;ber die Mitgliedsbeitr&#228;ge: eingegangene und offene Betr&#228;ge und wer bezahlt hat" />
+                    <img class="shot__phone" src="/screenshots/de/phone-accounting.webp" srcset="/screenshots/de/phone-accounting-390.webp 390w, /screenshots/de/phone-accounting.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Buchungsvorschl&#228;ge am Handy: online bezahlte Mitgliedsbeitr&#228;ge und Platzk&#228;ufe, bereit zum Buchen" />
                         </figure>
                     </article>
 
-                    <article class="tour__row">
+                    <article class="tabs__panel tour__row" id="panel-clubhouse" role="tabpanel" aria-labelledby="tab-clubhouse">
                         <div class="tour__text">
-                            <p class="tour__new">Neu</p>
-                            <h3>Die Vereinsbuchhaltung, fast von selbst</h3>
-                            <p>Einnahmen und Ausgaben nach Kategorie, steuerlichem Bereich und Kostenstelle, neben dem Vorjahr. Mitgliedsbeiträge, Platzverkauf und Stripe-Auszahlungen kommen als Buchungsvorschläge, importierte Kontoauszüge werden Zeile für Zeile zugeordnet.</p>
+                            <h3>Clubheim-Rechnungen statt Zettel hinter der Theke</h3>
+                            <p>Der Wirt bucht Getränke und Speisen auf die Rechnung eines Mitglieds oder Gasts. Bezahlt wird am Ende bar, mit Karte oder in der App, und das Geld geht an den Wirt.</p>
                             <ul class="checks">
-                                <li>Belege mit dem Handy fotografieren und der Buchung anhängen</li>
-                                <li>Kontoauszüge als camt.053, MT940 oder CSV, mit eigenen Regeln</li>
-                                <li>Rechnungen mit Zahlungs-QR-Code, ein Jahresabschluss zum Drucken und eine Rolle für die Rechnungsprüfer</li>
+                                <li>Karte mit Preisen, schnell angetippt</li>
+                                <li>Mitglieder sehen ihre eigene Rechnung in der App</li>
+                                <li>Bezahlen in der App mit SumUp</li>
                             </ul>
+                            <p class="tabs__links"><a href="/de/funktionen/clubheim/">Clubheim</a> · <a href="https://demo.clubnetz.app/account/login?club=eu&amp;as=ClubhouseHost">Als Wirt in der Demo ansehen</a></p>
                         </div>
                         <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/de/accounting.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Einnahmen und Ausgaben des Vereins nach steuerlichem Bereich und Kategorie, neben dem Vorjahr" />
-                            <img class="shot__phone" src="/screenshots/de/phone-accounting.webp" width="780" height="1688" loading="lazy"
-                                 alt="Buchungsvorschläge am Handy: online bezahlte Mitgliedsbeiträge und Platzkäufe, bereit zum Buchen" />
+                            <img class="shot__desktop" src="/screenshots/de/clubhouse.webp" srcset="/screenshots/de/clubhouse-1280.webp 1280w, /screenshots/de/clubhouse.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" loading="lazy" alt="Eine Clubheim-Rechnung: die Karte mit Getr&#228;nken und Speisen zum Antippen und was bisher auf der Rechnung eines Mitglieds steht" />
+                    <img class="shot__phone" src="/screenshots/de/phone-clubhouse.webp" srcset="/screenshots/de/phone-clubhouse-390.webp 390w, /screenshots/de/phone-clubhouse.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Das Clubheim am Handy: offene Rechnungen von Mitgliedern und G&#228;sten mit ihren Betr&#228;gen" />
                         </figure>
                     </article>
+                </div>
+                <p class="center more-link"><a class="btn btn--solid" href="/de/funktionen/">Alle Funktionen</a></p>
+            </div>
+        </section>
 
-                    <article class="tour__row">
-                        <div class="tour__text">
-                            <h3>Eine Saison zum Zurückblicken</h3>
-                            <p>Der Vorstand sieht, wie die Plätze genutzt werden, Stunde für Stunde und Platz für Platz. Mitglieder erspielen sich Abzeichen, und am Ende der Saison bekommt jedes Mitglied seine Saison als Story.</p>
-                            <ul class="checks">
-                                <li>Auslastung, Anteil der Prime Time und die stärksten Tage, im Vergleich zur Vorsaison</li>
-                                <li>Bestenlisten, Stufen-Abzeichen und Sonderauszeichnungen, je Sportart, wenn ihr Tennis und Padel habt</li>
-                                <li>Saisonrückblick: Stunden am Platz, Lieblingspartner und Abzeichen</li>
-                            </ul>
-                        </div>
-                        <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/de/statistics.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Vereinsstatistik der Saison, nach Tennis und Padel filterbar: gespielte Stunden, Buchungen, aktive Spieler und Platzauslastung je Stunde" />
-                            <img class="shot__phone" src="/screenshots/de/phone-trophies.webp" width="780" height="1688" loading="lazy"
-                                 alt="Die Trophäenvitrine eines Mitglieds mit dem höchsten Abzeichen" />
-                        </figure>
-                    </article>
+        <section id="demo" class="demo-band">
+            <div class="wrap">
+                <div class="section-head section-head--light">
+                    <p class="eyebrow">Live-Demo</p>
+                    <h2>Selbst ausprobieren, ohne Anmeldung</h2>
+                    <p>Zwei vollständige Beispielvereine mit Mitgliedern, Buchungen, Veranstaltungen und Buchhaltung. Wählt, wer ihr sein wollt, und ihr seid mit einem Klick drin. Die Demo wird jede Nacht zurückgesetzt.</p>
+                </div>
+                <div class="demo-cards">
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=eu&amp;as=Member"><span class="demo-card__emoji" aria-hidden="true">🎾</span><strong>Als Mitglied</strong><span>Platz buchen, Mitspieler finden, Abzeichen ansehen</span></a>
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=eu&amp;as=Admin"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>Als Vereins-Admin</strong><span>Mitglieder, Plätze, Regeln, Veranstaltungen und News</span></a>
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=eu&amp;as=Treasurer"><span class="demo-card__emoji" aria-hidden="true">📒</span><strong>Als Kassier</strong><span>Mitgliedsbeiträge, Platzverkauf und Buchhaltung</span></a>
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=eu&amp;as=ClubhouseHost"><span class="demo-card__emoji" aria-hidden="true">🍺</span><strong>Als Wirt</strong><span>Rechnungen für Getränke und Speisen</span></a>
                 </div>
             </div>
         </section>
 
-        <section id="features" class="alt">
-            <div class="wrap">
-                <div class="section-head">
-                    <p class="eyebrow">Funktionen</p>
-                    <h2>Und alles andere, was ein Verein braucht</h2>
-                    <p>Weniger Verwaltungsarbeit für alle, die den Verein in ihrer Freizeit führen, und keine Anrufe oder Zettel für die Mitglieder.</p>
+        
+
+        <section id="preise" class="alt">
+            <div class="wrap split">
+                <div>
+                    <p class="eyebrow">Preise</p>
+                    <h2>Ein fairer Preis, der mit eurem Verein wächst</h2>
+                    <p class="soft" style="margin-top: 12px">Ihr zahlt einmal im Jahr, pro Platz und pro registriertem Mitglied. Module, die ihr braucht, kommen pro Platz dazu; Pakete machen mehrere günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
+                    <ul class="checks">
+                        <li>Basis <span data-price="base">49 €</span> pro Platz und <span data-price="member">1 €</span> pro Mitglied, mindestens <span data-price="minimum">249 €</span> im Jahr</li>
+                        <li><span data-price="discount">50 %</span> Rabatt im ersten Jahr</li>
+                        <li>Preisgarantie für <span data-price="guarantee">3</span> Jahre</li>
+                        <li>Alle Preise inkl. 20&nbsp;% USt.</li>
+                    </ul>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="/de/preise/">Preise und Beispiele</a></p>
                 </div>
-                <div class="features">
-                    <div class="features__group">
-                        <h3 class="features__title">Für Mitglieder</h3>
-                        <ul class="features__list">
-                            <li><span class="features__icon" aria-hidden="true">🔁</span><div><strong>Serienbuchungen</strong><p>Derselbe Termin jede Woche. Einen Termin oder alle folgenden ändern.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">👨‍👩‍👧</span><div><strong>Familien</strong><p>Eltern buchen und verwalten für ihre Kinder.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">📅</span><div><strong>Vereinskalender</strong><p>Termine mit Anmeldung, Personenzahl und den Fragen der Organisatoren. Per Link oder WhatsApp teilen.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔔</span><div><strong>Benachrichtigungen</strong><p>Buchungen, Erinnerungen, Termine und Neuigkeiten per Push, per E-Mail oder gar nicht.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🍺</span><div><strong>Clubhaus-Rechnung</strong><p>Sehen, was im Clubhaus auf der eigenen Rechnung steht, und sie in der App bezahlen.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🗓️</span><div><strong>Abo-Planer</strong><p>Ein fairer Spielplan für gemeinsame Winterabos, als Excel exportiert.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔀</span><div><strong>Mehrere Vereine, ein Konto</strong><p>Mitglied in zwei Vereinen? Im Menü zwischen ihnen wechseln.</p></div></li>
-                        </ul>
-                    </div>
-                    <div class="features__group">
-                        <h3 class="features__title">Für den Vorstand</h3>
-                        <ul class="features__list">
-                            <li><span class="features__icon" aria-hidden="true">👥</span><div><strong>Mitglieder und Saisonen</strong><p>Mitgliederliste mit Filtern, Rollen und Anmeldung je Saison. Mitglieder halten ihre Daten selbst aktuell.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🏟️</span><div><strong>Plätze, Sportarten und Regeln</strong><p>Tennis- und Padelplätze, Öffnungszeiten, Prime Time, Spielarten und wer was buchen darf.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔐</span><div><strong>Rollen und Berechtigungen</strong><p>Festlegen, welche Rolle was darf, und einzelnen Mitgliedern zusätzliche Rechte geben.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🚧</span><div><strong>Platzsperren</strong><p>Turniere, Wartung, Wetter oder wöchentliches Training. Betroffene Spieler werden informiert.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🎟️</span><div><strong>Platzverkauf</strong><p>Freie Platzzeiten zu euren Preisen an Nichtmitglieder verkaufen, bezahlt online oder mit Guthaben.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🍻</span><div><strong>Clubhaus</strong><p>Die Strichliste des Wirts, digital: bezahlt bar, mit Karte oder in der App mit SumUp.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🧾</span><div><strong>Rechnungen</strong><p>An Mitglieder, Sponsoren oder andere Vereine als PDF mit Zahlungs-QR-Code, mit Zahlungserinnerungen.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🧭</span><div><strong>Planer</strong><p>Turniere auf einer Zeitleiste über mehrere Tage: Buchungen verschieben und viele Termine auf einmal buchen.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">📣</span><div><strong>Neuigkeiten und E-Mails</strong><p>Vereinsneuigkeiten mit Anhängen, per E-Mail an alle, die Jugend oder einzelne Rollen.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔌</span><div><strong>API für eigene Werkzeuge</strong><p>Vereinswebsite oder eigene Skripte über einen API-Schlüssel anbinden. <a href="/de/docs/api/">Dokumentation</a></p></div></li>
-                        </ul>
-                    </div>
+                <div class="example-box">
+                    <p class="example-box__title">Beispiel: 6 Plätze, 250 Mitglieder, Paket Komplett</p>
+                    <p class="example"><span class="example__year" data-price="example:6-250-komplett:list">760 €</span><span class="example__first">im ersten Jahr <span data-price="example:6-250-komplett:first">380 €</span></span></p>
+                    <p class="example-box__title">Beispiel: 3 Plätze, 80 Mitglieder, nur die Basis</p>
+                    <p class="example"><span class="example__year" data-price="example:3-80-:list">249 €</span><span class="example__first">im ersten Jahr <span data-price="example:3-80-:first">124,50 €</span></span></p>
                 </div>
             </div>
         </section>
 
-        <section id="start" class="alt">
+        <section id="start">
             <div class="wrap">
                 <div class="section-head">
-                    <p class="eyebrow">So geht es los</p>
-                    <h2>In drei Schritten mit eurem Verein auf Clubnetz</h2>
+                    <p class="eyebrow">Loslegen</p>
+                    <h2>In drei Schritten zu eurem Verein auf Clubnetz</h2>
                 </div>
                 <ol class="steps">
                     <li>
-                        <h3>Schreibt uns</h3>
-                        <p>Nennt uns den Namen eures Vereins und die Anzahl eurer Plätze.</p>
+                        <h3>Demo ausprobieren</h3>
+                        <p>Klickt euch als Mitglied, Vereins-Admin oder Kassier durch. Ohne Anmeldung.</p>
                     </li>
                     <li>
-                        <h3>Wir richten euren Verein ein</h3>
-                        <p>Ihr bekommt einen eigenen Vereinsbereich mit euren Plätzen, Saisonen und Regeln.</p>
+                        <h3>Verein registrieren</h3>
+                        <p>In wenigen Minuten: Euer Verein bekommt sofort seine Plätze und die erste Saison. 30 Tage kostenlos.</p>
                     </li>
                     <li>
                         <h3>Mitglieder einladen</h3>
-                        <p>Mitglieder registrieren sich mit ihrer E-Mail-Adresse und buchen los.</p>
+                        <p>Mitglieder legen mit ihrer E-Mail-Adresse ein Konto an, treten dem Verein bei und buchen los.</p>
                     </li>
                 </ol>
-                <p class="center"><a class="btn btn--solid" href="mailto:hello@clubnetz.app?subject=Clubnetz%20f%C3%BCr%20unseren%20Verein">An hello@clubnetz.app schreiben</a></p>
+                <p class="center"><a class="btn btn--solid" href="https://my.clubnetz.app/register-club">Verein registrieren</a></p>
             </div>
         </section>
 
-        <section id="open-source">
+        <section id="sportarten" class="alt">
             <div class="wrap split">
+                <div>
+                    <p class="eyebrow">Sportarten</p>
+                    <h2>Tennis, Padel und mehr</h2>
+                    <p class="soft" style="margin-top: 12px">Tennis- und Padelplätze nebeneinander in einem Buchungsplan, mit Mitgliedschaften pro Sportart. Clubnetz bucht auch Plätze und Tische für Squash, Badminton, Pickleball, Tischtennis und Billard, und spricht von Tischen, wo ein Verein an Tischen spielt.</p>
+                    <p style="margin-top: 22px"><a href="/de/padel/">Clubnetz für Padel</a> · <a href="/de/sportarten/">Weitere Sportarten</a></p>
+                </div>
                 <div>
                     <p class="eyebrow">Open Source</p>
-                    <h2>Die Daten eures Vereins sind nirgends eingesperrt</h2>
-                    <p class="soft" style="margin-top: 12px">Der gesamte Quellcode von Clubnetz ist unter der Lizenz AGPL-3.0 öffentlich. Ihr könnt ihn lesen, verbessern und auf einem eigenen Server betreiben.</p>
-                    <p class="soft">Ein Docker-Image enthält die gesamte App. Benötigt werden eine PostgreSQL-Datenbank und ein SMTP-Server für E-Mails.</p>
-                    <ul class="stack" aria-label="Technik">
-                        <li>ASP.NET Core</li>
-                        <li>Blazor WebAssembly</li>
-                        <li>PostgreSQL</li>
-                        <li>Docker</li>
-                    </ul>
-                    <p style="margin-top: 22px"><a class="btn btn--solid" href="https://github.com/sleepwalkerffs/Clubnetz#-hosting-it-yourself">Hosting-Anleitung auf GitHub (englisch)</a></p>
+                    <h2>Eure Vereinsdaten sind nicht eingesperrt</h2>
+                    <p class="soft" style="margin-top: 12px">Der Quellcode ist unter der AGPL-3.0 öffentlich. Euer Verein kann seine Daten exportieren und Clubnetz sogar auf einem eigenen Server betreiben. Mit einem API-Schlüssel lesen und ändern eigene Skripte und eure Vereinswebsite Buchungen, Mitglieder und Termine.</p>
+                    <p style="margin-top: 22px"><a href="/de/open-source/">Open Source und selbst hosten</a> · <a href="/de/docs/api/">API-Dokumentation</a></p>
                 </div>
-                <pre><code>git clone https://github.com/sleepwalkerffs/Clubnetz.git
-cd Clubnetz
-docker build -t clubnetz .</code></pre>
-            </div>
-        </section>
-
-        <section id="api" class="alt">
-            <div class="wrap split">
-                <div>
-                    <p class="eyebrow">Für Bastler</p>
-                    <h2>Eine API für eure eigenen Ideen</h2>
-                    <p class="soft" style="margin-top: 12px">Jemand in eurem Verein kann ein wenig programmieren? Mit einem API-Schlüssel können eigene Skripte und Werkzeuge lesen und ändern, was die App zeigt: Buchungen, Mitglieder, Termine, Neuigkeiten und Platzsperren.</p>
-                    <ul class="checks">
-                        <li>Freie Plätze oder die nächsten Termine auf der Vereinswebsite zeigen</li>
-                        <li>Mitglieder in eine Tabelle oder die Buchhaltung exportieren</li>
-                        <li>Schlüssel nur zum Lesen für Anzeigen und Exporte</li>
-                        <li>Jeder Schlüssel gehört zu einem Verein und lässt sich jederzeit widerrufen</li>
-                        <li>Zahlungen, Preise und die Buchhaltung sind mit einem Schlüssel nie erreichbar</li>
-                    </ul>
-                    <p style="margin-top: 22px"><a class="btn btn--solid" href="/de/docs/api/">Zur API-Dokumentation</a></p>
-                </div>
-                <pre><code># Wie viele Mitglieder haben wir?
-curl -H "Authorization: Bearer cnz_..." \
-  https://my.clubnetz.app/api/Clubs/12/Members/summary
-
-# Welche Plätze kann man buchen?
-curl -H "Authorization: Bearer cnz_..." \
-  https://my.clubnetz.app/api/Clubs/12/Courts</code></pre>
             </div>
         </section>
 
@@ -376,49 +335,79 @@ curl -H "Authorization: Bearer cnz_..." \
                 <div class="faq">
                     <details>
                         <summary>Können wir Clubnetz kostenlos testen?</summary>
-                        <p>Ja. Die Live-Demo zeigt alle Funktionen mit zwei Beispielvereinen, ohne Registrierung. Clubnetz enthält keine Werbung, und der Quellcode ist unter der Lizenz AGPL-3.0 öffentlich.</p>
+                        <p>Ja, auf zwei Arten. Die <a href="/de/demo/">Live-Demo</a> zeigt jede Funktion mit zwei Beispielvereinen, ohne Anmeldung. Und wenn ihr euren Verein registriert, könnt ihr Clubnetz 30 Tage kostenlos nutzen, bevor ihr euch entscheidet.</p>
+                    </details>
+                    <details>
+                        <summary>Was kostet Clubnetz?</summary>
+                        <p>Einen Jahrespreis pro Verein: <span data-price="base">49 €</span> pro Platz plus <span data-price="member">1 €</span> pro registriertem Mitglied, mindestens <span data-price="minimum">249 €</span> im Jahr. Module wie Buchhaltung oder Online bezahlen kommen pro Platz dazu, und im ersten Jahr gibt es <span data-price="discount">50 %</span> Rabatt. Mitglieder zahlen nie etwas an Clubnetz. Alles Weitere auf der <a href="/de/preise/">Preisseite</a>.</p>
                     </details>
                     <details>
                         <summary>Ist Clubnetz nur für Tennisvereine?</summary>
-                        <p>Nein. Ein Verein kann Tennis- und Padelplätze nebeneinander haben und Mitgliedschaften je Sportart verkaufen: nur Tennis, nur Padel oder beides. Buchung, Statistik und Abzeichen kennen die Sportart jedes Platzes. Clubnetz eignet sich für jeden Verein, der Plätze zu vergeben und Mitglieder zu verwalten hat.</p>
+                        <p>Nein. Tennis- und Padelplätze werden nebeneinander gebucht, und Clubnetz funktioniert auch für <a href="/de/sportarten/">Squash, Badminton, Pickleball, Tischtennis und Billard</a>. Mitgliedschaften lassen sich pro Sportart verkaufen: nur Tennis, nur Padel oder beides.</p>
                     </details>
                     <details>
                         <summary>Müssen Mitglieder eine App installieren?</summary>
-                        <p>Nein. Clubnetz läuft im Browser auf jedem Handy, Tablet und Computer. Wer möchte, legt es auf den Startbildschirm. Dort verhält es sich wie eine App und kann Push-Benachrichtigungen senden.</p>
+                        <p>Nein. Clubnetz läuft im Browser auf jedem Handy, Tablet und Computer. Wer will, legt es auf den Startbildschirm, dann verhält es sich wie eine App und schickt Push-Nachrichten.</p>
                     </details>
                     <details>
-                        <summary>Können wir Clubnetz selbst hosten?</summary>
-                        <p>Ja. Im Repository liegt ein Dockerfile, das ein Image für die gesamte App baut. Benötigt werden eine PostgreSQL-Datenbank und ein SMTP-Server für E-Mails.</p>
+                        <summary>Wie kommen unsere Mitglieder hinein?</summary>
+                        <p>Mitglieder erstellen mit ihrer E-Mail-Adresse ein kostenloses Konto und treten eurem Verein bei. Der Vorstand trägt sie für die Saison ein, oder sie zahlen ihren Mitgliedsbeitrag online und sind damit automatisch eingetragen.</p>
                     </details>
                     <details>
                         <summary>Wie steht es um den Datenschutz?</summary>
-                        <p>Das gehostete Clubnetz läuft auf Servern in der EU. Andere Mitglieder sehen nur Name und Profilbild. Mitglieder können ihre personenbezogenen Daten selbst exportieren, einen Verein verlassen und ihr Konto löschen.</p>
+                        <p>Clubnetz läuft auf Servern in der EU. Andere Mitglieder sehen nur Name und Profilbild. Mitglieder können ihre Daten exportieren, aus einem Verein austreten und ihr Konto selbst löschen.</p>
                     </details>
                 </div>
+                <p class="center more-link"><a href="/de/hilfe/">Weitere Antworten in der Hilfe</a></p>
             </div>
         </section>
 
         <section class="cta">
             <div class="wrap">
-                <h2>Lieber spielen als Papierkram?</h2>
-                <p>Registriert euren Verein in wenigen Minuten und testet 30 Tage kostenlos. Fragen? Schreibt an <a href="mailto:hello@clubnetz.app?subject=Clubnetz%20f%C3%BCr%20unseren%20Verein">hello@clubnetz.app</a>.</p>
-                <a class="btn btn--primary" href="https://my.clubnetz.app/register-club">Verein registrieren</a>
-                <a class="btn btn--ghost" href="https://demo.clubnetz.app/account/login">Erst die Demo ansehen</a>
+                <h2>Lieber spielen als Zettel ausfüllen?</h2>
+                <p>Probiert gleich die Demo aus, oder registriert euren Verein und testet ihn 30 Tage kostenlos. Fragen? Schreibt an <a href="mailto:hello@clubnetz.app?subject=Clubnetz%20f%C3%BCr%20unseren%20Verein">hello@clubnetz.app</a>.</p>
+                <a class="btn btn--primary" href="https://demo.clubnetz.app/account/login?club=eu">Demo öffnen</a>
+                <a class="btn btn--ghost" href="https://my.clubnetz.app/register-club">Verein registrieren</a>
             </div>
         </section>
-    </main>
 
+    </main>
     <footer>
         <div class="wrap foot">
-            <span>Clubnetz ist freie Software unter der AGPL-3.0.</span>
-            <nav aria-label="Rechtliches">
-                <a href="https://my.clubnetz.app/legal/imprint?lang=de">Impressum</a>
-                <a href="https://my.clubnetz.app/legal/privacy?lang=de">Datenschutz</a>
-                <a href="/de/docs/api/">API</a>
-                <a href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>
-                <a href="/" hreflang="en" lang="en">English</a>
-            </nav>
+            <div class="foot__cols">
+                <div>
+                    <p class="foot__title">Clubnetz</p>
+                    <a href="/de/funktionen/">Funktionen</a>
+                    <a href="/de/preise/">Preise</a>
+                    <a href="/de/demo/">Demo</a>
+                    <a href="https://my.clubnetz.app/register-club">Verein registrieren</a>
+                </div>
+                <div>
+                    <p class="foot__title">Für eure Sportart</p>
+                    <a href="/de/funktionen/platzbuchung/">Platzbuchung Tennis</a>
+                    <a href="/de/padel/">Padel</a>
+                    <a href="/de/sportarten/">Squash, Badminton, Pickleball, Tischtennis</a>
+                </div>
+                <div>
+                    <p class="foot__title">Lernen</p>
+                    <a href="/de/anleitungen/">Anleitungen</a>
+                    <a href="/de/hilfe/">Hilfe</a>
+                    <a href="/de/docs/api/">API</a>
+                    <a href="/de/open-source/">Open Source</a>
+                </div>
+                <div>
+                    <p class="foot__title">Kontakt</p>
+                    <a href="mailto:hello@clubnetz.app">hello@clubnetz.app</a>
+                    <a href="https://my.clubnetz.app/legal/imprint?lang=de">Impressum</a>
+                    <a href="https://my.clubnetz.app/legal/privacy?lang=de">Datenschutz</a>
+                    <a href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>
+                    <a class="lang" href="/" hreflang="en" lang="en">English</a>
+                </div>
+            </div>
+            <p class="foot__note">Clubnetz ist freie Software unter der AGPL-3.0. Alle Preise inkl. 20&nbsp;% USt.</p>
         </div>
     </footer>
+
+    <script src="/site.js?v=3236f6c8" defer></script>
 </body>
 </html>
