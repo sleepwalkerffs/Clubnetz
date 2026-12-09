@@ -10,7 +10,7 @@
       "seconds": 90,
       "duration": "PT1M30S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/en/overview.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -26,7 +26,7 @@
       "seconds": 90,
       "duration": "PT1M30S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/overview.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -44,19 +44,55 @@
     "audience": "board",
     "en": {
       "title": "Set up your club in Clubnetz",
-      "description": "Register your club, add courts, play modes and a season, then invite your members.",
-      "seconds": 330,
-      "duration": "PT5M30S",
+      "description": "Create an account, register your club, set courts, opening hours and seasons, and invite your members: a walkthrough for the board.",
+      "seconds": 130,
+      "duration": "PT2M10S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/set-up-your-club.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Set up your club in Clubnetz"
+          "title": "Create your account"
+        },
+        {
+          "start": 32,
+          "title": "Register your club"
+        },
+        {
+          "start": 69,
+          "title": "Courts, hours and seasons"
+        },
+        {
+          "start": 93,
+          "title": "Modules and price"
+        },
+        {
+          "start": 106,
+          "title": "Your members join"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Start with a free account for yourself.",
+        "No credit card. You confirm your email with one click.",
+        "Then register your club. You become its admin.",
+        "The sport sets the play modes. The country sets time zone and currency.",
+        "How many courts, opening hours and prime time ...",
+        "... and the dates of your first season.",
+        "You try everything free for 30 days, without obligation.",
+        "Everything can be changed later in the club settings.",
+        "Limit bookings per week, keep prime time for adults ...",
+        "... add seasons, rename or close courts and set play modes.",
+        "Pick the modules you need: memberships, accounting, clubhouse and more.",
+        "Members create their own free account and pick your club.",
+        "Then they show up here, and you give roles like treasurer or trainer."
+      ],
+      "tags": [
+        "tennis club software",
+        "club setup",
+        "court booking system",
+        "club management"
+      ]
     },
     "de": {
       "title": "Euren Verein in Clubnetz einrichten",
@@ -64,7 +100,7 @@
       "seconds": 330,
       "duration": "PT5M30S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/set-up-your-club.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -82,19 +118,49 @@
     "audience": "members",
     "en": {
       "title": "Book a court on your phone",
-      "description": "How members book a court with partners, set up a weekly booking and add Clubnetz to the home screen.",
-      "seconds": 100,
-      "duration": "PT1M40S",
+      "description": "How members book a court with a partner in a few taps, see their next matches and add Clubnetz to the home screen.",
+      "seconds": 73,
+      "duration": "PT1M13S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/book-a-court.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Book a court on your phone"
+          "title": "Open the booking grid"
+        },
+        {
+          "start": 19,
+          "title": "Book with a partner"
+        },
+        {
+          "start": 50,
+          "title": "Your next matches"
+        },
+        {
+          "start": 56,
+          "title": "Add to the home screen"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Members book a court in a few taps.",
+        "The grid shows every court of the day.",
+        "Pick a day, then tap a free slot.",
+        "Choose the play mode and how long you play.",
+        "Add your partner by name.",
+        "Opening hours, prime time and quotas are checked automatically.",
+        "Booked. Your partner is in the booking too.",
+        "Your next matches are on your start page.",
+        "Tip: add Clubnetz to your home screen from the browser menu.",
+        "Then it opens like an app and can send push messages."
+      ],
+      "tags": [
+        "court booking",
+        "tennis club",
+        "padel",
+        "book a tennis court",
+        "club app"
+      ]
     },
     "de": {
       "title": "Einen Platz am Handy buchen",
@@ -102,7 +168,7 @@
       "seconds": 100,
       "duration": "PT1M40S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/book-a-court.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -120,19 +186,39 @@
     "audience": "members",
     "en": {
       "title": "Find players without the group chat",
-      "description": "Ask members to play at a set time. When the last spot is filled, Clubnetz books the court.",
-      "seconds": 90,
-      "duration": "PT1M30S",
+      "description": "Ask members to play at a set time. They answer with one tap, and when the last spot is filled, Clubnetz books the court.",
+      "seconds": 69,
+      "duration": "PT1M9S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/find-players.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Find players without the group chat"
+          "title": "Ask members to play"
+        },
+        {
+          "start": 49,
+          "title": "Say yes with one tap"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Looking for a partner? Ask members directly in Clubnetz.",
+        "Start a new request.",
+        "Choose the day, the time and the courts you like.",
+        "Start from a saved group, or pick members by name.",
+        "Send it. No court is blocked while you wait for answers.",
+        "Everyone asked gets a push message.",
+        "The invited members answer with one tap.",
+        "The last spot is filled: Clubnetz books the first free court.",
+        "Booking rules and quotas are checked like for any booking."
+      ],
+      "tags": [
+        "find tennis partner",
+        "play request",
+        "tennis club app",
+        "court booking"
+      ]
     },
     "de": {
       "title": "Spielersuche ohne Gruppenchat",
@@ -140,7 +226,7 @@
       "seconds": 90,
       "duration": "PT1M30S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/find-players.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -158,19 +244,45 @@
     "audience": "treasurer",
     "en": {
       "title": "Membership fees in Clubnetz",
-      "description": "Plans per season, members choose their plan, and the treasurer sees who has paid.",
-      "seconds": 180,
-      "duration": "PT3M0S",
+      "description": "Plans per season, members choose their plan themselves, and the treasurer sees who has paid and records transfers.",
+      "seconds": 86,
+      "duration": "PT1M26S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/membership-fees.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Membership fees in Clubnetz"
+          "title": "Plans per season"
+        },
+        {
+          "start": 37,
+          "title": "Members choose their plan"
+        },
+        {
+          "start": 50,
+          "title": "Who has paid"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "The treasurer enters the price list once per season.",
+        "Plans for one member, couples or families, for every sport or just one.",
+        "Each plan has a price, who it covers and which sports.",
+        "With Stripe connected, members pay online straight to the club's account.",
+        "Members choose their plan themselves.",
+        "Without online payment, they pay by transfer or in cash.",
+        "The treasurer sees at a glance who has paid.",
+        "The transfer came in? Find the member ...",
+        "... and mark the fee as paid.",
+        "The member is enrolled for the season and gets a confirmation.",
+        "Received, open, who has no plan yet: everything in one list."
+      ],
+      "tags": [
+        "membership fees",
+        "club treasurer",
+        "membership plans",
+        "tennis club software"
+      ]
     },
     "de": {
       "title": "Mitgliedsbeiträge in Clubnetz",
@@ -178,7 +290,7 @@
       "seconds": 180,
       "duration": "PT3M0S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/membership-fees.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -195,20 +307,45 @@
     "order": 6,
     "audience": "board",
     "en": {
-      "title": "Events and news",
-      "description": "Create an event with registration and send club news by email.",
-      "seconds": 150,
-      "duration": "PT2M30S",
+      "title": "Club events and news in Clubnetz",
+      "description": "Put work efforts, parties and tournaments in the club calendar, collect registrations with your own questions and post news.",
+      "seconds": 112,
+      "duration": "PT1M52S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/events-and-news.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Events and news"
+          "title": "Plan an event"
+        },
+        {
+          "start": 49,
+          "title": "Members register"
+        },
+        {
+          "start": 70,
+          "title": "Post news"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Work efforts, parties and tournaments: all in one club calendar.",
+        "Members register in the app. You set the places and the deadline.",
+        "Ask what you need to know, like who stays for food.",
+        "When you publish, members get a push message and an email.",
+        "Members see every event in the calendar.",
+        "They register with family and answer your questions.",
+        "The organizers see the participants and the totals for food.",
+        "News reach everyone in the app, no mailing list needed.",
+        "Pin it to the top, attach files, or also send it as an email.",
+        "Published. Pinned news also show on My club."
+      ],
+      "tags": [
+        "club calendar",
+        "event registration",
+        "club news",
+        "tennis club app"
+      ]
     },
     "de": {
       "title": "Veranstaltungen und News",
@@ -216,7 +353,7 @@
       "seconds": 150,
       "duration": "PT2M30S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/events-and-news.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -238,7 +375,7 @@
       "seconds": 110,
       "duration": "PT1M50S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/en/clubhouse.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -254,7 +391,7 @@
       "seconds": 110,
       "duration": "PT1M50S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/clubhouse.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -276,7 +413,7 @@
       "seconds": 220,
       "duration": "PT3M40S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/en/accounting.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -292,7 +429,7 @@
       "seconds": 220,
       "duration": "PT3M40S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/accounting.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -310,11 +447,11 @@
     "audience": "board",
     "en": {
       "title": "Sell court time to non-members",
-      "description": "Set prices for non-members and let them buy free court time.",
+      "description": "Sell free court time to non-members: prices per court, weekday and time, booking credits, and online payment with Stripe.",
       "seconds": 110,
       "duration": "PT1M50S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/en/court-sales.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {
@@ -326,11 +463,11 @@
     },
     "de": {
       "title": "Platzzeit an Nichtmitglieder verkaufen",
-      "description": "Preise für Nichtmitglieder festlegen und freie Platzzeit verkaufen.",
+      "description": "Freie Platzzeiten an Nichtmitglieder verkaufen: Preise je Platz, Wochentag und Uhrzeit, Buchungsguthaben und Online-Zahlung mit Stripe.",
       "seconds": 110,
       "duration": "PT1M50S",
       "uploadDate": "2026-12-10",
-      "poster": "/videos/de/court-sales.jpg",
+      "poster": null,
       "youtubeId": null,
       "chapters": [
         {

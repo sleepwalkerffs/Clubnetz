@@ -158,6 +158,15 @@ internal static class Json
             ["transcript"] = new JsonArray(captions.Select(c => (JsonNode)JsonValue.Create(c.Text)!).ToArray()),
             ["tags"] = new JsonArray(video.Tags(s).Select(t => (JsonNode)JsonValue.Create(t)!).ToArray()),
         };
+        // The site build fails on a missing poster: list a poster only once its file exists
+        var site = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(path))!)!)!, "website");
+        foreach (var e in root)
+            foreach (var l in new[] { "en", "de" })
+                if (e![l] is JsonObject o)
+                {
+                    var poster = $"/videos/{l}/{e["slug"]!.GetValue<string>()}.jpg";
+                    o["poster"] = File.Exists(Path.Combine(site, poster.TrimStart('/'))) ? poster : null;
+                }
         var sorted = new JsonArray(root.OrderBy(e => e!["order"]!.GetValue<int>()).Select(e => e!.DeepClone()).ToArray());
         File.WriteAllText(path, sorted.ToJsonString(Options) + "\n");
     }

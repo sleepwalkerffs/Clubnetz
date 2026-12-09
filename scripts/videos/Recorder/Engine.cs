@@ -113,12 +113,19 @@ public sealed class Take : IAsyncDisposable
     public async Task LogInWithPassword(string email, string password, string? path = null)
     {
         await Page.GotoAsync($"{BaseUrl}/account/login");
-        await Page.Locator("input[type=email], input[autocomplete=username]").First.FillAsync(email);
-        await Page.Locator("input[type=password]").First.FillAsync(password);
-        await Page.Locator("button[type=submit]").First.ClickAsync();
-        await Page.WaitForTimeoutAsync(4000);
+        await Page.WaitForTimeoutAsync(1500);
+        var status = await Page.EvaluateAsync<int>("""
+            async ([email, password]) => (await fetch('/api/Account/Login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, rememberMe: false }) })).status
+            """, new object[] { email, password });
+        if (status != 200)
+            throw new InvalidOperationException($"Login of {email} failed: {status}");
+        await Page.GotoAsync($"{BaseUrl}/");
+        await Page.WaitForURLAsync(new System.Text.RegularExpressions.Regex("/clubs/\\d+/"), new() { Timeout = 20000 });
+        ClubId = int.Parse(System.Text.RegularExpressions.Regex.Match(Page.Url, "/clubs/(\\d+)/").Groups[1].Value);
         if (path is not null)
             await GotoQuiet(path);
+        await Page.WaitForTimeoutAsync(2500);
     }
 
     /// <summary>Replaces {club} with the club id of the logged in person.</summary>
