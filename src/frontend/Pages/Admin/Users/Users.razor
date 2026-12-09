@@ -45,6 +45,10 @@
                             <div class="admin-row__text">@user.Email</div>
                         </div>
                         <div class="admin-row__aside">
+                            @if (user.IsBlocked)
+                            {
+                                <span class="admin-chip admin-chip--warn">🚫 @L["Blocked"]</span>
+                            }
                             @if (!user.EmailConfirmed)
                             {
                                 <span class="admin-chip admin-chip--warn">✉️ @L["Unconfirmed"]</span>

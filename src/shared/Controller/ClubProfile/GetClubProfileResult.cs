@@ -32,6 +32,9 @@ public record GetClubProfileResult
     /// </summary>
     public bool HasBasis { get; set; } = true;
 
+    /// <summary>A platform administrator deactivated the club: everybody but support mode only sees that (the server refuses the rest).</summary>
+    public bool IsDeactivated { get; set; }
+
     /// <summary>The modules the club has today; the FE hides the pages of the others (the server refuses them anyway).</summary>
     public List<Bookennis.Shared.Controller.Billing.ClubModule> Modules { get; set; } = [];
 

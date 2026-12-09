@@ -89,6 +89,10 @@
                             <MudNavLink Href="/admin" Icon="@Icons.Material.Filled.AdminPanelSettings">@Locale["AdminPanel"]</MudNavLink>
                         </Authorized>
                     </AuthorizeView>
+                    @if (CanContactSupport)
+                    {
+                        <MudNavLink OnClick="@OpenSupport" Icon="@Icons.Material.Filled.SupportAgent">@Locale["Support"]</MudNavLink>
+                    }
                     <MudNavLink OnClick="@LogoutUser" Icon="@Icons.Material.Filled.Logout">@Locale["Logout"]</MudNavLink>
                 </Authorized>
                 <NotAuthorized>
@@ -127,6 +131,10 @@
 
     [Inject]
     private IJSRuntime JS { get; set; } = null!;
+    [Inject]
+    private IDialogService DialogService { get; set; } = null!;
+    [Inject]
+    private Bookennis.Client.Services.Store.Demo.IDemoStore DemoStore { get; set; } = null!;
 
     /// <summary>localStorage key: JSON array of the keys of the staff groups the user collapsed (all groups start expanded).</summary>
     private const string GroupsStorageKey = "clubnetz-nav-groups";
@@ -170,6 +178,20 @@
     private string Club => $"/clubs/{ClubProfileStore.SelectedClubId}";
 
     private bool IsSupport => ClubProfileStore.IsSupportMode;
+
+    /// <summary>
+    /// The staff roles of the selected club write to the support of the platform (not in the demo, where the API refuses it). Keep the list
+    /// equal to <c>ActiveMembership.StaffRoles</c> of the API (policy <c>ClubStaff</c>).
+    /// </summary>
+    private static readonly MemberRole[] StaffRoles =
+        [MemberRole.Admin, MemberRole.Maintainer, MemberRole.Treasurer, MemberRole.SportsDirector, MemberRole.YouthSportsDirector, MemberRole.Trainer];
+
+    private bool CanContactSupport => ClubProfileStore.SelectedClub is not null && !DemoStore.IsDemo
+                                      && (IsSupport || ClubProfileStore.Roles.Any(StaffRoles.Contains));
+
+    private async Task OpenSupport()
+        => await DialogService.ShowAsync<Bookennis.Client.Components.Shared.Dialogs.SupportDialog>(
+            Locale["Support_Title"], new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
 
     /// <summary>Members who are not active (not enrolled, no staff role) don't see the other members: no leaderboard, statistics, Wrapped, planner.</summary>
     private bool IsActive => IsSupport || ClubProfileStore.IsActiveMember;
@@ -250,7 +272,8 @@
             // Locked club (no basis): the server only lets club admins into Billing and the club settings (courts)
             if (ClubProfileStore.IsClubLocked)
             {
-                if (isAdmin)
+                // A deactivated club is closed to its admins too
+                if (isAdmin && !ClubProfileStore.IsClubDeactivated)
                     yield return new("settings", Locale["Group_Settings"],
                     [
                         new($"{club}/profile", Icons.Material.Filled.Tune, Locale["ClubSettings"]),

@@ -85,6 +85,17 @@ public class User : IdentityUser<int>, IEntity
     public int? BelongsToUserId { get; private set; }
     public bool IsBelongingToUser => BelongsToUserId is not null;
 
+    /// <summary>
+    /// When a platform administrator blocked the user: a blocked user can't sign in, their sessions end and their club API keys stop
+    /// working. Unlike the lockout after wrong passwords, a password reset does not end it. <c>null</c> = not blocked.
+    /// </summary>
+    public DateTimeOffset? BlockedAt { get; private set; }
+    public bool IsBlocked => BlockedAt is not null;
+
+    public void Block() => BlockedAt ??= DateTimeOffset.UtcNow;
+
+    public void Unblock() => BlockedAt = null;
+
     public void Update(string firstName, string lastName, DateOnly birthday, Gender gender, Language language, string street, string city, string zipCode, Country country)
     {
         FirstName = firstName.Clean();

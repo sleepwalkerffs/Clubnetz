@@ -1,0 +1,6 @@
+.support-row__emoji {
+    font-size: 1.5rem;
+    width: 40px;
+    text-align: center;
+    flex-shrink: 0;
+}

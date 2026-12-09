@@ -12,4 +12,5 @@ public record AdminUserResult
     public required bool EmailConfirmed { get; init; }
     public required DateOnly Birthday { get; init; }
     public required Gender Gender { get; init; }
+    public bool IsBlocked { get; init; }
 }

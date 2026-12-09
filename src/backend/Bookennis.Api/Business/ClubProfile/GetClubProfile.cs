@@ -85,6 +85,7 @@ public record GetClubProfile(int UserId, int? SupportClubId = null) : IQuery<Get
         {
             var access = await context.GetClubAccess(clubId, cancellationToken);
             result.HasBasis = access.HasBasis;
+            result.IsDeactivated = access.IsDeactivated;
             result.Modules = access.Modules.Select(m => (Bookennis.Shared.Controller.Billing.ClubModule)m).ToList();
         }
     }

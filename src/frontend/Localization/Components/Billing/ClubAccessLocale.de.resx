@@ -93,4 +93,10 @@
   <data name="Locked_Banner@Table" xml:space="preserve">
     <value>Euer Verein ist nicht aktiv: Bis ihr ein Paket wählt, sind nur Paket &amp; Abrechnung und die Tische verfügbar.</value>
   </data>
+  <data name="Deactivated_Title" xml:space="preserve">
+    <value>{0} ist deaktiviert</value>
+  </data>
+  <data name="Deactivated_Text" xml:space="preserve">
+    <value>Clubnetz hat diesen Verein deaktiviert, darum kann er gerade nicht genutzt werden. Es wurde nichts gelöscht. Bei Fragen schreib unserem Support.</value>
+  </data>
 </root>

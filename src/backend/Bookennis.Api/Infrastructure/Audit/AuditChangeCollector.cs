@@ -31,7 +31,8 @@ public static class AuditChangeCollector
         typeof(WeatherForecast), // refreshed every 15 minutes
         typeof(StripeWebhookEvent), // the raw payload of Stripe, the effects are logged on their own
         typeof(PushSubscription), // keys of the browser
-        typeof(IdentityUserToken<int>) // tokens
+        typeof(IdentityUserToken<int>), // tokens
+        typeof(Bookennis.Domain.Support.SupportRequest) // what a person wrote to support: it must go with their account, not stay in the log
     ];
 
     /// <summary>Changes of these are logged, their values are not.</summary>

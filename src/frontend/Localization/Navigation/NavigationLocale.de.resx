@@ -303,4 +303,46 @@
   <data name="AddModules_Hint" xml:space="preserve">
     <value>{0} Module noch nicht gebucht</value>
   </data>
+  <data name="Support" xml:space="preserve">
+    <value>Support kontaktieren</value>
+  </data>
+  <data name="Support_Title" xml:space="preserve">
+    <value>Support kontaktieren</value>
+  </data>
+  <data name="Support_Description" xml:space="preserve">
+    <value>Fragen, Probleme oder Ideen? Schreib uns. Wir antworten an deine E-Mail-Adresse.</value>
+  </data>
+  <data name="Support_Subject" xml:space="preserve">
+    <value>Betreff</value>
+  </data>
+  <data name="Support_Message" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="Support_SubjectRequired" xml:space="preserve">
+    <value>Bitte gib einen Betreff ein.</value>
+  </data>
+  <data name="Support_MessageRequired" xml:space="preserve">
+    <value>Bitte gib eine Nachricht ein.</value>
+  </data>
+  <data name="Support_Context" xml:space="preserve">
+    <value>Der Verein, die aktuelle Seite und dein Browser werden mitgeschickt, damit wir dir schneller helfen können.</value>
+  </data>
+  <data name="Support_Send" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="Support_Sent" xml:space="preserve">
+    <value>Danke! Deine Anfrage #{0} ist beim Support angekommen. Du bekommst eine Bestätigung per E-Mail.</value>
+  </data>
+  <data name="Support_Type" xml:space="preserve">
+    <value>Worum geht es?</value>
+  </data>
+  <data name="Support_Type_Question" xml:space="preserve">
+    <value>Frage</value>
+  </data>
+  <data name="Support_Type_Problem" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="Support_Type_Wish" xml:space="preserve">
+    <value>Wunsch</value>
+  </data>
 </root>

@@ -12,6 +12,8 @@ public record GetAvailableClubs : IQuery<GetAvailableClubsResult>
         {
             var clubs = await context.Clubs
                 .IgnoreQueryFilters()
+                // A club a platform administrator deactivated is not offered to join
+                .Where(c => c.DeactivatedAt == null)
                 .Select(c => new AvailableClubDto
                 {
                     Id = c.Id,

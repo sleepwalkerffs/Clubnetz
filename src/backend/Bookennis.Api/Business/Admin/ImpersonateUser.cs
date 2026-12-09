@@ -19,7 +19,10 @@ public record ImpersonateUser(int UserId) : ICommand
 {
     public enum ErrorCode
     {
-        UserNotFound
+        UserNotFound,
+
+        /// <summary>A blocked user's session would end at once (<see cref="Infrastructure.Identity.BlockedUsers"/>).</summary>
+        UserBlocked
     }
 
     public class Handler(UserManager<User> userManager, SignInManager<User> signInManager, IUserAccessor userAccessor) : IRequestHandler<ImpersonateUser>
@@ -28,6 +31,8 @@ public record ImpersonateUser(int UserId) : ICommand
         {
             var user = await userManager.FindByIdAsync(request.UserId.ToString(CultureInfo.InvariantCulture))
                 ?? throw new PreconditionException(ErrorCode.UserNotFound, "User not found");
+            if (user.IsBlocked)
+                throw new PreconditionException(ErrorCode.UserBlocked, "The user is blocked.");
 
             var admin = userAccessor.User;
             // An administrator who impersonates from an impersonated session stays the one who started it

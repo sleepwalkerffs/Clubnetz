@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Verein registrieren</value>
+  </data>
+  <data name="Headline" xml:space="preserve">
+    <value>Verein registrieren</value>
+  </data>
+  <data name="Lead" xml:space="preserve">
+    <value>Richtet Clubnetz in wenigen Minuten für euren Verein ein. Du wirst sein Admin, und ihr testet 30 Tage kostenlos.</value>
+  </data>
+  <data name="ToLogin" xml:space="preserve">
+    <value>Anmelden</value>
+  </data>
+  <data name="Account_Title" xml:space="preserve">
+    <value>Zuerst dein eigenes Konto</value>
+  </data>
+  <data name="Account_Text" xml:space="preserve">
+    <value>Du registrierst den Verein mit deinem persönlichen Konto. Erstelle eines oder melde dich an. Nach der Bestätigung deiner E-Mail meldest du dich an und kommst wieder auf diese Seite.</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Konto erstellen</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Anmelden</value>
+  </data>
+  <data name="Club_Title" xml:space="preserve">
+    <value>Euer Verein</value>
+  </data>
+  <data name="ClubName" xml:space="preserve">
+    <value>Name des Vereins</value>
+  </data>
+  <data name="ClubNameHint" xml:space="preserve">
+    <value>So, wie eure Mitglieder ihn kennen</value>
+  </data>
+  <data name="MainSportHint" xml:space="preserve">
+    <value>Bestimmt Spielmodi, Begriffe und Symbole eures Vereins</value>
+  </data>
+  <data name="RegionHint" xml:space="preserve">
+    <value>Zeitzone und Währung richten sich nach dem Land</value>
+  </data>
+  <data name="Courts_Title" xml:space="preserve">
+    <value>Plätze und Zeiten</value>
+  </data>
+  <data name="Courts_Title@Table" xml:space="preserve">
+    <value>Tische und Zeiten</value>
+  </data>
+  <data name="CourtCount" xml:space="preserve">
+    <value>Anzahl der Plätze</value>
+  </data>
+  <data name="CourtCount@Table" xml:space="preserve">
+    <value>Anzahl der Tische</value>
+  </data>
+  <data name="CourtCountHint" xml:space="preserve">
+    <value>Sie heißen Platz 1, Platz 2, … und lassen sich später umbenennen.</value>
+  </data>
+  <data name="CourtCountHint@Table" xml:space="preserve">
+    <value>Sie heißen Tisch 1, Tisch 2, … und lassen sich später umbenennen.</value>
+  </data>
+  <data name="OpeningStart" xml:space="preserve">
+    <value>Öffnet um</value>
+  </data>
+  <data name="OpeningEnd" xml:space="preserve">
+    <value>Schließt um</value>
+  </data>
+  <data name="PrimeTimeStart" xml:space="preserve">
+    <value>Hauptzeit von</value>
+  </data>
+  <data name="PrimeTimeEnd" xml:space="preserve">
+    <value>Hauptzeit bis</value>
+  </data>
+  <data name="PrimeTimeHint" xml:space="preserve">
+    <value>Wann die meisten spielen wollen. Regeln dafür legt ihr später fest.</value>
+  </data>
+  <data name="Season_Title" xml:space="preserve">
+    <value>Erste Saison</value>
+  </data>
+  <data name="SeasonStart" xml:space="preserve">
+    <value>Saisonbeginn</value>
+  </data>
+  <data name="SeasonEnd" xml:space="preserve">
+    <value>Saisonende</value>
+  </data>
+  <data name="SeasonHint" xml:space="preserve">
+    <value>Mitglieder, die in der Saison aufgenommen sind, buchen kostenlos.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Über euren Verein</value>
+  </data>
+  <data name="About_Subtitle" xml:space="preserve">
+    <value>Freiwillig: So können wir euch besser helfen</value>
+  </data>
+  <data name="MemberCount" xml:space="preserve">
+    <value>Anzahl der Mitglieder</value>
+  </data>
+  <data name="CurrentSystem" xml:space="preserve">
+    <value>Wie bucht ihr heute?</value>
+  </data>
+  <data name="CurrentSystemHint" xml:space="preserve">
+    <value>Zum Beispiel eine Liste auf Papier oder eine andere App</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Telefonnummer</value>
+  </data>
+  <data name="PhoneHint" xml:space="preserve">
+    <value>Falls wir eine Frage haben</value>
+  </data>
+  <data name="TrialNote" xml:space="preserve">
+    <value>Ihr testet Clubnetz 30 Tage kostenlos und unverbindlich. Danach wählt ihr auf der Seite „Paket &amp; Abrechnung“ ein Paket.</value>
+  </data>
+  <data name="SeePrices" xml:space="preserve">
+    <value>Preise ansehen</value>
+  </data>
+  <data name="Submit" xml:space="preserve">
+    <value>Verein registrieren</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Euer Verein ist bereit. Willkommen bei Clubnetz!</value>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Bitte gib den Namen eures Vereins ein.</value>
+  </data>
+  <data name="InvalidOpeningHours" xml:space="preserve">
+    <value>Der Verein muss nach dem Öffnen schließen.</value>
+  </data>
+  <data name="InvalidPrimeTime" xml:space="preserve">
+    <value>Die Hauptzeit muss innerhalb der Öffnungszeiten liegen.</value>
+  </data>
+  <data name="InvalidSeason" xml:space="preserve">
+    <value>Die Saison darf noch nicht vorbei sein und muss nach ihrem Beginn enden, höchstens ein Jahr später.</value>
+  </data>
+  <data name="NotListed" xml:space="preserve">
+    <value>Euer Verein ist noch nicht dabei?</value>
+  </data>
+  <data name="RegisterButton" xml:space="preserve">
+    <value>Verein registrieren</value>
+  </data>
+  <data name="RegisterNewClub" xml:space="preserve">
+    <value>Neuen Verein registrieren</value>
+  </data>
+</root>

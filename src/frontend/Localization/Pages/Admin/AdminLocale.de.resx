@@ -924,4 +924,133 @@
   <data name="SupportCardText@Table" xml:space="preserve">
     <value>Öffnet den Verein mit den Rechten eines Vereins-Admins: Einstellungen, Tische, Saisonen, Mitglieder, Abzeichen, E-Mails, Neuigkeiten und Termine. Ein Banner zeigt, dass du im Support-Modus bist.</value>
   </data>
+  <data name="Blocked" xml:space="preserve">
+    <value>Gesperrt</value>
+  </data>
+  <data name="BlockedSince" xml:space="preserve">
+    <value>Gesperrt seit {0}</value>
+  </data>
+  <data name="BlockUser" xml:space="preserve">
+    <value>Benutzer sperren</value>
+  </data>
+  <data name="BlockUserHint" xml:space="preserve">
+    <value>Ein gesperrter Benutzer kann sich nicht anmelden, wird sofort abgemeldet und seine API-Schlüssel funktionieren nicht mehr. Er bleibt in seinen Vereinen und wird nicht informiert. Du kannst die Sperre jederzeit aufheben.</value>
+  </data>
+  <data name="BlockUserConfirm" xml:space="preserve">
+    <value>{0} sperren? Die Person wird sofort abgemeldet und kann sich erst wieder anmelden, wenn du die Sperre aufhebst.</value>
+  </data>
+  <data name="BlockUserAdministratorHint" xml:space="preserve">
+    <value>Plattform-Administratoren können nicht gesperrt werden: Sie kommen aus der Einstellung Platform__AdministratorEmails.</value>
+  </data>
+  <data name="UnblockUser" xml:space="preserve">
+    <value>Sperre aufheben</value>
+  </data>
+  <data name="UnblockUserHint" xml:space="preserve">
+    <value>Der Benutzer ist gesperrt: Er kann sich nicht anmelden und seine API-Schlüssel funktionieren nicht. Heb die Sperre auf, um ihn wieder hereinzulassen.</value>
+  </data>
+  <data name="UserBlocked" xml:space="preserve">
+    <value>Benutzer gesperrt</value>
+  </data>
+  <data name="UserUnblocked" xml:space="preserve">
+    <value>Sperre aufgehoben</value>
+  </data>
+  <data name="FailedBlockUser" xml:space="preserve">
+    <value>Die Sperre konnte nicht geändert werden</value>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>Deaktiviert</value>
+  </data>
+  <data name="DeactivatedSince" xml:space="preserve">
+    <value>Deaktiviert seit {0}</value>
+  </data>
+  <data name="DeactivateClub" xml:space="preserve">
+    <value>Verein deaktivieren</value>
+  </data>
+  <data name="DeactivateClubHint" xml:space="preserve">
+    <value>Einem deaktivierten Verein kann niemand mehr beitreten. Mitglieder und Admins sehen nur, dass er deaktiviert ist, seine API-Schlüssel funktionieren nicht mehr und er verschickt keine Erinnerungen. Daten und Abrechnung bleiben; du kannst ihn jederzeit wieder aktivieren.</value>
+  </data>
+  <data name="DeactivateClubConfirm" xml:space="preserve">
+    <value>{0} deaktivieren? Niemand außer den Plattform-Administratoren kann ihn nutzen, bis du ihn wieder aktivierst.</value>
+  </data>
+  <data name="ActivateClub" xml:space="preserve">
+    <value>Verein aktivieren</value>
+  </data>
+  <data name="ActivateClubHint" xml:space="preserve">
+    <value>Der Verein ist deaktiviert: Mitglieder und Admins können ihn nicht nutzen. Aktiviere ihn, um ihn wieder zu öffnen.</value>
+  </data>
+  <data name="ClubDeactivated" xml:space="preserve">
+    <value>Verein deaktiviert</value>
+  </data>
+  <data name="ClubActivated" xml:space="preserve">
+    <value>Verein aktiviert</value>
+  </data>
+  <data name="FailedDeactivateClub" xml:space="preserve">
+    <value>Konnte nicht ändern, ob der Verein aktiv ist</value>
+  </data>
+  <data name="Support" xml:space="preserve">
+    <value>Support</value>
+  </data>
+  <data name="SupportSubtitle" xml:space="preserve">
+    <value>Fragen, Probleme und Wünsche der Vereine. Per E-Mail beantworten, dann als erledigt markieren.</value>
+  </data>
+  <data name="SupportFilter_Open" xml:space="preserve">
+    <value>Offen ({0})</value>
+  </data>
+  <data name="SupportFilter_Done" xml:space="preserve">
+    <value>Erledigt ({0})</value>
+  </data>
+  <data name="SupportFilter_All" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="SupportNoOpenRequests" xml:space="preserve">
+    <value>Keine offenen Anfragen. Gut gemacht!</value>
+  </data>
+  <data name="SupportNoRequests" xml:space="preserve">
+    <value>Noch keine Anfragen.</value>
+  </data>
+  <data name="SupportType_Question" xml:space="preserve">
+    <value>Frage</value>
+  </data>
+  <data name="SupportType_Problem" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="SupportType_Wish" xml:space="preserve">
+    <value>Wunsch</value>
+  </data>
+  <data name="SupportOpen" xml:space="preserve">
+    <value>Offen</value>
+  </data>
+  <data name="SupportDone" xml:space="preserve">
+    <value>Erledigt</value>
+  </data>
+  <data name="SupportDoneBy" xml:space="preserve">
+    <value>Erledigt am {0} von {1}</value>
+  </data>
+  <data name="SupportRequestNotFound" xml:space="preserve">
+    <value>Diese Anfrage gibt es nicht mehr.</value>
+  </data>
+  <data name="SupportPage" xml:space="preserve">
+    <value>Seite</value>
+  </data>
+  <data name="SupportBrowser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="SupportAppVersion" xml:space="preserve">
+    <value>App-Version</value>
+  </data>
+  <data name="SupportReply" xml:space="preserve">
+    <value>Per E-Mail antworten</value>
+  </data>
+  <data name="SupportMarkDone" xml:space="preserve">
+    <value>Als erledigt markieren</value>
+  </data>
+  <data name="SupportReopen" xml:space="preserve">
+    <value>Wieder öffnen</value>
+  </data>
+  <data name="SupportMarkedDone" xml:space="preserve">
+    <value>Als erledigt markiert.</value>
+  </data>
+  <data name="SupportReopened" xml:space="preserve">
+    <value>Die Anfrage ist wieder offen.</value>
+  </data>
 </root>

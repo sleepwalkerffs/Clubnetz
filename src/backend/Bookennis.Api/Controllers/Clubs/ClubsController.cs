@@ -14,6 +14,8 @@ public class ClubsController(IMediator mediator) : ControllerBase
 {
     [HttpGet("{clubId:int}")]
     [Authorize(AuthorizationPolicies.Member)]
+    // Also for a deactivated club: the club layout loads it before it shows that the club is deactivated
+    [Business.Admin.AllowWhenDeactivated]
     public Task<ClubInformationResult> GetClub(int clubId, CancellationToken cancellationToken) => mediator.Send(new GetClubInformation(clubId), cancellationToken);
 
     [HttpPost("{clubId:int}")]

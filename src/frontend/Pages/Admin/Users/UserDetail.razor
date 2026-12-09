@@ -32,6 +32,10 @@ else
                 {
                     <span class="hero-chip hero-chip--warn">✉️ @L["Unconfirmed"]</span>
                 }
+                @if (user.BlockedAt is { } blockedAt)
+                {
+                    <span class="hero-chip hero-chip--warn">🚫 @string.Format(L["BlockedSince"], blockedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))</span>
+                }
                 <span class="hero-chip">🗓️ @string.Format(L["RegisteredOn"], user.RegisteredAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))</span>
                 <a class="hero-chip" href="@($"/admin/audit?range=all&user={user.Id}&userName={Uri.EscapeDataString(user.FullName)}")">🕰️ @L["AuditHistory"]</a>            </Chips>
         </AdminHero>
@@ -148,11 +152,29 @@ else
                     <SectionCard Emoji="🎭" Title="@L["Impersonation"]">
                         <div class="admin-text">@L["ImpersonateDescription"]</div>
                         <div class="admin-actions">
-                            <MudButton Variant="Variant.Outlined" Color="Color.Warning" OnClick="ImpersonateUser" StartIcon="@Icons.Material.Filled.SwitchAccount">@L["Impersonate"]</MudButton>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Warning" OnClick="ImpersonateUser" Disabled="@(user.BlockedAt is not null)" StartIcon="@Icons.Material.Filled.SwitchAccount">@L["Impersonate"]</MudButton>
                         </div>
                     </SectionCard>
 
                     <SectionCard Emoji="⚠️" Title="@L["DangerZone"]" Class="admin-danger">
+                        @if (user.BlockedAt is not null)
+                        {
+                            <div class="admin-text">@L["UnblockUserHint"]</div>
+                            <div class="admin-actions">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => SetBlocked(false))" StartIcon="@Icons.Material.Filled.LockOpen">@L["UnblockUser"]</MudButton>
+                            </div>
+                        }
+                        else if (user.IsPlatformAdministrator)
+                        {
+                            <div class="admin-text">@L["BlockUserAdministratorHint"]</div>
+                        }
+                        else
+                        {
+                            <div class="admin-text">@L["BlockUserHint"]</div>
+                            <div class="admin-actions">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => SetBlocked(true))" StartIcon="@Icons.Material.Filled.Block">@L["BlockUser"]</MudButton>
+                            </div>
+                        }
                         <div class="admin-text">@L["DeleteUserHint"]</div>
                         <div class="admin-actions">
                             <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="DeleteUser" StartIcon="@Icons.Material.Filled.DeleteForever">@L["DeleteUser"]</MudButton>
@@ -274,6 +296,22 @@ else
         var success = await AdminStore.ResetPassword(UserId);
         Snackbar.Add(success ? L["PasswordResetLinkSent"] : L["FailedSendPasswordReset"],
             success ? Severity.Success : Severity.Error);
+    }
+
+    private async Task SetBlocked(bool blocked)
+    {
+        if (blocked)
+        {
+            var confirmed = await DialogService.ShowMessageBox(
+                L["BlockUser"],
+                string.Format(L["BlockUserConfirm"], AdminStore.UserDetail?.FullName),
+                yesText: L["BlockUser"], cancelText: SharedLocale["Cancel"]);
+            if (confirmed != true)
+                return;
+        }
+
+        var success = await AdminStore.SetUserBlocked(UserId, blocked);
+        Snackbar.Add(success ? (blocked ? L["UserBlocked"] : L["UserUnblocked"]) : L["FailedBlockUser"], success ? Severity.Success : Severity.Error);
     }
 
     private async Task DeleteUser()

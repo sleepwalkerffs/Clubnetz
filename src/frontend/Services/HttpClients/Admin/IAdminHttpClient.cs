@@ -16,6 +16,7 @@ public interface IAdminHttpClient
     public Task<HttpResult> UpdateUser(int userId, UpdateAdminUserRequest request, CancellationToken cancellationToken = default);
     public Task<HttpResult> DeleteUser(int userId, CancellationToken cancellationToken = default);
     public Task<HttpResult> ResendConfirmationEmail(int userId, CancellationToken cancellationToken = default);
+    public Task<HttpResult> SetUserBlocked(int userId, bool blocked, CancellationToken cancellationToken = default);
     public Task<HttpResult> ResetPassword(int userId, CancellationToken cancellationToken = default);
     public Task<HttpResult> ChangeEmail(int userId, ChangeUserEmailRequest request, CancellationToken cancellationToken = default);
     public Task<HttpResult> ImpersonateUser(int userId, CancellationToken cancellationToken = default);
@@ -26,6 +27,7 @@ public interface IAdminHttpClient
     public Task<HttpResult<int>> CreateClub(CreateClubRequest request, CancellationToken cancellationToken = default);
     public Task<HttpResult> UpdateClub(int clubId, UpdateAdminClubRequest request, CancellationToken cancellationToken = default);
     public Task<HttpResult> DeleteClub(int clubId, CancellationToken cancellationToken = default);
+    public Task<HttpResult> SetClubDeactivated(int clubId, bool deactivated, CancellationToken cancellationToken = default);
 
     // PlayModes
     public Task<HttpResult> AddPlayMode(int clubId, AdminPlayModeRequest request, CancellationToken cancellationToken = default);

@@ -1,8 +1,10 @@
 @using Bookennis.Api.Business.Billing;
 @model BillingEmailViewModel
 @*
-    The emails of the platform to a club about its invoices (ready, reminders, modules paused). A platform email: the texts come from
-    Resources/Localization/BillingEmails(.de).resx, already formatted by BillingNotifier, the club can't change them.
+    The emails of the platform to a club about its invoices (ready, reminders, modules paused) and about a club that registered itself
+    (welcome, new club for the platform administrators) and the messages of the staff roles to support (ContactSupport). Platform emails: the texts come from Resources/Localization/BillingEmails(.de).resx,
+    ClubRegistrationEmails(.de).resx and SupportEmails(.de).resx, already formatted by BillingNotifier, ClubRegistrationNotifier and ContactSupport.
+    Only a support message carries text a user wrote (its lines, encoded like every value here).
 *@
 @{
     Layout = "~/Views/Emails/_EmailLayout.cshtml";

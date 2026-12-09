@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.HttpClients.ClubRegistration;
 using Bookennis.Client.Services.HttpClients.Billing;
 using Bookennis.Client.Services.HttpClients.Demo;
 using Bookennis.Client.Services.HttpClients.Permissions;
@@ -28,6 +29,7 @@ using Bookennis.Client.Services.HttpClients.CourtSales;
 using Bookennis.Client.Services.HttpClients.Memberships;
 using Bookennis.Client.Services.HttpClients.SubscriptionPlans;
 using Bookennis.Client.Services.HttpClients.ClubApiKeys;
+using Bookennis.Client.Services.HttpClients.Support;
 using Bookennis.Client.Services.HttpClients.ClubEmailTemplates;
 using Bookennis.Client.Services.HttpClients.Legal;
 using Bookennis.Client.Services.HttpClients.Push;
@@ -62,6 +64,16 @@ public static class AddHttpClients
                 client.BaseAddress = new Uri(apiUrl! + "Account/");
             }
         );
+
+        services
+            .AddHttpClient<IClubRegistrationHttpClient, ClubRegistrationHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl! + "ClubRegistration");
+                }
+            )
+            .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
 
         services
             .AddHttpClient<IProfileHttpClient, ProfileHttpClient>(
@@ -176,6 +188,16 @@ public static class AddHttpClients
            .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
 
         services
+           .AddHttpClient<IAdminSupportHttpClient, AdminSupportHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl! + "Admin/SupportRequests/");
+                }
+            )
+           .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
+
+        services
            .AddHttpClient<IAuditHttpClient, AuditHttpClient>(
                 (serviceProvider, client) =>
                 {
@@ -280,6 +302,17 @@ public static class AddHttpClients
                     client.BaseAddress = new Uri(apiUrl! + "Admin/Billing/");
                 }
             )
+           .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
+
+        services
+           .AddHttpClient<ISupportHttpClient, SupportHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl! + $"Clubs/{TenantDelegatingHandler.TenantPlaceholder}/Support");
+                }
+            )
+           .AddHttpMessageHandler<TenantDelegatingHandler>()
            .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
 
         services

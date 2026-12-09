@@ -290,6 +290,26 @@ public class ClubBillingLifecycleTests : TestBase
     }
 
     [Fact]
+    public async Task BillingNotifier_DeactivatedClub_SendsNoEmail()
+    {
+        var invoiceId = await OverdueInvoice(dueDaysAgo: 0);
+        var mediator = Substitute.For<Fusonic.Extensions.Mediator.IMediator>();
+
+        await QueryAsync(async ctx =>
+        {
+            (await ctx.Clubs.IgnoreQueryFilters().SingleAsync(c => c.Id == ClubId)).Deactivate();
+            await ctx.SaveChangesAsync();
+            var invoice = await ctx.ClubBillingInvoices.IgnoreQueryFilters().SingleAsync(i => i.Id == invoiceId);
+            var notifier = new BillingNotifier(ctx, mediator, new Config.AppSettings { AppUrl = "https://clubnetz.test" });
+            await notifier.InvoiceReady(invoice, CancellationToken.None);
+            await notifier.InvoiceReminder(invoice, BillingReminderKind.DueToday, CancellationToken.None);
+            await notifier.ModulesPaused(invoice, [ClubModule.Statistics], CancellationToken.None);
+        });
+
+        await mediator.DidNotReceive().Send(Arg.Any<Fusonic.Extensions.Email.SendEmail>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task ChangeClubModuleGrantEnd_RevokingOrShortening_FitsEvenWhenAPurchaseCoversIt()
     {
         await Start(Dto.ClubModule.Statistics);

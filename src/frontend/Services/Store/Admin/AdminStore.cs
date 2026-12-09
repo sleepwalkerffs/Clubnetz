@@ -77,6 +77,15 @@ public class AdminStore(IAdminHttpClient adminHttpClient) : SemaphoreStore, IAdm
         return response.Success;
     }
 
+    public async Task<bool> SetUserBlocked(int userId, bool blocked)
+    {
+        var response = await RunInSavingContextAsync(async cancellationToken =>
+            await adminHttpClient.SetUserBlocked(userId, blocked, cancellationToken), nameof(SetUserBlocked));
+        if (response.Success)
+            await LoadUser(userId);
+        return response.Success;
+    }
+
     public async Task<bool> ResendConfirmationEmail(int userId)
     {
         var response = await RunInSavingContextAsync(async cancellationToken =>
@@ -161,6 +170,15 @@ public class AdminStore(IAdminHttpClient adminHttpClient) : SemaphoreStore, IAdm
     {
         var response = await RunInSavingContextAsync(async cancellationToken =>
             await adminHttpClient.DeleteClub(clubId, cancellationToken), nameof(DeleteClub));
+        return response.Success;
+    }
+
+    public async Task<bool> SetClubDeactivated(int clubId, bool deactivated)
+    {
+        var response = await RunInSavingContextAsync(async cancellationToken =>
+            await adminHttpClient.SetClubDeactivated(clubId, deactivated, cancellationToken), nameof(SetClubDeactivated));
+        if (response.Success)
+            await LoadClub(clubId);
         return response.Success;
     }
 

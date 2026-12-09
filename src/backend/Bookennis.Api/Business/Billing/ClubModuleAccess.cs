@@ -22,8 +22,12 @@ public record GetActiveClubModules(int ClubId) : IQuery<IReadOnlyList<ClubModule
     }
 }
 
-/// <summary>Whether the club's basis is active today (a club without it is locked) and the modules it has (none without the basis).</summary>
-public record ClubAccess(bool HasBasis, IReadOnlyList<ClubModule> Modules);
+/// <summary>
+/// Whether the club's basis is active today (a club without it is locked) and the modules it has (none without the basis). A club a
+/// platform administrator deactivated (<see cref="Admin.SetAdminClubDeactivated"/>) keeps its basis and modules for support mode;
+/// <see cref="ClubModuleFilter"/> and the API keys refuse everybody else, and background jobs check <see cref="IsDeactivated"/>.
+/// </summary>
+public record ClubAccess(bool HasBasis, IReadOnlyList<ClubModule> Modules, bool IsDeactivated = false);
 
 /// <summary>The basis and the modules of a club today, the one rule behind <see cref="ClubModuleFilter"/> and the club profile.</summary>
 public record GetClubAccess(int ClubId) : IQuery<ClubAccess>
@@ -52,7 +56,8 @@ public static class ClubModuleQueries
 
         // The modules only count while the basis runs
         var hasBasis = granted.Contains(ClubModule.Basis);
-        return new ClubAccess(hasBasis, hasBasis ? ClubModules.Normalize(granted) : []);
+        var deactivated = await context.Clubs.IgnoreQueryFilters().AnyAsync(c => c.Id == clubId && c.DeactivatedAt != null, cancellationToken);
+        return new ClubAccess(hasBasis, hasBasis ? ClubModules.Normalize(granted) : [], deactivated);
     }
 }
 
@@ -89,6 +94,8 @@ public sealed class AllowWithoutBasisAttribute : Attribute;
 /// endpoint learns nothing about the club's modules. Only club routes are checked (a route without a club has no tenant).
 /// A club without an active basis is locked: every endpoint answers 412 <see cref="BillingErrorCode.ClubBasisNotIncluded"/> unless it is
 /// marked <see cref="AllowWithoutBasisAttribute"/>; application administrators (support mode) pass. Modules are checked for everybody.
+/// A deactivated club answers 412 <see cref="Admin.ClubDeactivationErrorCode.ClubDeactivated"/> to everybody but application
+/// administrators, unless the endpoint is marked <see cref="Admin.AllowWhenDeactivatedAttribute"/>.
 /// </summary>
 public class ClubModuleFilter(IMediator mediator, ITenantService tenantService) : IAsyncActionFilter
 {
@@ -98,10 +105,14 @@ public class ClubModuleFilter(IMediator mediator, ITenantService tenantService) 
         {
             var metadata = context.ActionDescriptor.EndpointMetadata;
             var required = metadata.OfType<RequiresModuleAttribute>().Select(a => a.Module).Distinct().ToList();
-            var basisNeeded = !metadata.OfType<AllowWithoutBasisAttribute>().Any() && !context.HttpContext.User.IsAdministrator();
-            if (required.Count > 0 || basisNeeded)
+            var isAdministrator = context.HttpContext.User.IsAdministrator();
+            var basisNeeded = !metadata.OfType<AllowWithoutBasisAttribute>().Any() && !isAdministrator;
+            var activeNeeded = !metadata.OfType<Admin.AllowWhenDeactivatedAttribute>().Any() && !isAdministrator;
+            if (required.Count > 0 || basisNeeded || activeNeeded)
             {
                 var access = await mediator.Send(new GetClubAccess(clubId), context.HttpContext.RequestAborted);
+                if (activeNeeded && access.IsDeactivated)
+                    throw new PreconditionException(Admin.ClubDeactivationErrorCode.ClubDeactivated, "The club is deactivated.");
                 if (basisNeeded && !access.HasBasis)
                     throw new PreconditionException(BillingErrorCode.ClubBasisNotIncluded, "The club is not active: its basis is not booked.");
 

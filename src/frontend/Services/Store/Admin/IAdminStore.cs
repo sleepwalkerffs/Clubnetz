@@ -27,6 +27,9 @@ public interface IAdminStore : ISemaphoreStore
     public Task<bool> UpdateUser(int userId, UpdateAdminUserRequest request);
     public Task<bool> DeleteUser(int userId);
     public Task<bool> ResendConfirmationEmail(int userId);
+
+    /// <summary>Blocks the user or lifts the block, then loads the user again.</summary>
+    public Task<bool> SetUserBlocked(int userId, bool blocked);
     public Task<bool> ResetPassword(int userId);
     public Task<bool> ChangeEmail(int userId, ChangeUserEmailRequest request);
     public Task<bool> ImpersonateUser(int userId);
@@ -43,6 +46,9 @@ public interface IAdminStore : ISemaphoreStore
     public Task<int?> CreateClub(CreateClubRequest request);
     public Task<bool> UpdateClub(int clubId, UpdateAdminClubRequest request);
     public Task<bool> DeleteClub(int clubId);
+
+    /// <summary>Deactivates the club or activates it again, then loads the club again.</summary>
+    public Task<bool> SetClubDeactivated(int clubId, bool deactivated);
 
     // PlayModes
     public Task<bool> AddPlayMode(int clubId, AdminPlayModeRequest request);

@@ -1,0 +1,136 @@
+@using System.Globalization
+@using Bookennis.Client.Services.HttpClients.Admin
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Admin.Support
+@using Bookennis.Shared.Controller.Support
+
+@* One support request: the message, who wrote it from which club, the context, and "done" / "open again". The answer goes by email. *@
+<MudDialog>
+    <DialogContent>
+        @if (detail is null)
+        {
+            @if (loading)
+            {
+                <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+            }
+            else
+            {
+                <MudText Class="mud-text-secondary">@L["SupportRequestNotFound"]</MudText>
+            }
+        }
+        else
+        {
+            <MudText Typo="Typo.h6" Class="mb-2" Style="overflow-wrap: anywhere;">@Emoji(detail.Type) #@detail.Id · @detail.Subject</MudText>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L[$"SupportType_{detail.Type}"]</MudChip>
+                @if (detail.DoneAt is null)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">@L["SupportOpen"]</MudChip>
+                }
+                else
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined">
+                        ✓ @string.Format(CultureInfo.CurrentCulture, L["SupportDoneBy"], detail.DoneAt.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), detail.DoneByName ?? "–")
+                    </MudChip>
+                }
+            </div>
+
+            <MudText Typo="Typo.body2" Class="mud-text-secondary mb-1">
+                @detail.SenderName (@(detail.SenderEmail ?? "–")) · <MudLink Href="@($"/admin/clubs/{detail.ClubId}")">@detail.ClubName</MudLink> ·
+                @detail.Created.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
+            </MudText>
+
+            <MudPaper Outlined="true" Class="pa-4 my-3" Style="white-space: pre-wrap; overflow-wrap: anywhere;">@detail.Message</MudPaper>
+
+            @* Label above value, so the long browser line also fits a phone *@
+            <div class="d-flex flex-column gap-2">
+                @foreach (var (label, value) in new[] { (L["SupportPage"].Value, detail.Page), (L["SupportBrowser"].Value, detail.Browser), (L["SupportAppVersion"].Value, detail.AppVersion) })
+                {
+                    <div>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">@label</MudText>
+                        <MudText Typo="Typo.body2" Style="overflow-wrap: anywhere;">@(value ?? "–")</MudText>
+                    </div>
+                }
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        @if (detail is not null)
+        {
+            @if (!string.IsNullOrWhiteSpace(detail.SenderEmail))
+            {
+                <MudButton Href="@ReplyLink" Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Reply">@L["SupportReply"]</MudButton>
+            }
+            <MudSpacer />
+            @if (detail.DoneAt is null)
+            {
+                <MudButton OnClick="() => SetDone(true)" Disabled="saving" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Check">@L["SupportMarkDone"]</MudButton>
+            }
+            else
+            {
+                <MudButton OnClick="() => SetDone(false)" Disabled="saving" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Undo">@L["SupportReopen"]</MudButton>
+            }
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public int RequestId { get; set; }
+
+    [Inject] private IAdminSupportHttpClient SupportHttpClient { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private AdminSupportRequestDetail? detail;
+    private bool loading = true;
+    private bool saving;
+
+    public static string Emoji(SupportRequestType type) => type switch
+    {
+        SupportRequestType.Problem => "🛠️",
+        SupportRequestType.Wish => "💡",
+        _ => "💬",
+    };
+
+    /// <summary>A new email to the sender with "Re: [Support #id] subject". The address is left as it is (some mail programs don't decode %40).</summary>
+    private string ReplyLink => detail is null
+        ? ""
+        : $"mailto:{detail.SenderEmail}?subject={Uri.EscapeDataString($"Re: [Support #{detail.Id}] {detail.Subject}")}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await SupportHttpClient.GetRequest(RequestId);
+        detail = result is { Success: true } ? result.Dto : null;
+        loading = false;
+        // "Not found" only when it is gone; other errors as usual
+        if (detail is null && result.StatusCode != System.Net.HttpStatusCode.NotFound)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            MudDialog.Cancel();
+        }
+    }
+
+    private async Task SetDone(bool done)
+    {
+        saving = true;
+        try
+        {
+            var result = done ? await SupportHttpClient.MarkDone(RequestId) : await SupportHttpClient.Reopen(RequestId);
+            if (!result.Success)
+            {
+                Snackbar.ShowErrorDetails(result, BackendLocale);
+                return;
+            }
+
+            Snackbar.Add(done ? L["SupportMarkedDone"] : L["SupportReopened"], Severity.Success);
+            MudDialog.Close(DialogResult.Ok(done));
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

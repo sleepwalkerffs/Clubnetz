@@ -38,4 +38,7 @@ public record ClubProfileModel
 
     /// <summary>The club has the basis today; without it the club is locked (see <c>IClubProfileStore.IsClubLocked</c>).</summary>
     public bool HasBasis { get; init; } = true;
+
+    /// <summary>A platform administrator deactivated the club (see <c>IClubProfileStore.IsClubDeactivated</c>).</summary>
+    public bool IsDeactivated { get; init; }
 }

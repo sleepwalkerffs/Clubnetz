@@ -33,6 +33,7 @@ public record GetAdminClub(int ClubId) : IQuery<AdminClubDetailResult>
                 CourtCount = await context.Courts.CountAsync(c => c.ClubId == club.Id, cancellationToken),
                 BookingsLast30Days = await context.Bookings.CountAsync(b => b.ClubId == club.Id && b.Interval.From >= since && b.Interval.From <= now, cancellationToken),
                 CreatedAt = club.Metadata.Created,
+                DeactivatedAt = club.DeactivatedAt,
                 Admins = admins.GetValueOrDefault(club.Id) ?? [],
                 Id = club.Id,
                 Name = club.Name,

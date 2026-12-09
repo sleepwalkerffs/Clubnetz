@@ -154,6 +154,16 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                 select new PersonalDataPermissionGrant(club.Name, grant.Permission, grant.ResourceType, grant.ResourceId, grant.Effect, grant.Note, grant.Metadata.Created)
             ).ToListAsync(cancellationToken);
 
+            // What the user wrote to the support of the platform
+            var supportRequests = await (
+                from supportRequest in context.SupportRequests.IgnoreQueryFilters()
+                join club in context.Clubs.IgnoreQueryFilters() on supportRequest.ClubId equals club.Id
+                where supportRequest.UserId == user.Id
+                orderby supportRequest.Id
+                select new PersonalDataSupportRequest(supportRequest.Id, club.Name, supportRequest.Metadata.Created, supportRequest.Type, supportRequest.Subject,
+                    supportRequest.Message, supportRequest.Page, supportRequest.Browser, supportRequest.DoneAt)
+            ).ToListAsync(cancellationToken);
+
             // What the clubhouse host booked onto the own tabs
             var clubhouseTabs = await (
                 from tab in context.ClubhouseTabs.IgnoreQueryFilters()
@@ -302,7 +312,8 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                     e.Lines.ConvertAll(l => new PersonalDataAccountingLine(categoryNames.GetValueOrDefault(l.CategoryId, ""), l.AmountCents / 100m)))),
                 accountingProposals,
                 invoices,
-                permissionGrants);
+                permissionGrants,
+                supportRequests);
         }
 
         private static string? NullIfEmpty(string value) => string.IsNullOrWhiteSpace(value) ? null : value;
@@ -328,7 +339,12 @@ public record PersonalDataExport(
     List<PersonalDataAccountingEntry> AccountingEntries,
     List<PersonalDataAccountingProposal> AccountingProposals,
     List<PersonalDataInvoice> Invoices,
-    List<PersonalDataPermissionGrant> PermissionGrants);
+    List<PersonalDataPermissionGrant> PermissionGrants,
+    List<PersonalDataSupportRequest> SupportRequests);
+
+/// <summary>A message to the support of the platform, with the page and the browser sent along.</summary>
+public record PersonalDataSupportRequest(int Number, string Club, DateTime SentAt, Bookennis.Domain.Support.SupportRequestType Type, string Subject, string Message,
+    string? Page, string? Browser, DateTime? DoneAt);
 
 /// <summary>An extra permission (or a taken one) an admin gave the member, see <c>PermissionGrant</c>.</summary>
 public record PersonalDataPermissionGrant(string Club, Bookennis.Domain.Permissions.Permission Permission, Bookennis.Domain.Permissions.PermissionResourceType? ResourceType, int? ResourceId, Bookennis.Domain.Permissions.PermissionEffect Effect, string? Note, DateTime GrantedAt);

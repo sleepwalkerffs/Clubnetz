@@ -26,7 +26,8 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
            && SelectedClub!.PermissionScopes.Where(s => s.Permission == permission && s.ResourceType == resourceType).All(s => s.Allows(resourceId));
     public bool HasModule(Bookennis.Shared.Controller.Billing.ClubModule module) => SelectedClub?.Modules.Contains(module) ?? false;
     public bool HasBasis => SelectedClub?.HasBasis ?? true;
-    public bool IsClubLocked => !HasBasis && !IsSupportMode;
+    public bool IsClubDeactivated => (SelectedClub?.IsDeactivated ?? false) && !IsSupportMode;
+    public bool IsClubLocked => (!HasBasis || IsClubDeactivated) && !IsSupportMode;
 
     public GetBookingOptionsResult? BookingOptions { get; private set; }
 
@@ -64,6 +65,7 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
                     MainSport = memberResponse.Dto.MainSport,
                     Modules = memberResponse.Dto.Modules,
                     HasBasis = memberResponse.Dto.HasBasis,
+                    IsDeactivated = memberResponse.Dto.IsDeactivated,
                 };
 
                 // The whole app runs on the club's clock and formats (see ClubRegion), before anything of the club renders

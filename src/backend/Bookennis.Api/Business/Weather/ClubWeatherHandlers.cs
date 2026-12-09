@@ -126,7 +126,7 @@ public record GetClubsDueForWeather : IQuery<List<int>>
 
             // A background job has no tenant: every club
             return context.Clubs.IgnoreQueryFilters()
-                .Where(c => c.Latitude != null && c.Longitude != null)
+                .Where(c => c.Latitude != null && c.Longitude != null && c.DeactivatedAt == null)
                 .Where(c => !context.WeatherForecasts.IgnoreQueryFilters().Any(f => f.ClubId == c.Id
                                                                                     && f.Latitude == c.Latitude
                                                                                     && f.Longitude == c.Longitude

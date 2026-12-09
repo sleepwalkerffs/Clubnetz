@@ -9,6 +9,10 @@
     </div>
 
     <div class="admin-chips">
+        @if (Club.IsDeactivated)
+        {
+            <span class="admin-chip admin-chip--warn">⏸️ @L["Deactivated"]</span>
+        }
         <span class="admin-chip">👥 @L.Count("MembersCount", Club.MemberCount)</span>
         <span class="admin-chip">🏟️ @string.Format(L["CourtsCount"], Club.CourtCount)</span>
         <span class="admin-chip admin-chip--info">📅 @L.Count("BookingsCount", Club.BookingsLast30Days)</span>

@@ -20,6 +20,7 @@ public record GetAdminClubs : IQuery<List<AdminClubResult>>
                 {
                     c.Id,
                     c.Name,
+                    c.DeactivatedAt,
                     MemberCount = context.ClubMembers.Count(m => m.ClubId == c.Id),
                     PlayModeCount = c.PlayModes.Count,
                     CourtCount = context.Courts.Count(court => court.ClubId == c.Id),
@@ -41,6 +42,7 @@ public record GetAdminClubs : IQuery<List<AdminClubResult>>
                 CourtCount = c.CourtCount,
                 HasActiveSeason = clubsWithActiveSeason.Contains(c.Id),
                 BookingsLast30Days = c.BookingsLast30Days,
+                IsDeactivated = c.DeactivatedAt != null,
                 Admins = admins.GetValueOrDefault(c.Id) ?? []
             });
         }

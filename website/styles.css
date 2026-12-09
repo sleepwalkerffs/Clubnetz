@@ -673,6 +673,10 @@ pre {
     max-width: 36em;
 }
 
+.cta p a {
+    color: #fff;
+}
+
 footer {
     background: var(--green-night);
     color: #a7f3d0;

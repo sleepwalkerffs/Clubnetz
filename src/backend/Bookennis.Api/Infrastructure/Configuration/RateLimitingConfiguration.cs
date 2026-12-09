@@ -1,6 +1,7 @@
 using System.Net;
 using System.Threading.RateLimiting;
 using Bookennis.Api.Infrastructure.Identity;
+using Bookennis.Api.Infrastructure.User;
 using Bookennis.Shared.Controller.Shared;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
@@ -18,6 +19,9 @@ public static class RateLimitingConfiguration
 
     /// <summary>Endpoints that send an email to an address given in the request (register, forgot password, change email).</summary>
     public const string EmailPolicy = "Email";
+
+    /// <summary>Messages of a signed-in user to the support of the platform: per user, so they never use up the email limit of an address.</summary>
+    public const string SupportPolicy = "Support";
 
     public const string TooManyRequestsErrorCode = "TooManyRequests";
 
@@ -50,6 +54,9 @@ public static class RateLimitingConfiguration
 
             options.AddPolicy(AuthenticationPolicy, context => PerClientIp(context, permitLimit: 10, window: TimeSpan.FromMinutes(1)));
             options.AddPolicy(EmailPolicy, context => PerClientIp(context, permitLimit: 5, window: TimeSpan.FromMinutes(15)));
+            options.AddPolicy(SupportPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.TryGetId(out var userId) ? $"support-user:{userId}" : $"support-ip:{context.Connection.RemoteIpAddress}",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
 
             options.OnRejected = async (context, cancellationToken) =>
             {

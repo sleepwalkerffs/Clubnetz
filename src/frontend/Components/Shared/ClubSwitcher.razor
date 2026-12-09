@@ -44,6 +44,7 @@
             }
             <MudDivider Class="my-1" />
             <MudMenuItem Icon="@Icons.Material.Filled.AddCircleOutline" OnClick="JoinClub">@Locale["ClubSwitcher_Join"]</MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Filled.AddBusiness" Href="/register-club">@RegistrationLocale["RegisterNewClub"]</MudMenuItem>
             @if (ClubProfileStore.IsSupportMode)
             {
                 <MudMenuItem Icon="@Icons.Material.Filled.AdminPanelSettings" OnClick="@(() => NavigationManager.LeaveSupportMode(selectedClub.ClubId))">@Locale["SupportModeExit"]</MudMenuItem>
@@ -65,6 +66,8 @@
     private IStringLocalizer<NavigationLocale> Locale { get; set; } = null!;
     [Inject]
     private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject]
+    private IStringLocalizer<Bookennis.Client.Localization.Pages.ClubRegistration.ClubRegistrationLocale> RegistrationLocale { get; set; } = null!;
 
     protected override void OnInitialized()
     {

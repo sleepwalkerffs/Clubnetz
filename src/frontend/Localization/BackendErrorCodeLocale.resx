@@ -1206,4 +1206,31 @@
   <data name="CourtHasBookings@Table" xml:space="preserve">
     <value>This table has bookings and can't be deleted. Close it instead, so the bookings and statistics stay.</value>
   </data>
+  <data name="ClubRegistrationEmailNotConfirmed" xml:space="preserve">
+    <value>Confirm your email address first, then register the club.</value>
+  </data>
+  <data name="ClubRegistrationTooSoon" xml:space="preserve">
+    <value>You have set up a club in the last 7 days. Write to us if you need another one.</value>
+  </data>
+  <data name="ClubRegistrationInvalid" xml:space="preserve">
+    <value>Please check your answers: one of them is not valid.</value>
+  </data>
+  <data name="AccountBlocked" xml:space="preserve">
+    <value>Your account is blocked. If you think this is a mistake, write to support@clubnetz.app.</value>
+  </data>
+  <data name="UserBlocked" xml:space="preserve">
+    <value>The user is blocked. Lift the block first to sign in as them.</value>
+  </data>
+  <data name="ClubDeactivated" xml:space="preserve">
+    <value>This club has been deactivated. Questions? Write to support@clubnetz.app.</value>
+  </data>
+  <data name="PlatformAdministratorCannotBeBlocked" xml:space="preserve">
+    <value>Platform administrators can't be blocked: they come from the setting Platform__AdministratorEmails.</value>
+  </data>
+  <data name="SupportRequestInvalid" xml:space="preserve">
+    <value>Please choose what it is about and enter a subject (at most 120 characters) and a message (at most 4,000 characters).</value>
+  </data>
+  <data name="SupportUnavailable" xml:space="preserve">
+    <value>Support can't be reached right now. Please contact the operator of this installation.</value>
+  </data>
 </root>

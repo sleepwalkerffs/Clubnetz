@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Greeting" xml:space="preserve">
+    <value>Hallo {0},</value>
+  </data>
+  <data name="OpenInApp" xml:space="preserve">
+    <value>Clubnetz öffnen</value>
+  </data>
+  <data name="NotGiven" xml:space="preserve">
+    <value>keine Angabe</value>
+  </data>
+  <data name="Welcome_Subject" xml:space="preserve">
+    <value>{0} ist in Clubnetz bereit</value>
+  </data>
+  <data name="Welcome_Title" xml:space="preserve">
+    <value>Willkommen, {0}!</value>
+  </data>
+  <data name="Welcome_Text" xml:space="preserve">
+    <value>Euer Verein {0} ist eingerichtet, und du bist sein Admin. Ihr könnt Clubnetz bis {1} kostenlos testen. Danach wählt ihr auf der Seite „Paket &amp; Abrechnung“ ein Paket, damit euer Verein aktiv bleibt.</value>
+  </data>
+  <data name="Welcome_NextSteps" xml:space="preserve">
+    <value>Die nächsten Schritte: Prüfe in den Vereinseinstellungen die Öffnungszeiten, die Spielmodi und die Saison. Dann lade eure Mitglieder ein: Sie registrieren sich, treten eurem Verein bei, und du nimmst sie in die Saison auf.</value>
+  </data>
+  <data name="Welcome_Button" xml:space="preserve">
+    <value>Vereinseinstellungen öffnen</value>
+  </data>
+  <data name="Welcome_Help" xml:space="preserve">
+    <value>Fragen? Antworte einfach auf diese E-Mail.</value>
+  </data>
+  <data name="New_Subject" xml:space="preserve">
+    <value>Neuer Verein registriert: {0}</value>
+  </data>
+  <data name="New_Title" xml:space="preserve">
+    <value>Ein neuer Verein hat sich registriert</value>
+  </data>
+  <data name="New_Text" xml:space="preserve">
+    <value>{1} ({2}) hat den Verein {0} registriert. Die Testphase läuft bis {3}.</value>
+  </data>
+  <data name="New_Button" xml:space="preserve">
+    <value>Verein im Admin-Bereich öffnen</value>
+  </data>
+  <data name="New_OpenClub" xml:space="preserve">
+    <value>Verein öffnen</value>
+  </data>
+  <data name="New_Sport" xml:space="preserve">
+    <value>Sportart: {1} × {0}</value>
+  </data>
+  <data name="New_Country" xml:space="preserve">
+    <value>Land: {0}</value>
+  </data>
+  <data name="New_Season" xml:space="preserve">
+    <value>Saison: {0} – {1}</value>
+  </data>
+  <data name="New_Members" xml:space="preserve">
+    <value>Mitglieder: {0}</value>
+  </data>
+  <data name="New_CurrentSystem" xml:space="preserve">
+    <value>Heutiges System: {0}</value>
+  </data>
+  <data name="New_Phone" xml:space="preserve">
+    <value>Telefon: {0}</value>
+  </data>
+  <data name="Country_Austria" xml:space="preserve">
+    <value>Österreich</value>
+  </data>
+  <data name="Country_Germany" xml:space="preserve">
+    <value>Deutschland</value>
+  </data>
+  <data name="Country_Switzerland" xml:space="preserve">
+    <value>Schweiz</value>
+  </data>
+  <data name="Country_UnitedStates" xml:space="preserve">
+    <value>USA</value>
+  </data>
+  <data name="Sport_Tennis" xml:space="preserve">
+    <value>Tennis</value>
+  </data>
+  <data name="Sport_Padel" xml:space="preserve">
+    <value>Padel</value>
+  </data>
+  <data name="Sport_Squash" xml:space="preserve">
+    <value>Squash</value>
+  </data>
+  <data name="Sport_Badminton" xml:space="preserve">
+    <value>Badminton</value>
+  </data>
+  <data name="Sport_Pickleball" xml:space="preserve">
+    <value>Pickleball</value>
+  </data>
+  <data name="Sport_TableTennis" xml:space="preserve">
+    <value>Tischtennis</value>
+  </data>
+  <data name="Sport_Billiards" xml:space="preserve">
+    <value>Billard</value>
+  </data>
+  <data name="New_DeactivatedClubs" xml:space="preserve">
+    <value>⚠️ Achtung: Diese Person ist Admin eines Vereins, den ihr deaktiviert habt: {0}. Der neue Verein ist trotzdem schon aktiv; deaktiviere ihn bei Bedarf im Admin-Bereich.</value>
+  </data>
+</root>

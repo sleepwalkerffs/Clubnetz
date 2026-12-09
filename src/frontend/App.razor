@@ -108,6 +108,10 @@
             if (isAdministrator && !ProfileStore.HasClubsAssigned && IsAdminPanel())
                 return;
 
+            // Somebody without a club who registers one does not have to join another club first
+            if (!ProfileStore.HasClubsAssigned && IsClubRegistration())
+                return;
+
             if (!ProfileStore.HasClubsAssigned)
             {
                 var dialogResult = await DialogService.ShowAsync<SelectClubDialog>(SharedLocale["SelectClub"],
@@ -120,10 +124,14 @@
                     return;
                 }
 
+                // "Register your club" in the dialog: the dialog navigated to the registration page
+                if (result.Data is not int selectedClubId)
+                    return;
+
                 // Set up tenant before reloading profile to prevent race conditions
                 // from OnProfileChanged event handlers triggering navigation
                 // before the tenant is configured
-                TenantProvider.SetCurrentClub((int)result.Data!);
+                TenantProvider.SetCurrentClub(selectedClubId);
                 await ProfileStore.LoadProfileAsync();
             }
 
@@ -148,6 +156,15 @@
                 NavigationManager.NavigateToAccessDenied();
             }
         }
+    }
+
+    /// <summary>The registration page, or the sign-in that returns to it (the auth state can change before the redirect).</summary>
+    private bool IsClubRegistration()
+    {
+        var uri = new Uri(NavigationManager.Uri);
+        if (uri.AbsolutePath.TrimEnd('/') == "/register-club")
+            return true;
+        return System.Web.HttpUtility.ParseQueryString(uri.Query)["returnUrl"]?.TrimEnd('/') == "/register-club";
     }
 
     private bool IsAdminPanel()

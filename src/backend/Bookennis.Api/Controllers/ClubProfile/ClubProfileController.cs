@@ -14,6 +14,7 @@ public class ClubProfileController(IMediator mediator, IUserAccessor userAccesso
     /// <summary>Also for a locked club (no basis): the app shows from it that the club is not active.</summary>
     [HttpGet]
     [Business.Billing.AllowWithoutBasis]
+    [Business.Admin.AllowWhenDeactivated]
     public Task<GetClubProfileResult> GetClubProfile([FromRoute] int clubId, CancellationToken cancellationToken)
     {
         var supportClubId = HttpContext.User.IsAdministrator() ? clubId : (int?)null;

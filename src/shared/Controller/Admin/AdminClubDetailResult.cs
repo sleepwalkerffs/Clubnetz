@@ -24,5 +24,8 @@ public record AdminClubDetailResult
     public int CourtCount { get; init; }
     public int BookingsLast30Days { get; init; }
     public DateTime CreatedAt { get; init; }
+
+    /// <summary>When a platform administrator deactivated the club; <c>null</c> = active.</summary>
+    public DateTimeOffset? DeactivatedAt { get; init; }
     public List<AdminClubContact> Admins { get; init; } = [];
 }

@@ -1,0 +1,74 @@
+.register-club {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding-bottom: 24px;
+}
+
+.register-club__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.register-club__emoji {
+    font-size: 2.4rem;
+    line-height: 1;
+}
+
+.register-club__title {
+    margin: 6px 0 0;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--mud-palette-text-primary);
+}
+
+.register-club__lead {
+    max-width: 560px;
+    margin: 0;
+    color: var(--mud-palette-text-secondary);
+}
+
+.register-club__fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+@media (min-width: 600px) {
+    .register-club__fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Also on MudBlazor fields, whose root element is rendered by the child component */
+    .register-club__fields ::deep .register-club__wide {
+        grid-column: 1 / -1;
+    }
+}
+
+.register-club__hint {
+    display: block;
+    margin: 4px 14px 0;
+}
+
+.register-club__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.register-club__submit {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 599.98px) {
+    .register-club__submit ::deep .mud-button-root {
+        width: 100%;
+    }
+}

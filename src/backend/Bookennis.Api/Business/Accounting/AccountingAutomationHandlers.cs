@@ -219,6 +219,8 @@ public record GetClubsWithAccountingAutomation : IQuery<List<int>>
         {
             var clubIds = await context.AccountingSourceSettings.AsNoTracking()
                 .Where(s => s.Mode != AccountingAutomationMode.Off)
+                // A club a platform administrator deactivated books nothing on its own
+                .Where(s => context.Clubs.IgnoreQueryFilters().Any(c => c.Id == s.ClubId && c.DeactivatedAt == null))
                 .Select(s => s.ClubId).Distinct()
                 .ToListAsync(cancellationToken);
 
