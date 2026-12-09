@@ -83,8 +83,7 @@ foreach (var lang in opts.Langs)
         await Loops.Record(browser, lang, opts.Base, work, Path.Combine(repo, "website/videos", lang));
 }
 
-if (opts.Videos)
-    await File.WriteAllTextAsync(Path.Combine(outRoot, "UPLOAD.md"), Upload.Markdown(jsonPath));
+await File.WriteAllTextAsync(Path.Combine(outRoot, "UPLOAD.md"), Upload.Markdown(jsonPath));
 Console.WriteLine("Finished.");
 
 static string Vtt(List<Caption> captions)
