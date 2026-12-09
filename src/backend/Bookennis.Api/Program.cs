@@ -71,9 +71,11 @@ if (appSettings.Demo.Enabled)
 // Configure the HTTP request pipeline.
 // The OpenAPI document of what a club API key can do is public. The document with all endpoints only exists in Development.
 // It may be read from any website (it is public and needs no sign-in), e.g. by the API reference on the landing page.
+// So may the price list (GET only, it tells nothing about clubs), for the price page of the landing page.
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.Equals(ClubApiDocument.Url, StringComparison.OrdinalIgnoreCase))
+    if (context.Request.Path.Equals(ClubApiDocument.Url, StringComparison.OrdinalIgnoreCase)
+        || (HttpMethods.IsGet(context.Request.Method) && context.Request.Path.Equals("/api/Billing/catalog", StringComparison.OrdinalIgnoreCase)))
         context.Response.Headers.AccessControlAllowOrigin = "*";
 
     await next();

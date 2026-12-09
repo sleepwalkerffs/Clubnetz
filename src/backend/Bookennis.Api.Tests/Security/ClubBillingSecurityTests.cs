@@ -97,6 +97,11 @@ public class ClubBillingSecurityTests(ApiSecurityFixture app)
         var catalog = await app.Send(HttpMethod.Get, "/api/Billing/catalog");
         catalog.Status.Should().Be(HttpStatusCode.OK, catalog.Body);
         catalog.Body.Should().Contain("komplett");
+
+        // The price page of the landing page reads it from another origin; nothing else of the billing API may be read that way
+        catalog.Headers.GetValues("Access-Control-Allow-Origin").Should().Equal("*");
+        var quote = await app.Send(HttpMethod.Post, "/api/Billing/quote", body: """{"courts":4,"members":100,"modules":[]}""");
+        quote.Headers.Contains("Access-Control-Allow-Origin").Should().BeFalse();
         catalog.Body.Should().NotContain(ApiSecurityFixture.Canary).And.NotContain(ApiSecurityFixture.Marker);
     }
 
