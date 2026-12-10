@@ -7,13 +7,17 @@ namespace Recorder;
 public enum Mode { Desktop, Phone }
 
 /// <summary>One on-screen sentence of a segment: seconds from the start of the segment.</summary>
-public record Caption(string Text, double Start, double End);
+/// <summary>One on-screen sentence of a segment: seconds from the start of the segment. <paramref name="Spoken"/> is what the voice says, when it says more.</summary>
+public record Caption(string Text, double Start, double End, string? Spoken = null)
+{
+    public string Said => Spoken ?? Text;
+}
 
 /// <summary>A chapter mark: seconds from the start of the segment.</summary>
 public record Chapter(string Title, double Start);
 
 /// <summary>A recorded segment: the frames (with their time), the captions and chapters, the mode it was recorded in.</summary>
-public record SegmentRecording(Mode Mode, string FramesDir, List<(string File, double Time)> Frames, double Duration, List<Caption> Captions, List<Chapter> Chapters);
+public record SegmentRecording(Mode Mode, string FramesDir, List<(string File, double Time)> Frames, double Duration, List<Caption> Captions, List<Chapter> Chapters, List<VoiceCue> Voice);
 
 /// <summary>
 /// Records one segment of a video: a browser context logged in as one demo person, a single page whose screen is captured with
@@ -43,9 +47,10 @@ public sealed class Take : IAsyncDisposable
     private readonly List<(string File, double Time)> frames = [];
     private readonly List<Caption> captions = [];
     private readonly List<Chapter> chapters = [];
+    private readonly List<VoiceCue> voice = [];
     private double startTime = double.NaN;
-    private string? currentCaption;
-    private double captionStart, captionMinEnd;
+    private string? currentCaption, currentSpoken;
+    private double captionStart, captionMinEnd, voiceEnd;
     private bool recording;
     private int frameNo;
 
@@ -187,24 +192,51 @@ public sealed class Take : IAsyncDisposable
 
     public Task Wait(double seconds) => Page.WaitForTimeoutAsync((float)(seconds * 1000));
 
-    /// <summary>Shows a sentence. Waits first until the previous sentence was on screen long enough to read it.</summary>
-    public async Task Say(string text, bool waitToRead = false, double lead = 1.1)
+    /// <summary>
+    /// Shows a sentence. Waits first until the previous sentence was on screen long enough to read it (and was spoken).
+    /// <paramref name="speak"/> is what the voice says instead, when it explains more than fits on screen; it runs on while the script clicks.
+    /// </summary>
+    public async Task Say(string text, bool waitToRead = false, double lead = 1.1, string? speak = null)
     {
         await FinishCaption();
+        var clip = await Voice.Get(speak ?? text, Lang);   // fetched before the caption starts, so a slow answer never cuts into it
         currentCaption = text;
+        currentSpoken = speak;
         captionStart = T;
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
         captionMinEnd = captionStart + Math.Min(9, 2.2 + 0.3 * words);
+        if (clip is not null)
+        {
+            // The voice starts just after the caption, and the caption stays until the sentence is finished
+            voice.Add(new VoiceCue(clip.File, captionStart + Voice.Lead));
+            voiceEnd = captionStart + Voice.Lead + clip.Duration;
+            captionMinEnd = Math.Max(captionMinEnd, voiceEnd + Voice.Tail);
+        }
         // The viewer reads what happens next before it happens
         await Wait(waitToRead ? captionMinEnd - T : lead);
     }
 
+    /// <summary>
+    /// Says one more sentence under the current caption, while the script goes on clicking: it follows the sentence being spoken,
+    /// and the caption stays until it is finished. For steps that take longer than their caption is spoken.
+    /// </summary>
+    public async Task Narrate(string speak)
+    {
+        if (currentCaption is null || await Voice.Get(speak, Lang) is not { } clip)
+            return;
+        var start = Math.Max(T + 0.1, voiceEnd + 0.35);
+        voice.Add(new VoiceCue(clip.File, start));
+        voiceEnd = start + clip.Duration;
+        captionMinEnd = Math.Max(captionMinEnd, voiceEnd + Voice.Tail);
+        currentSpoken = (currentSpoken ?? currentCaption) + " " + speak;
+    }
+
     /// <summary>A chapter starts with the next sentence.</summary>
-    public async Task Chapter(string title, string say, bool waitToRead = false)
+    public async Task Chapter(string title, string say, bool waitToRead = false, string? speak = null)
     {
         await FinishCaption();
         chapters.Add(new Chapter(title, T));
-        await Say(say, waitToRead);
+        await Say(say, waitToRead, speak: speak);
     }
 
     private async Task FinishCaption()
@@ -214,7 +246,7 @@ public sealed class Take : IAsyncDisposable
         var rest = captionMinEnd - T;
         if (rest > 0)
             await Wait(rest);
-        captions.Add(new Caption(currentCaption, captionStart, T));
+        captions.Add(new Caption(currentCaption, captionStart, T, currentSpoken));
         currentCaption = null;
     }
 
@@ -291,7 +323,7 @@ public sealed class Take : IAsyncDisposable
             list = frames.Select(f => (f.File, f.Time - startTime)).Where(f => f.Item2 < duration).ToList();
         if (list.Count == 0)
             throw new InvalidOperationException("No frames were captured.");
-        return new SegmentRecording(Mode, framesDir, list, duration, [.. captions], [.. chapters]);
+        return new SegmentRecording(Mode, framesDir, list, duration, [.. captions], [.. chapters], [.. voice]);
     }
 
     public async ValueTask DisposeAsync()

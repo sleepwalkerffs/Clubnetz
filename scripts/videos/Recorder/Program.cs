@@ -7,7 +7,7 @@ using Microsoft.Playwright;
 using Recorder;
 
 // Records the tutorial videos and the website loops from a local demo instance. See ../README.md.
-//   dotnet run -- [--lang en,de] [--only slug,slug] [--loops] [--no-videos] [--base http://localhost:5082] [--setup-base http://localhost:5083]
+//   dotnet run -- [--lang en,de] [--only slug,slug] [--loops] [--no-videos] [--silent] [--base http://localhost:5082] [--setup-base http://localhost:5083]
 var opts = Args.Parse(args);
 var repo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../.."));
 if (!File.Exists(Path.Combine(repo, "website/icon.svg")))
@@ -20,6 +20,10 @@ var icon = await File.ReadAllTextAsync(Path.Combine(repo, "website/icon.svg"));
 using var playwright = await Playwright.CreateAsync();
 await using var browser = await playwright.Chromium.LaunchAsync(new() { Channel = "msedge", Headless = true, Args = ["--hide-scrollbars", "--disable-features=Translate"] });
 var renderer = new Renderer(browser, work, icon);
+Voice.CacheDir = Path.Combine(repo, "artifacts/videos/_voice");
+Voice.Off = opts.Silent;
+Voice.Windows = args.Contains("--windows-voice");
+Console.WriteLine(Voice.Enabled ? $"Voice-over: {Voice.VoiceName("en")} / {Voice.VoiceName("de")}" : "Voice-over: off (no AZURE_SPEECH_KEY / AZURE_SPEECH_REGION, or --silent)");
 var jsonPath = Path.Combine(repo, "website-src/data/videos.json");
 
 foreach (var lang in opts.Langs)
@@ -51,10 +55,30 @@ foreach (var lang in opts.Langs)
                 s.T("<b style=\"color:#fff\">demo.clubnetz.app</b> – no registration<br/>More at clubnetz.app", "<b style=\"color:#fff\">demo.clubnetz.app</b> – ohne Anmeldung<br/>Mehr auf clubnetz.app/de"),
                 Path.Combine(work, $"{video.Slug}-{lang}-end.png"));
             var mp4 = Path.Combine(dir, video.Slug + ".mp4");
-            await renderer.Final(title, end, recorded.Select(r => (r.File, r.Rec.Duration)).ToList(), mp4);
+            // The title card reads the title, the end card points to the demo; both last as long as their sentence needs
+            var cues = new List<VoiceCue>();
+            var titleSeconds = Renderer.TitleSeconds;
+            if (await Voice.Get(video.Title(s), lang) is { } titleClip)
+            {
+                cues.Add(new VoiceCue(titleClip.File, 0.35));
+                titleSeconds = Math.Max(titleSeconds, 0.35 + titleClip.Duration + 0.7);
+            }
+            var at = titleSeconds;
+            foreach (var (rec, _) in recorded)
+            {
+                cues.AddRange(rec.Voice.Select(v => v with { Start = v.Start + at }));
+                at += rec.Duration;
+            }
+            var endSeconds = Renderer.EndSeconds;
+            if (await Voice.Get(s.T("Try it yourself, in the demo at demo dot clubnetz dot app.", "Probiert es selbst aus, in der Demo auf demo punkt clubnetz punkt app."), lang) is { } endClip)
+            {
+                cues.Add(new VoiceCue(endClip.File, at + 0.4));
+                endSeconds = Math.Max(endSeconds, 0.4 + endClip.Duration + 1.2);
+            }
+            await renderer.Final(title, end, recorded.Select(r => (r.File, r.Rec.Duration)).ToList(), mp4, cues, titleSeconds, endSeconds);
 
             // Timeline of the final video: captions, chapters, length
-            var offset = Renderer.TitleSeconds;
+            var offset = titleSeconds;
             var captions = new List<Caption>();
             var chapters = new List<Chapter>();
             foreach (var (rec, _) in recorded)
@@ -63,7 +87,7 @@ foreach (var lang in opts.Langs)
                 chapters.AddRange(rec.Chapters.Select(c => c with { Start = c.Start + offset }));
                 offset += rec.Duration;
             }
-            var seconds = (int)Math.Round(offset + Renderer.EndSeconds);
+            var seconds = (int)Math.Round(offset + endSeconds);
             if (chapters.Count > 0)
                 chapters[0] = chapters[0] with { Start = 0 };
             await File.WriteAllTextAsync(Path.Combine(dir, video.Slug + ".vtt"), Vtt(captions));
@@ -71,10 +95,10 @@ foreach (var lang in opts.Langs)
             // Poster for the website
             var posterDir = Path.Combine(repo, "website/videos", lang);
             Directory.CreateDirectory(posterDir);
-            var posterAt = Renderer.TitleSeconds + (video.PosterAt ?? Math.Min(6, recorded[0].Rec.Duration / 2));
+            var posterAt = titleSeconds + (video.PosterAt ?? Math.Min(6, recorded[0].Rec.Duration / 2));
             await Renderer.Ffmpeg($"-y -ss {posterAt.ToString(CultureInfo.InvariantCulture)} -i \"{mp4}\" -frames:v 1 -vf scale=1280:720:flags=lanczos -q:v 5 \"{Path.Combine(posterDir, video.Slug + ".jpg")}\"");
 
-            Json.Update(jsonPath, video, lang, s, seconds, chapters, captions);
+            Json.Update(jsonPath, video, lang, s, seconds, chapters, captions, titleSeconds);
             Console.WriteLine($"   done: {seconds} s");
         }
     }
@@ -92,7 +116,7 @@ static string Vtt(List<Caption> captions)
     var b = new StringBuilder("WEBVTT\n\n");
     var n = 0;
     foreach (var c in captions)
-        b.Append($"{++n}\n{Ts(c.Start)} --> {Ts(c.End)}\n{c.Text}\n\n");
+        b.Append($"{++n}\n{Ts(c.Start)} --> {Ts(c.End)}\n{c.Said.Replace("**", "")}\n\n");
     return b.ToString();
 }
 
@@ -113,7 +137,7 @@ public sealed record Segment(Mode Mode, string Persona, Func<Take, Task> Prepare
 public sealed record VideoDef(string Slug, string SlugDe, int Order, string Audience, Func<S, string> Title, Func<S, string> Description,
     Func<S, string[]> Tags, Func<S, IEnumerable<Segment>> Segments, double? PosterAt = null);
 
-internal sealed record Args(List<string> Langs, HashSet<string> Only, bool Loops, bool Videos, string Base, string SetupBase)
+internal sealed record Args(List<string> Langs, HashSet<string> Only, bool Loops, bool Videos, string Base, string SetupBase, bool Silent)
 {
     public static Args Parse(string[] a)
     {
@@ -122,7 +146,7 @@ internal sealed record Args(List<string> Langs, HashSet<string> Only, bool Loops
             (Get("--lang") ?? "en,de").Split(',', StringSplitOptions.RemoveEmptyEntries).ToList(),
             (Get("--only") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(),
             a.Contains("--loops"), !a.Contains("--no-videos"),
-            Get("--base") ?? "http://localhost:5082", Get("--setup-base") ?? "http://localhost:5083");
+            Get("--base") ?? "http://localhost:5082", Get("--setup-base") ?? "http://localhost:5083", a.Contains("--silent"));
     }
 }
 
@@ -130,7 +154,7 @@ internal static class Json
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    public static void Update(string path, VideoDef video, string lang, S s, int seconds, List<Chapter> chapters, List<Caption> captions)
+    public static void Update(string path, VideoDef video, string lang, S s, int seconds, List<Chapter> chapters, List<Caption> captions, double intro)
     {
         var root = File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path))!.AsArray() : new JsonArray();
         var entry = root.FirstOrDefault(e => e!["slug"]!.GetValue<string>() == video.Slug)?.AsObject();
@@ -149,12 +173,13 @@ internal static class Json
             ["title"] = video.Title(s),
             ["description"] = video.Description(s),
             ["seconds"] = seconds,
+            ["intro"] = Math.Round(intro, 2), // length of the title card: where the app starts (the loops are cut from here)
             ["duration"] = $"PT{seconds / 60}M{seconds % 60}S",
             ["uploadDate"] = old?["uploadDate"]?.GetValue<string>() ?? DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ["poster"] = $"/videos/{lang}/{video.Slug}.jpg",
             ["youtubeId"] = old?["youtubeId"]?.DeepClone(),
             ["chapters"] = new JsonArray(chapters.Select(c => (JsonNode)new JsonObject { ["start"] = (int)Math.Floor(c.Start), ["title"] = c.Title }).ToArray()),
-            ["transcript"] = new JsonArray(captions.Select(c => (JsonNode)JsonValue.Create(c.Text)!).ToArray()),
+            ["transcript"] = new JsonArray(captions.Select(c => (JsonNode)JsonValue.Create(c.Said)!).ToArray()),
             ["tags"] = new JsonArray(video.Tags(s).Select(t => (JsonNode)JsonValue.Create(t)!).ToArray()),
         };
         // The site build fails on a missing poster: list a poster only once its file exists

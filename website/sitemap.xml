@@ -16,6 +16,51 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/" />
   </url>
   <url>
+    <loc>https://clubnetz.app/de/anleitungen/buchhaltung/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/accounting/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/buchhaltung/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/clubhaus/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/clubhouse/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/clubhaus/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/mitgliedsbeitraege/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/membership-fees/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/mitgliedsbeitraege/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/platz-buchen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/book-a-court/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platz-buchen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/platzverkauf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/court-sales/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platzverkauf/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/spielersuche/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/find-players/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/spielersuche/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/ueberblick/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/overview/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/ueberblick/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/veranstaltungen-und-news/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/events-and-news/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/veranstaltungen-und-news/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/verein-einrichten/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/set-up-your-club/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/verein-einrichten/" />
+  </url>
+  <url>
     <loc>https://clubnetz.app/de/demo/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/demo/" />
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/demo/" />
@@ -181,23 +226,48 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/" />
   </url>
   <url>
+    <loc>https://clubnetz.app/tutorials/accounting/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/accounting/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/buchhaltung/" />
+  </url>
+  <url>
     <loc>https://clubnetz.app/tutorials/book-a-court/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/book-a-court/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platz-buchen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/clubhouse/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/clubhouse/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/clubhaus/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/court-sales/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/court-sales/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platzverkauf/" />
   </url>
   <url>
     <loc>https://clubnetz.app/tutorials/events-and-news/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/events-and-news/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/veranstaltungen-und-news/" />
   </url>
   <url>
     <loc>https://clubnetz.app/tutorials/find-players/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/find-players/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/spielersuche/" />
   </url>
   <url>
     <loc>https://clubnetz.app/tutorials/membership-fees/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/membership-fees/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/mitgliedsbeitraege/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/overview/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/overview/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/ueberblick/" />
   </url>
   <url>
     <loc>https://clubnetz.app/tutorials/set-up-your-club/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/set-up-your-club/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/verein-einrichten/" />
   </url>
 </urlset>

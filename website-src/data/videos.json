@@ -6,35 +6,78 @@
     "audience": "everyone",
     "en": {
       "title": "Clubnetz in 90 seconds",
-      "description": "A quick tour: booking on the phone, finding players, members and fees, the calendar and the season statistics.",
-      "seconds": 90,
-      "duration": "PT1M30S",
+      "description": "A quick tour of Clubnetz: court booking and player search for members, members, fees, accounting and the clubhouse for the board.",
+      "seconds": 84,
+      "duration": "PT1M24S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/en/overview.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Clubnetz in 90 seconds"
+          "title": "For members"
+        },
+        {
+          "start": 38,
+          "title": "For the board"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Clubnetz brings your whole club into one app: for members on their phone, and for the board on the computer.",
+        "Members book courts in seconds on their phone, together with their partner.",
+        "They find partners without the group chat, and answer play requests with one tap.",
+        "Events, club news and their own statistics are always at hand.",
+        "The board manages members, roles and seasons in one list, instead of spreadsheets.",
+        "Statistics show how busy your courts are, and when.",
+        "Membership fees: the treasurer sees who has paid and who has not.",
+        "The club's books, with receipts and the annual report for the general meeting.",
+        "And tabs for the clubhouse, instead of the tally sheet behind the bar.",
+        "You can try all of it yourself in the demo, with invented clubs and no registration."
+      ],
+      "tags": [
+        "tennis club app",
+        "club management software",
+        "court booking",
+        "padel club"
+      ]
     },
     "de": {
       "title": "Clubnetz in 90 Sekunden",
-      "description": "Ein schneller Rundgang: Buchen am Handy, Spielersuche, Mitglieder und Beiträge, Kalender und Saisonstatistik.",
-      "seconds": 90,
-      "duration": "PT1M30S",
+      "description": "Ein kurzer Rundgang durch Clubnetz: Platzbuchung und Spielersuche für Mitglieder, Mitglieder, Beiträge, Buchhaltung und Clubhaus für den Vorstand.",
+      "seconds": 83,
+      "intro": 3.76,
+      "duration": "PT1M23S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/overview.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Clubnetz in 90 Sekunden"
+          "title": "Für Mitglieder"
+        },
+        {
+          "start": 36,
+          "title": "Für den Vorstand"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Clubnetz bringt euren ganzen Verein in eine App: für die Mitglieder am Handy und für den Vorstand am Computer.",
+        "Mitglieder buchen Plätze in Sekunden am Handy, gleich mit ihrem Partner.",
+        "Sie finden Partner ohne Gruppenchat und beantworten Spielanfragen mit einem Tipp.",
+        "Termine, Vereinsnews und ihre eigenen Statistiken haben sie immer dabei.",
+        "Der Vorstand verwaltet Mitglieder, Rollen und Saisonen in einer Liste, statt in Excel-Tabellen.",
+        "Statistiken zeigen, wie ausgelastet eure Plätze sind, und wann.",
+        "Mitgliedsbeiträge: Der Kassier sieht, wer bezahlt hat und wer nicht.",
+        "Die Vereinsbuchhaltung, mit Belegen und dem Jahresbericht für die Hauptversammlung.",
+        "Und Rechnungen fürs Clubhaus, statt der Strichliste hinter der Bar.",
+        "Das alles könnt ihr selbst in der Demo ausprobieren, mit erfundenen Vereinen und ohne Anmeldung."
+      ],
+      "tags": [
+        "Tennisverein App",
+        "Vereinsverwaltung",
+        "Platzbuchung",
+        "Padel Verein"
+      ]
     }
   },
   {
@@ -45,8 +88,8 @@
     "en": {
       "title": "Set up your club in Clubnetz",
       "description": "Create an account, register your club, set courts, opening hours and seasons, and invite your members: a walkthrough for the board.",
-      "seconds": 130,
-      "duration": "PT2M10S",
+      "seconds": 139,
+      "duration": "PT2M19S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/set-up-your-club.jpg",
       "youtubeId": null,
@@ -56,36 +99,36 @@
           "title": "Create your account"
         },
         {
-          "start": 32,
+          "start": 31,
           "title": "Register your club"
         },
         {
-          "start": 69,
+          "start": 74,
           "title": "Courts, hours and seasons"
         },
         {
-          "start": 93,
+          "start": 98,
           "title": "Modules and price"
         },
         {
-          "start": 106,
+          "start": 114,
           "title": "Your members join"
         }
       ],
       "transcript": [
-        "Start with a free account for yourself.",
-        "No credit card. You confirm your email with one click.",
-        "Then register your club. You become its admin.",
-        "The sport sets the play modes. The country sets time zone and currency.",
-        "How many courts, opening hours and prime time ...",
-        "... and the dates of your first season.",
-        "You try everything free for 30 days, without obligation.",
-        "Everything can be changed later in the club settings.",
-        "Limit bookings per week, keep prime time for adults ...",
-        "... add seasons, rename or close courts and set play modes.",
-        "Pick the modules you need: memberships, accounting, clubhouse and more.",
-        "Members create their own free account and pick your club.",
-        "Then they show up here, and you give roles like treasurer or trainer."
+        "Setting up your club takes a few minutes. Start with a free account for yourself. Your name, your email address and a password are all it takes.",
+        "No credit card needed. You confirm your email address with one click on the link we send you.",
+        "Then you register your club, and you become its admin.",
+        "The sport brings its play modes, like singles and doubles. The country sets the time zone and the currency.",
+        "Next: how many courts you have, your opening hours and prime time ...",
+        "... and when your first season starts and ends.",
+        "You try everything free for 30 days, without obligation. After that, you choose a package, or simply stop.",
+        "Everything you entered can be changed later in the club settings.",
+        "There you can limit bookings per week, keep prime time for adults ...",
+        "... add seasons, rename or close courts, and set your play modes.",
+        "Then pick only the modules you need, like memberships, accounting or the clubhouse. On the billing page, you see right away what your club would pay.",
+        "Your members create their own free account and pick your club, so you don't have to type anyone in.",
+        "Then they show up in your member list, and you give roles like treasurer or trainer."
       ],
       "tags": [
         "tennis club software",
@@ -96,19 +139,56 @@
     },
     "de": {
       "title": "Euren Verein in Clubnetz einrichten",
-      "description": "Verein registrieren, Plätze, Spielmodi und Saison anlegen, dann die Mitglieder einladen.",
-      "seconds": 330,
-      "duration": "PT5M30S",
+      "description": "Konto anlegen, Verein registrieren, Plätze, Öffnungszeiten und Saison festlegen und die Mitglieder einladen: eine Anleitung für den Vorstand.",
+      "seconds": 149,
+      "intro": 4.12,
+      "duration": "PT2M29S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/set-up-your-club.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Euren Verein in Clubnetz einrichten"
+          "title": "Konto anlegen"
+        },
+        {
+          "start": 31,
+          "title": "Verein registrieren"
+        },
+        {
+          "start": 75,
+          "title": "Plätze, Zeiten und Saisonen"
+        },
+        {
+          "start": 103,
+          "title": "Module und Preis"
+        },
+        {
+          "start": 120,
+          "title": "Die Mitglieder kommen dazu"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Euren Verein einzurichten dauert nur ein paar Minuten. Zuerst legt ihr ein kostenloses Konto für euch an. Mehr als Name, E-Mail-Adresse und Passwort braucht es nicht.",
+        "Ohne Kreditkarte. Eure E-Mail-Adresse bestätigt ihr mit einem Klick auf den Link, den wir euch schicken.",
+        "Dann registriert ihr den Verein, und ihr werdet sein Admin.",
+        "Die Sportart bringt ihre Spielarten mit, etwa Einzel und Doppel. Das Land legt Zeitzone und Währung fest.",
+        "Dann: wie viele Plätze ihr habt, eure Öffnungszeiten und die Hauptspielzeit ...",
+        "... und wann eure erste Saison beginnt und endet.",
+        "Ihr testet alles 30 Tage kostenlos und unverbindlich. Danach wählt ihr ein Paket, oder hört einfach auf.",
+        "Alles, was ihr eingegeben habt, lässt sich später in den Vereinseinstellungen ändern.",
+        "Dort könnt ihr Buchungen pro Woche begrenzen, die Hauptspielzeit für Erwachsene reservieren ...",
+        "... Saisonen anlegen, Plätze umbenennen oder sperren und eure Spielarten festlegen.",
+        "Dann wählt ihr nur die Module, die ihr braucht, etwa Mitgliedschaften, Buchhaltung oder das Clubhaus. Auf der Abrechnungsseite seht ihr gleich, was euer Verein zahlen würde.",
+        "Eure Mitglieder legen selbst ein kostenloses Konto an und wählen euren Verein, ihr müsst niemanden abtippen.",
+        "Dann erscheinen sie in eurer Mitgliederliste, und ihr vergebt Rollen wie Kassier oder Trainer."
+      ],
+      "tags": [
+        "Tennisverein Software",
+        "Verein einrichten",
+        "Platzbuchungssystem",
+        "Vereinsverwaltung"
+      ]
     }
   },
   {
@@ -119,8 +199,8 @@
     "en": {
       "title": "Book a court on your phone",
       "description": "How members book a court with a partner in a few taps, see their next matches and add Clubnetz to the home screen.",
-      "seconds": 73,
-      "duration": "PT1M13S",
+      "seconds": 82,
+      "duration": "PT1M22S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/book-a-court.jpg",
       "youtubeId": null,
@@ -130,29 +210,29 @@
           "title": "Open the booking grid"
         },
         {
-          "start": 19,
+          "start": 20,
           "title": "Book with a partner"
         },
         {
-          "start": 50,
+          "start": 56,
           "title": "Your next matches"
         },
         {
-          "start": 56,
+          "start": 63,
           "title": "Add to the home screen"
         }
       ],
       "transcript": [
-        "Members book a court in a few taps.",
-        "The grid shows every court of the day.",
-        "Pick a day, then tap a free slot.",
-        "Choose the play mode and how long you play.",
-        "Add your partner by name.",
-        "Opening hours, prime time and quotas are checked automatically.",
-        "Booked. Your partner is in the booking too.",
-        "Your next matches are on your start page.",
-        "Tip: add Clubnetz to your home screen from the browser menu.",
-        "Then it opens like an app and can send push messages."
+        "Booking a court takes just a few taps on the phone.",
+        "The booking grid shows every court of the day, what is free and what is taken.",
+        "Pick a day, then tap a free slot at the time you want to play.",
+        "Choose the play mode, like singles or doubles, and how long you want to play.",
+        "Add your partner by typing their name.",
+        "Clubnetz checks opening hours, prime time and booking quotas automatically, so nobody has to.",
+        "Booked. Your partner is in the booking too, and sees it in the app.",
+        "Your next matches are always on your start page.",
+        "A tip: add Clubnetz to your home screen, from the menu of your browser.",
+        "Then it opens like an app, and it can send you push messages, for example for play requests."
       ],
       "tags": [
         "court booking",
@@ -164,19 +244,50 @@
     },
     "de": {
       "title": "Einen Platz am Handy buchen",
-      "description": "So buchen Mitglieder einen Platz mit Partnern, legen eine wöchentliche Buchung an und holen Clubnetz auf den Startbildschirm.",
-      "seconds": 100,
-      "duration": "PT1M40S",
+      "description": "So buchen Mitglieder in wenigen Schritten einen Platz mit Partner, sehen ihre nächsten Spiele und holen Clubnetz auf den Startbildschirm.",
+      "seconds": 84,
+      "intro": 3.57,
+      "duration": "PT1M24S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/book-a-court.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Einen Platz am Handy buchen"
+          "title": "Buchungsplan öffnen"
+        },
+        {
+          "start": 19,
+          "title": "Mit Partner buchen"
+        },
+        {
+          "start": 56,
+          "title": "Eure nächsten Spiele"
+        },
+        {
+          "start": 63,
+          "title": "Auf den Startbildschirm"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Einen Platz zu buchen dauert am Handy nur ein paar Tipps.",
+        "Der Buchungsplan zeigt alle Plätze des Tages, was frei ist und was belegt.",
+        "Wählt einen Tag und tippt dann auf eine freie Zeit, zu der ihr spielen wollt.",
+        "Wählt die Spielart, etwa Einzel oder Doppel, und wie lange ihr spielen wollt.",
+        "Euren Partner fügt ihr hinzu, indem ihr den Namen eintippt.",
+        "Öffnungszeiten, Hauptspielzeit und Kontingente prüft Clubnetz automatisch, niemand muss nachrechnen.",
+        "Gebucht. Euer Partner steht auch in der Buchung und sieht sie in der App.",
+        "Eure nächsten Spiele stehen immer auf der Startseite.",
+        "Ein Tipp: Fügt Clubnetz über das Menü eures Browsers zum Startbildschirm hinzu.",
+        "Dann öffnet es sich wie eine App und kann euch Push-Nachrichten schicken, zum Beispiel bei Spielanfragen."
+      ],
+      "tags": [
+        "Platzbuchung",
+        "Tennisverein",
+        "Padel",
+        "Tennisplatz buchen",
+        "Vereins-App"
+      ]
     }
   },
   {
@@ -187,8 +298,8 @@
     "en": {
       "title": "Find players without the group chat",
       "description": "Ask members to play at a set time. They answer with one tap, and when the last spot is filled, Clubnetz books the court.",
-      "seconds": 69,
-      "duration": "PT1M9S",
+      "seconds": 82,
+      "duration": "PT1M22S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/find-players.jpg",
       "youtubeId": null,
@@ -198,20 +309,20 @@
           "title": "Ask members to play"
         },
         {
-          "start": 49,
+          "start": 54,
           "title": "Say yes with one tap"
         }
       ],
       "transcript": [
-        "Looking for a partner? Ask members directly in Clubnetz.",
-        "Start a new request.",
-        "Choose the day, the time and the courts you like.",
-        "Start from a saved group, or pick members by name.",
-        "Send it. No court is blocked while you wait for answers.",
-        "Everyone asked gets a push message.",
-        "The invited members answer with one tap.",
-        "The last spot is filled: Clubnetz books the first free court.",
-        "Booking rules and quotas are checked like for any booking."
+        "Looking for someone to play with? Instead of asking around in the group chat, you ask members directly in Clubnetz.",
+        "Open Looking for players and start a new request.",
+        "Choose the day and the time you want to play, and the courts that suit you.",
+        "Start from a saved group, like your Thursday crew, or add members by name. You can ask more people than you need: whoever says yes first, plays.",
+        "Then send it. While you wait for answers, no court is blocked, so the other members can still book.",
+        "Everyone you asked gets a push message on their phone, and finds the request in the app.",
+        "On their phone, the invited members see the request and answer with one tap.",
+        "As soon as the last spot is filled, Clubnetz books the first free court automatically.",
+        "Your club's booking rules and quotas apply, just like for any other booking. That's how you find players, without the group chat."
       ],
       "tags": [
         "find tennis partner",
@@ -222,19 +333,40 @@
     },
     "de": {
       "title": "Spielersuche ohne Gruppenchat",
-      "description": "Fragt Mitglieder für eine bestimmte Zeit an. Sobald der letzte Platz voll ist, bucht Clubnetz den Platz.",
-      "seconds": 90,
-      "duration": "PT1M30S",
+      "description": "Fragt Mitglieder für eine bestimmte Zeit an. Sie sagen mit einem Tipp zu, und sobald alle Plätze voll sind, bucht Clubnetz den Platz.",
+      "seconds": 89,
+      "intro": 3.93,
+      "duration": "PT1M29S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/find-players.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Spielersuche ohne Gruppenchat"
+          "title": "Mitglieder anfragen"
+        },
+        {
+          "start": 58,
+          "title": "Mit einem Tipp zusagen"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Partner gesucht? Statt in der WhatsApp-Gruppe herumzufragen, fragt ihr Mitglieder direkt in Clubnetz an.",
+        "Unter Spielersuche startet ihr eine neue Anfrage.",
+        "Wählt den Tag und die Uhrzeit, zu der ihr spielen wollt, und die Plätze, die euch passen.",
+        "Beginnt mit einer gespeicherten Gruppe, etwa der Donnerstagsrunde, oder fügt Mitglieder per Name hinzu. Ihr könnt mehr Leute fragen als nötig: Wer zuerst zusagt, spielt.",
+        "Dann absenden. Solange ihr auf Antworten wartet, ist kein Platz blockiert, und die anderen können weiter buchen.",
+        "Alle Angefragten bekommen eine Push-Nachricht aufs Handy und finden die Anfrage in der App.",
+        "Am Handy sehen die Angefragten die Anfrage und sagen mit einem Tipp zu.",
+        "Sobald der letzte Platz vergeben ist, bucht Clubnetz automatisch den ersten freien Platz.",
+        "Es gelten die Buchungsregeln und Kontingente eures Vereins, wie bei jeder Buchung. So findet ihr Spieler, ganz ohne Gruppenchat."
+      ],
+      "tags": [
+        "Tennispartner finden",
+        "Spielersuche",
+        "Vereins-App",
+        "Platzbuchung"
+      ]
     }
   },
   {
@@ -245,8 +377,8 @@
     "en": {
       "title": "Membership fees in Clubnetz",
       "description": "Plans per season, members choose their plan themselves, and the treasurer sees who has paid and records transfers.",
-      "seconds": 86,
-      "duration": "PT1M26S",
+      "seconds": 104,
+      "duration": "PT1M44S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/membership-fees.jpg",
       "youtubeId": null,
@@ -256,26 +388,26 @@
           "title": "Plans per season"
         },
         {
-          "start": 37,
+          "start": 45,
           "title": "Members choose their plan"
         },
         {
-          "start": 50,
+          "start": 61,
           "title": "Who has paid"
         }
       ],
       "transcript": [
-        "The treasurer enters the price list once per season.",
-        "Plans for one member, couples or families, for every sport or just one.",
-        "Each plan has a price, who it covers and which sports.",
-        "With Stripe connected, members pay online straight to the club's account.",
-        "Members choose their plan themselves.",
-        "Without online payment, they pay by transfer or in cash.",
-        "The treasurer sees at a glance who has paid.",
-        "The transfer came in? Find the member ...",
-        "... and mark the fee as paid.",
-        "The member is enrolled for the season and gets a confirmation.",
-        "Received, open, who has no plan yet: everything in one list."
+        "Membership fees start with the price list: the treasurer sets up the plans once per season. Members see the plans in this order when they choose.",
+        "There are plans for single members, couples or whole families, for every sport of the club or just for one.",
+        "Each plan has its price, and says who it covers and which sports it includes.",
+        "If your club connects Stripe, members pay online by card, and the money goes straight to the club's account.",
+        "Members choose their plan themselves, right in the app.",
+        "Without online payment, they pay the way they always have, by bank transfer or in cash.",
+        "Back to the treasurer: one list shows at a glance who has paid and who hasn't yet.",
+        "When a transfer comes in, the treasurer looks up the member ...",
+        "... and marks the fee as paid. Note how the member paid, here by bank transfer.",
+        "That's it: the member is enrolled for the season, can book courts, and gets a confirmation.",
+        "Paid, still open, and who hasn't picked a plan yet: the treasurer has everything in one list, no spreadsheet needed."
       ],
       "tags": [
         "membership fees",
@@ -286,19 +418,47 @@
     },
     "de": {
       "title": "Mitgliedsbeiträge in Clubnetz",
-      "description": "Tarife je Saison, Mitglieder wählen ihren Tarif, und der Kassier sieht, wer bezahlt hat.",
-      "seconds": 180,
-      "duration": "PT3M0S",
+      "description": "Tarife je Saison, Mitglieder wählen ihren Tarif selbst, und der Kassier sieht, wer bezahlt hat, und trägt Überweisungen ein.",
+      "seconds": 115,
+      "intro": 3.88,
+      "duration": "PT1M55S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/membership-fees.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Mitgliedsbeiträge in Clubnetz"
+          "title": "Tarife je Saison"
+        },
+        {
+          "start": 52,
+          "title": "Mitglieder wählen ihren Tarif"
+        },
+        {
+          "start": 67,
+          "title": "Wer hat bezahlt"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Mitgliedsbeiträge beginnen mit der Preisliste: Der Kassier legt die Tarife einmal pro Saison an. In dieser Reihenfolge sehen die Mitglieder die Tarife, wenn sie wählen.",
+        "Es gibt Tarife für einzelne Mitglieder, Paare oder ganze Familien, für alle Sportarten des Vereins oder nur für eine.",
+        "Jeder Tarif hat seinen Preis und legt fest, für wen er gilt und welche Sportarten dabei sind.",
+        "Wenn euer Verein Stripe verbindet, zahlen Mitglieder online mit Karte, und das Geld geht direkt aufs Vereinskonto.",
+        "Die Mitglieder wählen ihren Tarif selbst, direkt in der App.",
+        "Ohne Online-Zahlung zahlen sie wie gewohnt, per Überweisung oder bar.",
+        "Zurück beim Kassier: Eine Liste zeigt auf einen Blick, wer schon bezahlt hat und wer noch nicht.",
+        "Ist eine Überweisung eingegangen, sucht der Kassier das Mitglied ...",
+        "... und markiert den Beitrag als bezahlt. Notieren, wie das Mitglied bezahlt hat, hier per Überweisung.",
+        "Fertig: Das Mitglied ist für die Saison eingeschrieben, kann Plätze buchen und bekommt eine Bestätigung.",
+        "Bezahlt, noch offen und wer noch keinen Tarif gewählt hat: Der Kassier hat alles in einer Liste, ganz ohne Excel-Tabelle."
+      ],
+      "tags": [
+        "Mitgliedsbeitrag",
+        "Kassier",
+        "Tarife",
+        "Vereinsverwaltung",
+        "Tennisverein Software"
+      ]
     }
   },
   {
@@ -309,8 +469,9 @@
     "en": {
       "title": "Club events and news in Clubnetz",
       "description": "Put work efforts, parties and tournaments in the club calendar, collect registrations with your own questions and post news.",
-      "seconds": 112,
-      "duration": "PT1M52S",
+      "seconds": 126,
+      "intro": 3.83,
+      "duration": "PT2M6S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/events-and-news.jpg",
       "youtubeId": null,
@@ -320,25 +481,25 @@
           "title": "Plan an event"
         },
         {
-          "start": 49,
+          "start": 55,
           "title": "Members register"
         },
         {
-          "start": 70,
+          "start": 79,
           "title": "Post news"
         }
       ],
       "transcript": [
-        "Work efforts, parties and tournaments: all in one club calendar.",
-        "Members register in the app. You set the places and the deadline.",
-        "Ask what you need to know, like who stays for food.",
-        "When you publish, members get a push message and an email.",
-        "Members see every event in the calendar.",
-        "They register with family and answer your questions.",
-        "The organizers see the participants and the totals for food.",
-        "News reach everyone in the app, no mailing list needed.",
-        "Pin it to the top, attach files, or also send it as an email.",
-        "Published. Pinned news also show on My club."
+        "Work days, parties and tournaments: everything your club plans goes into one club calendar. Give it a title, a category, here a social event, and the place.",
+        "Members register right in the app. You decide how many places there are, and until when they can sign up.",
+        "Add the questions you need answered, for example who stays for food, so you know how much to order. Members simply answer yes or no when they register.",
+        "When you publish the event, your members get a push message and an email, so nobody misses it.",
+        "On their phone, members see every upcoming event in the calendar.",
+        "They register themselves and their family in one go, and answer your questions.",
+        "The organizers see who is coming, and the totals for food, without counting by hand.",
+        "News work the same way: they reach every member in the app, without a mailing list to keep up to date. Write a title and the text. Formatting like bold text works, too.",
+        "Pin important news to the top, attach files like an invitation, or send it as an email as well.",
+        "Published. Pinned news also show on My club, the start page every member sees."
       ],
       "tags": [
         "club calendar",
@@ -348,20 +509,46 @@
       ]
     },
     "de": {
-      "title": "Veranstaltungen und News",
-      "description": "Eine Veranstaltung mit Anmeldung anlegen und Club-News per E-Mail verschicken.",
-      "seconds": 150,
-      "duration": "PT2M30S",
+      "title": "Termine und Neuigkeiten in Clubnetz",
+      "description": "Arbeitseinsätze, Feste und Turniere in den Vereinskalender stellen, Anmeldungen mit eigenen Fragen sammeln und Neuigkeiten posten.",
+      "seconds": 140,
+      "intro": 4.22,
+      "duration": "PT2M20S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/events-and-news.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Veranstaltungen und News"
+          "title": "Einen Termin planen"
+        },
+        {
+          "start": 63,
+          "title": "Mitglieder melden sich an"
+        },
+        {
+          "start": 87,
+          "title": "Neuigkeiten posten"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Arbeitseinsätze, Feste und Turniere: Alles, was euer Verein plant, kommt in einen gemeinsamen Vereinskalender. Gebt ihm einen Titel und eine Kategorie, hier etwas Geselliges, und den Ort.",
+        "Die Mitglieder melden sich direkt in der App an. Ihr legt fest, wie viele Plätze es gibt und bis wann man sich anmelden kann.",
+        "Stellt die Fragen, die ihr beantwortet haben wollt, zum Beispiel wer zum Essen bleibt, damit ihr wisst, wie viel ihr bestellen müsst. Die Mitglieder antworten bei der Anmeldung einfach mit Ja oder Nein.",
+        "Sobald ihr den Termin veröffentlicht, bekommen eure Mitglieder eine Push-Nachricht und eine E-Mail, damit ihn niemand verpasst.",
+        "Am Handy sehen die Mitglieder alle kommenden Termine im Kalender.",
+        "Sie melden sich und ihre Familie in einem Schritt an und beantworten eure Fragen.",
+        "Die Organisatoren sehen, wer kommt, und die Summen fürs Essen, ohne selbst zu zählen.",
+        "Neuigkeiten funktionieren genauso: Sie erreichen jedes Mitglied in der App, ohne Verteilerliste, die ihr pflegen müsst. Titel und Text schreiben. Formatierungen wie Fettschrift gehen auch.",
+        "Wichtiges heftet ihr oben an, hängt Dateien wie eine Einladung an oder schickt es zusätzlich als E-Mail.",
+        "Veröffentlicht. Angeheftete Neuigkeiten stehen auch auf Mein Verein, der Startseite jedes Mitglieds."
+      ],
+      "tags": [
+        "Vereinskalender",
+        "Veranstaltung Anmeldung",
+        "Vereinsnews",
+        "Vereins-App"
+      ]
     }
   },
   {
@@ -370,36 +557,89 @@
     "order": 7,
     "audience": "clubhouse",
     "en": {
-      "title": "Clubhouse tabs",
-      "description": "The clubhouse host books drinks on tabs, and members see what they owe.",
-      "seconds": 110,
-      "duration": "PT1M50S",
+      "title": "Clubhouse tabs in Clubnetz",
+      "description": "Put food and drinks on a member's tab with a tap. Members see their tab in the app, and the host takes the payment.",
+      "seconds": 87,
+      "intro": 3.26,
+      "duration": "PT1M27S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/en/clubhouse.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Clubhouse tabs"
+          "title": "A tab for every guest"
+        },
+        {
+          "start": 38,
+          "title": "Members see their tab"
+        },
+        {
+          "start": 51,
+          "title": "Pay at the bar"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "No more tally sheet behind the bar: in Clubnetz, every guest gets their own tab.",
+        "Members who are playing today are at the top, so you find them fast. Or search by name.",
+        "Then one tap per item: two draft beers and a club sandwich.",
+        "Book the round, and the bar is ready for the next guest.",
+        "Your club sets the menu and the prices itself.",
+        "Members see their open tab in the app, on My club, with every item.",
+        "If your club connects SumUp, they can also pay their tab right in the app.",
+        "When the guest wants to pay, open their tab ...",
+        "... and note how they paid: cash, card or other.",
+        "Every payment of the day ends up in one list, so counting the cash at the end of the night is easy. That's the clubhouse in Clubnetz: quick at the bar, and clear for the treasurer."
+      ],
+      "tags": [
+        "clubhouse",
+        "bar tab",
+        "club bar",
+        "tennis club app"
+      ]
     },
     "de": {
-      "title": "Deckel im Clubhaus",
-      "description": "Der Clubhauswirt bucht Getränke auf den Deckel, und Mitglieder sehen, was offen ist.",
-      "seconds": 110,
-      "duration": "PT1M50S",
+      "title": "Clubhaus-Rechnungen in Clubnetz",
+      "description": "Speisen und Getränke mit einem Tipp auf die Rechnung buchen. Mitglieder sehen ihre Rechnung in der App, der Wirt kassiert.",
+      "seconds": 92,
+      "intro": 3.91,
+      "duration": "PT1M32S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/clubhouse.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Deckel im Clubhaus"
+          "title": "Eine Rechnung für jeden Gast"
+        },
+        {
+          "start": 39,
+          "title": "Mitglieder sehen ihre Rechnung"
+        },
+        {
+          "start": 54,
+          "title": "An der Bar bezahlen"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Schluss mit der Strichliste hinter der Bar: In Clubnetz bekommt jeder Gast seine eigene Rechnung.",
+        "Wer heute spielt, steht ganz oben, so findet ihr die Leute schnell. Oder ihr sucht nach dem Namen.",
+        "Dann ein Tipp pro Artikel: zwei Bier und eine Schnitzelsemmel.",
+        "Runde buchen, und die Bar ist frei für den nächsten Gast.",
+        "Karte und Preise legt euer Verein selbst fest.",
+        "Die Mitglieder sehen ihre offene Rechnung in der App, auf Mein Verein, mit jedem Artikel.",
+        "Wenn euer Verein SumUp verbindet, können sie ihre Rechnung auch direkt in der App bezahlen.",
+        "Will der Gast zahlen, öffnet ihr seine Rechnung ...",
+        "... und notiert, wie bezahlt wurde: bar, mit Karte oder anders.",
+        "Jede Zahlung des Tages landet in einer Liste, so ist die Kassa am Abend schnell gezählt. So läuft das Clubhaus in Clubnetz: schnell an der Bar und übersichtlich für den Kassier."
+      ],
+      "tags": [
+        "Clubhaus",
+        "Vereinsheim",
+        "Getränkeliste",
+        "Strichliste",
+        "Vereins-App"
+      ]
     }
   },
   {
@@ -408,36 +648,91 @@
     "order": 8,
     "audience": "treasurer",
     "en": {
-      "title": "The club's books in Clubnetz",
-      "description": "Entries, suggested entries from fees and sales, bank import and the yearly report.",
-      "seconds": 220,
-      "duration": "PT3M40S",
+      "title": "Club accounting in Clubnetz",
+      "description": "Income and expenses with receipts, bank statement import and the annual report: the club's books, right next to the members.",
+      "seconds": 86,
+      "duration": "PT1M26S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/en/accounting.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "The club's books in Clubnetz"
+          "title": "The club's books"
+        },
+        {
+          "start": 13,
+          "title": "Book an expense"
+        },
+        {
+          "start": 47,
+          "title": "Bank statements"
+        },
+        {
+          "start": 64,
+          "title": "Reports"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "The accounting page shows income, expenses and every money account of the club at a glance.",
+        "Booking a new expense takes a few seconds: what it was for, the category and the amount. Choose expense, and write what it was for, here new nets for courts three and four. Then the category from your chart of accounts, and the amount.",
+        "Attach the receipt as a photo or PDF, so the auditors can check every entry.",
+        "Import the bank statement from your online banking, and match each line with its entry.",
+        "Membership fees, court sales and the clubhouse can even be booked automatically, so nothing is typed twice.",
+        "Reports show every category next to the year before, so you see what has changed.",
+        "And the annual report for the general meeting is a single click, as PDF or Excel."
+      ],
+      "tags": [
+        "club accounting",
+        "treasurer",
+        "nonprofit bookkeeping",
+        "annual report",
+        "tennis club software"
+      ]
     },
     "de": {
-      "title": "Die Vereinsbuchhaltung in Clubnetz",
-      "description": "Buchungen, Vorschläge aus Beiträgen und Verkäufen, Bankimport und Jahresbericht.",
-      "seconds": 220,
-      "duration": "PT3M40S",
+      "title": "Vereinsbuchhaltung in Clubnetz",
+      "description": "Einnahmen und Ausgaben mit Belegen, Kontoauszug-Import und Jahresbericht: die Vereinsbuchhaltung direkt neben den Mitgliedern.",
+      "seconds": 92,
+      "intro": 3.91,
+      "duration": "PT1M32S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/accounting.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Die Vereinsbuchhaltung in Clubnetz"
+          "title": "Die Bücher des Vereins"
+        },
+        {
+          "start": 14,
+          "title": "Eine Ausgabe buchen"
+        },
+        {
+          "start": 49,
+          "title": "Kontoauszüge"
+        },
+        {
+          "start": 67,
+          "title": "Auswertungen"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Die Buchhaltung zeigt Einnahmen, Ausgaben und alle Geldkonten des Vereins auf einen Blick.",
+        "Eine neue Ausgabe ist in ein paar Sekunden gebucht: wofür, welche Kategorie und welcher Betrag. Ausgabe wählen und notieren, wofür, hier neue Netze für Platz drei und vier. Dann die Kategorie aus eurem Kontenplan und den Betrag.",
+        "Den Beleg hängt ihr als Foto oder PDF an, damit die Rechnungsprüfer jede Buchung prüfen können.",
+        "Importiert den Kontoauszug aus dem Online-Banking und ordnet jede Zeile ihrer Buchung zu.",
+        "Mitgliedsbeiträge, Platzverkauf und Clubhaus können sogar automatisch gebucht werden, so wird nichts doppelt eingetippt.",
+        "Die Auswertungen zeigen jede Kategorie neben dem Vorjahr, so seht ihr, was sich verändert hat.",
+        "Und der Jahresbericht für die Hauptversammlung ist ein einziger Klick, als PDF oder Excel."
+      ],
+      "tags": [
+        "Vereinsbuchhaltung",
+        "Kassier",
+        "Einnahmen-Ausgaben-Rechnung",
+        "Rechnungsprüfer",
+        "Vereinssoftware"
+      ]
     }
   },
   {
@@ -448,34 +743,81 @@
     "en": {
       "title": "Sell court time to non-members",
       "description": "Sell free court time to non-members: prices per court, weekday and time, booking credits, and online payment with Stripe.",
-      "seconds": 110,
-      "duration": "PT1M50S",
+      "seconds": 80,
+      "duration": "PT1M20S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/en/court-sales.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Sell court time to non-members"
+          "title": "Prices for court time"
+        },
+        {
+          "start": 18,
+          "title": "Credits and online payment"
+        },
+        {
+          "start": 43,
+          "title": "Buy a slot"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Not everyone plays a full season. Members who are not enrolled can buy free court time by the hour.",
+        "You set the price per hour, by court, weekday and time of day, for example more in the evening.",
+        "If your club connects Stripe, they pay by card when they book. This demo has no Stripe account, though.",
+        "So here the club gives the player a booking credit instead. Pick the member, and how many credits they get.",
+        "On their phone, they see the prices right on the booking page, before they book.",
+        "They tap a free slot and pick how long they want to play.",
+        "One credit pays for up to an hour of court time.",
+        "Booked. And the treasurer sees every sale in one list, ready for the books."
+      ],
+      "tags": [
+        "court rental",
+        "sell court time",
+        "guest booking",
+        "tennis club software"
+      ]
     },
     "de": {
       "title": "Platzzeit an Nichtmitglieder verkaufen",
       "description": "Freie Platzzeiten an Nichtmitglieder verkaufen: Preise je Platz, Wochentag und Uhrzeit, Buchungsguthaben und Online-Zahlung mit Stripe.",
-      "seconds": 110,
-      "duration": "PT1M50S",
+      "seconds": 90,
+      "intro": 4.12,
+      "duration": "PT1M30S",
       "uploadDate": "2026-12-10",
-      "poster": null,
+      "poster": "/videos/de/court-sales.jpg",
       "youtubeId": null,
       "chapters": [
         {
           "start": 0,
-          "title": "Platzzeit an Nichtmitglieder verkaufen"
+          "title": "Preise für Platzzeit"
+        },
+        {
+          "start": 23,
+          "title": "Guthaben und Online-Zahlung"
+        },
+        {
+          "start": 50,
+          "title": "Einen Platz kaufen"
         }
       ],
-      "transcript": []
+      "transcript": [
+        "Nicht jeder spielt eine ganze Saison. Wer nicht eingeschrieben ist, kann freie Platzzeit stundenweise kaufen.",
+        "Ihr legt den Stundenpreis fest, je Platz, Wochentag und Uhrzeit, zum Beispiel abends mehr als tagsüber.",
+        "Wenn euer Verein Stripe verbindet, zahlen sie beim Buchen mit Karte. Diese Demo hat allerdings kein Stripe-Konto.",
+        "Hier vergibt der Verein deshalb ein Buchungsguthaben an den Spieler. Das Mitglied auswählen, und wie viele Guthaben es bekommt.",
+        "Am Handy sehen sie die Preise direkt auf der Buchungsseite, schon vor dem Buchen.",
+        "Sie tippen auf eine freie Zeit und wählen, wie lange sie spielen wollen.",
+        "Ein Guthaben zahlt bis zu einer Stunde Platzzeit.",
+        "Gebucht. Und der Kassier sieht jeden Verkauf in einer Liste, fertig für die Buchhaltung."
+      ],
+      "tags": [
+        "Platzvermietung",
+        "Platzzeit verkaufen",
+        "Gastbuchung",
+        "Tennisverein Software"
+      ]
     }
   }
 ]

@@ -14,6 +14,7 @@ namespace Recorder;
 public sealed class Renderer(IBrowser browser, string workDir, string iconSvg)
 {
     public const int W = 1920, H = 1080, Fps = 30;
+    /// <summary>The shortest title and end card; with a voice-over they last as long as their spoken sentence needs.</summary>
     public const double TitleSeconds = 3.2, EndSeconds = 5.0;
 
     // Desktop: app 1600 × 900 at (160, 26), caption bar below it
@@ -156,12 +157,13 @@ public sealed class Renderer(IBrowser browser, string workDir, string iconSvg)
     }
 
     /// <summary>Title card, the segments, end card; fades between them.</summary>
-    public async Task<string> Final(string titlePng, string endPng, IReadOnlyList<(string File, double Duration)> segments, string output)
+    public async Task<string> Final(string titlePng, string endPng, IReadOnlyList<(string File, double Duration)> segments, string output,
+        IReadOnlyList<VoiceCue>? voice = null, double titleSeconds = TitleSeconds, double endSeconds = EndSeconds)
     {
         var inputs = new StringBuilder();
         var filter = new StringBuilder();
-        inputs.Append($"-loop 1 -framerate {Fps} -t {F(TitleSeconds)} -i \"{titlePng}\" ");
-        filter.Append($"[0:v]fps={Fps},format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={F(TitleSeconds - 0.45)}:d=0.45,setsar=1[v0];");
+        inputs.Append($"-loop 1 -framerate {Fps} -t {F(titleSeconds)} -i \"{titlePng}\" ");
+        filter.Append($"[0:v]fps={Fps},format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={F(titleSeconds - 0.45)}:d=0.45,setsar=1[v0];");
         for (var i = 0; i < segments.Count; i++)
         {
             inputs.Append($"-i \"{segments[i].File}\" ");
@@ -169,12 +171,29 @@ public sealed class Renderer(IBrowser browser, string workDir, string iconSvg)
             filter.Append($"[{i + 1}:v]fps={Fps},format=yuv420p,fade=t=in:st=0:d=0.35,fade=t=out:st={F(Math.Max(0, d - 0.35))}:d=0.35,setsar=1[v{i + 1}];");
         }
         var endIndex = segments.Count + 1;
-        inputs.Append($"-loop 1 -framerate {Fps} -t {F(EndSeconds)} -i \"{endPng}\" ");
+        inputs.Append($"-loop 1 -framerate {Fps} -t {F(endSeconds)} -i \"{endPng}\" ");
         filter.Append($"[{endIndex}:v]fps={Fps},format=yuv420p,fade=t=in:st=0:d=0.45,setsar=1[v{endIndex}];");
         for (var i = 0; i <= endIndex; i++)
             filter.Append($"[v{i}]");
         filter.Append($"concat=n={endIndex + 1}:v=1:a=0[o]");
-        await Ffmpeg($"-y {inputs}-filter_complex \"{filter}\" -map \"[o]\" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -r {Fps} -movflags +faststart \"{output}\"");
+        var audio = "";
+        if (voice is { Count: > 0 })
+        {
+            // Every spoken sentence at its time on the timeline (cues are seconds from the start of the final video), mixed into one track
+            var total = titleSeconds + segments.Sum(x => x.Duration) + endSeconds;
+            for (var i = 0; i < voice.Count; i++)
+            {
+                inputs.Append($"-i \"{voice[i].File}\" ");
+                var ms = (int)Math.Round(voice[i].Start * 1000);
+                filter.Append($";[{endIndex + 1 + i}:a]aresample=48000,adelay={ms}:all=1[a{i}]");
+            }
+            filter.Append(';');
+            for (var i = 0; i < voice.Count; i++)
+                filter.Append($"[a{i}]");
+            filter.Append($"amix=inputs={voice.Count}:duration=longest:normalize=0,apad=whole_dur={F(total)},atrim=0:{F(total)}[au]");
+            audio = "-map \"[au]\" -c:a aac -b:a 160k ";
+        }
+        await Ffmpeg($"-y {inputs}-filter_complex \"{filter}\" -map \"[o]\" {audio}-c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -r {Fps} -movflags +faststart \"{output}\"");
         return output;
     }
 

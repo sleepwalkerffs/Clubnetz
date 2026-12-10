@@ -35,9 +35,11 @@ public static class Loops
                 Console.WriteLine($"   {loop.Name}: skipped, {loop.Slug}.mp4 is missing");
                 continue;
             }
-            var chapters = json.First(e => e!["slug"]!.GetValue<string>() == loop.Slug)![lang]!["chapters"]!.AsArray();
-            // Chapter starts count from the start of the video; the first one is set to 0 (the title card)
-            var start = (loop.Chapter == 0 || loop.Chapter >= chapters.Count ? Renderer.TitleSeconds : chapters[loop.Chapter]!["start"]!.GetValue<int>()) + loop.Offset;
+            var entry = json.First(e => e!["slug"]!.GetValue<string>() == loop.Slug)![lang]!;
+            var chapters = entry["chapters"]!.AsArray();
+            var intro = entry["intro"]?.GetValue<double>() ?? Renderer.TitleSeconds;
+            // Chapter starts count from the start of the video; the first one is set to 0 (the title card), so it starts after the title card
+            var start = (loop.Chapter == 0 || loop.Chapter >= chapters.Count ? intro : chapters[loop.Chapter]!["start"]!.GetValue<int>()) + loop.Offset;
             // Desktop: the app window (1600 × 900 at 160,26) → 960 × 540. Phone: the screen (462 × 1000 at 250,40) → 432 × 936.
             var crop = loop.Phone ? "crop=462:1000:250:40,scale=432:936:flags=lanczos" : "crop=1600:900:160:26,scale=960:540:flags=lanczos";
             var output = Path.Combine(outDir, loop.Name + ".mp4");
