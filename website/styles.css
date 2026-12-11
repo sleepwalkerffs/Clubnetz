@@ -458,6 +458,46 @@ h2 {
     font-weight: 800;
 }
 
+/* What sets Clubnetz apart for a club: a title and one short sentence each, two columns on a phone */
+.facts--usp ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+}
+
+@media (min-width: 760px) {
+    .facts--usp ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px 28px;
+    }
+}
+
+.facts--usp strong {
+    display: block;
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+
+@media (max-width: 759px) {
+    .facts--usp ul {
+        padding: 16px 14px;
+        gap: 14px 12px;
+    }
+
+    .facts.facts--usp li {
+        padding-left: 1.2em;
+        hyphens: auto;
+    }
+}
+
+.facts--usp li > span {
+    display: block;
+    margin-top: 2px;
+    font-weight: 400;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--text-soft);
+}
+
 .cards {
     list-style: none;
     margin: 0;
@@ -1108,6 +1148,49 @@ footer a {
 .top__nav .nav-demo {
     color: var(--amber);
     font-weight: 700;
+}
+
+/* The header stays at the top, so the demo is one tap away from anywhere on the page */
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+html {
+    scroll-padding-top: 76px;
+}
+
+/* On phones the other links sit in the menu; the demo stays next to it as a button */
+@media (max-width: 759px) {
+    .top__nav .nav-demo {
+        border: 1px solid var(--amber);
+        border-radius: 999px;
+        padding: 5px 14px;
+        white-space: nowrap;
+    }
+
+    .top__nav .nav-demo[aria-current="page"] {
+        text-decoration: none;
+    }
+
+    /* One video on the home page is enough on a phone; the tutorials page has all of them */
+    .home-videos .video-card:nth-child(n + 2) {
+        display: none;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand {
+        font-size: 1rem;
+        gap: 8px;
+    }
+
+    .top__nav .login,
+    .top__nav .nav-demo {
+        padding-left: 11px;
+        padding-right: 11px;
+    }
 }
 
 .menu {
