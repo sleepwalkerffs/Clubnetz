@@ -4,6 +4,18 @@
       "en": "The member's start page in Clubnetz: greeting, the next match, season statistics and upcoming bookings",
       "de": "Die Startseite eines Mitglieds in Clubnetz: Begrüßung, das nächste Spiel, Statistik der Saison und kommende Buchungen"
     },
+    "loop-hero": {
+      "en": "Video: the booking grid on a phone. A member switches to another day and taps a free time to book a court",
+      "de": "Video: der Buchungsplan am Handy. Ein Mitglied wechselt den Tag und tippt auf eine freie Zeit, um einen Platz zu buchen"
+    },
+    "loop-members": {
+      "en": "Video: a play request on a phone. A member taps “I'm in”, and Clubnetz books the court",
+      "de": "Video: eine Spielanfrage am Handy. Ein Mitglied tippt auf „Ich bin dabei“, und Clubnetz bucht den Platz"
+    },
+    "loop-board": {
+      "en": "Video: the member list of a club with quick filters for this season, new members and those not back yet, and copying emails",
+      "de": "Video: die Mitgliederliste eines Vereins mit Schnellfiltern für diese Saison, neue Mitglieder und die noch nicht zurück sind, und E-Mails kopieren"
+    },
     "phone-booking": {
       "en": "The booking grid on a phone: tennis courts 6 and 7 and padel doubles on courts P1 and P2",
       "de": "Der Buchungsplan am Handy: die Tennisplätze 6 und 7 und Padel-Doppel auf den Plätzen P1 und P2"

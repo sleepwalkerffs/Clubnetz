@@ -13,9 +13,10 @@ public static class Loops
     // name, video, chapter (index in videos.json), seconds after the chapter start, length, phone screen or desktop window
     private static readonly (string Name, string Slug, int Chapter, double Offset, double Seconds, bool Phone)[] All =
     [
-        ("loop-hero", "overview", 1, 2.5, 16, false),
-        ("loop-members", "book-a-court", 1, 0.5, 16, true),
-        ("loop-board", "events-and-news", 0, 3.0, 16, false),
+        // The slot of each loop is set in website-src/data/media.json: hero and members are phones, the others desktops
+        ("loop-hero", "book-a-court", 0, 8.5, 16, true),          // the booking grid, another day, a free time
+        ("loop-members", "find-players", 1, 0.0, 16, true),       // the play request on the phone, answered with one tap
+        ("loop-board", "overview", 1, 0.5, 10.5, false),          // the members list (the statistics page loads after it)
         ("loop-treasurer", "membership-fees", 2, 2.0, 16, false),
         ("loop-clubhouse", "clubhouse", 0, 3.0, 15, false),
     ];

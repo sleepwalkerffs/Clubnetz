@@ -607,8 +607,12 @@ string Media(string lang, string name)
         var alt = E((string)media["shots"]![shot]![lang]!);
         var css = slot == "desktop" ? "shot__desktop" : "shot__phone";
         if (loopSlot == slot)
-            return $"<video class=\"{css} shot__video\" autoplay muted loop playsinline preload=\"metadata\" poster=\"/videos/{lang}/{loop}.jpg\" aria-label=\"{alt}\">" +
+        {
+            // A loop shows other content than the screenshot it replaces: its own description, when media.json has one
+            var label = media["shots"]![loop!]?[lang] is { } own ? E((string)own!) : alt;
+            return $"<video class=\"{css} shot__video\" autoplay muted loop playsinline preload=\"metadata\" poster=\"/videos/{lang}/{loop}.jpg\" aria-label=\"{label}\">" +
                    $"<source src=\"/videos/{lang}/{loop}.mp4\" type=\"video/mp4\" /></video>";
+        }
 
         var (width, height) = slot == "desktop" ? (2560, 1600) : (780, 1688);
         var loading = eager && slot == "desktop" ? "fetchpriority=\"high\"" : "loading=\"lazy\"";
