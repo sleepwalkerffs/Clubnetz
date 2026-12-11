@@ -22,7 +22,7 @@ What it makes:
 - `Recorder/Renderer.cs` puts the frames on the brand background with ffmpeg: the desktop app framed with the sentence
   below, the phone with the sentence beside it, plus title and end card.
 - `Recorder/Voice.cs` adds the voice-over: every sentence is read by an Azure neural voice (`en-US-AndrewNeural`,
-  `de-AT-JonasNeural`). A caption can have a longer spoken text (`speak:`), and `Narrate` says one more sentence while
+  `de-DE-Florian:DragonHDLatestNeural`, an HD voice that keeps its own pace). A caption can have a longer spoken text (`speak:`), and `Narrate` says one more sentence while
   the script fills in a form; the caption stays until its sentence is finished, and title and end card last as long
   as theirs. Subtitles (`.vtt`) and the transcript on the website use the spoken text. Clips are cached in
   `artifacts/videos/_voice`, so recording again costs nothing for unchanged sentences.

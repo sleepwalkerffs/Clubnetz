@@ -34,7 +34,7 @@ public static class Voice
 
     /// <summary>The voice per language: an Austrian voice for the Austrian demo club, an American one for the US club.</summary>
     public static string VoiceName(string lang) => Windows ? (lang == "de" ? "Microsoft Stefan" : "Microsoft David Desktop")
-        : lang == "de" ? "de-AT-JonasNeural" : "en-US-AndrewNeural";
+        : lang == "de" ? "de-DE-Florian:DragonHDLatestNeural" : "en-US-AndrewNeural";
 
     /// <summary>Pause after a spoken sentence before the next caption may start.</summary>
     public const double Lead = 0.25, Tail = 0.45;
@@ -55,7 +55,9 @@ public static class Voice
         {
             var locale = voice[..5];
             var ssml = $"<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\"{locale}\">" +
-                       $"<voice name=\"{voice}\"><prosody rate=\"-4%\">{SecurityElement.Escape(spoken)}</prosody></voice></speak>";
+                       (voice.Contains("HD") // HD voices keep their own pace, as in the sample the user picked
+                           ? $"<voice name=\"{voice}\">{SecurityElement.Escape(spoken)}</voice></speak>"
+                           : $"<voice name=\"{voice}\"><prosody rate=\"-4%\">{SecurityElement.Escape(spoken)}</prosody></voice></speak>");
             using var request = new HttpRequestMessage(HttpMethod.Post, $"https://{Region}.tts.speech.microsoft.com/cognitiveservices/v1");
             request.Headers.Add("Ocp-Apim-Subscription-Key", Key);
             request.Headers.Add("X-Microsoft-OutputFormat", "audio-48khz-192kbitrate-mono-mp3");

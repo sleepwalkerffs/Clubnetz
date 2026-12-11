@@ -71,6 +71,32 @@ public class CourtSaleSportTests(TestFixture fixture) : CourtSaleTestBase(fixtur
         (await act.Should().ThrowAsync<PreconditionException>()).Which.ErrorCode.Should().Be(nameof(CourtPurchaseErrorCode.AlreadyEnrolled));
     }
 
+    [Fact]
+    public async Task Purchase_PlayModeOfTheSettingsLimitedToOtherCourts_BooksWithAPlayModeOfTheCourt()
+    {
+        var (userId, memberId) = await SeedBuyer(credits: 1);
+        await SeedPadelCourtAndEnroll(memberId, [Sport.Tennis]);
+        var padelId = await QueryAsync(async ctx =>
+        {
+            var club = await ctx.Clubs.Include(c => c.PlayModes).SingleAsync(c => c.Id == TestDataSeed.ClubId);
+            var settingsId = (await ctx.CourtSaleSettings.SingleAsync(s => s.ClubId == TestDataSeed.ClubId)).PlayModeId;
+            club.PlayModes.Single(p => p.Id == settingsId).RestrictToCourts([TestDataSeed.Court1Id]);
+            foreach (var other in club.PlayModes.Where(p => p.Id != settingsId))
+                other.RestrictToCourts([TestDataSeed.Court1Id]);
+            club.AddPlayMode(new Domain.Clubs.Club.PlayModeDto([MemberRole.User], System.Drawing.Color.Blue, 4, false, "Padel", null, false, false));
+            await ctx.SaveChangesAsync();
+            var padel = club.PlayModes.Single(p => p.Name == "Padel");
+            padel.RestrictToCourts([TestDataSeed.Court2Id]);
+            await ctx.SaveChangesAsync();
+            return padel.Id;
+        });
+
+        var result = await SendAsync(new StartCourtPurchase(TestDataSeed.ClubId, userId, TestDataSeed.Court2Id, CourtSaleSeed.Tomorrow(60)));
+
+        var bookingId = (await Purchase(result.PurchaseId)).BookingId;
+        (await QueryAsync(ctx => ctx.Bookings.Where(b => b.Id == bookingId).Select(b => b.PlayModeId).SingleAsync())).Should().Be(padelId);
+    }
+
     /// <summary>Court 2 becomes a padel court, the buyer is enrolled in the active season for <paramref name="sports"/>.</summary>
     private Task SeedPadelCourtAndEnroll(int memberId, Sport[] sports) => QueryAsync(async ctx =>
     {

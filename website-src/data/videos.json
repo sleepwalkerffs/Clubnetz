@@ -44,9 +44,9 @@
     "de": {
       "title": "Clubnetz in 90 Sekunden",
       "description": "Ein kurzer Rundgang durch Clubnetz: Platzbuchung und Spielersuche für Mitglieder, Mitglieder, Beiträge, Buchhaltung und Clubhaus für den Vorstand.",
-      "seconds": 83,
-      "intro": 3.76,
-      "duration": "PT1M23S",
+      "seconds": 90,
+      "intro": 3.2,
+      "duration": "PT1M30S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/overview.jpg",
       "youtubeId": null,
@@ -56,7 +56,7 @@
           "title": "Für Mitglieder"
         },
         {
-          "start": 36,
+          "start": 39,
           "title": "Für den Vorstand"
         }
       ],
@@ -140,9 +140,9 @@
     "de": {
       "title": "Euren Verein in Clubnetz einrichten",
       "description": "Konto anlegen, Verein registrieren, Plätze, Öffnungszeiten und Saison festlegen und die Mitglieder einladen: eine Anleitung für den Vorstand.",
-      "seconds": 149,
-      "intro": 4.12,
-      "duration": "PT2M29S",
+      "seconds": 153,
+      "intro": 3.2,
+      "duration": "PT2M33S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/set-up-your-club.jpg",
       "youtubeId": null,
@@ -152,19 +152,19 @@
           "title": "Konto anlegen"
         },
         {
-          "start": 31,
+          "start": 33,
           "title": "Verein registrieren"
         },
         {
-          "start": 75,
+          "start": 80,
           "title": "Plätze, Zeiten und Saisonen"
         },
         {
-          "start": 103,
+          "start": 108,
           "title": "Module und Preis"
         },
         {
-          "start": 120,
+          "start": 125,
           "title": "Die Mitglieder kommen dazu"
         }
       ],
@@ -245,9 +245,9 @@
     "de": {
       "title": "Einen Platz am Handy buchen",
       "description": "So buchen Mitglieder in wenigen Schritten einen Platz mit Partner, sehen ihre nächsten Spiele und holen Clubnetz auf den Startbildschirm.",
-      "seconds": 84,
-      "intro": 3.57,
-      "duration": "PT1M24S",
+      "seconds": 88,
+      "intro": 3.2,
+      "duration": "PT1M28S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/book-a-court.jpg",
       "youtubeId": null,
@@ -257,15 +257,15 @@
           "title": "Buchungsplan öffnen"
         },
         {
-          "start": 19,
+          "start": 21,
           "title": "Mit Partner buchen"
         },
         {
-          "start": 56,
+          "start": 60,
           "title": "Eure nächsten Spiele"
         },
         {
-          "start": 63,
+          "start": 67,
           "title": "Auf den Startbildschirm"
         }
       ],
@@ -335,7 +335,7 @@
       "title": "Spielersuche ohne Gruppenchat",
       "description": "Fragt Mitglieder für eine bestimmte Zeit an. Sie sagen mit einem Tipp zu, und sobald alle Plätze voll sind, bucht Clubnetz den Platz.",
       "seconds": 89,
-      "intro": 3.93,
+      "intro": 3.2,
       "duration": "PT1M29S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/find-players.jpg",
@@ -346,7 +346,7 @@
           "title": "Mitglieder anfragen"
         },
         {
-          "start": 58,
+          "start": 60,
           "title": "Mit einem Tipp zusagen"
         }
       ],
@@ -419,9 +419,9 @@
     "de": {
       "title": "Mitgliedsbeiträge in Clubnetz",
       "description": "Tarife je Saison, Mitglieder wählen ihren Tarif selbst, und der Kassier sieht, wer bezahlt hat, und trägt Überweisungen ein.",
-      "seconds": 115,
-      "intro": 3.88,
-      "duration": "PT1M55S",
+      "seconds": 119,
+      "intro": 3.2,
+      "duration": "PT1M59S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/membership-fees.jpg",
       "youtubeId": null,
@@ -435,7 +435,7 @@
           "title": "Mitglieder wählen ihren Tarif"
         },
         {
-          "start": 67,
+          "start": 68,
           "title": "Wer hat bezahlt"
         }
       ],
@@ -511,9 +511,9 @@
     "de": {
       "title": "Termine und Neuigkeiten in Clubnetz",
       "description": "Arbeitseinsätze, Feste und Turniere in den Vereinskalender stellen, Anmeldungen mit eigenen Fragen sammeln und Neuigkeiten posten.",
-      "seconds": 140,
-      "intro": 4.22,
-      "duration": "PT2M20S",
+      "seconds": 143,
+      "intro": 3.43,
+      "duration": "PT2M23S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/events-and-news.jpg",
       "youtubeId": null,
@@ -523,11 +523,11 @@
           "title": "Einen Termin planen"
         },
         {
-          "start": 63,
+          "start": 64,
           "title": "Mitglieder melden sich an"
         },
         {
-          "start": 87,
+          "start": 90,
           "title": "Neuigkeiten posten"
         }
       ],
@@ -601,9 +601,9 @@
     "de": {
       "title": "Clubhaus-Rechnungen in Clubnetz",
       "description": "Speisen und Getränke mit einem Tipp auf die Rechnung buchen. Mitglieder sehen ihre Rechnung in der App, der Wirt kassiert.",
-      "seconds": 92,
-      "intro": 3.91,
-      "duration": "PT1M32S",
+      "seconds": 96,
+      "intro": 3.2,
+      "duration": "PT1M36S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/clubhouse.jpg",
       "youtubeId": null,
@@ -613,11 +613,11 @@
           "title": "Eine Rechnung für jeden Gast"
         },
         {
-          "start": 39,
+          "start": 43,
           "title": "Mitglieder sehen ihre Rechnung"
         },
         {
-          "start": 54,
+          "start": 59,
           "title": "An der Bar bezahlen"
         }
       ],
@@ -694,7 +694,7 @@
       "title": "Vereinsbuchhaltung in Clubnetz",
       "description": "Einnahmen und Ausgaben mit Belegen, Kontoauszug-Import und Jahresbericht: die Vereinsbuchhaltung direkt neben den Mitgliedern.",
       "seconds": 92,
-      "intro": 3.91,
+      "intro": 3.2,
       "duration": "PT1M32S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/accounting.jpg",
@@ -705,15 +705,15 @@
           "title": "Die Bücher des Vereins"
         },
         {
-          "start": 14,
+          "start": 13,
           "title": "Eine Ausgabe buchen"
         },
         {
-          "start": 49,
+          "start": 50,
           "title": "Kontoauszüge"
         },
         {
-          "start": 67,
+          "start": 69,
           "title": "Auswertungen"
         }
       ],
@@ -744,6 +744,7 @@
       "title": "Sell court time to non-members",
       "description": "Sell free court time to non-members: prices per court, weekday and time, booking credits, and online payment with Stripe.",
       "seconds": 80,
+      "intro": 3.26,
       "duration": "PT1M20S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/en/court-sales.jpg",
@@ -754,7 +755,7 @@
           "title": "Prices for court time"
         },
         {
-          "start": 18,
+          "start": 19,
           "title": "Credits and online payment"
         },
         {
@@ -782,9 +783,9 @@
     "de": {
       "title": "Platzzeit an Nichtmitglieder verkaufen",
       "description": "Freie Platzzeiten an Nichtmitglieder verkaufen: Preise je Platz, Wochentag und Uhrzeit, Buchungsguthaben und Online-Zahlung mit Stripe.",
-      "seconds": 90,
-      "intro": 4.12,
-      "duration": "PT1M30S",
+      "seconds": 89,
+      "intro": 3.2,
+      "duration": "PT1M29S",
       "uploadDate": "2026-12-10",
       "poster": "/videos/de/court-sales.jpg",
       "youtubeId": null,
@@ -794,11 +795,11 @@
           "title": "Preise für Platzzeit"
         },
         {
-          "start": 23,
+          "start": 20,
           "title": "Guthaben und Online-Zahlung"
         },
         {
-          "start": 50,
+          "start": 49,
           "title": "Einen Platz kaufen"
         }
       ],
