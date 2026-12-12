@@ -29,7 +29,15 @@ public class GetMyPlayModeQuotasTests(TestFixture fixture) : TestBase(fixture)
             // Two bookings in the season, one before it
             foreach (var start in new[] { now.AddDays(-2), now.AddDays(3), now.AddDays(-60) })
                 ctx.Add(new Booking(club.Id, ctx.TestData().Court1.Id, playMode.Id, new DateTimeOffsetInterval(start, start.AddHours(1)), TimeZoneInfo.Utc.Id, [member.Id]));
+            await ctx.SaveChangesAsync();
 
+            // A team practice in the season doesn't count toward the limit, so it isn't used either
+            var team = new Domain.Teams.Team(club.Id, ctx.Seasons.Single(s => s.ClubId == club.Id).Id, "Team", Domain.Courts.Sport.Tennis, false, 0);
+            ctx.Add(team);
+            await ctx.SaveChangesAsync();
+            var practice = new Booking(club.Id, ctx.TestData().Court1.Id, playMode.Id, new DateTimeOffsetInterval(now.AddDays(5), now.AddDays(5).AddHours(1)), TimeZoneInfo.Utc.Id, [member.Id]);
+            practice.MarkAsTeamPractice(team.Id);
+            ctx.Add(practice);
             await ctx.SaveChangesAsync();
             return member.UserId;
         });

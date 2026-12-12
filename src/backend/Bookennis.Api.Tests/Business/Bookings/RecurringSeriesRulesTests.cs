@@ -133,6 +133,67 @@ public class RecurringSeriesRulesTests : TestBase
         await act.Should().ThrowAsync<Fusonic.Extensions.Common.Entities.EntityNotFoundException>();
     }
 
+    [Fact]
+    public async Task PlainEdit_OfAnOccurrence_ExcludesItFromLaterSeriesEdits()
+    {
+        var (_, later) = await SeedSeries();
+        var occurrence = later[0];
+
+        await SendAsync(new EditBooking(occurrence.Id, TestDataSeed.Court1Id, CourtBlockingSeed.At(Day.AddDays(7), 15, 16), null, occurrence.PlayModeId,
+            [TestDataSeed.Member1Id], null, TestDataSeed.UserId));
+
+        (await QueryAsync(ctx => ctx.Bookings.SingleAsync(b => b.Id == occurrence.Id))).IsExcludedFromSeries.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task NewSeries_OverADaylightSavingChange_KeepsTheLocalTimeOfTheClub()
+    {
+        // The next change of the clocks in Vienna; the series starts the week before and ends the week after
+        var change = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7);
+        while (ClubTimeZone.Default.GetUtcOffset(change.ToDateTime(new TimeOnly(12, 0))) == ClubTimeZone.Default.GetUtcOffset(change.AddDays(-1).ToDateTime(new TimeOnly(12, 0))))
+            change = change.AddDays(1);
+        var first = change.AddDays(-3);
+
+        var playModeId = await QueryAsync(async ctx =>
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            ctx.Add(new Season(TestDataSeed.ClubId, new DateOnlyInterval(today.AddDays(-30), change.AddDays(60))));
+            var playMode = ctx.TestData().Club.PlayModes[0];
+            playMode.Update(playMode.AllowedRoles, playMode.Color, playMode.FixedPlayerCount, playMode.IsChargingBookingSubscription, playMode.Name,
+                playMode.FixedDuration, playMode.CanOverbook, playMode.CommentAllowed, playMode.MaxBookingsPerSeason, allowRecurring: true);
+            await ctx.SaveChangesAsync();
+            return playMode.Id;
+        });
+
+        await SendAsync(new BookRecurringCourt(TestDataSeed.Court1Id, CourtBlockingSeed.At(first, 10, 11), null, playModeId, [TestDataSeed.Member1Id], 1,
+            first.AddDays(14), null, TestDataSeed.UserId));
+
+        var intervals = await QueryAsync(ctx => ctx.Bookings.AsNoTracking().Where(b => b.RecurringBookingSeriesId != null).OrderBy(b => b.Interval.From).Select(b => b.Interval).ToListAsync());
+        intervals.Should().Equal(CourtBlockingSeed.At(first, 10, 11), CourtBlockingSeed.At(first.AddDays(7), 10, 11), CourtBlockingSeed.At(first.AddDays(14), 10, 11));
+        intervals[0].From.UtcDateTime.TimeOfDay.Should().NotBe(intervals[1].From.UtcDateTime.TimeOfDay, "the clocks changed in between");
+    }
+
+    [Fact]
+    public async Task NewSeries_EndDateAfterTheSeason_IsStoredAsTheSeasonEnd()
+    {
+        var seasonEnd = Day.AddDays(10);
+        var playModeId = await QueryAsync(async ctx =>
+        {
+            ctx.Add(new Season(TestDataSeed.ClubId, new DateOnlyInterval(Day.AddDays(-30), seasonEnd)));
+            var playMode = ctx.TestData().Club.PlayModes[0];
+            playMode.Update(playMode.AllowedRoles, playMode.Color, playMode.FixedPlayerCount, playMode.IsChargingBookingSubscription, playMode.Name,
+                playMode.FixedDuration, playMode.CanOverbook, playMode.CommentAllowed, playMode.MaxBookingsPerSeason, allowRecurring: true);
+            await ctx.SaveChangesAsync();
+            return playMode.Id;
+        });
+
+        await SendAsync(new BookRecurringCourt(TestDataSeed.Court1Id, CourtBlockingSeed.At(Day, 10, 11), null, playModeId, [TestDataSeed.Member1Id], 1,
+            Day.AddDays(100), null, TestDataSeed.UserId));
+
+        (await QueryAsync(ctx => ctx.RecurringBookingSeries.SingleAsync())).EndDate.Should().Be(seasonEnd);
+        (await QueryAsync(ctx => ctx.Bookings.CountAsync(b => b.RecurringBookingSeriesId != null))).Should().Be(2);
+    }
+
     private Task<(int BuyerUserId, int BookingId)> SeedBoughtBooking()
         => QueryAsync(async ctx =>
         {
