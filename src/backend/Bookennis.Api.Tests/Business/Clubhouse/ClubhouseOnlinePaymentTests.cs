@@ -663,6 +663,38 @@ public class ClubhouseOnlinePaymentTests : TestBase
     }
 
     [Fact]
+    public async Task ChooseMerchant_WhileAPaymentIsStarting_WaitsForIt_AndIsRefused()
+    {
+        await ConnectAccount();
+        SumUpUserHasBusinessAndSandbox();
+        var tab = await TabWithBeers();
+
+        // SumUp takes its time to create the checkout of the member
+        var creating = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        gateway.CreateCheckout(AccessToken, Arg.Any<SumUpCheckoutData>(), Arg.Any<CancellationToken>())
+            .Returns(async call =>
+            {
+                creating.SetResult();
+                await release.Task;
+                var data = call.ArgAt<SumUpCheckoutData>(1);
+                return new SumUpCheckout(CheckoutId, data.Reference, MerchantCode, data.AmountCents, "EUR", "PENDING", CheckoutUrl, null);
+            });
+
+        var start = Task.Run(() => StartPayment(tab.Id), TestContext.Current.CancellationToken);
+        await creating.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+        // The host switches to the sandbox at that moment: it must wait for the payment, then see it
+        var choose = Task.Run(() => SendAsync(new ChooseClubhouseSumUpMerchant(TestDataSeed.ClubId, HostUserId, SandboxCode)), TestContext.Current.CancellationToken);
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+        release.SetResult();
+
+        await start;
+        await Rejected(() => choose, ClubhouseErrorCode.ClubhouseSumUpPaymentsRunning);
+        (await QueryAsync(ctx => ctx.ClubhouseSumUpAccounts.SingleAsync())).MerchantCode.Should().Be(MerchantCode);
+    }
+
+    [Fact]
     public async Task ChooseMerchant_SumUpUnreachableOrTokenRefused_BecomesAnErrorCode()
     {
         await ConnectAccount();

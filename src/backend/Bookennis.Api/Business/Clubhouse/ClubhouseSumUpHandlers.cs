@@ -177,6 +177,7 @@ public record CompleteClubhouseSumUpConnect(int UserId, string? Code, string? St
 
             var encrypted = protector.Protect(tokens);
             var now = DateTimeOffset.UtcNow;
+            await context.LockClubhouseSumUpAccount(clubId, cancellationToken);
             var account = await context.ClubhouseSumUpAccounts.IgnoreQueryFilters().FirstOrDefaultAsync(a => a.ClubId == clubId, cancellationToken);
 
             // Connecting again keeps the merchant account the host chose, as long as the user may still act for it
@@ -252,6 +253,7 @@ public record ChooseClubhouseSumUpMerchant(int ClubId, int UserId, string Mercha
         public async Task<ClubhouseSumUpAccountDto> Handle(ChooseClubhouseSumUpMerchant request, CancellationToken cancellationToken)
         {
             await context.GetRequiredHostMemberId(request.ClubId, request.UserId, cancellationToken);
+            await context.LockClubhouseSumUpAccount(request.ClubId, cancellationToken);
             var account = await context.ClubhouseSumUpAccounts.FirstOrDefaultAsync(a => a.ClubId == request.ClubId, cancellationToken)
                           ?? throw new PreconditionException(ClubhouseErrorCode.ClubhouseOnlinePaymentNotAvailable, "No SumUp account is connected.");
 
@@ -304,6 +306,7 @@ public record DisconnectClubhouseSumUp(int ClubId, int UserId) : ICommand
         public async Task<Unit> Handle(DisconnectClubhouseSumUp request, CancellationToken cancellationToken)
         {
             await context.GetRequiredHostMemberId(request.ClubId, request.UserId, cancellationToken);
+            await context.LockClubhouseSumUpAccount(request.ClubId, cancellationToken);
 
             var account = await context.ClubhouseSumUpAccounts.FirstOrDefaultAsync(a => a.ClubId == request.ClubId, cancellationToken);
             if (account is null)
