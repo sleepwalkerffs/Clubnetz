@@ -318,4 +318,52 @@ public class TeamHandlerTests(TestFixture fixture) : TestBase(fixture)
         (await LoadTeam(adult.Id)).SortOrder.Should().Be(0);
         (await LoadTeam(youth.Id)).SortOrder.Should().Be(1);
     }
+
+    [Fact]
+    public async Task YouthSportsDirector_CannotMoveOrCopyMembersBetweenAYouthAndAnAdultTeam()
+    {
+        var season = await QueryAsync(TeamSeed.AddActiveSeason);
+        var (youthDirector, _) = await QueryAsync(ctx => TeamSeed.AddMember(ctx, "youth", [MemberRole.User, MemberRole.YouthSportsDirector], season.Id));
+        var (_, anna) = await QueryAsync(ctx => TeamSeed.AddMember(ctx, "anna", [MemberRole.User], season.Id));
+        var (_, ben) = await QueryAsync(ctx => TeamSeed.AddMember(ctx, "ben", [MemberRole.User], season.Id));
+        var youth = await QueryAsync(ctx => TeamSeed.AddTeam(ctx, season.Id, "U15", isYouth: true, members: [anna]));
+        var adult = await QueryAsync(ctx => TeamSeed.AddTeam(ctx, season.Id, "Herren 1", members: [ben], captain: ben));
+
+        // Youth to adult, adult to youth, and a copy (Ctrl+drag) into the adult team
+        await FluentActions.Awaiting(() => SendAsync(new MoveTeamMember(TestDataSeed.ClubId, youthDirector, youth.Id, adult.Id, anna))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new MoveTeamMember(TestDataSeed.ClubId, youthDirector, adult.Id, youth.Id, ben))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new AddTeamMembers(TestDataSeed.ClubId, youthDirector, adult.Id, [anna]))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new RemoveTeamMember(TestDataSeed.ClubId, youthDirector, adult.Id, ben))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new SetTeamCaptain(TestDataSeed.ClubId, youthDirector, adult.Id, null))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new SetTeamPracticeWindows(TestDataSeed.ClubId, youthDirector, adult.Id, []))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new UpdateTeam(TestDataSeed.ClubId, youthDirector, adult.Id, "U18", Sport.Tennis, true))).Should().ThrowAsync<AccessDeniedException>();
+
+        (await LoadTeam(youth.Id)).Members.Select(m => m.MemberId).Should().Equal(anna);
+        var adultAfter = await LoadTeam(adult.Id);
+        adultAfter.Members.Select(m => m.MemberId).Should().Equal(ben);
+        adultAfter.CaptainMemberId.Should().Be(ben);
+        adultAfter.IsYouth.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task UpdateTeam_AnotherSport_OnlyWhenTheMembersAreEnrolledForIt()
+    {
+        var season = await QueryAsync(TeamSeed.AddActiveSeason);
+        var (_, tennisOnly) = await QueryAsync(async ctx =>
+        {
+            var (user, member) = await TeamSeed.AddMember(ctx, "tennis", [MemberRole.User]);
+            ctx.Add(new MemberSeason(member, season.Id, sports: [Sport.Tennis]));
+            await ctx.SaveChangesAsync();
+            return (user, member);
+        });
+        var team = await QueryAsync(ctx => TeamSeed.AddTeam(ctx, season.Id, "Herren 1", members: [tennisOnly]));
+
+        var act = () => SendAsync(new UpdateTeam(TestDataSeed.ClubId, AdminUser, team.Id, "Padel 1", Sport.Padel, false));
+
+        (await act.Should().ThrowAsync<PreconditionException>()).Which.ErrorCode.Should().Be(nameof(TeamErrorCode.TeamMemberNotEnrolled));
+        (await LoadTeam(team.Id)).Sport.Should().Be(Sport.Tennis);
+
+        // Renaming without changing the sport is fine
+        (await SendAsync(new UpdateTeam(TestDataSeed.ClubId, AdminUser, team.Id, "Herren 2", Sport.Tennis, false))).Name.Should().Be("Herren 2");
+    }
 }
