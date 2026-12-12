@@ -19,7 +19,9 @@ public record BecomeClubMember([Required] int ClubId) : ICommand
                 throw new AuthorizationFailedException();
 
             var user = await context.Users.SingleRequiredAsync(x => x.Id == id, cancellationToken);
-            if (await context.Clubs.IgnoreQueryFilters().AnyAsync(c => c.Id == request.ClubId && c.DeactivatedAt != null, cancellationToken))
+            var club = await context.Clubs.IgnoreQueryFilters().Where(c => c.Id == request.ClubId).Select(c => new { c.DeactivatedAt }).SingleOrDefaultAsync(cancellationToken)
+                       ?? throw new Fusonic.Extensions.Common.Entities.EntityNotFoundException(typeof(Domain.Clubs.Club), request.ClubId);
+            if (club.DeactivatedAt is not null)
                 throw new Domain.Exceptions.PreconditionException(Admin.ClubDeactivationErrorCode.ClubDeactivated, "The club is deactivated.");
             // A former guest may have a GuestMember of historic bookings: that is no membership, they join like everybody else
             if (await context.Set<Member>().AnyAsync(member => member.UserId == user.Id && member.ClubId == request.ClubId && member.MemberType == MemberType.ClubMember, cancellationToken))

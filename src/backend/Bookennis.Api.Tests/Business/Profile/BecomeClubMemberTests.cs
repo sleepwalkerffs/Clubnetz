@@ -71,4 +71,24 @@ public class BecomeClubMemberTests(TestFixture fixture) : TestBase(fixture)
         var count = await QueryAsync(ctx => ctx.ClubMembers.CountAsync(m => m.UserId == userId && m.ClubId == clubId));
         count.Should().Be(1);
     }
+
+    [Fact]
+    public async Task BecomeClubMember_UnknownClub_IsNotFound_InsteadOfADatabaseError()
+    {
+        SetCurrentUser(TestDataSeed.UserId);
+
+        var act = () => SendAsync(new BecomeClubMember(987_654));
+
+        await act.Should().ThrowAsync<Fusonic.Extensions.Common.Entities.EntityNotFoundException>();
+    }
+
+    private void SetCurrentUser(int userId)
+    {
+        var userAccessor = GetInstance<IUserAccessor>();
+        userAccessor.TryGetUser(out Arg.Any<ClaimsPrincipal>()!).Returns(x =>
+        {
+            x[0] = new ClaimsPrincipal(new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, userId.ToString())], "test"));
+            return true;
+        });
+    }
 }

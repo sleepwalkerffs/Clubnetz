@@ -104,6 +104,11 @@ public sealed record ApiEndpoint(string Method, RoutePattern Pattern, string Con
             "banktransactionid" => ids.BankTransactionId,
             "bankruleid" => ids.BankRuleId,
             "invoiceid" => ids.InvoiceId,
+            "familyid" => ids.FamilyId,
+            "onetimebadgeid" => ids.OneTimeBadgeId,
+            "tierid" => ids.BadgeTierId,
+            "subscriptionplanid" => ids.SubscriptionPlanId,
+            "teamid" => ids.TeamId,
             "id" => ids.BookingId,
             _ => (int?)null,
         };
