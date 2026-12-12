@@ -23,6 +23,14 @@ public record ChangePassword([Required] string CurrentPassword, [Required] strin
             var user = await userManager.FindByIdAsync(userId.ToString())
                 ?? throw new AuthorizationFailedException();
 
+            // ChangePasswordAsync checks the current password without counting failures: checked here first, so a taken over session
+            // can't guess the password without running into the lockout (like the email change and the account deletion)
+            var passwordCheck = await signInManager.CheckPasswordSignInAsync(user, request.CurrentPassword, lockoutOnFailure: true);
+            if (passwordCheck.IsLockedOut)
+                throw new PreconditionException(AccountErrorCode.IdentityError, ["LockedOut"], "The account is locked out.");
+            if (!passwordCheck.Succeeded)
+                throw new PreconditionException(AccountErrorCode.IdentityError, [nameof(IdentityErrorDescriber.PasswordMismatch)], "The password is incorrect.");
+
             var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
             if (!result.Succeeded)
                 throw new PreconditionException(AccountErrorCode.IdentityError, result.Errors.Select(x => x.Code).ToArray(), "Error when changing the password.");

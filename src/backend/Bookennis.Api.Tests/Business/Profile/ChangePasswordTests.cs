@@ -19,6 +19,8 @@ public class ChangePasswordTests
     {
         signInManager = IdentityTestHelper.CreateSignInManager(userManager);
         userManager.FindByIdAsync("42").Returns(user);
+        signInManager.CheckPasswordSignInAsync(user, "Old-Pass1", true).Returns(SignInResult.Success);
+        signInManager.CheckPasswordSignInAsync(user, "wrong", true).Returns(SignInResult.Failed);
     }
 
     [Fact]
@@ -33,16 +35,39 @@ public class ChangePasswordTests
     }
 
     [Fact]
-    public async Task WrongCurrentPassword_ThrowsIdentityError()
+    public async Task WrongCurrentPassword_CountsTowardsTheLockout_AndChangesNothing()
     {
-        userManager.ChangePasswordAsync(user, "wrong", "New-Pass1")
-            .Returns(IdentityResult.Failed(new IdentityError { Code = "PasswordMismatch" }));
-
         var act = () => CreateHandler().Handle(new ChangePassword("wrong", "New-Pass1"), CancellationToken.None);
 
         var exception = (await act.Should().ThrowAsync<PreconditionException>()).Which;
         exception.ErrorCode.Should().Be("IdentityError");
         exception.ErrorDetails.Should().BeEquivalentTo("PasswordMismatch");
+        // ChangePasswordAsync counts no failures: the password must be checked with the lockout first
+        await signInManager.Received(1).CheckPasswordSignInAsync(user, "wrong", true);
+        await userManager.DidNotReceiveWithAnyArgs().ChangePasswordAsync(default!, default!, default!);
+        await signInManager.DidNotReceiveWithAnyArgs().RefreshSignInAsync(default!);
+    }
+
+    [Fact]
+    public async Task LockedOut_IsRefused_EvenWithTheRightPassword()
+    {
+        signInManager.CheckPasswordSignInAsync(user, "Old-Pass1", true).Returns(SignInResult.LockedOut);
+
+        var act = () => CreateHandler().Handle(new ChangePassword("Old-Pass1", "New-Pass1"), CancellationToken.None);
+
+        (await act.Should().ThrowAsync<PreconditionException>()).Which.ErrorDetails.Should().BeEquivalentTo("LockedOut");
+        await userManager.DidNotReceiveWithAnyArgs().ChangePasswordAsync(default!, default!, default!);
+    }
+
+    [Fact]
+    public async Task NewPasswordRejected_ThrowsIdentityError()
+    {
+        userManager.ChangePasswordAsync(user, "Old-Pass1", "short")
+            .Returns(IdentityResult.Failed(new IdentityError { Code = "PasswordTooShort" }));
+
+        var act = () => CreateHandler().Handle(new ChangePassword("Old-Pass1", "short"), CancellationToken.None);
+
+        (await act.Should().ThrowAsync<PreconditionException>()).Which.ErrorDetails.Should().BeEquivalentTo("PasswordTooShort");
         await signInManager.DidNotReceiveWithAnyArgs().RefreshSignInAsync(default!);
     }
 

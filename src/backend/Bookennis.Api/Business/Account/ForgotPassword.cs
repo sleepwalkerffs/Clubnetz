@@ -18,7 +18,7 @@ public record ForgotPassword([Required] string Email) : ICommand
         public async Task<Unit> Handle(ForgotPassword request, CancellationToken cancellationToken)
         {
             var user = await userManager.FindByEmailAsync(request.Email);
-            if (user is null)
+            if (user?.Email is null)
                 return default;
             auditContext.SetSubject(user.Id, user.FullName);
 
@@ -29,8 +29,10 @@ public record ForgotPassword([Required] string Email) : ICommand
                 var url = appSettings.AppUri.AbsoluteUri.TrimEnd('/') + "/account/reset-password";
                 var newUrl = new Uri(QueryHelpers.AddQueryString(url, new Dictionary<string, string?>() { { "email", user.Email }, { "token", token } }));
                 await mediator.Send(
+                    // Always the stored address: Identity finds the user by the upper-cased email, so a look-alike address
+                    // ("admın@…" with a dotless i) finds the account too, and the link must never go to the address that was typed
                     new SendEmail(
-                        request.Email,
+                        user.Email,
                         Texts.ResourceManager.GetString("Subject", culture) ?? Texts.Subject,
                         culture,
                         new ForgotPasswordEmailViewModel(newUrl.AbsoluteUri),
