@@ -23,7 +23,8 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddSingleton(_ => new JsonSerializerOptions().ConfigureJsonOptions());
 builder.Services.AddSingleton<IAppVersionService, AppVersionService>();
 builder.Services.AddTransient<AppVersionHandler>();
-builder.Services.ConfigureHttpClientDefaults(http => http.AddHttpMessageHandler<AppVersionHandler>());
+builder.Services.AddTransient<NetworkErrorHandler>();
+builder.Services.ConfigureHttpClientDefaults(http => http.AddHttpMessageHandler<NetworkErrorHandler>().AddHttpMessageHandler<AppVersionHandler>());
 builder.Services.ConfigureHttpClients();
 builder.Services.AddLocalization();
 // The texts of the club's term (courts or tables) come first, see ClubTermStringLocalizerFactory

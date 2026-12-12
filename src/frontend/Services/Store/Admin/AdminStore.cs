@@ -70,20 +70,17 @@ public class AdminStore(IAdminHttpClient adminHttpClient) : SemaphoreStore, IAdm
         return response.Success;
     }
 
-    public async Task<bool> DeleteUser(int userId)
-    {
-        var response = await RunInSavingContextAsync(async cancellationToken =>
+    public Task<HttpResult> DeleteUser(int userId)
+        => RunInSavingContextAsync(async cancellationToken =>
             await adminHttpClient.DeleteUser(userId, cancellationToken), nameof(DeleteUser));
-        return response.Success;
-    }
 
-    public async Task<bool> SetUserBlocked(int userId, bool blocked)
+    public async Task<HttpResult> SetUserBlocked(int userId, bool blocked)
     {
         var response = await RunInSavingContextAsync(async cancellationToken =>
             await adminHttpClient.SetUserBlocked(userId, blocked, cancellationToken), nameof(SetUserBlocked));
         if (response.Success)
             await LoadUser(userId);
-        return response.Success;
+        return response;
     }
 
     public async Task<bool> ResendConfirmationEmail(int userId)
@@ -100,20 +97,13 @@ public class AdminStore(IAdminHttpClient adminHttpClient) : SemaphoreStore, IAdm
         return response.Success;
     }
 
-    public async Task<bool> ChangeEmail(int userId, ChangeUserEmailRequest request)
-    {
-
-        var response = await RunInSavingContextAsync(async cancellationToken =>
+    public Task<HttpResult> ChangeEmail(int userId, ChangeUserEmailRequest request)
+        => RunInSavingContextAsync(async cancellationToken =>
             await adminHttpClient.ChangeEmail(userId, request, cancellationToken), nameof(ChangeEmail));
-        return response.Success;
-    }
 
-    public async Task<bool> ImpersonateUser(int userId)
-    {
-        var response = await RunInSavingContextAsync(async cancellationToken =>
+    public Task<HttpResult> ImpersonateUser(int userId)
+        => RunInSavingContextAsync(async cancellationToken =>
             await adminHttpClient.ImpersonateUser(userId, cancellationToken), nameof(ImpersonateUser));
-        return response.Success;
-    }
 
     // Clubs
     public event Action? OnClubsChanged;
