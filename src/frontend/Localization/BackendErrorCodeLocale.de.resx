@@ -1309,7 +1309,7 @@
     <value>Mannschaften trainieren mit diesem Spielmodus. Ändere zuerst ihre Trainingszeit.</value>
   </data>
   <data name="TeamPracticeOverlaps" xml:space="preserve">
-    <value>Die Mannschaft trainiert zu dieser Zeit schon.</value>
+    <value>Die Mannschaft trainiert zu dieser Zeit schon auf diesem Platz.</value>
   </data>
   <data name="TeamPracticeCannotBeEdited" xml:space="preserve">
     <value>Ein Mannschaftstraining kann hier nicht geändert werden. Der Mannschaftsführer sagt es unter „Meine Mannschaften“ ab und bucht es neu.</value>
@@ -1319,5 +1319,14 @@
   </data>
   <data name="SeasonHasTeamPractices" xml:space="preserve">
     <value>Mannschaften dieser Saison haben noch geplante Trainings. Lösche zuerst die Mannschaften (damit werden ihre Trainings abgesagt).</value>
+  </data>
+  <data name="TeamPracticeOverlaps@Table" xml:space="preserve">
+    <value>Die Mannschaft trainiert zu dieser Zeit schon an diesem Tisch.</value>
+  </data>
+  <data name="PracticeCourtRequired" xml:space="preserve">
+    <value>Wähle mindestens einen Platz.</value>
+  </data>
+  <data name="PracticeCourtRequired@Table" xml:space="preserve">
+    <value>Wähle mindestens einen Tisch.</value>
   </data>
 </root>

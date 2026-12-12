@@ -126,7 +126,6 @@
   <data name="Book_Start" xml:space="preserve"><value>Start</value></data>
   <data name="Book_Duration" xml:space="preserve"><value>Duration</value></data>
   <data name="Book_Hours" xml:space="preserve"><value>{0} h</value></data>
-  <data name="Book_Court" xml:space="preserve"><value>Court</value></data>
   <data name="Book_Window" xml:space="preserve"><value>{0} h per week until {1}</value></data>
   <data name="Book_NoPrimeTime" xml:space="preserve"><value>not in prime time</value></data>
   <data name="Book_OutsideWindow" xml:space="preserve"><value>The team has no practice time on this date.</value></data>
@@ -142,5 +141,10 @@
   <data name="Practice_Courts@Table" xml:space="preserve"><value>Tables</value></data>
   <data name="Practice_AllCourts@Table" xml:space="preserve"><value>None ticked: every table.</value></data>
   <data name="Practice_SomeCourts@Table" xml:space="preserve"><value>Practice only at the ticked tables.</value></data>
-  <data name="Book_Court@Table" xml:space="preserve"><value>Table</value></data>
+  <data name="Book_Courts" xml:space="preserve"><value>Courts</value></data>
+  <data name="Book_Courts@Table" xml:space="preserve"><value>Tables</value></data>
+  <data name="Book_CourtHours" xml:space="preserve"><value>{0} courts at once count as {1} h</value></data>
+  <data name="Book_CourtHours@Table" xml:space="preserve"><value>{0} tables at once count as {1} h</value></data>
+  <data name="Practice_HoursHint" xml:space="preserve"><value>Court hours: two courts at the same time count twice.</value></data>
+  <data name="Practice_HoursHint@Table" xml:space="preserve"><value>Table hours: two tables at the same time count twice.</value></data>
 </root>

@@ -29,7 +29,7 @@ public class TeamPracticeHandlerTests : TestBase
     private sealed record Setup(int SeasonId, int PlayModeId, Team Team, int CaptainUser, int Captain, int PlayerUser, int Player, ClubRegion Region);
 
     /// <summary>A team with a captain and a player, practice time of 4 hours a week for 8 weeks on court 1, not in prime time.</summary>
-    private async Task<Setup> Arrange(int minutesPerWeek = 240)
+    private async Task<Setup> Arrange(int minutesPerWeek = 240, int[]? courts = null)
     {
         var season = await QueryAsync(TeamSeed.AddActiveSeason);
         var playModeId = await QueryAsync(TeamSeed.AddPracticePlayMode);
@@ -38,7 +38,7 @@ public class TeamPracticeHandlerTests : TestBase
         var team = await QueryAsync(async ctx =>
         {
             var team = await TeamSeed.AddTeam(ctx, season.Id, "Herren 1", members: [captain, player], captain: captain);
-            team.SetPracticeWindows([new PracticeWindowData(TeamSeed.Today, TeamSeed.Today.AddDays(56), minutesPerWeek, playModeId, true, [TestDataSeed.Court1Id])], season.Period.From, season.Period.To);
+            team.SetPracticeWindows([new PracticeWindowData(TeamSeed.Today, TeamSeed.Today.AddDays(56), minutesPerWeek, playModeId, true, courts ?? [TestDataSeed.Court1Id])], season.Period.From, season.Period.To);
             await ctx.SaveChangesAsync();
             return team;
         });
@@ -52,8 +52,8 @@ public class TeamPracticeHandlerTests : TestBase
     private static DateTimeOffsetInterval At(ClubRegion region, DateOnly date, int fromHour, int toHour)
         => new(region.At(date, new TimeOnly(fromHour, 0)).ToUniversalTime(), region.At(date, new TimeOnly(toHour, 0)).ToUniversalTime());
 
-    private BookTeamPractice Book(Setup s, DateTimeOffsetInterval interval, int? userId = null, DateOnly? until = null, int courtId = TestDataSeed.Court1Id, bool dryRun = false)
-        => new(TestDataSeed.ClubId, userId ?? s.CaptainUser, s.Team.Id, courtId, interval, until, [s.Captain], dryRun);
+    private BookTeamPractice Book(Setup s, DateTimeOffsetInterval interval, int? userId = null, DateOnly? until = null, int courtId = TestDataSeed.Court1Id, bool dryRun = false, int[]? courts = null)
+        => new(TestDataSeed.ClubId, userId ?? s.CaptainUser, s.Team.Id, courts ?? [courtId], interval, until, [s.Captain], dryRun);
 
     [Fact]
     public async Task BookTeamPractice_TheCaptain_BooksAPracticeOfTheTeam_AndTellsTheTeam()
@@ -161,6 +161,54 @@ public class TeamPracticeHandlerTests : TestBase
         result.Skipped.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Date = monday.AddDays(7), ErrorCode = nameof(Team.ErrorCode.TeamPracticeBudgetExceeded) });
         result.BookingIds.Should().HaveCount(3);
         await notifier.Received(1).PracticesBooked(s.Team.Id, Arg.Is<IReadOnlyCollection<int>>(ids => ids.Count == 3), s.CaptainUser, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task BookTeamPractice_SeveralCourtsAtOnce_CountAsCourtHours_AndEveryPlayerIsOnOneCourt()
+    {
+        var s = await Arrange(minutesPerWeek: 240, courts: [TestDataSeed.Court1Id, TestDataSeed.Court2Id]);
+        var monday = NextWeekStart(s.Region);
+
+        // Courts 1 and 2 at 10, court 2 at 11: three court hours, two hours for a player
+        var parallel = await SendAsync(Book(s, At(s.Region, monday, 10, 11), courts: [TestDataSeed.Court1Id, TestDataSeed.Court2Id]));
+        var later = await SendAsync(Book(s, At(s.Region, monday, 11, 12), courtId: TestDataSeed.Court2Id));
+        parallel.BookingIds.Should().HaveCount(2);
+        parallel.Dates.Should().Equal(monday);
+
+        (await Players(parallel.BookingIds[0])).Should().Equal([s.Captain], "the players from the start go on the first court");
+        (await Players(parallel.BookingIds[1])).Should().BeEmpty();
+
+        // The fourth court hour is the last one of the week
+        await SendAsync(Book(s, At(s.Region, monday.AddDays(1), 10, 11)));
+        var overBudget = () => SendAsync(Book(s, At(s.Region, monday.AddDays(2), 10, 11)));
+        (await overBudget.Should().ThrowAsync<PreconditionException>()).Which.ErrorCode.Should().Be(nameof(Team.ErrorCode.TeamPracticeBudgetExceeded));
+
+        // "I'm in" for the practice at 10 puts the player on the court with the fewest players, once
+        await SendAsync(new AnswerTeamPractice(TestDataSeed.ClubId, s.PlayerUser, s.Team.Id, parallel.BookingIds[0], s.Player, true));
+        await SendAsync(new AnswerTeamPractice(TestDataSeed.ClubId, s.PlayerUser, s.Team.Id, parallel.BookingIds[1], s.Player, true));
+        await SendAsync(new AnswerTeamPractice(TestDataSeed.ClubId, s.PlayerUser, s.Team.Id, later.BookingIds[0], s.Player, true));
+        (await Players(parallel.BookingIds[1])).Should().Equal(s.Player);
+        (await Players(parallel.BookingIds[0])).Should().Equal(s.Captain);
+        var hours = await QueryAsync(ctx => ctx.BookingPlayers.Where(p => p.MemberId == s.Player).Select(p => new { p.Booking.Interval.From, p.Booking.Interval.To }).ToListAsync());
+        hours.Sum(h => (h.To - h.From).TotalHours).Should().Be(2, "the statistics add up the bookings a player is in");
+
+        // My teams shows the courts at the same time as one practice
+        var team = (await SendAsync(new GetMyTeams(TestDataSeed.ClubId, s.PlayerUser))).Single();
+        team.UpcomingPractices.Should().HaveCount(3);
+        team.UpcomingPractices[0].Courts.Select(c => c.BookingId).Should().Equal(parallel.BookingIds);
+        team.UpcomingPractices[0].Players.Select(p => p.MemberId).Should().BeEquivalentTo([s.Captain, s.Player]);
+
+        // The captain records attendance for the whole practice; "I'm out" takes the player off every court
+        await SendAsync(new SetTeamPracticePlayers(TestDataSeed.ClubId, s.CaptainUser, s.Team.Id, parallel.BookingIds[1], [s.Player]));
+        (await Players(parallel.BookingIds[0])).Should().BeEmpty();
+        (await Players(parallel.BookingIds[1])).Should().Equal(s.Player);
+        await SendAsync(new AnswerTeamPractice(TestDataSeed.ClubId, s.PlayerUser, s.Team.Id, parallel.BookingIds[0], s.Player, false));
+        (await Players(parallel.BookingIds[1])).Should().BeEmpty();
+
+        // Cancelling cancels the practice on all its courts
+        await SendAsync(new CancelTeamPractice(TestDataSeed.ClubId, s.CaptainUser, s.Team.Id, parallel.BookingIds[1]));
+        (await QueryAsync(ctx => ctx.Bookings.Where(b => parallel.BookingIds.Contains(b.Id)).CountAsync())).Should().Be(0);
+        (await QueryAsync(ctx => ctx.Bookings.AnyAsync(b => b.Id == later.BookingIds[0]))).Should().BeTrue();
     }
 
     [Fact]

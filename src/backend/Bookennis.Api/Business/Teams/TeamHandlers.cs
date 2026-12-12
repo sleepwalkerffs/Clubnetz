@@ -254,10 +254,14 @@ public record DeleteTeam(int ClubId, int UserId, int TeamId, bool CancelUpcoming
             var (team, _) = await TeamGuard.LoadManaged(context, request.ClubId, request.UserId, request.TeamId, cancellationToken);
 
             var now = DateTimeOffset.UtcNow;
-            var upcoming = await context.Bookings
-                .Where(b => b.TeamId == team.Id && b.Interval.From > now)
-                .Select(b => b.Id)
-                .ToListAsync(cancellationToken);
+            // One practice can use several courts at once (one booking each): it is cancelled as a whole
+            var upcoming = (await context.Bookings
+                    .Where(b => b.TeamId == team.Id && b.Interval.From > now)
+                    .Select(b => new { b.Id, b.Interval.From, b.Interval.To })
+                    .ToListAsync(cancellationToken))
+                .GroupBy(b => (b.From, b.To))
+                .Select(g => g.Min(b => b.Id))
+                .ToList();
 
             if (upcoming.Count > 0 && !request.CancelUpcomingPractices)
                 throw new PreconditionException(TeamErrorCode.TeamHasUpcomingPractices, [upcoming.Count.ToString()], "The team has upcoming practices");

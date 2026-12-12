@@ -44,7 +44,7 @@ public class TeamSecurityTests(ApiSecurityFixture app)
     private string PracticeBody()
     {
         var start = DateTime.UtcNow.Date.AddDays(14).AddHours(9);
-        return $$"""{"courtId":{{app.ClubA.CourtId}},"from":"{{start:yyyy-MM-ddTHH:mm:ssZ}}","to":"{{start.AddHours(1):yyyy-MM-ddTHH:mm:ssZ}}","playerIds":[],"dryRun":false}""";
+        return $$"""{"courtIds":[{{app.ClubA.CourtId}}],"from":"{{start:yyyy-MM-ddTHH:mm:ssZ}}","to":"{{start.AddHours(1):yyyy-MM-ddTHH:mm:ssZ}}","playerIds":[],"dryRun":false}""";
     }
 
     private static (HttpMethod Method, string Path, string? Body)[] ManagerActions(SeededClub club, int teamId, int memberId) =>

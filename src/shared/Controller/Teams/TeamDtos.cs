@@ -170,19 +170,27 @@ public record TeamRosterEntryDto(int MemberId, string Name);
 
 public record PracticeBudgetDto(DateOnly WeekStart, int MinutesPerWeek, int MinutesUsed);
 
+/// <summary>One practice: the courts the team uses at the same time (one booking each). A player is on one court only.</summary>
 public record TeamPracticeDto
 {
+    /// <summary>The booking of the first court: answers, attendance and cancelling act on the whole practice.</summary>
     public required int BookingId { get; init; }
-    public required int CourtId { get; init; }
-    public required string CourtName { get; init; }
+    public required List<PracticeCourtDto> Courts { get; init; }
     public required DateTimeOffset From { get; init; }
     public required DateTimeOffset To { get; init; }
     public required List<TeamRosterEntryDto> Players { get; init; }
 }
 
+/// <param name="BookingId">The booking of this court.</param>
+/// <param name="CourtId">The court.</param>
+/// <param name="CourtName">Its name.</param>
+/// <param name="PlayerCount">The players on this court.</param>
+public record PracticeCourtDto(int BookingId, int CourtId, string CourtName, int PlayerCount);
+
 public record BookTeamPracticeModel
 {
-    public required int CourtId { get; init; }
+    /// <summary>The courts to book at the same time (one booking each, every court counts toward the hours per week).</summary>
+    public required List<int> CourtIds { get; init; }
     public required DateTimeOffset From { get; init; }
     public required DateTimeOffset To { get; init; }
 
@@ -200,14 +208,18 @@ public record BookTeamPracticeResult
 {
     public required List<int> BookingIds { get; init; }
 
-    /// <summary>Dates that could not be booked, with the reason (an error code of the backend and its arguments).</summary>
+    /// <summary>Dates (and courts) that could not be booked, with the reason (an error code of the backend and its arguments).</summary>
     public required List<SkippedPracticeDto> Skipped { get; init; }
 
-    /// <summary>Dates that can be booked (dry run) or were booked.</summary>
+    /// <summary>Dates on which at least one court can be booked (dry run) or was booked.</summary>
     public required List<DateOnly> Dates { get; init; }
 }
 
-public record SkippedPracticeDto(DateOnly Date, string ErrorCode, List<string> Details);
+/// <param name="Date">The date that was skipped.</param>
+/// <param name="ErrorCode">Why: an error code of the backend.</param>
+/// <param name="Details">The arguments of the error text.</param>
+/// <param name="Court">The court that was skipped on that date.</param>
+public record SkippedPracticeDto(DateOnly Date, string ErrorCode, List<string> Details, string? Court = null);
 
 public record SetPracticePlayersModel
 {

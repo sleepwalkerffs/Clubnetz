@@ -29,20 +29,25 @@ public class TeamPracticePushNotifier(AppDbContext context, IPushNotificationSer
         if (team is null || team.MemberIds.Count == 0)
             return;
 
-        var first = await (
+        var booked = await (
             from booking in context.Bookings.IgnoreQueryFilters()
             join court in context.Courts.IgnoreQueryFilters() on booking.CourtId equals court.Id
             where bookingIds.Contains(booking.Id)
-            orderby booking.Interval.From
+            orderby booking.Interval.From, court.SortOrder
             select new { booking.Interval.From, CourtName = court.Name }
-        ).FirstOrDefaultAsync(cancellationToken);
+        ).ToListAsync(cancellationToken);
 
-        if (first is null)
+        if (booked.Count == 0)
             return;
+
+        // Several courts at the same time are one practice
+        var start = booked[0].From;
+        var courtNames = string.Join(", ", booked.Where(b => b.From == start).Select(b => b.CourtName));
+        var first = new { From = start, CourtName = courtNames };
 
         var region = await context.GetClubRegion(team.ClubId, cancellationToken);
         var localStart = region.ToLocalOffset(first.From);
-        var more = bookingIds.Count - 1;
+        var more = booked.Select(b => b.From).Distinct().Count() - 1;
 
         var recipients = await PushRecipients.ForMembers(context, NotificationType.TeamPractice, team.MemberIds, bookedByUserId, cancellationToken);
         await pushNotificationService.Notify(

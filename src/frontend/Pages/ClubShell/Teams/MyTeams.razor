@@ -150,7 +150,7 @@
         <div class="practice-row" @key="practice.BookingId">
             <div class="practice-row__when">
                 <div class="practice-row__day">@from.ToString("ddd d. MMM", CultureInfo.CurrentCulture)</div>
-                <div class="practice-row__time">@from.ToString("t", CultureInfo.CurrentCulture) – @to.ToString("t", CultureInfo.CurrentCulture) · @practice.CourtName</div>
+                <div class="practice-row__time">@from.ToString("t", CultureInfo.CurrentCulture) – @to.ToString("t", CultureInfo.CurrentCulture) · @string.Join(", ", practice.Courts.Select(c => c.CourtName))</div>
             </div>
             <div class="practice-row__players">
                 <span class="practice-row__count">@string.Format(L["My_PlayersIn"], practice.Players.Count)</span>

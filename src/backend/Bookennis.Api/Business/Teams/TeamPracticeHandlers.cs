@@ -36,8 +36,11 @@ public enum TeamPracticeErrorCode
 
     TooManyPracticeDates = 4,
 
-    /// <summary>The team already practices at that time (also on another court): a play mode that may overbook doesn't make it two practices.</summary>
+    /// <summary>The team already practices on this court at that time: a play mode that may overbook doesn't make it two practices on one court.</summary>
     TeamPracticeOverlaps = 5,
+
+    /// <summary>No court was chosen for the practice.</summary>
+    PracticeCourtRequired = 6,
 }
 
 public static class TeamPracticeRules
@@ -80,6 +83,38 @@ public static class TeamPracticeRules
             : throw new PreconditionException(TeamPracticeErrorCode.NotAPracticeOfTeam, "The booking is not a practice of the team");
     }
 
+    /// <summary>
+    /// One practice: the bookings of the team at exactly the time of the booking given, one per court (several courts at once). A player is
+    /// in one of them only, so the practice counts once in their statistics however many courts the team uses.
+    /// </summary>
+    public static async Task<List<Booking>> LoadPracticeCourts(AppDbContext context, int teamId, int bookingId, CancellationToken cancellationToken)
+    {
+        var booking = await LoadPractice(context, teamId, bookingId, cancellationToken);
+        var from = booking.Interval.From;
+        var to = booking.Interval.To;
+        return await context.Bookings
+            .Include(b => b.Players)
+            .Where(b => b.TeamId == teamId && b.Interval.From == from && b.Interval.To == to)
+            .OrderBy(b => b.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Puts the member on the court of the practice with the fewest players, unless they are on one already.</summary>
+    public static void Join(List<Booking> courts, int memberId)
+    {
+        if (courts.Any(b => b.Players.Any(p => p.MemberId == memberId)))
+            return;
+
+        courts.OrderBy(b => b.Players.Count).First().JoinPractice(memberId);
+    }
+
+    /// <summary>Takes the member off every court of the practice.</summary>
+    public static void Leave(List<Booking> courts, int memberId)
+    {
+        foreach (var booking in courts)
+            booking.LeavePractice(memberId);
+    }
+
     public static async Task EnsureMayBook(AppDbContext context, int clubId, int userId, int teamId, CancellationToken cancellationToken)
     {
         if (!await TeamRights.MayBookPractice(context, clubId, userId, teamId, cancellationToken))
@@ -98,7 +133,8 @@ public static class TeamPracticeRules
 }
 
 /// <summary>
-/// The captain (or a team manager) books practice for the team: once, or every week on the same day and time until a date. Every date follows
+/// The captain (or a team manager) books practice for the team on one or more courts at once: once, or every week on the same day and time
+/// until a date. Every court counts toward the minutes per week (court hours). The players from the start are put on the first court. Every date follows
 /// the practice time of the team (window, courts, prime time, minutes per week, <see cref="Team.EnsurePracticeAllowed"/>) and the normal
 /// booking rules with the window's play mode. Dates that break a rule are skipped and listed, like occurrences of a recurring booking;
 /// a single date that breaks a rule is an error. The team gets one push for all dates.
@@ -107,7 +143,7 @@ public record BookTeamPractice(
     int ClubId,
     int UserId,
     int TeamId,
-    int CourtId,
+    IReadOnlyCollection<int> CourtIds,
     DateTimeOffsetInterval Interval,
     DateOnly? RepeatWeeklyUntil,
     IReadOnlyCollection<int> PlayerIds,
@@ -121,6 +157,9 @@ public record BookTeamPractice(
             await TeamPracticeRules.EnsureMayBook(context, request.ClubId, request.UserId, request.TeamId, cancellationToken);
             var players = request.PlayerIds.Distinct().ToList();
             await TeamPracticeRules.EnsureActive(context, request.ClubId, players, cancellationToken);
+            var courtIds = request.CourtIds.Distinct().ToList();
+            if (courtIds.Count == 0)
+                throw new PreconditionException(TeamPracticeErrorCode.PracticeCourtRequired, "Choose at least one court");
 
             // Bookings of the club one after the other, so the minutes of the week are counted with every practice saved before
             await context.LockCourts(request.ClubId, cancellationToken);
@@ -128,10 +167,13 @@ public record BookTeamPractice(
             var team = await TeamRights.LoadTeam(context, request.ClubId, request.TeamId, cancellationToken);
             var region = await context.GetClubRegion(request.ClubId, cancellationToken);
             var club = await context.Clubs.AsNoTracking().SingleRequiredAsync(cancellationToken);
+            var courtNames = await context.Courts
+                .Where(c => courtIds.Contains(c.Id))
+                .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
 
             var intervals = Dates(request, region);
             var builders = new Dictionary<int, BookingContextBuilder>();
-            var pending = new List<DateTimeOffsetInterval>();
+            var pending = new List<(DateTimeOffsetInterval Interval, int CourtId)>();
             var pendingMinutesByWeek = new Dictionary<DateOnly, int>();
             var bookings = new List<Booking>();
             var dates = new List<DateOnly>();
@@ -143,6 +185,8 @@ public record BookTeamPractice(
                 var localFrom = region.ToLocal(interval.From);
                 var localTo = region.ToLocal(interval.To);
                 var date = DateOnly.FromDateTime(localFrom);
+                var playersPlaced = false;
+                foreach (var courtId in courtIds)
                 try
                 {
                     var week = region.StartOfWeek(date);
@@ -151,33 +195,41 @@ public record BookTeamPractice(
                     var window = team.EnsurePracticeAllowed(
                         date,
                         DateOnly.FromDateTime(localTo.AddTicks(-1)),
-                        request.CourtId,
+                        courtId,
                         TeamPracticeRules.IntersectsPrimeTime(club.PrimeTimeSettings, localFrom, localTo),
                         minutes,
                         used);
 
-                    if (pending.Any(p => p.Intersects(interval))
-                        || await context.Bookings.AnyAsync(b => b.TeamId == team.Id && b.Interval.Intersects(interval), cancellationToken))
-                        throw new PreconditionException(TeamPracticeErrorCode.TeamPracticeOverlaps, "The team already practices at this time");
+                    // Several courts at once are fine, the same court twice is not (a play mode that may overbook would allow it)
+                    if (pending.Any(p => p.CourtId == courtId && p.Interval.Intersects(interval))
+                        || await context.Bookings.AnyAsync(b => b.TeamId == team.Id && b.CourtId == courtId && b.Interval.Intersects(interval), cancellationToken))
+                        throw new PreconditionException(TeamPracticeErrorCode.TeamPracticeOverlaps, "The team already practices on this court at this time");
 
                     if (!builders.TryGetValue(window.PlayModeId, out var builder))
                     {
-                        builder = await BookingContextBuilder.Load(context, window.PlayModeId, [request.CourtId], players, request.UserId, intervals, cancellationToken, userMayBookForPlayers: true);
+                        builder = await BookingContextBuilder.Load(context, window.PlayModeId, courtIds, players, request.UserId, intervals, cancellationToken, userMayBookForPlayers: true);
                         builders[window.PlayModeId] = builder;
                     }
 
-                    var bookingContext = await builder.BuildContext(request.CourtId, interval, pending, cancellationToken) with { IsTeamPractice = true };
-                    var booking = bookingService.BookCourt(bookingContext, interval, region.TimeZoneId, null);
+                    // The players from the start go on the first court that is booked: a player is on one court of a practice only
+                    var bookingContext = await builder.BuildContext(courtId, interval, pending.ConvertAll(p => p.Interval), cancellationToken) with { IsTeamPractice = true };
+                    if (playersPlaced)
+                        bookingContext = bookingContext with { Participants = [] };
+
+                    // Its own interval: EF stores the interval as an owned value, which two bookings can't share
+                    var booking = bookingService.BookCourt(bookingContext, new DateTimeOffsetInterval(interval.From, interval.To), region.TimeZoneId, null);
                     booking.MarkAsTeamPractice(team.Id);
 
                     bookings.Add(booking);
-                    pending.Add(interval);
+                    playersPlaced = true;
+                    pending.Add((interval, courtId));
                     pendingMinutesByWeek[week] = pendingMinutesByWeek.GetValueOrDefault(week) + minutes;
-                    dates.Add(date);
+                    if (!dates.Contains(date))
+                        dates.Add(date);
                 }
                 catch (PreconditionException exception)
                 {
-                    skipped.Add(new SkippedPracticeDto(date, exception.ErrorCode ?? "", exception.ErrorDetails?.ToList() ?? []));
+                    skipped.Add(new SkippedPracticeDto(date, exception.ErrorCode ?? "", exception.ErrorDetails?.ToList() ?? [], courtNames.GetValueOrDefault(courtId)));
                     firstError ??= exception;
                 }
             }
@@ -232,7 +284,7 @@ public record BookTeamPractice(
     }
 }
 
-/// <summary>Cancels a practice that has not started. The players are told like for any deleted booking.</summary>
+/// <summary>Cancels a practice that has not started, on all its courts. The players are told like for any deleted booking.</summary>
 public record CancelTeamPractice(int ClubId, int UserId, int TeamId, int BookingId) : ICommand
 {
     public class Handler(AppDbContext context, IBookingPushNotifier pushNotifier, IBookingEmailNotifier emailNotifier) : IRequestHandler<CancelTeamPractice>
@@ -240,16 +292,19 @@ public record CancelTeamPractice(int ClubId, int UserId, int TeamId, int Booking
         public async Task<Unit> Handle(CancelTeamPractice request, CancellationToken cancellationToken)
         {
             await TeamPracticeRules.EnsureMayBook(context, request.ClubId, request.UserId, request.TeamId, cancellationToken);
-            var booking = await TeamPracticeRules.LoadPractice(context, request.TeamId, request.BookingId, cancellationToken);
+            var courts = await TeamPracticeRules.LoadPracticeCourts(context, request.TeamId, request.BookingId, cancellationToken);
 
             var gracePeriod = await context.Clubs.Select(x => x.BookingGracePeriodInMinutes).SingleRequiredAsync(cancellationToken);
-            if (booking.Interval.From < DateTimeOffset.UtcNow.AddMinutes((-gracePeriod) ?? 0))
+            if (courts[0].Interval.From < DateTimeOffset.UtcNow.AddMinutes((-gracePeriod) ?? 0))
                 throw new PreconditionException(DeleteBooking.ErrorCode.CannotDeleteBookingFromThePast, "Cannot delete booking in the past");
 
-            await pushNotifier.BookingDeleted(booking.Id, cancellationToken);
-            await emailNotifier.BookingDeleted(booking.Id, cancellationToken);
+            foreach (var booking in courts)
+            {
+                await pushNotifier.BookingDeleted(booking.Id, cancellationToken);
+                await emailNotifier.BookingDeleted(booking.Id, cancellationToken);
+            }
 
-            context.Bookings.Remove(booking);
+            context.Bookings.RemoveRange(courts);
             await context.SaveChangesAsync(cancellationToken);
             return default;
         }
@@ -274,18 +329,18 @@ public record AnswerTeamPractice(int ClubId, int UserId, int TeamId, int Booking
             if (!team.HasMember(request.MemberId))
                 throw new PreconditionException(TeamPracticeErrorCode.NotInTeam, "Only members of the team take part in its practice");
 
-            var booking = await TeamPracticeRules.LoadPractice(context, team.Id, request.BookingId, cancellationToken);
-            if (booking.Interval.To <= DateTimeOffset.UtcNow)
+            var courts = await TeamPracticeRules.LoadPracticeCourts(context, team.Id, request.BookingId, cancellationToken);
+            if (courts[0].Interval.To <= DateTimeOffset.UtcNow)
                 throw new PreconditionException(TeamPracticeErrorCode.TeamPracticeOver, "The practice is over");
 
             if (request.TakesPart)
             {
                 await TeamPracticeRules.EnsureActive(context, request.ClubId, [request.MemberId], cancellationToken);
-                booking.JoinPractice(request.MemberId);
+                TeamPracticeRules.Join(courts, request.MemberId);
             }
             else
             {
-                booking.LeavePractice(request.MemberId);
+                TeamPracticeRules.Leave(courts, request.MemberId);
             }
 
             await context.SaveChangesAsync(cancellationToken);
@@ -305,19 +360,20 @@ public record SetTeamPracticePlayers(int ClubId, int UserId, int TeamId, int Boo
         public async Task<Unit> Handle(SetTeamPracticePlayers request, CancellationToken cancellationToken)
         {
             await TeamPracticeRules.EnsureMayBook(context, request.ClubId, request.UserId, request.TeamId, cancellationToken);
-            var booking = await TeamPracticeRules.LoadPractice(context, request.TeamId, request.BookingId, cancellationToken);
+            var courts = await TeamPracticeRules.LoadPracticeCourts(context, request.TeamId, request.BookingId, cancellationToken);
 
-            if (booking.Interval.To < DateTimeOffset.UtcNow.AddDays(-TeamPracticeRules.AttendanceDays))
+            if (courts[0].Interval.To < DateTimeOffset.UtcNow.AddDays(-TeamPracticeRules.AttendanceDays))
                 throw new PreconditionException(TeamPracticeErrorCode.TeamPracticeOver, "The practice is too long ago");
 
             var ids = request.MemberIds.Distinct().ToList();
-            var newIds = ids.Where(id => booking.Players.All(p => p.MemberId != id)).ToList();
+            var current = courts.SelectMany(b => b.Players).Select(p => p.MemberId).ToHashSet();
+            var newIds = ids.Where(id => !current.Contains(id)).ToList();
             await TeamPracticeRules.EnsureActive(context, request.ClubId, newIds, cancellationToken);
 
-            foreach (var player in booking.Players.Where(p => !ids.Contains(p.MemberId)).ToList())
-                booking.LeavePractice(player.MemberId);
+            foreach (var gone in current.Where(id => !ids.Contains(id)))
+                TeamPracticeRules.Leave(courts, gone);
             foreach (var id in newIds)
-                booking.JoinPractice(id);
+                TeamPracticeRules.Join(courts, id);
 
             await context.SaveChangesAsync(cancellationToken);
             return default;
@@ -386,6 +442,7 @@ public record GetMyTeams(int ClubId, int UserId, int? TeamId = null) : IQuery<Li
                     booking.Id,
                     booking.CourtId,
                     court.Name,
+                    court.SortOrder,
                     booking.Interval.From,
                     booking.Interval.To,
                     booking.Players.Select(p => p.MemberId).ToList())
@@ -412,14 +469,20 @@ public record GetMyTeams(int ClubId, int UserId, int? TeamId = null) : IQuery<Li
                     ? null
                     : new PracticeBudgetDto(region.StartOfWeek(today), window.MinutesPerWeek, await TeamPracticeRules.MinutesInWeek(context, region, team.Id, today, cancellationToken));
 
-                TeamPracticeDto ToDto(PracticeRow p) => new()
+                // The courts the team uses at the same time are one practice
+                var ofTeamPractices = ofTeam
+                    .GroupBy(p => (p.From, p.To))
+                    .Select(g => g.OrderBy(p => p.CourtSortOrder).ThenBy(p => p.CourtId).ToList())
+                    .OrderBy(g => g[0].From)
+                    .ToList();
+
+                TeamPracticeDto ToDto(List<PracticeRow> courts) => new()
                 {
-                    BookingId = p.Id,
-                    CourtId = p.CourtId,
-                    CourtName = p.CourtName,
-                    From = p.From,
-                    To = p.To,
-                    Players = p.PlayerIds.Select(Entry).OrderBy(e => e.Name).ToList(),
+                    BookingId = courts[0].Id,
+                    Courts = courts.ConvertAll(p => new PracticeCourtDto(p.Id, p.CourtId, p.CourtName, p.PlayerIds.Count)),
+                    From = courts[0].From,
+                    To = courts[0].To,
+                    Players = courts.SelectMany(p => p.PlayerIds).Distinct().Select(Entry).OrderBy(e => e.Name).ToList(),
                 };
 
                 result.Add(new MyTeamDto
@@ -440,8 +503,8 @@ public record GetMyTeams(int ClubId, int UserId, int? TeamId = null) : IQuery<Li
                     SelfMemberId = team.Members.Select(m => (int?)m.MemberId).FirstOrDefault(id => self.Contains(id!.Value)),
                     PracticeWindows = team.PracticeWindows.OrderBy(w => w.From).Select(TeamMapper.ToDto).ToList(),
                     ThisWeek = thisWeek,
-                    UpcomingPractices = ofTeam.Where(p => p.To > now).Select(ToDto).ToList(),
-                    RecentPractices = canBook ? ofTeam.Where(p => p.To <= now).OrderByDescending(p => p.From).Select(ToDto).ToList() : [],
+                    UpcomingPractices = ofTeamPractices.Where(p => p[0].To > now).Select(ToDto).ToList(),
+                    RecentPractices = canBook ? ofTeamPractices.Where(p => p[0].To <= now).OrderByDescending(p => p[0].From).Select(ToDto).ToList() : [],
                 });
             }
 
@@ -451,4 +514,4 @@ public record GetMyTeams(int ClubId, int UserId, int? TeamId = null) : IQuery<Li
 }
 
 /// <summary>A practice as <see cref="GetMyTeams"/> reads it.</summary>
-internal sealed record PracticeRow(int TeamId, int Id, int CourtId, string CourtName, DateTimeOffset From, DateTimeOffset To, List<int> PlayerIds);
+internal sealed record PracticeRow(int TeamId, int Id, int CourtId, string CourtName, int CourtSortOrder, DateTimeOffset From, DateTimeOffset To, List<int> PlayerIds);

@@ -126,7 +126,6 @@
   <data name="Book_Start" xml:space="preserve"><value>Beginn</value></data>
   <data name="Book_Duration" xml:space="preserve"><value>Dauer</value></data>
   <data name="Book_Hours" xml:space="preserve"><value>{0} Std.</value></data>
-  <data name="Book_Court" xml:space="preserve"><value>Platz</value></data>
   <data name="Book_Window" xml:space="preserve"><value>{0} Std. pro Woche bis {1}</value></data>
   <data name="Book_NoPrimeTime" xml:space="preserve"><value>nicht in der Hauptspielzeit</value></data>
   <data name="Book_OutsideWindow" xml:space="preserve"><value>Die Mannschaft hat an diesem Tag keine Trainingszeit.</value></data>
@@ -142,5 +141,10 @@
   <data name="Practice_Courts@Table" xml:space="preserve"><value>Tische</value></data>
   <data name="Practice_AllCourts@Table" xml:space="preserve"><value>Keiner angehakt: alle Tische.</value></data>
   <data name="Practice_SomeCourts@Table" xml:space="preserve"><value>Training nur an den angehakten Tischen.</value></data>
-  <data name="Book_Court@Table" xml:space="preserve"><value>Tisch</value></data>
+  <data name="Book_Courts" xml:space="preserve"><value>Plätze</value></data>
+  <data name="Book_Courts@Table" xml:space="preserve"><value>Tische</value></data>
+  <data name="Book_CourtHours" xml:space="preserve"><value>{0} Plätze gleichzeitig zählen als {1} Std.</value></data>
+  <data name="Book_CourtHours@Table" xml:space="preserve"><value>{0} Tische gleichzeitig zählen als {1} Std.</value></data>
+  <data name="Practice_HoursHint" xml:space="preserve"><value>Platzstunden: zwei Plätze gleichzeitig zählen doppelt.</value></data>
+  <data name="Practice_HoursHint@Table" xml:space="preserve"><value>Tischstunden: zwei Tische gleichzeitig zählen doppelt.</value></data>
 </root>

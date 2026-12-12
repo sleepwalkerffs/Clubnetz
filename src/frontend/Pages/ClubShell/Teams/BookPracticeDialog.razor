@@ -9,7 +9,8 @@
 @using Bookennis.Shared.Utils
 
 @*
-    The captain books practice within the team's practice time: once, or every week on the same day and time. A weekly practice is
+    The captain books practice within the team's practice time on one or more courts at once (every court counts toward the hours per
+    week): once, or every week on the same day and time. A weekly practice is
     checked first, so the captain sees which dates are free and which are not (taken, outside the practice time, the hours used up).
 *@
 <MudDialog>
@@ -29,9 +30,13 @@
 
             @if (Window is { } window)
             {
-                <ChoiceChips TItem="int" Items="AllowedCourts(window).Select(c => c.CourtId)" Value="courtId" ValueChanged="value => { courtId = value; preview = null; }"
-                             TextFunc="id => Courts.First(c => c.CourtId == id).Name" Label="@L["Book_Court"]" />
+                <MultiChoiceChips TItem="int" Items="AllowedCourts(window).Select(c => c.CourtId)" Values="courtIds" ValuesChanged="CourtsChanged"
+                                  TextFunc="id => Courts.First(c => c.CourtId == id).Name" Label="@L["Book_Courts"]" />
                 <div class="book-practice__note">
+                    @if (courtIds.Count > 1)
+                    {
+                        <span>@string.Format(L["Book_CourtHours"], courtIds.Count, TeamHelpers.Hours(minutes * courtIds.Count)) · </span>
+                    }
                     @string.Format(L["Book_Window"], TeamHelpers.Hours(window.MinutesPerWeek), window.To.ToString("d", CultureInfo.CurrentCulture))
                     @if (window.ExcludePrimeTime)
                     {
@@ -68,7 +73,7 @@
                     @foreach (var skipped in preview.Skipped)
                     {
                         <div class="book-practice__date book-practice__date--skipped">
-                            ✕ @skipped.Date.ToString("ddd d. MMM", CultureInfo.CurrentCulture): @BackendLocale.LocalizeErrorCode(skipped.ErrorCode, skipped.Details.ToArray())
+                            ✕ @skipped.Date.ToString("ddd d. MMM", CultureInfo.CurrentCulture)@(skipped.Court is null ? "" : $" · {skipped.Court}"): @BackendLocale.LocalizeErrorCode(skipped.ErrorCode, skipped.Details.ToArray())
                         </div>
                     }
                 </div>
@@ -114,8 +119,9 @@
             // The court stays if the new date allows it, the end of a weekly practice follows the practice time
             if (Window is { } window)
             {
-                if (!AllowedCourts(window).Any(c => c.CourtId == courtId))
-                    courtId = AllowedCourts(window).FirstOrDefault()?.CourtId ?? 0;
+                courtIds = courtIds.Where(id => AllowedCourts(window).Any(c => c.CourtId == id)).ToList();
+                if (courtIds.Count == 0 && AllowedCourts(window).FirstOrDefault() is { } firstCourt)
+                    courtIds = [firstCourt.CourtId];
                 // A weekly series books at most 30 dates at once (the server's limit)
                 var last = value is null ? (DateOnly?)null : DateOnly.FromDateTime(value.Value).AddDays(7 * (MaxDates - 1));
                 until = last is not null && last < window.To ? last : window.To;
@@ -125,7 +131,7 @@
 
     private TimeSpan? start = new(18, 0, 0);
     private int minutes = 120;
-    private int courtId;
+    private List<int> courtIds = [];
     private bool weekly;
     private DateOnly? until;
     private bool iPlay = true;
@@ -138,7 +144,7 @@
 
     private DateOnly? LastDay => Team.PracticeWindows.Select(w => w.To).DefaultIfEmpty().Max() is var last && last != default ? last : null;
 
-    private bool IsComplete => date is not null && start is not null && courtId != 0 && Window is not null && (!weekly || until is not null);
+    private bool IsComplete => date is not null && start is not null && courtIds.Count > 0 && Window is not null && (!weekly || until is not null);
 
     protected override void OnInitialized()
     {
@@ -149,6 +155,12 @@
             date = (first.From > today ? first.From : today).ToDateTime(TimeOnly.MinValue);
     }
 
+    private void CourtsChanged(IEnumerable<int> values)
+    {
+        courtIds = values.ToList();
+        preview = null;
+    }
+
     private IEnumerable<CourtResult> AllowedCourts(PracticeWindowDto window)
         => Courts.Where(c => window.CourtIds.Count == 0 || window.CourtIds.Contains(c.CourtId)).OrderBy(c => c.SortOrder);
 
@@ -157,7 +169,7 @@
         var from = new DateTimeOffset(date!.Value.Date + start!.Value);
         return new BookTeamPracticeModel
         {
-            CourtId = courtId,
+            CourtIds = courtIds,
             From = from,
             To = from.AddMinutes(minutes),
             RepeatWeeklyUntil = weekly ? until : null,
@@ -187,9 +199,9 @@
             return;
         }
 
-        Snackbar.Add(string.Format(L["Book_Done"], result.Dto.BookingIds.Count), Severity.Success);
+        Snackbar.Add(string.Format(L["Book_Done"], result.Dto.Dates.Count), Severity.Success);
         foreach (var skipped in result.Dto.Skipped)
-            Snackbar.Add($"{skipped.Date.ToString("d", CultureInfo.CurrentCulture)}: {BackendLocale.LocalizeErrorCode(skipped.ErrorCode, skipped.Details.ToArray())}", Severity.Warning);
+            Snackbar.Add($"{skipped.Date.ToString("d", CultureInfo.CurrentCulture)}{(skipped.Court is null ? "" : $" · {skipped.Court}")}: {BackendLocale.LocalizeErrorCode(skipped.ErrorCode, skipped.Details.ToArray())}", Severity.Warning);
         MudDialog.Close(DialogResult.Ok(result.Dto));
     }
 }

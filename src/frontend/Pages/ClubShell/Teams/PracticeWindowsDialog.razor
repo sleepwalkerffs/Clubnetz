@@ -27,7 +27,7 @@
                     <MudDateRangePicker Variant="Variant.Outlined" Label="@L["Practice_Dates"]" DateRange="@window.Range" DateRangeChanged="value => window.Range = value"
                                         MinDate="@Season?.StartDate.ToDateTime(TimeOnly.MinValue)" MaxDate="@Season?.EndDate.ToDateTime(TimeOnly.MinValue)"
                                         PickerVariant="PickerVariant.Dialog" DisplayMonths="1" TitleDateFormat="@RegionalCulture.Current.DateTimeFormat.ShortDatePattern" />
-                    <MudNumericField T="double" @bind-Value="window.Hours" Variant="Variant.Outlined" Label="@L["Practice_HoursPerWeek"]" Min="0.5" Max="40" Step="0.5"
+                    <MudNumericField T="double" @bind-Value="window.Hours" Variant="Variant.Outlined" Label="@L["Practice_HoursPerWeek"]" HelperText="@L["Practice_HoursHint"]" Min="0.5" Max="40" Step="0.5"
                                      Adornment="Adornment.End" AdornmentText="@L["Practice_HoursUnit"]" Format="0.#" Culture="CultureInfo.CurrentCulture" />
                     <MudSelect T="int" @bind-Value="window.PlayModeId" Variant="Variant.Outlined" Label="@L["Practice_PlayMode"]" HelperText="@L["Practice_PlayModeHint"]">
                         @foreach (var playMode in Board.PlayModes)

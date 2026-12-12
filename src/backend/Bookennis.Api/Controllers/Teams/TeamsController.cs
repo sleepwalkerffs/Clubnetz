@@ -118,7 +118,7 @@ public class TeamsController(IMediator mediator, IUserAccessor userAccessor, IAu
                 clubId,
                 userAccessor.GetUserId(),
                 teamId,
-                model.CourtId,
+                model.CourtIds,
                 new DateTimeOffsetInterval(model.From, model.To.ToOffset(model.From.Offset)),
                 model.RepeatWeeklyUntil,
                 model.PlayerIds,

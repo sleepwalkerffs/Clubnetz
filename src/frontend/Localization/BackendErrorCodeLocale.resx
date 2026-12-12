@@ -1309,7 +1309,7 @@
     <value>Teams practice with this play mode. Change their practice time first.</value>
   </data>
   <data name="TeamPracticeOverlaps" xml:space="preserve">
-    <value>The team already practices at this time.</value>
+    <value>The team already practices on this court at this time.</value>
   </data>
   <data name="TeamPracticeCannotBeEdited" xml:space="preserve">
     <value>A team practice can't be changed here. The captain cancels it on My teams and books it again.</value>
@@ -1319,5 +1319,14 @@
   </data>
   <data name="SeasonHasTeamPractices" xml:space="preserve">
     <value>Teams of this season have upcoming practices. Delete the teams first (this cancels their practices).</value>
+  </data>
+  <data name="TeamPracticeOverlaps@Table" xml:space="preserve">
+    <value>The team already practices at this table at this time.</value>
+  </data>
+  <data name="PracticeCourtRequired" xml:space="preserve">
+    <value>Choose at least one court.</value>
+  </data>
+  <data name="PracticeCourtRequired@Table" xml:space="preserve">
+    <value>Choose at least one table.</value>
   </data>
 </root>
