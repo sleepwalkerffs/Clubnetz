@@ -12,7 +12,8 @@ namespace Bookennis.Api.Business.Members;
 /// The database cascades most of it (booking players, badges, seasons, event registrations, ...), this handles what it can't:
 /// <list type="bullet">
 /// <item>Family links: <c>FamilyMember.MemberId</c> has no foreign key. Families without a parent left are deleted.</item>
-/// <item>Upcoming bookings (and recurring series) that nobody else plays in would stay as empty bookings that block the court.</item>
+/// <item>Upcoming bookings (and recurring series) that nobody else plays in would stay as empty bookings that block the court.
+/// Team practices are not among them: they belong to the team.</item>
 /// <item>Membership orders nobody paid that would cover nobody any more. Orders that were paid stay as the record of the club's payments,
 /// without the person: the database takes the member out of them and empties the payer.</item>
 /// </list>
@@ -118,7 +119,9 @@ public static class MemberRemoval
 
         var bookings = await context.Bookings
             .IgnoreQueryFilters()
+            // A team practice belongs to the team, not to its players: it stays for the others (the captain or a manager cancels it)
             .Where(b => b.Interval.From > now
+                     && b.TeamId == null
                      && b.Players.Any(p => memberIds.Contains(p.MemberId))
                      && b.Players.All(p => memberIds.Contains(p.MemberId)))
             .ToListAsync(cancellationToken);

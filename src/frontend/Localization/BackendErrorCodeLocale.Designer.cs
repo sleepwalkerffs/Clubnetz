@@ -297,36 +297,36 @@ namespace Bookennis.Client.Localization {
         /// <summary>
         ///   Looks up a localized string similar to Passwords must have at least one digit (&apos;0&apos;-&apos;9&apos;)..
         /// </summary>
-        public static string PasswordRequireDigit {
+        public static string PasswordRequiresDigit {
             get {
-                return ResourceManager.GetString("PasswordRequireDigit", resourceCulture);
+                return ResourceManager.GetString("PasswordRequiresDigit", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Passwords must have at least one lowercase (&apos;a&apos;-&apos;z&apos;)..
         /// </summary>
-        public static string PasswordRequireLower {
+        public static string PasswordRequiresLower {
             get {
-                return ResourceManager.GetString("PasswordRequireLower", resourceCulture);
+                return ResourceManager.GetString("PasswordRequiresLower", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Passwords must have at least one non letter or digit character..
         /// </summary>
-        public static string PasswordRequireNonLetterOrDigit {
+        public static string PasswordRequiresNonAlphanumeric {
             get {
-                return ResourceManager.GetString("PasswordRequireNonLetterOrDigit", resourceCulture);
+                return ResourceManager.GetString("PasswordRequiresNonAlphanumeric", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Passwords must have at least one uppercase (&apos;A&apos;-&apos;Z&apos;)..
         /// </summary>
-        public static string PasswordRequireUpper {
+        public static string PasswordRequiresUpper {
             get {
-                return ResourceManager.GetString("PasswordRequireUpper", resourceCulture);
+                return ResourceManager.GetString("PasswordRequiresUpper", resourceCulture);
             }
         }
         

@@ -101,6 +101,9 @@ public record BookRecurringCourt(
             if (occurrenceDates.Count == 0)
                 throw new PreconditionException(ErrorCode.NoOccurrencesInDateRange, "No occurrences fall within the specified date range");
 
+            // Bookings of the club one after the other, so the counts and the overlap checks see every booking saved before
+            await context.LockCourts(queryResult.Club.Id, cancellationToken);
+
             // Validate first occurrence fully (load participants etc.)
             var firstInterval = request.Interval;
             var mayBookForAnyMember = await BookingRights.MayBookForAnyMember(context, queryResult.Club.Id, request.UserId, request.PlayModeId, cancellationToken);
@@ -111,9 +114,6 @@ public record BookRecurringCourt(
 
             if (!localParticipants.Any(i => i.IsAllowedUser))
                 throw new PreconditionException(ErrorCode.UserNotAllowedToBook, "User is not allowed to make booking for the provided memberIds");
-
-            // Bookings of the club one after the other, so the overlap checks see every booking saved before
-            await context.LockCourts(queryResult.Club.Id, cancellationToken);
 
             var intersectingBookings = await context
                 .Bookings.Where(b => b.CourtId == request.CourtId && b.Interval.Intersects(firstInterval))
@@ -165,7 +165,8 @@ public record BookRecurringCourt(
                 region.TimeZoneId,
                 request.RecurrenceIntervalWeeks,
                 firstDate,
-                request.EndDate,
+                // A later end date than the season's is never kept: a series edit regenerates up to it
+                request.EndDate is { } endDate && endDate > seriesEndDate ? seriesEndDate : request.EndDate,
                 request.Comment,
                 request.Players);
 
@@ -189,8 +190,8 @@ public record BookRecurringCourt(
                         continue; // Skip conflicting occurrences
                 }
 
-                // Blocked courts can't be booked, not even with an overbooking play mode
-                if (date != firstDate && await context.IsCourtBlocked(request.CourtId, occurrenceInterval, cancellationToken))
+                // Closed or blocked courts can't be booked, not even with an overbooking play mode
+                if (date != firstDate && (queryResult.Court.IsInactive(occurrenceInterval) || await context.IsCourtBlocked(request.CourtId, occurrenceInterval, cancellationToken)))
                     continue;
 
                 var booking = new Booking(
@@ -233,6 +234,7 @@ public record BookRecurringCourt(
                     from bookingPlayer in context.BookingPlayers
                     join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                     where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.To > DateTimeOffset.UtcNow
+                        && bookingPlayer.Booking.TeamId == null // team practice doesn't count toward the limits (as in BookingContextBuilder)
                     select bookingPlayer.Id
                 ).Count()
 
@@ -240,6 +242,7 @@ public record BookRecurringCourt(
                     from bookingPlayer in context.BookingPlayers
                     join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                     where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.Intersects(interval)
+                        && bookingPlayer.Booking.TeamId == null
                     select bookingPlayer.Id
                 ).Count()
 
@@ -247,12 +250,13 @@ public record BookRecurringCourt(
                     from bookingPlayer in context.BookingPlayers
                     join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                     where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.To >= dayStart && bookingPlayer.Booking.Interval.To < dayEnd
+                        && bookingPlayer.Booking.TeamId == null
                     select bookingPlayer.Id
                 ).Count()
 
                 let playModeBookingsInSeasonCount = (
                     from bookingPlayer in context.BookingPlayers
-                    where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == request.PlayModeId
+                    where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == request.PlayModeId && bookingPlayer.Booking.TeamId == null
                     where bookingPlayer.Booking.Interval.From >= seasonStart && bookingPlayer.Booking.Interval.To <= seasonEnd
                     select bookingPlayer.Id
                 ).Count()

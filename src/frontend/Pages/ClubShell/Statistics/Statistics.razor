@@ -1,4 +1,5 @@
 @page "/clubs/{ClubId:int}/statistics"
+@using Bookennis.Client.Pages.ClubShell.Members.Components
 @layout ClubWithStoreLayout
 @using System.Globalization
 @using Bookennis.Client.Components.Shared
@@ -40,7 +41,7 @@
                 // Seasons are ordered newest first, the previous season is the next one in the list
                 var previousSeason = statistics.SeasonStatistics.Skip(i + 1).FirstOrDefault(s => s.Data is not null);
 
-                <MudTabPanel Text="@($"{Locale["Season"]} {season.StartDate:yyyy}")">
+                <MudTabPanel Text="@($"{Locale["Season"]} {MemberAdminHelpers.SeasonLabel(season.StartDate, season.EndDate)}")">
                     @RenderSeason(season, previousSeason)
                 </MudTabPanel>
             }
@@ -139,9 +140,9 @@
             {
                 <MudItem xs="12">
                     <StatsHero Data="@data"
-                               Title="@string.Format(Locale["SeasonHeroTitle"], season.StartDate.ToString("yyyy"))"
+                               Title="@string.Format(Locale["SeasonHeroTitle"], MemberAdminHelpers.SeasonLabel(season.StartDate, season.EndDate))"
                                PreviousData="@previousSeason?.Data"
-                               PreviousLabel="@previousSeason?.StartDate.ToString("yyyy")" />
+                               PreviousLabel="@(previousSeason is null ? null : MemberAdminHelpers.SeasonLabel(previousSeason.StartDate, previousSeason.EndDate))" />
                 </MudItem>
             }
 

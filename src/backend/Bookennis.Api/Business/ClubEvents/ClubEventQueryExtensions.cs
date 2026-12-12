@@ -27,6 +27,19 @@ public static class ClubEventQueryExtensions
             .Select(m => (int?)m.Id)
             .FirstOrDefaultAsync(cancellationToken);
 
+    /// <summary>
+    /// Registrations of an event run one after the other, so two members can't both take the last places (the capacity is checked
+    /// against the registrations loaded by the request). Take it before loading the event. The lock is held until the transaction of
+    /// the command ends (all commands run in a transaction, <c>TransactionalRequestHandlerDecorator</c>).
+    /// </summary>
+    public static Task LockClubEventRegistrations(this AppDbContext context, int clubEventId, CancellationToken cancellationToken)
+    {
+        var key = RegistrationLockNamespace + clubEventId;
+        return context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({key})", cancellationToken);
+    }
+
+    private const long RegistrationLockNamespace = 0x4556454E54L << 32; // "EVENT"
+
     public static async Task<int> GetRequiredClubMemberId(this AppDbContext context, int userId, int clubId, CancellationToken cancellationToken)
         => await context.GetClubMemberId(userId, clubId, cancellationToken)
            ?? throw new EntityNotFoundException(typeof(ClubMember));

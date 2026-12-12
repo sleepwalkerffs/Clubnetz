@@ -242,6 +242,14 @@ public static class BankStatementReader
 
     private static long Cents(string value)
         => decimal.TryParse(value.Trim(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var amount)
+            ? ToCents(amount, value)
+            : throw new PreconditionException(AccountingErrorCode.AccountingBankFileInvalid, $"Invalid amount '{value}'.");
+
+    /// <summary>Far above any amount of a club, low enough that the cents fit a <c>long</c>: a broken file is refused, it doesn't overflow.</summary>
+    private const decimal MaxFileAmount = 1_000_000_000_000m;
+
+    private static long ToCents(decimal amount, string value)
+        => Math.Abs(amount) <= MaxFileAmount
             ? (long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero)
             : throw new PreconditionException(AccountingErrorCode.AccountingBankFileInvalid, $"Invalid amount '{value}'.");
 
@@ -403,7 +411,7 @@ public static class BankStatementReader
 
     private static long Mt940Cents(string value)
         => decimal.TryParse(value.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount)
-            ? (long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero)
+            ? ToCents(amount, value)
             : throw new PreconditionException(AccountingErrorCode.AccountingBankFileInvalid, $"Invalid amount '{value}'.");
 
     private static DateOnly? Mt940Date(string value)

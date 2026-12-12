@@ -116,6 +116,9 @@
     private bool expanded;
     private bool checkingPayment;
 
+    /// <summary>Stops checking the payment when the member leaves the page (no snackbar and no navigation on the next page).</summary>
+    private readonly CancellationTokenSource disposed = new();
+
     private static ClubhouseTabDto? LastPaid(MyClubhouseTabsResult tabs)
         => tabs.RecentlyPaid.FirstOrDefault(t => t.PaidAt > DateTimeOffset.UtcNow.AddDays(-ShowPaidDays));
 
@@ -152,7 +155,7 @@
         {
             foreach (var delay in CheckDelays)
             {
-                await Task.Delay(delay);
+                await Task.Delay(delay, disposed.Token);
                 var result = await Store.CheckTabPayment(tabId, paymentId);
                 if (!result.Success)
                 {
@@ -164,6 +167,10 @@
                 if (status != ClubhouseTabPaymentStatus.Pending)
                     break;
             }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         finally
         {
@@ -193,5 +200,10 @@
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Store.OnClubhouseChanged -= OnChanged;
+    public void Dispose()
+    {
+        disposed.Cancel();
+        disposed.Dispose();
+        Store.OnClubhouseChanged -= OnChanged;
+    }
 }

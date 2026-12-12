@@ -13,6 +13,8 @@ public record UpdateClubEvent(int ClubId, int UserId, int ClubEventId, ClubEvent
     {
         public async Task<ClubEventDto> Handle(UpdateClubEvent request, CancellationToken cancellationToken)
         {
+            // Changes the options the registrations answer (and may lower the capacity): not in the middle of a registration
+            await context.LockClubEventRegistrations(request.ClubEventId, cancellationToken);
             var clubEvent = await context.ClubEvents.GetEventWithDetails(request.ClubId, request.ClubEventId, cancellationToken);
 
             clubEvent.Update(request.Data);

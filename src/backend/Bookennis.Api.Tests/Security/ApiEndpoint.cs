@@ -94,6 +94,7 @@ public sealed record ApiEndpoint(string Method, RoutePattern Pattern, string Con
             "paymentid" => ids.ClubhouseTabPaymentId,
             "playrequestid" => ids.PlayRequestId,
             "groupid" => ids.PlayerGroupId,
+            "teamid" => ids.TeamId,
             "fiscalyearid" => ids.FiscalYearId,
             "moneyaccountid" => ids.MoneyAccountId,
             "categoryid" => ids.AccountingCategoryId,
@@ -104,6 +105,10 @@ public sealed record ApiEndpoint(string Method, RoutePattern Pattern, string Con
             "banktransactionid" => ids.BankTransactionId,
             "bankruleid" => ids.BankRuleId,
             "invoiceid" => ids.InvoiceId,
+            "familyid" => ids.FamilyId,
+            "onetimebadgeid" => ids.OneTimeBadgeId,
+            "tierid" => ids.BadgeTierId,
+            "subscriptionplanid" => ids.SubscriptionPlanId,
             "id" => ids.BookingId,
             _ => (int?)null,
         };

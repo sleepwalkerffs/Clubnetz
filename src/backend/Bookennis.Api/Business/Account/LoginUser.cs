@@ -25,13 +25,14 @@ public record LoginUser([Required, EmailAddress] string Email, [Required] string
         AccountBlocked
     }
 
-    public class Handler(UserManager<User> userManager, SignInManager<User> signInManager, IAuditContext auditContext) : IRequestHandler<LoginUser>
+    public class Handler(UserManager<User> userManager, SignInManager<User> signInManager, IAuditContext auditContext, IFailedPasswordAttempts failedAttempts) : IRequestHandler<LoginUser>
     {
         public async Task<Unit> Handle(LoginUser request, CancellationToken cancellationToken)
         {
             var user = await userManager.FindByEmailAsync(request.Email) ?? throw InvalidCredentials();
             auditContext.SetSubject(user.Id, user.FullName);
-            var result = await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+            // A wrong password is counted by failedAttempts: Identity's own count would be rolled back with the exception below
+            var result = await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: false);
 
             if (result.Succeeded)
             {
@@ -56,9 +57,9 @@ public record LoginUser([Required, EmailAddress] string Email, [Required] string
                 if (await userManager.CheckPasswordAsync(user, request.Password))
                     throw user.IsBlocked ? Blocked() : new PreconditionException(ErrorCode.NotAllowed, "User is not allowed");
 
-                await userManager.AccessFailedAsync(user);
             }
 
+            await failedAttempts.RecordAsync(user.Id, userManager.Options.Lockout);
             throw InvalidCredentials();
         }
 

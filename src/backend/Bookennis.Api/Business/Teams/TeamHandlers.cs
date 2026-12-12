@@ -234,6 +234,14 @@ public record UpdateTeam(int ClubId, int UserId, int TeamId, string Name, Sport 
             TeamGuard.EnsureMayHave(scope, request.IsYouth);
             await TeamGuard.EnsureNameFree(context, request.ClubId, team.SeasonId, request.Name, team.Id, cancellationToken);
 
+            // The members are enrolled for the sport of the team: another sport must not take members along who can't play it
+            if (request.Sport != team.Sport)
+            {
+                var enrolled = await TeamGuard.EnrolledFor(context, request.ClubId, team.SeasonId, request.Sport, team.Members.Select(m => m.MemberId).ToList(), cancellationToken);
+                if (team.Members.Any(m => !enrolled.Contains(m.MemberId)))
+                    throw new PreconditionException(TeamErrorCode.TeamMemberNotEnrolled, "Only members enrolled in the season can be in a team");
+            }
+
             team.Update(request.Name, request.Sport, request.IsYouth);
             await context.SaveChangesAsync(cancellationToken);
             return TeamMapper.ToDto(team, scope);

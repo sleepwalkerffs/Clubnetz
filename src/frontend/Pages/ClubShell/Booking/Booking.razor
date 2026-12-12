@@ -314,7 +314,8 @@ else
             var now = DateTimeOffset.Now;
             var openingHours = ClubStore.ClubDetails.OpeningHours;
             var time = TimeOnly.FromDateTime(now.DateTime);
-            if (time < openingHours.From || time >= openingHours.To)
+            // 00:00 as the end is midnight
+            if (time < openingHours.From || (openingHours.To != Bookennis.Global.Intervals.TimeOnlyInterval.EndOfDay && time >= openingHours.To))
                 return null;
 
             var busyCourts = BookingsOn(Today).Where(b => b.Interval.From <= now && now < b.Interval.To).Select(b => b.CourtId).ToHashSet();
