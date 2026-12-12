@@ -14,6 +14,7 @@ public record RegisterForClubEvent(int ClubId, int UserId, int ClubEventId, int 
         public async Task<ClubEventDto> Handle(RegisterForClubEvent request, CancellationToken cancellationToken)
         {
             var memberId = await context.GetRequiredClubMemberId(request.UserId, request.ClubId, cancellationToken);
+            await context.LockClubEventRegistrations(request.ClubEventId, cancellationToken);
             var clubEvent = await context.ClubEvents.GetEventWithDetails(request.ClubId, request.ClubEventId, cancellationToken);
             var now = DateTimeOffset.UtcNow;
             var timeZone = (await context.GetClubRegion(request.ClubId, cancellationToken)).TimeZone;
