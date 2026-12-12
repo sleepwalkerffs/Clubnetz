@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminAddCourtTests(TestFixture fixture) : TestBase(fixture)
+public class AdminAddCourtTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminAddCourt_CreatesCourtSuccessfully()

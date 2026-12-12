@@ -7,12 +7,12 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class CreateAdminClubTests(TestFixture fixture) : TestBase(fixture)
+public class CreateAdminClubTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task CreateAdminClub_CreatesClubSuccessfully()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var openingHours = new TimeOnlyInterval(new TimeOnly(08, 00), new TimeOnly(22, 00));
         var primeTimeHours = new TimeOnlyInterval(new TimeOnly(17, 00), new TimeOnly(20, 00));

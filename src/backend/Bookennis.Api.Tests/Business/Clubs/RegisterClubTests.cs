@@ -17,7 +17,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Clubs;
 
-public class RegisterClubTests(TestFixture fixture) : TestBase(fixture)
+public class RegisterClubTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
 

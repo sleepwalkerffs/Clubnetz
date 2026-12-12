@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class GetAdminClubSeasonsTests(TestFixture fixture) : TestBase(fixture)
+public class GetAdminClubSeasonsTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task GetAdminClubSeasons_NoSeasons_ReturnsEmptyList()

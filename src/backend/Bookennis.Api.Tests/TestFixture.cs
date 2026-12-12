@@ -38,6 +38,7 @@ using NSubstitute;
 using Bookennis.Api.Business.Clubhouse;
 using Bookennis.Api.Business.Clubhouse.SumUp;
 using Bookennis.Api.Tests.Business.Clubhouse;
+using Bookennis.Api.Tests.TestUtils;
 using Microsoft.AspNetCore.DataProtection;
 using SimpleInjector;
 
@@ -97,7 +98,9 @@ public class TestFixture : SimpleInjectorTestFixture
                 container.Register(() => Substitute.For<IHttpContextAccessor>(), Lifestyle.Scoped);
 
                 // Services
-                container.Register<ITenantService, TenantService>();
+                // One club per fixture (= per test class), set by TestBase: the handlers see it like in the app, see TestTenantService
+                container.RegisterSingleton<TestTenantService>();
+                container.Register<ITenantService>(container.GetInstance<TestTenantService>);
                 container.RegisterSingleton(() => Substitute.For<IUserAccessor>());
 
                 // DomainServices

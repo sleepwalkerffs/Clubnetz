@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminDeleteCourtTests(TestFixture fixture) : TestBase(fixture)
+public class AdminDeleteCourtTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminDeleteCourt_RemovesCourt()

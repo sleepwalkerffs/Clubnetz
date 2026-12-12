@@ -5,12 +5,12 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class GetAdminClubsTests(TestFixture fixture) : TestBase(fixture)
+public class GetAdminClubsTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task GetAdminClubs_ReturnsClubs()
     {
-        SetTenantId(0); // Admin queries are not tenant-scoped
+        ClearTenantId(); // Admin queries are not tenant-scoped
 
         var result = await SendAsync(new GetAdminClubs());
 
@@ -21,7 +21,7 @@ public class GetAdminClubsTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task GetAdminClubs_ContainsMemberAndPlayModeCount()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubs());
 
@@ -33,7 +33,7 @@ public class GetAdminClubsTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task GetAdminClubs_ContainsCourtsSeasonAndActivity()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubs());
 
@@ -47,7 +47,7 @@ public class GetAdminClubsTests(TestFixture fixture) : TestBase(fixture)
     public async Task GetAdminClubs_ContainsOnlyTheClubAdminsAsContacts()
     {
         var admin = Query(ctx => ctx.TestData().Admin);
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubs());
 

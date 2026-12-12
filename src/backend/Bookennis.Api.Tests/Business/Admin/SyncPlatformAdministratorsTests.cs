@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class SyncPlatformAdministratorsTests : TestBase
+public class SyncPlatformAdministratorsTests : PlatformTestBase
 {
     // Only accounts with a confirmed email count: the seed's accounts are confirmed here
     public SyncPlatformAdministratorsTests(TestFixture fixture) : base(fixture)

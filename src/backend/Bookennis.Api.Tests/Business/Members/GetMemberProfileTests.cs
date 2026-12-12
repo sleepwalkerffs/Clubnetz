@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Members;
 
-// Who may see which member is checked in the security tests: the tenant does not reach the handler in these tests.
+// The tenant is the test club (as in the app); the security tests check the same over HTTP.
 public class GetMemberProfileTests(TestFixture fixture) : TestBase(fixture)
 {
     [Fact]
@@ -43,11 +43,32 @@ public class GetMemberProfileTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
-    public async Task GetMemberProfile_PlayerOfAnotherClub_ReturnsTheName()
+    public async Task GetMemberProfile_PlayerOfAClubThatSharesItsPlayers_ReturnsTheName()
     {
-        var memberId = await QueryAsync(async ctx =>
+        var memberId = await AddPlayerOfAnotherClub(bothShareTheirPlayers: true);
+
+        var result = await SendAsync(new GetMemberProfile(memberId));
+
+        result.FirstName.Should().Be("ATP");
+        result.LastName.Should().Be("Player");
+    }
+
+    [Fact]
+    public async Task GetMemberProfile_MemberOfAnotherClub_IsNotFound()
+    {
+        var memberId = await AddPlayerOfAnotherClub(bothShareTheirPlayers: false);
+
+        var act = () => SendAsync(new GetMemberProfile(memberId));
+
+        await act.Should().ThrowAsync<EntityNotFoundException>();
+    }
+
+    private Task<int> AddPlayerOfAnotherClub(bool bothShareTheirPlayers)
+        => QueryAsync(async ctx =>
         {
             var club = new Club("ATP Club", new TimeOnlyInterval(new TimeOnly(7, 0), new TimeOnly(22, 0)), new TimeOnlyInterval(new TimeOnly(18, 0), new TimeOnly(20, 0)), []);
+            club.SetIsAtpClub(bothShareTheirPlayers);
+            ctx.TestData().Club.SetIsAtpClub(bothShareTheirPlayers);
             ctx.Add(club);
             await ctx.SaveChangesAsync();
 
@@ -60,12 +81,6 @@ public class GetMemberProfileTests(TestFixture fixture) : TestBase(fixture)
             await ctx.SaveChangesAsync();
             return member.Id;
         });
-
-        var result = await SendAsync(new GetMemberProfile(memberId));
-
-        result.FirstName.Should().Be("ATP");
-        result.LastName.Should().Be("Player");
-    }
 
     [Fact]
     public async Task GetMemberProfile_NonExistentMember_ThrowsEntityNotFoundException()
