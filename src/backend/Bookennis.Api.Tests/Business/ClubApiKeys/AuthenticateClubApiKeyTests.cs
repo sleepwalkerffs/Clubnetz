@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.ClubApiKeys;
 
-public class AuthenticateClubApiKeyTests(TestFixture fixture) : TestBase(fixture)
+public class AuthenticateClubApiKeyTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AuthenticateClubApiKey_ValidKey_ReturnsItsCreatorAndRemembersTheUse()

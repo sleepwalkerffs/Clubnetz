@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminUpdatePlayModeTests(TestFixture fixture) : TestBase(fixture)
+public class AdminUpdatePlayModeTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminUpdatePlayMode_UpdatesPlayModeDetails()
@@ -18,7 +18,7 @@ public class AdminUpdatePlayModeTests(TestFixture fixture) : TestBase(fixture)
             return (club.Id, club.PlayModes[0].Id);
         });
 
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new AdminUpdatePlayMode(clubId, playModeId, "Updated Single", [MemberRole.User, MemberRole.Admin], System.Drawing.Color.Red.ToArgb(), 2, true, TimeSpan.FromHours(2), true, true));
 

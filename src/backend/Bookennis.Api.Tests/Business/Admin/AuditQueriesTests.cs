@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AuditQueriesTests(TestFixture fixture) : TestBase(fixture)
+public class AuditQueriesTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     private static readonly DateTime Now = new(2026, 11, 9, 12, 0, 0, DateTimeKind.Utc);
 

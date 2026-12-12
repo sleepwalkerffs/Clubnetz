@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminUpdateClubMemberTests(TestFixture fixture) : TestBase(fixture)
+public class AdminUpdateClubMemberTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminUpdateClubMember_UpdatesMemberRolesAndOptions()

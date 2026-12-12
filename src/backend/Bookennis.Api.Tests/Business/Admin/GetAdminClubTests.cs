@@ -5,13 +5,13 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class GetAdminClubTests(TestFixture fixture) : TestBase(fixture)
+public class GetAdminClubTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task GetAdminClub_ReturnsClubDetails()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClub(clubId));
 
@@ -24,7 +24,7 @@ public class GetAdminClubTests(TestFixture fixture) : TestBase(fixture)
     public async Task GetAdminClub_ReturnsNumbersAndAdmins()
     {
         var (clubId, adminId) = Query(ctx => (ctx.TestData().Club.Id, ctx.TestData().Admin.Id));
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClub(clubId));
 
@@ -38,7 +38,7 @@ public class GetAdminClubTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task GetAdminClub_NonExistentClub_ThrowsEntityNotFoundException()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var act = () => SendAsync(new GetAdminClub(999999));
 

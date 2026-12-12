@@ -10,13 +10,13 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class UpdateAdminClubTests(TestFixture fixture) : TestBase(fixture)
+public class UpdateAdminClubTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task UpdateAdminClub_UpdatesClubDetails()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var newOpening = new TimeOnlyInterval(new TimeOnly(06, 00), new TimeOnly(23, 00));
         var newPrime = new TimeOnlyInterval(new TimeOnly(16, 00), new TimeOnly(21, 00));
@@ -40,7 +40,7 @@ public class UpdateAdminClubTests(TestFixture fixture) : TestBase(fixture)
     public async Task UpdateAdminClub_SetsTheRegion_AndKeepsItWhenTheRequestHasNone()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
         var club = await QueryAsync(ctx => ctx.Clubs.AsNoTracking().SingleAsync(c => c.Id == clubId));
         var prime = club.PrimeTimeSettings.PrimeTimeHours;
 
@@ -61,7 +61,7 @@ public class UpdateAdminClubTests(TestFixture fixture) : TestBase(fixture)
     public async Task UpdateAdminClub_RefusesTimeZonesOutsideTheSupportedOnes(string timeZoneId)
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
         var club = await QueryAsync(ctx => ctx.Clubs.AsNoTracking().SingleAsync(c => c.Id == clubId));
 
         var act = () => SendAsync(new UpdateAdminClub(clubId, club.Name, club.OpeningHours, club.PrimeTimeSettings.PrimeTimeHours, club.PrimeTimeSettings, null, false,
@@ -74,7 +74,7 @@ public class UpdateAdminClubTests(TestFixture fixture) : TestBase(fixture)
     public async Task UpdateAdminClub_CurrencyCanChangeOnlyWhileTheClubHasNoPrices()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
         var club = await QueryAsync(ctx => ctx.Clubs.AsNoTracking().SingleAsync(c => c.Id == clubId));
         Task Change(string currency) => SendAsync(new UpdateAdminClub(clubId, club.Name, club.OpeningHours, club.PrimeTimeSettings.PrimeTimeHours, club.PrimeTimeSettings, null, false,
             Currency: currency));
@@ -97,7 +97,7 @@ public class UpdateAdminClubTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task UpdateAdminClub_NonExistentClub_ThrowsEntityNotFoundException()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var opening = new TimeOnlyInterval(new TimeOnly(08, 00), new TimeOnly(22, 00));
         var prime = new TimeOnlyInterval(new TimeOnly(17, 00), new TimeOnly(20, 00));

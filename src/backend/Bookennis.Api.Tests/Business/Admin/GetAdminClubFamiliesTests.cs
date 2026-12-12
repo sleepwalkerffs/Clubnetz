@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class GetAdminClubFamiliesTests(TestFixture fixture) : TestBase(fixture)
+public class GetAdminClubFamiliesTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     private static PaginationParameters DefaultPagination => new() { Page = 1, PageSize = 10, EnablePaging = true };
 
@@ -14,7 +14,7 @@ public class GetAdminClubFamiliesTests(TestFixture fixture) : TestBase(fixture)
     public async Task GetAdminClubFamilies_NoFamilies_ReturnsEmptyResult()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubFamilies(clubId, DefaultPagination, null));
 
@@ -37,7 +37,7 @@ public class GetAdminClubFamiliesTests(TestFixture fixture) : TestBase(fixture)
             return club.Id;
         });
 
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubFamilies(clubId, DefaultPagination, null));
 
@@ -51,7 +51,7 @@ public class GetAdminClubFamiliesTests(TestFixture fixture) : TestBase(fixture)
     public async Task GetAdminClubFamilies_WithSearchTerm_FiltersResults()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubFamilies(clubId, DefaultPagination, "nonexistentfamily"));
 
