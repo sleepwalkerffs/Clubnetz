@@ -241,6 +241,38 @@ public class ClubhouseOnlinePaymentTests : TestBase
     }
 
     [Fact]
+    public async Task WebhookAndMemberComingBack_AtTheSameMoment_BookThePaymentOnce_WithoutAnError()
+    {
+        await ConnectAccount();
+        var tab = await TabWithBeers();
+        var payment = await StartedPayment(tab.Id);
+        SumUpHas(payment, "PAID");
+
+        await ScopedAsync(async () =>
+        {
+            // The member's request read the payment while it was pending ...
+            var context = GetInstance<Bookennis.Api.Data.AppDbContext>();
+            var seenByTheMember = await context.ClubhouseTabPayments.SingleAsync(p => p.Id == payment.Id);
+
+            // ... then the webhook booked it ...
+            await SendAsync(new CheckClubhouseTabPayment(payment.Id));
+
+            // ... and only then the member's request asks SumUp: it must neither fail nor report the payment twice
+            var emails = new List<Func<Task>>();
+            var result = await GetInstance<IClubhouseTabPaymentSettlement>().Check(seenByTheMember, closeWhenUnpaid: false, emails, CancellationToken.None);
+            await context.SaveChangesAsync();
+            foreach (var send in emails)
+                await send();
+
+            result.Should().Be(ClubhouseTabPaymentCheck.Paid);
+        });
+
+        (await Tab(tab.Id)).PaymentMethod.Should().Be(ClubhousePaymentMethod.Online);
+        await notifier.Received(1).Paid(Arg.Any<ClubhouseTabPayment>(), Arg.Any<CancellationToken>());
+        await notifier.DidNotReceiveWithAnyArgs().NeedsAttention(default!, default, default);
+    }
+
+    [Fact]
     public async Task MemberComesBack_StillPending_NothingChanges()
     {
         await ConnectAccount();
@@ -523,6 +555,41 @@ public class ClubhouseOnlinePaymentTests : TestBase
 
         await gateway.DidNotReceiveWithAnyArgs().ExchangeCode(default!, default!, default);
         (await QueryAsync(ctx => ctx.ClubhouseSumUpAccounts.AnyAsync())).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Connect_FollowsThePermissionOfTheHost_NotARoleList()
+    {
+        gateway.AuthorizeUrl(Arg.Any<string>(), Arg.Any<string>()).Returns(call => $"https://api.sumup.test/authorize?state={call.ArgAt<string>(0)}");
+
+        // Grants are part of the module Member management
+        await QueryAsync(async ctx =>
+        {
+            ctx.Add(new Bookennis.Domain.Billing.ClubModuleGrant(TestDataSeed.ClubId, Bookennis.Domain.Billing.ClubModule.MemberManagement,
+                Bookennis.Domain.Billing.ModuleGrantSource.Granted, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2), null, null, null));
+            await ctx.SaveChangesAsync();
+        });
+
+        // The club gave a plain member the permission of the host: the policy lets them in, so connecting must work too (not a 403)
+        var grantId = await SendAsync(new Bookennis.Api.Business.Permissions.CreatePermissionGrant(TestDataSeed.ClubId, HostUserId, TestDataSeed.Member1Id,
+            Bookennis.Domain.Permissions.Permission.ClubhouseHost, null, null, Bookennis.Domain.Permissions.PermissionEffect.Allow, null));
+        var start = await SendAsync(new StartClubhouseSumUpConnect(TestDataSeed.ClubId, MemberUserId));
+        start.Url.Should().Contain("state=");
+        await ConnectAccount();
+        await SendAsync(new DisconnectClubhouseSumUp(TestDataSeed.ClubId, MemberUserId));
+
+        // A host whose permission was taken away can't
+        await SendAsync(new Bookennis.Api.Business.Permissions.DeletePermissionGrant(TestDataSeed.ClubId, grantId));
+        await QueryAsync(async ctx =>
+        {
+            (await ctx.ClubMembers.SingleAsync(m => m.Id == TestDataSeed.Member1Id)).UpdateRoles([Bookennis.Domain.Members.MemberRole.ClubhouseHost]);
+            await ctx.SaveChangesAsync();
+        });
+        await SendAsync(new StartClubhouseSumUpConnect(TestDataSeed.ClubId, MemberUserId));
+        await SendAsync(new Bookennis.Api.Business.Permissions.CreatePermissionGrant(TestDataSeed.ClubId, HostUserId, TestDataSeed.Member1Id,
+            Bookennis.Domain.Permissions.Permission.ClubhouseHost, null, null, Bookennis.Domain.Permissions.PermissionEffect.Deny, null));
+        await FluentActions.Awaiting(() => SendAsync(new StartClubhouseSumUpConnect(TestDataSeed.ClubId, MemberUserId)))
+            .Should().ThrowAsync<Bookennis.Api.Infrastructure.Exceptions.AccessDeniedException>();
     }
 
     [Fact]
