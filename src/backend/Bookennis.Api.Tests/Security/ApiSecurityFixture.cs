@@ -412,6 +412,8 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         var priceList = await context.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
         var subscription = new ClubSubscription(club.Id, priceList, today.Year, [ClubModule.Statistics],
             BillingContact.Create($"Billing {text}", $"billing-{text.ToLowerInvariant()}@example.test", $"Street {text}", "6800", "Feldkirch", "AT", null), 0, false);
+        // Billed for this year: the renewal job runs in this app every ten minutes and would bill it in the middle of a test
+        subscription.MarkBilled(today.Year, 1, 3);
         context.Add(subscription);
         await context.SaveChangesAsync();
         seeded.SubscriptionId = subscription.Id;

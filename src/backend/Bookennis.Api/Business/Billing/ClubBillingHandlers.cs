@@ -188,19 +188,30 @@ public record UpdateBillingContact(int ClubId, Dto.BillingContactDto Contact, bo
     }
 }
 
-/// <summary>Not renewed in January; the modules run until the end of the year paid for. <c>Resume</c> takes it back.</summary>
+/// <summary>
+/// Not renewed in January; the modules run until the end of the year paid for. <c>Resume</c> takes it back. A subscription that lapsed
+/// (the year it paid for is over) is billed again right away when it is resumed, like a start, so the club is not locked until the nightly run.
+/// </summary>
 public record SetClubSubscriptionCancelled(int ClubId, bool Cancel, bool IncludeEndedGrants = false) : ICommand<Dto.ClubBillingDto>
 {
-    public class Handler(AppDbContext context, IStripeBillingGateway gateway) : IRequestHandler<SetClubSubscriptionCancelled, Dto.ClubBillingDto>
+    public class Handler(AppDbContext context, IStripeBillingGateway gateway, IMediator mediator) : IRequestHandler<SetClubSubscriptionCancelled, Dto.ClubBillingDto>
     {
         public async Task<Dto.ClubBillingDto> Handle(SetClubSubscriptionCancelled request, CancellationToken cancellationToken)
         {
             var subscription = await context.GetRequiredSubscription(request.ClubId, cancellationToken);
+            var today = (await context.GetClubRegion(request.ClubId, cancellationToken)).Today();
+
+            // Not renewed when its year ended: the club was not billed (and had no purchased modules) since then
+            var lapsed = !subscription.IsActive && subscription.PaidYear < today.Year && subscription.StartYear <= today.Year;
             if (request.Cancel)
                 subscription.Cancel(DateTimeOffset.UtcNow);
             else
                 subscription.Resume();
             await context.SaveChangesAsync(cancellationToken);
+
+            // Does nothing while the current year is paid for (or the subscription starts later)
+            if (!request.Cancel && lapsed)
+                await mediator.Send(new RenewClubSubscription(request.ClubId, AfterLapse: true), cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, request.IncludeEndedGrants, cancellationToken);
         }
     }
@@ -238,9 +249,13 @@ public record AddClubModules(int ClubId, Dto.AddModulesModel Model) : ICommand<D
             }
             else
             {
-                // Paid for already, or the subscription starts later (then the first invoice pays for them)
+                // Paid for already, or the subscription starts later (then the first invoice pays for them). A subscription whose paid year
+                // is over and that was not billed again yet gets no grant: the renewal bills and grants the modules.
                 subscription.AddModules(change.Resulting);
-                await ClubBillingInvoicing.GrantPurchased(context, subscription, subscription.CoversYear(today.Year) ? today : new DateOnly(subscription.StartYear, 1, 1), cancellationToken);
+                if (subscription.CoversYear(today.Year))
+                    await ClubBillingInvoicing.GrantPurchased(context, subscription, today, cancellationToken);
+                else if (subscription.StartYear > today.Year)
+                    await ClubBillingInvoicing.GrantPurchased(context, subscription, new DateOnly(subscription.StartYear, 1, 1), cancellationToken);
                 await context.SaveChangesAsync(cancellationToken);
             }
 
