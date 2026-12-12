@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Bookennis.Client.Services;
 using Bookennis.Client.Services.HttpClients;
 using Microsoft.Extensions.Localization;
 using MudBlazor;
@@ -18,6 +19,11 @@ public static partial class SnackbarExtensions
             var errors = error.ErrorDetail.Select(x => locale[x].Value).Distinct().ToList();
             //translate codes here to meaningful responses for user via resx file
             errorToDisplay = errors.Count != 0 ? string.Join(Environment.NewLine, errors) : error.Message;
+        }
+        // The server was not reached (NetworkErrorHandler) or the proxy answered for it while it restarts
+        else if (error?.ErrorCode == NetworkErrorHandler.ErrorCode || (error is null && response.StatusCode is HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout))
+        {
+            errorToDisplay = locale["Error_Network"];
         }
         // 429 comes from the rate limiter (TooManyRequests)
         else if (response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.TooManyRequests && error?.ErrorCode is not null)
