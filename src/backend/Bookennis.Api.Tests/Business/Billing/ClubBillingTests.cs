@@ -309,6 +309,68 @@ public class ClubBillingTests : TestBase
         grant.ValidFrom.Should().Be(Today);
     }
 
+    /// <summary>A cancelled subscription whose paid year is over; the club has no other basis (it is locked).</summary>
+    private async Task LapsedSubscription(params ClubModule[] modules)
+    {
+        var lastYear = Today.Year - 1;
+        await QueryAsync(async ctx =>
+        {
+            var priceList = await ctx.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
+            var subscription = new ClubSubscription(ClubId, priceList, lastYear, modules, BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0, true);
+            subscription.MarkBilled(lastYear, 2, 10);
+            subscription.Cancel(DateTimeOffset.UtcNow);
+            ctx.Add(subscription);
+            await ctx.ClubModuleGrants.IgnoreQueryFilters().Where(g => g.ClubId == ClubId).ExecuteUpdateAsync(u => u.SetProperty(g => g.ValidUntil, new DateOnly(lastYear, 12, 31)));
+            await ctx.SaveChangesAsync();
+        });
+    }
+
+    [Fact]
+    public async Task Resume_AfterALapse_BillsRightAway_AndTheClubIsNoLongerLocked()
+    {
+        await LapsedSubscription(ClubModule.Statistics);
+        (await SendAsync(new GetClubAccess(ClubId))).HasBasis.Should().BeFalse("the paid year is over");
+
+        var billing = await SendAsync(new SetClubSubscriptionCancelled(ClubId, Cancel: false));
+
+        billing.HasBasis.Should().BeTrue("resuming is paying again: the club must not stay locked until the nightly run");
+        billing.ActiveModules.Should().Equal(Dto.ClubModule.Statistics);
+        var subscription = await Subscription();
+        subscription.PaidYear.Should().Be(Today.Year);
+        subscription.BilledFrom.Should().Be(Today);
+        (await Invoices()).Should().ContainSingle().Which.Kind.Should().Be(BillingInvoiceKind.Year);
+    }
+
+    [Fact]
+    public async Task Resume_WhileTheYearIsPaid_BillsNothing()
+    {
+        await Start(Dto.ClubModule.Statistics);
+        await SendAsync(new SetClubSubscriptionCancelled(ClubId, Cancel: true));
+
+        await SendAsync(new SetClubSubscriptionCancelled(ClubId, Cancel: false));
+
+        (await Invoices()).Should().ContainSingle();
+        (await Subscription()).IsActive.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task AddModules_BeforeTheRenewalOfANewYear_GivesNoGrantForTheYearThatIsOver()
+    {
+        // Active, but the new year was not billed yet (the renewal runs at night): the renewal bills and grants the module
+        await LapsedSubscription(ClubModule.Statistics);
+        await QueryAsync(async ctx =>
+        {
+            (await ctx.ClubSubscriptions.IgnoreQueryFilters().SingleAsync(s => s.ClubId == ClubId)).Resume();
+            await ctx.SaveChangesAsync();
+        });
+
+        await SendAsync(new AddClubModules(ClubId, new Dto.AddModulesModel { Modules = [Dto.ClubModule.Clubhouse] }));
+
+        (await QueryAsync(ctx => ctx.ClubModuleGrants.IgnoreQueryFilters().AnyAsync(g => g.ClubId == ClubId && g.Source == ModuleGrantSource.Purchased)))
+            .Should().BeFalse("a purchase for a year that was never billed must not be recorded");
+        (await Subscription()).Modules.Should().Contain(ClubModule.Clubhouse);
+    }
+
     [Fact]
     public async Task VoidInvoice_GivesBackTheCreditItUsed()
     {

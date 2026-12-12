@@ -76,9 +76,10 @@ public record RecordClubUsage(int ClubId) : ICommand
 /// whole year: the courts of today, the most registered members of the year before (today's when there are no snapshots), plus the
 /// members of the year before that were not paid for (from the day that year was billed from, for those months). One that lapsed
 /// (cancelled, then resumed in a later year) is billed from today for the months left, like a start. The price list of the guarantee or
-/// the one valid then. Does nothing when the year is billed.
+/// the one valid then. Does nothing when the year is billed. <paramref name="AfterLapse"/>: a cancelled subscription is resumed after the year
+/// it paid for ended; it was not renewed then, so it is billed like a start even when the year before was paid.
 /// </summary>
-public record RenewClubSubscription(int ClubId) : ICommand
+public record RenewClubSubscription(int ClubId, bool AfterLapse = false) : ICommand
 {
     public class Handler(AppDbContext context, IMediator mediator) : IRequestHandler<RenewClubSubscription>
     {
@@ -100,7 +101,8 @@ public record RenewClubSubscription(int ClubId) : ICommand
             }
 
             // Continuous: the year before was paid (or the subscription starts this year, billed ahead). Otherwise it lapsed.
-            var continuous = subscription.PaidYear == year - 1 || (subscription.PaidYear < subscription.StartYear && subscription.StartYear == year);
+            var continuous = !request.AfterLapse
+                             && (subscription.PaidYear == year - 1 || (subscription.PaidYear < subscription.StartYear && subscription.StartYear == year));
             var from = continuous ? new DateOnly(year, 1, 1) : today;
             var months = continuous ? 12 : BillingCalculator.MonthsLeft(today);
 
