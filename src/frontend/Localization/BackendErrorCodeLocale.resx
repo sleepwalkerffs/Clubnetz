@@ -904,7 +904,7 @@
     <value>"{0}" is used by entries: archive it instead.</value>
   </data>
   <data name="AccountingCategoryKindInUse" xml:space="preserve">
-    <value>"{0}" is used by entries: it stays income or expense.</value>
+    <value>"{0}" is in use (entries, invoices, bank rules or automatic entries): it stays income or expense.</value>
   </data>
   <data name="AccountingReceiptTooLarge" xml:space="preserve">
     <value>The file is too large (max. {0} MB).</value>

@@ -904,7 +904,7 @@
     <value>„{0}“ wird von Buchungen verwendet: archiviere es stattdessen.</value>
   </data>
   <data name="AccountingCategoryKindInUse" xml:space="preserve">
-    <value>„{0}“ wird von Buchungen verwendet: bleibt Einnahme oder Ausgabe.</value>
+    <value>„{0}“ wird verwendet (Buchungen, Rechnungen, Bankregeln oder automatische Buchungen): bleibt Einnahme oder Ausgabe.</value>
   </data>
   <data name="AccountingReceiptTooLarge" xml:space="preserve">
     <value>Die Datei ist zu groß (max. {0} MB).</value>
