@@ -233,6 +233,7 @@ public record BookRecurringCourt(
                     from bookingPlayer in context.BookingPlayers
                     join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                     where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.To > DateTimeOffset.UtcNow
+                        && bookingPlayer.Booking.TeamId == null // team practice doesn't count toward the limits (as in BookingContextBuilder)
                     select bookingPlayer.Id
                 ).Count()
 
@@ -240,6 +241,7 @@ public record BookRecurringCourt(
                     from bookingPlayer in context.BookingPlayers
                     join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                     where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.Intersects(interval)
+                        && bookingPlayer.Booking.TeamId == null
                     select bookingPlayer.Id
                 ).Count()
 
@@ -247,12 +249,13 @@ public record BookRecurringCourt(
                     from bookingPlayer in context.BookingPlayers
                     join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                     where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.To >= dayStart && bookingPlayer.Booking.Interval.To < dayEnd
+                        && bookingPlayer.Booking.TeamId == null
                     select bookingPlayer.Id
                 ).Count()
 
                 let playModeBookingsInSeasonCount = (
                     from bookingPlayer in context.BookingPlayers
-                    where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == request.PlayModeId
+                    where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == request.PlayModeId && bookingPlayer.Booking.TeamId == null
                     where bookingPlayer.Booking.Interval.From >= seasonStart && bookingPlayer.Booking.Interval.To <= seasonEnd
                     select bookingPlayer.Id
                 ).Count()
