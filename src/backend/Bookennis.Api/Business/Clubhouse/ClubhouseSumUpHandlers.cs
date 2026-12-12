@@ -5,7 +5,9 @@ using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure.Exceptions;
 using Bookennis.Domain.Clubhouse;
 using Bookennis.Domain.Exceptions;
+using Bookennis.Api.Business.Permissions;
 using Bookennis.Domain.Members;
+using Bookennis.Domain.Permissions;
 using Bookennis.Shared.Controller.Clubhouse;
 using Fusonic.Extensions.Common.Entities;
 using Microsoft.AspNetCore.DataProtection;
@@ -52,19 +54,25 @@ public class SumUpOAuthState(IDataProtectionProvider provider)
 public static class ClubhouseSumUpRules
 {
     /// <summary>
-    /// Where the host's money goes is decided by the host or an admin of the club who is a member of it - not in support mode, where
-    /// there is no member. The callback of SumUp has no club in its route, so the handlers check it themselves.
+    /// Where the host's money goes is decided by a member of the club with the permission <see cref="Permission.ClubhouseHost"/> (the
+    /// host and admins by default, or whoever the club gave it) - not in support mode, where there is no member. The callback of SumUp has
+    /// no club in its route, so the handlers check it themselves.
     /// </summary>
     public static async Task<int> GetRequiredHostMemberId(this AppDbContext context, int clubId, int userId, CancellationToken cancellationToken)
     {
-        var memberId = await context.ClubMembers.IgnoreQueryFilters()
-            .Where(m => m.ClubId == clubId && m.UserId == userId
-                        && (m.UserRoles.Contains(MemberRole.ClubhouseHost) || m.UserRoles.Contains(MemberRole.Admin)))
+        var members = await context.ClubMembers.IgnoreQueryFilters()
+            .Where(m => m.ClubId == clubId && m.UserId == userId)
             .OrderBy(m => m.Id)
-            .Select(m => (int?)m.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+            .Select(m => new { m.Id, m.UserRoles })
+            .ToListAsync(cancellationToken);
 
-        return memberId ?? throw new AccessDeniedException("Only the clubhouse host or an admin of the club connects the SumUp account.");
+        foreach (var member in members)
+        {
+            if (await PermissionEvaluator.Has(context, clubId, member.Id, member.UserRoles, Permission.ClubhouseHost, null, null, cancellationToken))
+                return member.Id;
+        }
+
+        throw new AccessDeniedException("Only a member with the permission of the clubhouse host connects the SumUp account.");
     }
 }
 
