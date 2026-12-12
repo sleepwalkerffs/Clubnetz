@@ -1,4 +1,5 @@
 @page "/clubs/{ClubId:int}/leaderboard"
+@using Bookennis.Client.Pages.ClubShell.Members.Components
 @layout ClubWithStoreLayout
 @using System.Globalization
 @using Bookennis.Client.Components.Shared
@@ -27,7 +28,7 @@ else
 {
     var season = SelectedSeason;
     var data = season?.Data ?? LeaderboardStore.Leaderboard.AllTime;
-    var title = season is null ? Locale["AllTime"].Value : string.Format(Locale["SeasonTitle"], season.StartDate.Year);
+    var title = season is null ? Locale["AllTime"].Value : string.Format(Locale["SeasonTitle"], MemberAdminHelpers.SeasonLabel(season.StartDate, season.EndDate));
 
     <div class="lb-page">
         <SportFilter Sports="@LeaderboardStore.Leaderboard.Sports" Value="@selectedSport" ValueChanged="@SelectSport" Disabled="@LeaderboardStore.IsLoading" />
@@ -130,7 +131,7 @@ else
     private List<Scope> Scopes =>
     [
         .. (LeaderboardStore.Leaderboard?.SeasonLeaderboards ?? [])
-            .Select(s => new Scope(s.SeasonId, string.Format(Locale["SeasonTitle"], s.StartDate.Year))),
+            .Select(s => new Scope(s.SeasonId, string.Format(Locale["SeasonTitle"], MemberAdminHelpers.SeasonLabel(s.StartDate, s.EndDate)))),
         new Scope(null, Locale["AllTime"]),
     ];
 
