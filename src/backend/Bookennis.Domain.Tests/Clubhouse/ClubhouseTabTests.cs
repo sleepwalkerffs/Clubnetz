@@ -73,6 +73,20 @@ public class ClubhouseTabTests
     }
 
     [Fact]
+    public void Add_AtMostMaxLines()
+    {
+        var tab = MemberTab();
+        var item = Item();
+        for (var i = 0; i < ClubhouseTab.MaxLines; i++)
+            tab.Add(item, 1, null, Now);
+
+        var act = () => tab.Add(item, 1, null, Now);
+
+        act.Should().Throw<PreconditionException>().Which.ErrorCode.Should().Be(nameof(ClubhouseErrorCode.ClubhouseTabTooManyLines));
+        tab.Lines.Should().HaveCount(ClubhouseTab.MaxLines);
+    }
+
+    [Fact]
     public void Add_HiddenItem_Throws()
     {
         var act = () => MemberTab().Add(Item(isAvailable: false), 1, null, Now);
