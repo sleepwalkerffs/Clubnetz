@@ -198,6 +198,8 @@ public record SetClubSubscriptionCancelled(int ClubId, bool Cancel, bool Include
     {
         public async Task<Dto.ClubBillingDto> Handle(SetClubSubscriptionCancelled request, CancellationToken cancellationToken)
         {
+            // Resuming may renew right away: the same lock as the renewal, taken first (before the subscription is saved), so the two never wait for each other
+            await context.LockSubscriptionRenewal(request.ClubId, cancellationToken);
             var subscription = await context.GetRequiredSubscription(request.ClubId, cancellationToken);
             var today = (await context.GetClubRegion(request.ClubId, cancellationToken)).Today();
 

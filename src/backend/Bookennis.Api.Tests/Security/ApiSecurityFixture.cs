@@ -597,16 +597,13 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         var oneTimeBadge = new OneTimeBadge(club.Id, season.Id, $"Badge {text}", $"Description {text}");
         var badgeTier = new BadgeTier(club.Id, season.Id, 1, $"Tier {text}", $"Description {text}", 1, 0);
         var subscriptionPlan = new Bookennis.Domain.SubscriptionPlans.SubscriptionPlan(club.Id, seeded.Admin.UserId, $"Plan {text}", today, today.AddDays(90), 2);
-        var team = new Bookennis.Domain.Teams.Team(club.Id, season.Id, $"Team {text}", Sport.Tennis, false, 0);
-        team.AddMembers([seeded.Member.MemberId]);
-        context.AddRange(clubFamily, oneTimeBadge, badgeTier, subscriptionPlan, team);
+        context.AddRange(clubFamily, oneTimeBadge, badgeTier, subscriptionPlan);
         await context.SaveChangesAsync();
 
         seeded.FamilyId = clubFamily.Id;
         seeded.OneTimeBadgeId = oneTimeBadge.Id;
         seeded.BadgeTierId = badgeTier.Id;
         seeded.SubscriptionPlanId = subscriptionPlan.Id;
-        seeded.TeamId = team.Id;
         return seeded;
     }
 
@@ -795,9 +792,6 @@ public sealed class SeededClub
 
     /// <summary>A subscription plan of <see cref="Admin"/> named <c>Plan {text}</c>.</summary>
     public int SubscriptionPlanId { get; set; }
-
-    /// <summary>A team <c>Team {text}</c> of the season with <see cref="Member"/> in it.</summary>
-    public int TeamId { get; set; }
 
     public List<int> UserIds { get; } = [];
 }

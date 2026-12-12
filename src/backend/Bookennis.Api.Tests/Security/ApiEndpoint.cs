@@ -109,7 +109,6 @@ public sealed record ApiEndpoint(string Method, RoutePattern Pattern, string Con
             "onetimebadgeid" => ids.OneTimeBadgeId,
             "tierid" => ids.BadgeTierId,
             "subscriptionplanid" => ids.SubscriptionPlanId,
-            "teamid" => ids.TeamId,
             "id" => ids.BookingId,
             _ => (int?)null,
         };

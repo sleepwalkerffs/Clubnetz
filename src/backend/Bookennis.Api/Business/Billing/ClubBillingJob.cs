@@ -105,6 +105,7 @@ public record RenewClubSubscription(int ClubId, bool AfterLapse = false) : IComm
     {
         public async Task<Unit> Handle(RenewClubSubscription request, CancellationToken cancellationToken)
         {
+            await context.LockSubscriptionRenewal(request.ClubId, cancellationToken);
             var region = await context.GetClubRegion(request.ClubId, cancellationToken);
             var today = region.Today();
             var year = today.Year;
