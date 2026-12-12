@@ -11,13 +11,263 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/" />
   </url>
   <url>
-    <loc>https://clubnetz.app/docs/api/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/docs/api/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/docs/api/" />
+    <loc>https://clubnetz.app/de/anleitungen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/buchhaltung/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/accounting/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/buchhaltung/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/clubhaus/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/clubhouse/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/clubhaus/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/mitgliedsbeitraege/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/membership-fees/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/mitgliedsbeitraege/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/platz-buchen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/book-a-court/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platz-buchen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/platzverkauf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/court-sales/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platzverkauf/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/spielersuche/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/find-players/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/spielersuche/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/ueberblick/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/overview/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/ueberblick/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/veranstaltungen-und-news/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/events-and-news/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/veranstaltungen-und-news/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/anleitungen/verein-einrichten/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/set-up-your-club/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/verein-einrichten/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/demo/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/demo/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/demo/" />
   </url>
   <url>
     <loc>https://clubnetz.app/de/docs/api/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/docs/api/" />
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/docs/api/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/buchhaltung/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/accounting/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/buchhaltung/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/clubheim/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/clubhouse/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/clubheim/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/mitglieder-und-beitraege/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/members-and-fees/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/mitglieder-und-beitraege/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/platzbuchung/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/court-booking/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/platzbuchung/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/platzverkauf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/court-sales/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/platzverkauf/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/spielersuche/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/find-players/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/spielersuche/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/statistiken/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/statistics/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/statistiken/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/funktionen/veranstaltungen-und-news/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/events-and-news/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/veranstaltungen-und-news/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/hilfe/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/help/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/hilfe/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/open-source/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/open-source/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/open-source/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/padel/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/padel/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/padel/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/preise/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/pricing/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/preise/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/de/sportarten/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/sports/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/sportarten/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/demo/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/demo/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/demo/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/docs/api/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/docs/api/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/docs/api/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/accounting/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/accounting/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/buchhaltung/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/clubhouse/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/clubhouse/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/clubheim/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/court-booking/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/court-booking/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/platzbuchung/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/court-sales/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/court-sales/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/platzverkauf/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/events-and-news/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/events-and-news/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/veranstaltungen-und-news/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/find-players/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/find-players/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/spielersuche/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/members-and-fees/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/members-and-fees/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/mitglieder-und-beitraege/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/features/statistics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/features/statistics/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/funktionen/statistiken/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/help/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/help/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/hilfe/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/open-source/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/open-source/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/open-source/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/padel/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/padel/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/padel/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/pricing/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/pricing/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/preise/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/sports/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/sports/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/sportarten/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/accounting/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/accounting/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/buchhaltung/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/book-a-court/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/book-a-court/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platz-buchen/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/clubhouse/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/clubhouse/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/clubhaus/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/court-sales/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/court-sales/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/platzverkauf/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/events-and-news/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/events-and-news/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/veranstaltungen-und-news/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/find-players/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/find-players/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/spielersuche/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/membership-fees/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/membership-fees/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/mitgliedsbeitraege/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/overview/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/overview/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/ueberblick/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/tutorials/set-up-your-club/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/set-up-your-club/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/verein-einrichten/" />
   </url>
 </urlset>

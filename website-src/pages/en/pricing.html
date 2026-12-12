@@ -1,0 +1,131 @@
+<!--
+key: pricing
+title: Prices for tennis and padel club software | Clubnetz
+description: A yearly price per club: basis per court and per member, modules and packages on top, discount in the first year and a price guarantee. Members pay nothing.
+crumb: Pricing
+nav: pricing
+-->
+<!--head-->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            { "@type": "Question", "name": "Do our members pay anything to Clubnetz?", "acceptedAnswer": { "@type": "Answer", "text": "No. Only the club pays, once a year. Members use Clubnetz with a free account." } },
+            { "@type": "Question", "name": "Which members count?", "acceptedAnswer": { "@type": "Answer", "text": "Members who are enrolled in a season of your club. The yearly invoice counts the highest number of the year before." } },
+            { "@type": "Question", "name": "Can we add or remove modules later?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A module added during the year is charged for the months that are left. A module you remove stays until the end of the paid year, and your data stays even when a module ends." } },
+            { "@type": "Question", "name": "How do we pay?", "acceptedAnswer": { "@type": "Answer", "text": "By yearly invoice by email, payable within 14 days online on the invoice page." } }
+        ]
+    }
+    </script>
+<!--/head-->
+        <div class="page-hero page-hero--slim">
+            <div class="wrap">
+                {{breadcrumb}}
+                <h1>A fair price that grows with your club</h1>
+                <p class="page-hero__lead">You pay once a year, per court and per registered member. Modules are added per court, and packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
+                <div class="hero__actions">
+                    <a class="btn btn--primary" href="{{register}}">Test 30 days for free</a>
+                    <a class="btn btn--ghost" href="{{calculator}}">Price calculator</a>
+                </div>
+            </div>
+        </div>
+
+        <section data-catalog>
+            <div class="wrap">
+                <div class="basis-card">
+                    <div>
+                        <p class="eyebrow">Basis – every club</p>
+                        <h2>{{price:base}} <small>per court and year</small></h2>
+                        <p class="basis-card__plus">+ {{price:member}} per registered member, at least {{price:minimum}} a year</p>
+                    </div>
+                    <ul class="checks">
+                        <li>Court booking with play modes, quotas, weekly series and blockings</li>
+                        <li>Finding players</li>
+                        <li>Members, seasons and roles</li>
+                        <li>Club calendar with registration, news and emails</li>
+                        <li>Push and email notifications, installable on every phone</li>
+                    </ul>
+                </div>
+
+                <div class="section-head section-head--left">
+                    <h2>Packages</h2>
+                    <p>Modules together cost less. We always charge the cheapest combination for the modules you choose.</p>
+                </div>
+                {{prices}}
+
+                <div class="price-notes">
+                    <p><strong>{{price:discount}} off in the first year.</strong> Your first year on Clubnetz costs half.</p>
+                    <p><strong>Price guarantee for {{price:guarantee}} years.</strong> Your prices stay as they are, even when the price list changes.</p>
+                    <p><strong>30 days free to test.</strong> Register your club and try everything before you decide.</p>
+                    <p>The calendar year is the billing period; a start during the year is charged for the months that are left. All prices in euros and including 20&nbsp;% VAT. Card fees of online payments by members are paid by the club to Stripe.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="alt">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">Examples</p>
+                    <h2>What a year costs</h2>
+                </div>
+                <div class="examples">
+                    <div class="example-box">
+                        <p class="example-box__title">Small club</p>
+                        <p class="example-box__text">3 courts, 80 members, only the basis</p>
+                        <p class="example">{{example:3:80:}}</p>
+                    </div>
+                    <div class="example-box">
+                        <p class="example-box__title">Medium club</p>
+                        <p class="example-box__text">6 courts, 250 members, package Club life</p>
+                        <p class="example">{{example:6:250:clubleben}}</p>
+                    </div>
+                    <div class="example-box">
+                        <p class="example-box__title">Large club</p>
+                        <p class="example-box__text">8 courts, 600 members, package Complete</p>
+                        <p class="example">{{example:8:600:komplett}}</p>
+                    </div>
+                </div>
+                <p class="center more-link">Your own numbers? <a href="{{calculator}}">Open the price calculator</a></p>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">Questions</p>
+                    <h2>About prices</h2>
+                </div>
+                <div class="faq">
+                    <details>
+                        <summary>Do our members pay anything to Clubnetz?</summary>
+                        <p>No. Only the club pays, once a year. Members use Clubnetz with a free account.</p>
+                    </details>
+                    <details>
+                        <summary>Which members count?</summary>
+                        <p>Members who are enrolled in a season of your club. The yearly invoice counts the highest number of the year before; in your first year we start with the number you have.</p>
+                    </details>
+                    <details>
+                        <summary>Can we add or remove modules later?</summary>
+                        <p>Yes. A module added during the year is charged for the months that are left. A module you remove stays until the end of the paid year. Your data stays even when a module ends, and is back as soon as the module is active again.</p>
+                    </details>
+                    <details>
+                        <summary>How do we pay?</summary>
+                        <p>By yearly invoice by email, payable within 14 days online on the invoice page.</p>
+                    </details>
+                    <details>
+                        <summary>What happens after the 30 days?</summary>
+                        <p>Choose your modules on the billing page of your club and start the subscription. Without one, the club pauses: nothing is deleted, and everything is back when you start.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="wrap">
+                <h2>Try it before you pay anything</h2>
+                <p>The demo shows every module. Your own club is free for 30 days.</p>
+                <a class="btn btn--primary" href="{{demo}}">Open the demo</a>
+                <a class="btn btn--ghost" href="{{register}}">Register your club</a>
+            </div>
+        </section>

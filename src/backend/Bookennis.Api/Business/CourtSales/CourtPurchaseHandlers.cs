@@ -212,6 +212,20 @@ public record StartCourtPurchase(int ClubId, int UserId, int CourtId, DateTimeOf
         AppSettings appSettings,
         IUserLanguageAccessor languageAccessor) : IRequestHandler<StartCourtPurchase, StartCourtPurchaseResult>
     {
+        /// <summary>
+        /// The play mode of the settings, unless it is limited to other courts (tennis singles on a padel court): then a play mode
+        /// of the club that may be played on this court and fits a bought slot, one made for this court before one for every court.
+        /// </summary>
+        private async Task<int> PlayModeForCourt(int configuredId, int clubId, int courtId, CancellationToken cancellationToken)
+        {
+            var playModes = await context.PlayModes.AsNoTracking().Where(p => p.ClubId == clubId).OrderBy(p => p.Id).ToListAsync(cancellationToken);
+            if (playModes.FirstOrDefault(p => p.Id == configuredId) is { } configured && configured.IsAllowedOnCourt(courtId))
+                return configuredId;
+
+            var fitting = playModes.Where(p => p.IsAllowedOnCourt(courtId) && !p.CanOverbook && p.FixedDuration is null).ToList();
+            return (fitting.FirstOrDefault(p => p.CourtIds.Contains(courtId)) ?? fitting.FirstOrDefault())?.Id ?? configuredId;
+        }
+
         public async Task<StartCourtPurchaseResult> Handle(StartCourtPurchase request, CancellationToken cancellationToken)
         {
             var now = DateTimeOffset.UtcNow;
@@ -257,7 +271,8 @@ public record StartCourtPurchase(int ClubId, int UserId, int CourtId, DateTimeOf
             }
 
             // The rules of every booking: opening hours, court inactive or blocked, overlaps, grace period, prime time for bought slots
-            var builder = await BookingContextBuilder.Load(context, settings.PlayModeId!.Value, [request.CourtId], [memberId], request.UserId, [interval], cancellationToken);
+            var playModeId = await PlayModeForCourt(settings.PlayModeId!.Value, request.ClubId, request.CourtId, cancellationToken);
+            var builder = await BookingContextBuilder.Load(context, playModeId, [request.CourtId], [memberId], request.UserId, [interval], cancellationToken);
             var bookingContext = await builder.BuildContext(request.CourtId, interval, [], cancellationToken) with { IsPurchase = true };
             var booking = context.Bookings.Add(bookingService.BookCourt(bookingContext, interval, builder.Region.TimeZoneId, null)).Entity;
 

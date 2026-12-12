@@ -1,0 +1,29 @@
+    <header class="top">
+        <div class="wrap top__bar">
+            <a class="brand" href="/">
+                <img src="/icon.svg" alt="" width="34" height="34" />
+                Clubnetz
+            </a>
+            <nav class="top__nav" aria-label="Main">
+                <a class="nav-section" href="{{url:features}}"{{nav:features}}>Features</a>
+                <a class="nav-section" href="{{url:pricing}}"{{nav:pricing}}>Pricing</a>
+                <a class="nav-section" href="{{url:tutorials}}"{{nav:tutorials}}>Tutorials</a>
+                <a class="nav-section" href="{{url:help}}"{{nav:help}}>Help</a>
+                <a class="nav-demo" href="{{url:demo}}"{{nav:demo}}>Demo</a>
+                {{lang-switch}}
+                <a class="login" href="{{app}}/">Log in</a>
+                <details class="menu">
+                    <summary aria-label="Menu"><span class="menu__icon" aria-hidden="true"></span></summary>
+                    <div class="menu__panel">
+                        <a href="{{url:features}}">Features</a>
+                        <a href="{{url:pricing}}">Pricing</a>
+                        <a href="{{url:tutorials}}">Tutorials</a>
+                        <a href="{{url:demo}}">Demo – no registration</a>
+                        <a href="{{url:help}}">Help</a>
+                        <a href="{{url:padel}}">Padel</a>
+                        <a href="{{url:sports}}">Other sports</a>
+                    </div>
+                </details>
+            </nav>
+        </div>
+    </header>

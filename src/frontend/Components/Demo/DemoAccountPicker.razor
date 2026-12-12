@@ -65,6 +65,7 @@
 
     [Inject] private IDemoStore DemoStore { get; set; } = null!;
     [Inject] private IStringLocalizer<DemoLocale> Locale { get; set; } = null!;
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
 
     private int clubIndex = -1;
     private string? accountEmail;
@@ -76,14 +77,22 @@
         PreselectClub();
     }
 
-    // German speakers start with the Austrian club, everyone else with the US club
+    // A link from the landing page may pick the club and the person: ?club=eu&as=Treasurer (region and persona of the demo).
+    // Otherwise German speakers start with the Austrian club, everyone else with the US club.
     private void PreselectClub()
     {
         if (clubIndex >= 0 || DemoStore.Info is not { IsEnabled: true } info || info.Clubs.Count == 0)
             return;
 
+        var query = System.Web.HttpUtility.ParseQueryString(Navigation.ToAbsoluteUri(Navigation.Uri).Query);
+        var clubs = info.Clubs.ToList();
+        var linked = clubs.FindIndex(c => string.Equals(c.Region, query["club"], StringComparison.OrdinalIgnoreCase));
         var region = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "eu" : "us";
-        clubIndex = Math.Max(0, info.Clubs.ToList().FindIndex(c => c.Region == region));
+        clubIndex = linked >= 0 ? linked : Math.Max(0, clubs.FindIndex(c => c.Region == region));
+
+        var persona = query["as"];
+        if (!string.IsNullOrEmpty(persona))
+            accountEmail = clubs[clubIndex].Accounts.FirstOrDefault(a => string.Equals(a.Persona, persona, StringComparison.OrdinalIgnoreCase))?.Email;
     }
 
     private void SelectClub(int index)

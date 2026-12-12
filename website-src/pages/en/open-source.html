@@ -1,0 +1,72 @@
+<!--
+key: open-source
+title: Open source club software you can host yourself | Clubnetz
+description: The complete source code of Clubnetz is public under the AGPL-3.0. Read it, improve it or run it on your own server with one Docker image and PostgreSQL.
+crumb: Open source
+nav: features
+-->
+        <div class="page-hero page-hero--slim">
+            <div class="wrap">
+                {{breadcrumb}}
+                <h1>Your club's data is not locked in</h1>
+                <p class="page-hero__lead">The complete source code of Clubnetz is public under the AGPL-3.0 license. You can read it, improve it and run it on your own server.</p>
+            </div>
+        </div>
+
+        <section>
+            <div class="wrap split">
+                <div>
+                    <p class="eyebrow">Hosting it yourself</p>
+                    <h2>One image runs the whole app</h2>
+                    <p class="soft" style="margin-top: 12px">One Docker image runs the whole app. It needs a PostgreSQL database and an SMTP server for emails. The hosted Clubnetz at my.clubnetz.app runs on servers in the EU and is looked after for you.</p>
+                    <ul class="stack" aria-label="Technology">
+                        <li>ASP.NET Core</li>
+                        <li>Blazor WebAssembly</li>
+                        <li>PostgreSQL</li>
+                        <li>Docker</li>
+                    </ul>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="https://github.com/sleepwalkerffs/Clubnetz#-hosting-it-yourself">Hosting guide on GitHub</a></p>
+                </div>
+                <pre><code>git clone https://github.com/sleepwalkerffs/Clubnetz.git
+cd Clubnetz
+docker build -t clubnetz .</code></pre>
+            </div>
+        </section>
+
+        <section id="api" class="alt">
+            <div class="wrap split">
+                <div>
+                    <p class="eyebrow">For tinkerers</p>
+                    <h2>An API for your own ideas</h2>
+                    <p class="soft" style="margin-top: 12px">Somebody in your club knows a little programming? With an API key, your own scripts and tools can read and change what the app shows: bookings, members, events, news and court blockings. API keys are part of the module Member management.</p>
+                    <ul class="checks">
+                        <li>Show free courts or the next events on your club website</li>
+                        <li>Export members to a spreadsheet or your accounting tool</li>
+                        <li>Read-only keys for displays and exports</li>
+                        <li>Each key belongs to one club and can be revoked at any time</li>
+                        <li>Payments, prices and the books are never reachable with a key</li>
+                    </ul>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="/docs/api/">Read the API documentation</a></p>
+                </div>
+                <pre><code># How many members do we have?
+curl -H "Authorization: Bearer cnz_..." \
+  https://my.clubnetz.app/api/Clubs/12/Members/summary
+
+# Which courts can be booked?
+curl -H "Authorization: Bearer cnz_..." \
+  https://my.clubnetz.app/api/Clubs/12/Courts</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap blocks">
+                <article class="block">
+                    <h2>Your data, exportable</h2>
+                    <p>Members export their own personal data from their profile, and the board exports members, fees and the books to Excel.</p>
+                </article>
+                <article class="block">
+                    <h2>Contributions welcome</h2>
+                    <p>Found a bug or have an idea? Open an issue or a pull request on <a href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>.</p>
+                </article>
+            </div>
+        </section>

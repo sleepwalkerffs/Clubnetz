@@ -1,0 +1,110 @@
+{
+  "shots": {
+    "dashboard": {
+      "en": "The member's start page in Clubnetz: greeting, the next match, season statistics and upcoming bookings",
+      "de": "Die Startseite eines Mitglieds in Clubnetz: Begrüßung, das nächste Spiel, Statistik der Saison und kommende Buchungen"
+    },
+    "loop-hero": {
+      "en": "Video: the booking grid on a phone. A member switches to another day and taps a free time to book a court",
+      "de": "Video: der Buchungsplan am Handy. Ein Mitglied wechselt den Tag und tippt auf eine freie Zeit, um einen Platz zu buchen"
+    },
+    "loop-members": {
+      "en": "Video: a play request on a phone. A member taps “I'm in”, and Clubnetz books the court",
+      "de": "Video: eine Spielanfrage am Handy. Ein Mitglied tippt auf „Ich bin dabei“, und Clubnetz bucht den Platz"
+    },
+    "loop-board": {
+      "en": "Video: the member list of a club with quick filters for this season, new members and those not back yet, and copying emails",
+      "de": "Video: die Mitgliederliste eines Vereins mit Schnellfiltern für diese Saison, neue Mitglieder und die noch nicht zurück sind, und E-Mails kopieren"
+    },
+    "phone-booking": {
+      "en": "The booking grid on a phone: tennis courts 6 and 7 and padel doubles on courts P1 and P2",
+      "de": "Der Buchungsplan am Handy: die Tennisplätze 6 und 7 und Padel-Doppel auf den Plätzen P1 und P2"
+    },
+    "booking": {
+      "en": "Booking grid for one day with seven tennis and two padel courts and singles, doubles, training and tournament bookings",
+      "de": "Buchungsplan eines Tages mit sieben Tennis- und zwei Padelplätzen und Einzel-, Doppel-, Training- und Turnierbuchungen"
+    },
+    "phone-calendar": {
+      "en": "The club calendar on a phone with the club championship and the end-of-season barbecue",
+      "de": "Der Vereinskalender am Handy mit der Clubmeisterschaft und dem Saisonabschluss"
+    },
+    "play-requests": {
+      "en": "Looking for players: a singles request from another member to answer, and your own doubles request",
+      "de": "Spielersuche: eine Einzel-Anfrage eines anderen Mitglieds zum Beantworten und die eigene Doppel-Anfrage"
+    },
+    "phone-play-requests": {
+      "en": "A doubles request on the phone: three of four players, who is in and who has not answered yet",
+      "de": "Eine Doppel-Anfrage am Handy: drei von vier Spielern, wer dabei ist und wer noch nicht geantwortet hat"
+    },
+    "membership-fees": {
+      "en": "The treasurer's overview of membership fees: amounts received and open, and who has paid",
+      "de": "Die Übersicht des Kassiers über die Mitgliedsbeiträge: eingegangene und offene Beträge und wer bezahlt hat"
+    },
+    "phone-membership": {
+      "en": "A member chooses a membership plan on the phone and pays it online",
+      "de": "Ein Mitglied wählt am Handy seinen Tarif und bezahlt ihn online"
+    },
+    "accounting": {
+      "en": "The club's income and expenses by tax sphere and category, next to the year before",
+      "de": "Einnahmen und Ausgaben des Vereins nach steuerlichem Bereich und Kategorie, neben dem Vorjahr"
+    },
+    "phone-accounting": {
+      "en": "Suggested entries on the phone: membership fees and court purchases paid online, ready to book",
+      "de": "Buchungsvorschläge am Handy: online bezahlte Mitgliedsbeiträge und Platzkäufe, bereit zum Buchen"
+    },
+    "statistics": {
+      "en": "Club statistics for the season, filterable by tennis and padel: hours played, bookings, active players and court occupancy per hour",
+      "de": "Vereinsstatistik der Saison, nach Tennis und Padel filterbar: gespielte Stunden, Buchungen, aktive Spieler und Platzauslastung je Stunde"
+    },
+    "phone-trophies": {
+      "en": "The trophy case of a member with the top badge",
+      "de": "Die Trophäenvitrine eines Mitglieds mit dem höchsten Abzeichen"
+    },
+    "members": {
+      "en": "The member list of a club with 626 members: quick filters for this season, new members and those not back yet, and copying emails",
+      "de": "Die Mitgliederliste eines Vereins mit 626 Mitgliedern: Schnellfilter für diese Saison, neue Mitglieder und die noch nicht zurück sind, und E-Mails kopieren"
+    },
+    "event": {
+      "en": "An event in the club calendar: the end-of-season barbecue with registration, head count, a question about the food and the list of participants",
+      "de": "Eine Veranstaltung im Vereinskalender: der Saisonabschluss mit Anmeldung, Personenzahl, einer Frage zum Essen und der Liste der Teilnehmer"
+    },
+    "phone-news": {
+      "en": "Club news on a phone: a pinned announcement about paying the membership fee online, court blockings and team news",
+      "de": "Vereinsnews am Handy: eine angeheftete Nachricht zum Online-Bezahlen des Mitgliedsbeitrags, Platzsperren und Mannschaftsnews"
+    },
+    "clubhouse": {
+      "en": "A clubhouse tab: the menu with drinks and food to tap, and what is on the tab of a member so far",
+      "de": "Eine Clubheim-Rechnung: die Karte mit Getränken und Speisen zum Antippen und was bisher auf der Rechnung eines Mitglieds steht"
+    },
+    "phone-clubhouse": {
+      "en": "The clubhouse on a phone: open tabs of members and guests with their amounts",
+      "de": "Das Clubheim am Handy: offene Rechnungen von Mitgliedern und Gästen mit ihren Beträgen"
+    },
+    "court-sales": {
+      "en": "Court sales for the treasurer: bookings sold, paid online, credits used, and every purchase with its status",
+      "de": "Platzverkauf für den Kassier: verkaufte Buchungen, online bezahlt, eingelöste Guthaben und jeder Kauf mit seinem Status"
+    },
+    "phone-court-buy": {
+      "en": "Buying court time on a phone: choose how long, see the price of the slot and pay online",
+      "de": "Platzzeit kaufen am Handy: Dauer wählen, den Preis der Stunde sehen und online bezahlen"
+    }
+  },
+  "sets": {
+    "hero": { "desktop": "dashboard", "phone": "phone-booking", "loop": "loop-hero", "loopSlot": "phone", "eager": true },
+    "members": { "desktop": "booking", "phone": "phone-play-requests", "loop": "loop-members", "loopSlot": "phone" },
+    "board": { "desktop": "members", "phone": "phone-news", "loop": "loop-board", "loopSlot": "desktop" },
+    "treasurer": { "desktop": "membership-fees", "phone": "phone-accounting", "loop": "loop-treasurer", "loopSlot": "desktop" },
+    "clubhouse": { "desktop": "clubhouse", "phone": "phone-clubhouse", "loop": "loop-clubhouse", "loopSlot": "desktop" },
+    "booking": { "desktop": "booking", "phone": "phone-calendar" },
+    "players": { "desktop": "play-requests", "phone": "phone-play-requests" },
+    "fees": { "desktop": "membership-fees", "phone": "phone-membership" },
+    "member-list": { "desktop": "members", "phone": "phone-membership" },
+    "events": { "desktop": "event", "phone": "phone-news" },
+    "clubhouse-page": { "desktop": "clubhouse", "phone": "phone-clubhouse" },
+    "court-sales": { "desktop": "court-sales", "phone": "phone-court-buy" },
+    "accounting": { "desktop": "accounting", "phone": "phone-accounting" },
+    "statistics": { "desktop": "statistics", "phone": "phone-trophies" },
+    "padel": { "desktop": "booking", "phone": "phone-booking" },
+    "dashboard": { "desktop": "dashboard", "phone": "phone-trophies" }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "priceList": {
+    "id": 10,
+    "validFrom": "2026-12-01",
+    "currency": "eur",
+    "basePerCourtCents": 4900,
+    "perMemberCents": 100,
+    "minimumCents": 24900,
+    "firstYearDiscountPercent": 50,
+    "priceGuaranteeYears": 3,
+    "modulePrices": [
+      {
+        "module": "Statistics",
+        "perCourtCents": 600
+      },
+      {
+        "module": "SubscriptionPlanner",
+        "perCourtCents": 600
+      },
+      {
+        "module": "Clubhouse",
+        "perCourtCents": 600
+      },
+      {
+        "module": "MemberManagement",
+        "perCourtCents": 900
+      },
+      {
+        "module": "OnlinePayments",
+        "perCourtCents": 900
+      },
+      {
+        "module": "Accounting",
+        "perCourtCents": 900
+      }
+    ],
+    "packages": [
+      {
+        "key": "clubleben",
+        "nameEn": "Club life",
+        "nameDe": "Clubleben",
+        "modules": [
+          "Statistics",
+          "SubscriptionPlanner",
+          "Clubhouse"
+        ],
+        "perCourtCents": 1500,
+        "sortOrder": 1
+      },
+      {
+        "key": "verwaltung",
+        "nameEn": "Administration",
+        "nameDe": "Verwaltung",
+        "modules": [
+          "MemberManagement",
+          "OnlinePayments",
+          "Accounting"
+        ],
+        "perCourtCents": 2400,
+        "sortOrder": 2
+      },
+      {
+        "key": "komplett",
+        "nameEn": "Complete",
+        "nameDe": "Komplett",
+        "modules": [
+          "Statistics",
+          "SubscriptionPlanner",
+          "Clubhouse",
+          "MemberManagement",
+          "OnlinePayments",
+          "Accounting"
+        ],
+        "perCourtCents": 3600,
+        "sortOrder": 3
+      }
+    ],
+    "isCurrent": true,
+    "isInUse": false
+  }
+}

@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Clubnetz – open-source club management and court booking for tennis and padel clubs</title>
-    <meta name="description" content="Clubnetz is an open-source web app for tennis and padel clubs. Members book courts from their phone and pay their fee online, the board manages members, seasons, fees, court sales, events, news, the clubhouse and the books. Self-hostable." />
+    <title>Court booking and club software for tennis and padel | Clubnetz</title>
+    <meta name="description" content="Members book courts on their phone and pay fees online. The board runs members, seasons, events, the clubhouse and the books in one app. Try the demo, no sign-up." />
     <link rel="canonical" href="https://clubnetz.app/" />
     <link rel="alternate" hreflang="en" href="https://clubnetz.app/" />
     <link rel="alternate" hreflang="de" href="https://clubnetz.app/de/" />
@@ -14,49 +14,61 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Clubnetz" />
-    <meta property="og:title" content="Clubnetz – club management and court booking for tennis and padel clubs" />
-    <meta property="og:description" content="Open source and free to test. Members book courts from their phone, the board manages the club in one place." />
+    <meta property="og:title" content="Court booking and club software for tennis and padel | Clubnetz" />
+    <meta property="og:description" content="Members book courts on their phone and pay fees online. The board runs members, seasons, events, the clubhouse and the books in one app. Try the demo, no sign-up." />
     <meta property="og:url" content="https://clubnetz.app/" />
-    <meta property="og:image" content="https://clubnetz.app/icon-512.png" />
-    <meta property="og:locale" content="en" />
-    <meta property="og:locale:alternate" content="de" />
-    <link rel="stylesheet" href="/styles.css" />
+    <meta property="og:image" content="https://clubnetz.app/og/en.jpg" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/styles.css?v=b5e5c58b" />
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Clubnetz",
-        "url": "https://clubnetz.app/",
-        "description": "Open-source club management and court booking web app for tennis and padel clubs and other sports clubs with courts.",
-        "applicationCategory": "BusinessApplication",
-        "applicationSubCategory": "Sports club management, court booking",
-        "operatingSystem": "Web, Android, iOS (installable web app)",
-        "inLanguage": ["en", "de"],
-        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
-        "codeRepository": "https://github.com/sleepwalkerffs/Clubnetz",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-        "featureList": [
-            "Court booking with play modes, opening hours and prime time rules",
-            "Tennis and padel courts with memberships, statistics and badges per sport",
-            "Recurring bookings",
-            "Member, season and family management",
-            "Membership plans and online payment of membership fees",
-            "Selling court time to non-members with online payment and credits",
-            "Club calendar with event registration",
-            "Club news and email announcements",
-            "Court blockings for tournaments, maintenance and weather",
-            "Statistics, leaderboards and badges",
-            "Subscription planner for shared winter courts",
-            "Planner to move and batch-book bookings over several days",
-            "Finding players: ask members to play, the court is booked when the last spot is filled",
-            "Clubhouse tabs for the clubhouse host, paid in cash, by card or online with SumUp",
-            "Accounting: fiscal years, entries, receipts, reports, annual report and auditor role",
-            "Automatic entries and bank statement import (camt.053, MT940, CSV)",
-            "Invoices as PDF with payment QR code and reminders",
-            "Season Wrapped: a story-style season review for every member",
-            "Push and email notifications",
-            "API with API keys for own scripts and integrations",
-            "Multi-tenant: one installation serves many clubs"
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "https://clubnetz.app/#organization",
+                "name": "Clubnetz",
+                "url": "https://clubnetz.app/",
+                "logo": "https://clubnetz.app/icon-512.png",
+                "email": "hello@clubnetz.app",
+                "sameAs": ["https://github.com/sleepwalkerffs/Clubnetz"]
+            },
+            {
+                "@type": "SoftwareApplication",
+                "name": "Clubnetz",
+                "url": "https://clubnetz.app/",
+                "publisher": { "@id": "https://clubnetz.app/#organization" },
+                "description": "Court booking and club management web app for tennis and padel clubs and other clubs with courts or tables to book.",
+                "applicationCategory": "BusinessApplication",
+                "applicationSubCategory": "Sports club management, court booking",
+                "operatingSystem": "Web, Android, iOS (installable web app)",
+                "inLanguage": ["en", "de"],
+                "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+                "codeRepository": "https://github.com/sleepwalkerffs/Clubnetz",
+                "offers": {
+                    "@type": "AggregateOffer",
+                    "priceCurrency": "EUR",
+                    "lowPrice": "249",
+                    "url": "https://clubnetz.app/pricing/",
+                    "description": "Yearly price per club: a basis per court and per registered member, modules on top. 30 days free to test."
+                },
+                "featureList": [
+                    "Court booking with play modes, opening hours, prime time and quotas",
+                    "Tennis, padel, squash, badminton, pickleball, table tennis and billiards",
+                    "Recurring bookings and court blockings",
+                    "Finding players: the court is booked when the last spot is filled",
+                    "Members, seasons and families",
+                    "Membership plans and online payment of membership fees",
+                    "Selling court time to non-members",
+                    "Club calendar with event registration, news and emails",
+                    "Clubhouse tabs paid in cash, by card or with SumUp",
+                    "Accounting with bank import, invoices and an annual report",
+                    "Statistics, badges and a season review for every member",
+                    "Push and email notifications",
+                    "API with API keys"
+                ]
+            }
         ]
     }
     </script>
@@ -65,38 +77,18 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "Can we test Clubnetz for free?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Yes. The live demo shows every feature with two sample clubs, without registration. Clubnetz contains no advertising, and the source code is public under the AGPL-3.0 license." }
-            },
-            {
-                "@type": "Question",
-                "name": "Is Clubnetz only for tennis clubs?",
-                "acceptedAnswer": { "@type": "Answer", "text": "No. A club can have tennis and padel courts side by side and sell memberships per sport: tennis only, padel only or both. Booking, statistics and badges know the sport of every court. Clubnetz works for any club that has courts to book and members to manage." }
-            },
-            {
-                "@type": "Question",
-                "name": "Do members have to install an app?",
-                "acceptedAnswer": { "@type": "Answer", "text": "No. Clubnetz runs in the browser on any phone, tablet or computer. Members who want to can add it to their home screen, where it behaves like an app and can send push notifications." }
-            },
-            {
-                "@type": "Question",
-                "name": "Can we host Clubnetz ourselves?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Yes. The repository contains a Dockerfile that builds one image for the whole app. You need a PostgreSQL database and an SMTP server for emails." }
-            },
-            {
-                "@type": "Question",
-                "name": "What about data protection?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The hosted Clubnetz runs on servers in the EU. Other members only see your name and profile picture. Members can export their personal data, leave a club and delete their account themselves." }
-            }
+            { "@type": "Question", "name": "Can we test Clubnetz for free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, in two ways. The live demo shows every feature with two sample clubs, without registration. And when you register your club, you can use Clubnetz for 30 days for free before you decide." } },
+            { "@type": "Question", "name": "What does Clubnetz cost?", "acceptedAnswer": { "@type": "Answer", "text": "A yearly price per club: a basis per court plus a small amount per registered member, with a minimum per year. Modules like accounting or online payments are added per court. In the first year there is a discount. Members never pay anything to Clubnetz." } },
+            { "@type": "Question", "name": "Is Clubnetz only for tennis clubs?", "acceptedAnswer": { "@type": "Answer", "text": "No. Tennis and padel courts can be booked side by side, and Clubnetz also works for squash, badminton, pickleball, table tennis and billiards. Memberships can be sold per sport." } },
+            { "@type": "Question", "name": "Do members have to install an app?", "acceptedAnswer": { "@type": "Answer", "text": "No. Clubnetz runs in the browser on every phone, tablet and computer. Members who want to add it to their home screen, where it behaves like an app and sends push notifications." } },
+            { "@type": "Question", "name": "How do our members get in?", "acceptedAnswer": { "@type": "Answer", "text": "Members create a free account with their email address and join your club. The board enrolls them in the season by hand or they pay their membership fee online, which enrolls them automatically." } },
+            { "@type": "Question", "name": "What about data protection?", "acceptedAnswer": { "@type": "Answer", "text": "Clubnetz is hosted on servers in the EU. Other members only see your name and profile picture. Members can export their data, leave a club and delete their account themselves." } }
         ]
     }
     </script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
-
     <header class="top">
         <div class="wrap top__bar">
             <a class="brand" href="/">
@@ -104,14 +96,25 @@
                 Clubnetz
             </a>
             <nav class="top__nav" aria-label="Main">
-                <a class="nav-section" href="#tour">Tour</a>
-                <a class="nav-section" href="https://demo.clubnetz.app/account/login">Demo</a>
-                <a class="nav-section" href="#features">Features</a>
-                <a class="nav-section" href="#open-source">Open source</a>
-                <a class="nav-section" href="/docs/api/">API</a>
-                <a class="nav-section" href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>
+                <a class="nav-section" href="/features/">Features</a>
+                <a class="nav-section" href="/pricing/">Pricing</a>
+                <a class="nav-section" href="/tutorials/">Tutorials</a>
+                <a class="nav-section" href="/help/">Help</a>
+                <a class="nav-demo" href="/demo/">Demo</a>
                 <a class="lang" href="/de/" hreflang="de" lang="de">Deutsch</a>
                 <a class="login" href="https://my.clubnetz.app/">Log in</a>
+                <details class="menu">
+                    <summary aria-label="Menu"><span class="menu__icon" aria-hidden="true"></span></summary>
+                    <div class="menu__panel">
+                        <a href="/features/">Features</a>
+                        <a href="/pricing/">Pricing</a>
+                        <a href="/tutorials/">Tutorials</a>
+                        <a href="/demo/">Demo – no registration</a>
+                        <a href="/help/">Help</a>
+                        <a href="/padel/">Padel</a>
+                        <a href="/sports/">Other sports</a>
+                    </div>
+                </details>
             </nav>
         </div>
     </header>
@@ -120,250 +123,226 @@
         <div class="hero">
             <div class="wrap hero__grid">
                 <div>
-                    <h1>Club management and court booking for tennis and padel clubs</h1>
-                    <p class="hero__lead">Clubnetz is an open-source web app. Members book a court in a few taps on their phone and pay their membership fee online. The board manages members, seasons, fees, court sales, events, news, the clubhouse and the books in one place.</p>
+                    <h1>Court booking and club management for tennis and padel clubs</h1>
+                    <p class="hero__lead">One app for the whole club, on every phone. Less paperwork for the board, no more phone calls and paper lists for the members.</p>
+                    <ul class="hero__points">
+                        <li>Members book a court in a few taps and find partners without the group chat</li>
+                        <li>Membership fees are paid online, and the treasurer sees who has paid</li>
+                        <li>Members, calendar, news, the clubhouse and the books in one place</li>
+                    </ul>
                     <div class="hero__actions">
-                        <a class="btn btn--primary" href="https://demo.clubnetz.app/account/login">Try the demo <span aria-hidden="true">→</span></a>
-                        <a class="btn btn--ghost" href="https://my.clubnetz.app/register-club">Register your club</a>
+                        <a class="btn btn--primary" href="https://demo.clubnetz.app/account/login?club=us">Open the demo <span aria-hidden="true">→</span></a>
+                        <a class="btn btn--ghost" href="/pricing/">See prices</a>
                     </div>
-                    <p class="hero__note"><span class="demo-badge">Live demo</span> No registration: two sample clubs, pick a person and you are in with one click.</p>
-                    <p class="hero__note">Free to test. No advertising.</p>
+                    <p class="hero__note"><span class="demo-badge">No registration</span> Two sample clubs: pick a person and you are in with one click.</p>
                 </div>
 
                 <figure class="shot shot--hero">
-                    <img class="shot__desktop" src="/screenshots/en/dashboard.webp" width="2560" height="1600" fetchpriority="high"
-                         alt="The member's start page in Clubnetz: greeting, the next match, season statistics and upcoming bookings" />
-                    <img class="shot__phone" src="/screenshots/en/phone-booking.webp" width="780" height="1688"
-                         alt="The booking grid on a phone: tennis courts 6 and 7 and padel doubles on courts P1 and P2" />
+                    <img class="shot__desktop" src="/screenshots/en/dashboard.webp" srcset="/screenshots/en/dashboard-1280.webp 1280w, /screenshots/en/dashboard.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" fetchpriority="high" alt="The member's start page in Clubnetz: greeting, the next match, season statistics and upcoming bookings" />
+                    <video class="shot__phone shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-hero.jpg" aria-label="Video: the booking grid on a phone. A member switches to another day and taps a free time to book a court"><source src="/videos/en/loop-hero.mp4" type="video/mp4" /></video>
                 </figure>
             </div>
         </div>
 
-        <div class="facts">
+        <div class="facts facts--usp">
             <div class="wrap">
                 <ul>
-                    <li>Free to test</li>
-                    <li>Open source (AGPL-3.0)</li>
-                    <li>English and German</li>
-                    <li>Works on every phone</li>
-                    <li>Hosted in the EU</li>
+                    <li><strong>Your data is yours</strong><span><a href="/open-source/">Open source</a>, export any time. Nobody can lock you in.</span></li>
+                    <li><strong>Hosted in the EU</strong><span>Your club's data stays in Europe.</span></li>
+                    <li><strong>No app needed</strong><span>Runs in the browser on every phone.</span></li>
+                    <li><strong>Tennis and padel</strong><span>In one booking grid, plus <a href="/sports/">squash and more</a>.</span></li>
+                    <li><strong>From <span data-price="minimum">€249</span> a year</strong><span>30 days free to test.</span></li>
+                    <li><strong>Only the club pays</strong><span>Members use Clubnetz at no cost.</span></li>
                 </ul>
             </div>
         </div>
 
-        <section id="tour">
+        <section id="what-you-get">
             <div class="wrap">
                 <div class="section-head">
-                    <p class="eyebrow">A look inside</p>
-                    <h2>This is what your club gets</h2>
+                    <p class="eyebrow">What your club gets</p>
+                    <h2>Something for everyone in the club</h2>
                     <p>Real screens of a club with more than 600 members. The names are invented, and so are the figures in the books and the clubhouse.</p>
                 </div>
 
-                <div class="tour">
-                    <article class="tour__row">
+                <div class="tabs" data-tabs>
+                    <div class="tabs__list" role="tablist" aria-label="Who uses Clubnetz">
+                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true">Members</button>
+                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Board</button>
+                        <button type="button" role="tab" id="tab-treasurer" aria-controls="panel-treasurer" aria-selected="false" tabindex="-1">Treasurer</button>
+                        <button type="button" role="tab" id="tab-clubhouse" aria-controls="panel-clubhouse" aria-selected="false" tabindex="-1">Clubhouse</button>
+                    </div>
+
+                    <article class="tabs__panel tour__row" id="panel-members" role="tabpanel" aria-labelledby="tab-members">
                         <div class="tour__text">
-                            <p class="tour__new">New: padel</p>
-                            <h3>Every court and every booking at a glance</h3>
-                            <p>The booking grid shows all courts of a day with play modes, prime time, blocked courts and your own matches. Tap a free slot to book it, partners included.</p>
+                            <h3>Book a court in seconds, find players without the group chat</h3>
+                            <p>The booking grid shows every court of the day with play modes, prime time and blocked courts. Tap a free slot, add your partners, done. Looking for players? Ask a few members, and the court is booked when the last spot is filled.</p>
+                            <ul class="checks">
+                                <li>Weekly series, families and children, push reminders</li>
+                                <li>Club calendar with registration for events</li>
+                                <li>Badges, statistics and a season review as a story</li>
+                            </ul>
+                            <p class="tabs__links"><a href="/features/court-booking/">Court booking</a> · <a href="/features/find-players/">Finding players</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=Member">See it as a member in the demo</a></p>
+                        </div>
+                        <figure class="shot">
+                            <img class="shot__desktop" src="/screenshots/en/booking.webp" srcset="/screenshots/en/booking-1280.webp 1280w, /screenshots/en/booking.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" loading="lazy" alt="Booking grid for one day with seven tennis and two padel courts and singles, doubles, training and tournament bookings" />
+                    <video class="shot__phone shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-members.jpg" aria-label="Video: a play request on a phone. A member taps “I'm in”, and Clubnetz books the court"><source src="/videos/en/loop-members.mp4" type="video/mp4" /></video>
+                        </figure>
+                    </article>
+
+                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
+                        <div class="tour__text">
+                            <h3>The club in one place instead of five lists</h3>
+                            <p>Members and seasons, courts and rules, roles and permissions, events, news and emails. Court blockings for tournaments and maintenance, and statistics that show how the courts are really used.</p>
                             <ul class="checks">
                                 <li>Opening hours, prime time and quotas are checked automatically</li>
-                                <li>Weekly series, court blockings and tournaments in the same grid</li>
-                                <li>Tennis and padel courts side by side, everyone books the sports of their membership</li>
-                                <li>All upcoming club events in the calendar</li>
+                                <li>News by email to everyone, the youth or selected roles</li>
+                                <li>Non-members buy free court time at your prices</li>
                             </ul>
+                            <p class="tabs__links"><a href="/features/members-and-fees/">Members and fees</a> · <a href="/features/events-and-news/">Events and news</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=Admin">See it as the club admin in the demo</a></p>
                         </div>
                         <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/en/booking.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Booking grid for one day with seven tennis and two padel courts and singles, doubles, training and tournament bookings" />
-                            <img class="shot__phone" src="/screenshots/en/phone-calendar.webp" width="780" height="1688" loading="lazy"
-                                 alt="The club calendar on a phone with the club championship and the end-of-season barbecue" />
+                            <video class="shot__desktop shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-board.jpg" aria-label="Video: the member list of a club with quick filters for this season, new members and those not back yet, and copying emails"><source src="/videos/en/loop-board.mp4" type="video/mp4" /></video>
+                    <img class="shot__phone" src="/screenshots/en/phone-news.webp" srcset="/screenshots/en/phone-news-390.webp 390w, /screenshots/en/phone-news.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Club news on a phone: a pinned announcement about paying the membership fee online, court blockings and team news" />
                         </figure>
                     </article>
 
-                    <article class="tour__row">
+                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
                         <div class="tour__text">
-                            <p class="tour__new">New</p>
-                            <h3>Find players without the group chat</h3>
-                            <p>Ask a few members, or one of your saved groups, to play at an exact time. Everyone answers with one tap, and when the last spot is filled, Clubnetz books the first free court of your choice.</p>
+                            <h3>Fees and the books, almost by themselves</h3>
+                            <p>Members choose their plan and pay by card or SEPA direct debit. Paid fees, court sales and payouts arrive in the books as suggested entries, and imported bank statements are matched line by line.</p>
                             <ul class="checks">
-                                <li>Nothing is blocked while you wait for answers</li>
-                                <li>Booking rules, quotas and play modes are checked as for any booking</li>
-                                <li>Groups to reuse, like the Thursday crew or your team</li>
+                                <li>Who has paid, who hasn't, with bank transfers and cash recorded by hand</li>
+                                <li>Receipts from the phone camera, invoices with a payment QR code</li>
+                                <li>An annual report to print and a role for the auditors</li>
                             </ul>
+                            <p class="tabs__links"><a href="/features/members-and-fees/">Membership fees</a> · <a href="/features/accounting/">Accounting</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=Treasurer">See it as the treasurer in the demo</a></p>
                         </div>
                         <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/en/play-requests.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Looking for players: a singles request from another member to answer, and your own doubles request" />
-                            <img class="shot__phone" src="/screenshots/en/phone-play-requests.webp" width="780" height="1688" loading="lazy"
-                                 alt="A doubles request on the phone: three of four players, who is in and who has not answered yet" />
+                            <video class="shot__desktop shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-treasurer.jpg" aria-label="The treasurer's overview of membership fees: amounts received and open, and who has paid"><source src="/videos/en/loop-treasurer.mp4" type="video/mp4" /></video>
+                    <img class="shot__phone" src="/screenshots/en/phone-accounting.webp" srcset="/screenshots/en/phone-accounting-390.webp 390w, /screenshots/en/phone-accounting.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Suggested entries on the phone: membership fees and court purchases paid online, ready to book" />
                         </figure>
                     </article>
 
-                    <article class="tour__row">
+                    <article class="tabs__panel tour__row" id="panel-clubhouse" role="tabpanel" aria-labelledby="tab-clubhouse">
                         <div class="tour__text">
-                            <h3>Membership fees without the spreadsheet</h3>
-                            <p>The club enters its price list once per season. Members choose their plan, for themselves or the whole family, and pay online. The treasurer sees at a glance who has paid and who has not.</p>
+                            <h3>Clubhouse tabs instead of a paper list</h3>
+                            <p>The clubhouse host books drinks and food onto the tab of a member or a guest. The guest pays at the end in cash, by card or in the app, and the money goes to the host.</p>
                             <ul class="checks">
-                                <li>Card and SEPA direct debit through the club's own Stripe account</li>
-                                <li>A paid fee enrolls the members in the season, for tennis, padel or both</li>
-                                <li>Bank transfers and cash recorded by hand, export to Excel</li>
-                                <li>Players without a membership buy free court time at the club's prices</li>
+                                <li>Menu with prices and favourites for quick booking</li>
+                                <li>Members see their own tab in the app</li>
+                                <li>Paying in the app with SumUp</li>
                             </ul>
+                            <p class="tabs__links"><a href="/features/clubhouse/">Clubhouse</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=ClubhouseHost">See it as the clubhouse host in the demo</a></p>
                         </div>
                         <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/en/membership-fees.webp" width="2560" height="1600" loading="lazy"
-                                 alt="The treasurer's overview of membership fees: amounts received and open, and who has paid" />
-                            <img class="shot__phone" src="/screenshots/en/phone-membership.webp" width="780" height="1688" loading="lazy"
-                                 alt="A member chooses a membership plan on the phone and pays it online" />
+                            <video class="shot__desktop shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-clubhouse.jpg" aria-label="A clubhouse tab: the menu with drinks and food to tap, and what is on the tab of a member so far"><source src="/videos/en/loop-clubhouse.mp4" type="video/mp4" /></video>
+                    <img class="shot__phone" src="/screenshots/en/phone-clubhouse.webp" srcset="/screenshots/en/phone-clubhouse-390.webp 390w, /screenshots/en/phone-clubhouse.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="The clubhouse on a phone: open tabs of members and guests with their amounts" />
                         </figure>
                     </article>
+                </div>
+                <p class="center more-link"><a class="btn btn--solid" href="/features/">All features</a></p>
+            </div>
+        </section>
 
-                    <article class="tour__row">
-                        <div class="tour__text">
-                            <p class="tour__new">New</p>
-                            <h3>The club's books, almost by themselves</h3>
-                            <p>Income and expenses by category, tax sphere and cost center, next to the year before. Membership fees, court sales and Stripe payouts arrive as suggested entries, and imported bank statements are matched line by line.</p>
-                            <ul class="checks">
-                                <li>Receipts photographed with the phone and attached to the entry</li>
-                                <li>Bank statements from camt.053, MT940 or CSV, with your own rules</li>
-                                <li>Invoices with a payment QR code, an annual report to print and a role for the auditors</li>
-                            </ul>
-                        </div>
-                        <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/en/accounting.webp" width="2560" height="1600" loading="lazy"
-                                 alt="The club's income and expenses by tax sphere and category, next to the year before" />
-                            <img class="shot__phone" src="/screenshots/en/phone-accounting.webp" width="780" height="1688" loading="lazy"
-                                 alt="Suggested entries on the phone: membership fees and court purchases paid online, ready to book" />
-                        </figure>
-                    </article>
-
-                    <article class="tour__row">
-                        <div class="tour__text">
-                            <h3>A season to look back on</h3>
-                            <p>The board sees how the courts are used, hour by hour and court by court. Members collect badges by playing, and at the end of the season everyone gets their season as a story.</p>
-                            <ul class="checks">
-                                <li>Occupancy, prime time share and the busiest days, compared with last season</li>
-                                <li>Leaderboards, tier badges and special awards, per sport if you have tennis and padel</li>
-                                <li>Season Wrapped: hours on court, favourite partners and badges</li>
-                            </ul>
-                        </div>
-                        <figure class="shot">
-                            <img class="shot__desktop" src="/screenshots/en/statistics.webp" width="2560" height="1600" loading="lazy"
-                                 alt="Club statistics for the season, filterable by tennis and padel: hours played, bookings, active players and court occupancy per hour" />
-                            <img class="shot__phone" src="/screenshots/en/phone-trophies.webp" width="780" height="1688" loading="lazy"
-                                 alt="The trophy case of a member with the top badge" />
-                        </figure>
-                    </article>
+        <section id="demo" class="demo-band">
+            <div class="wrap">
+                <div class="section-head section-head--light">
+                    <p class="eyebrow">Live demo</p>
+                    <h2>Try it yourself, without registration</h2>
+                    <p>Two complete sample clubs with members, bookings, events and books. Pick who you want to be, and you are in with one click. The demo is reset every night.</p>
+                </div>
+                <div class="demo-cards">
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=Member"><span class="demo-card__emoji" aria-hidden="true">🎾</span><strong>As a member</strong><span>Book a court, find players, see your badges</span></a>
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=Admin"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>As the club admin</strong><span>Members, courts, rules, events and news</span></a>
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=Treasurer"><span class="demo-card__emoji" aria-hidden="true">📒</span><strong>As the treasurer</strong><span>Membership fees, court sales and the books</span></a>
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=ClubhouseHost"><span class="demo-card__emoji" aria-hidden="true">🍺</span><strong>As the clubhouse host</strong><span>Tabs for drinks and food</span></a>
                 </div>
             </div>
         </section>
 
-        <section id="features" class="alt">
+                <section id="tutorials" class="home-videos">
             <div class="wrap">
                 <div class="section-head">
-                    <p class="eyebrow">Features</p>
-                    <h2>And everything else a club needs</h2>
-                    <p>Less paperwork for the people who run the club in their spare time, and no phone calls or paper lists for the members.</p>
+                    <p class="eyebrow">Tutorials</p>
+                    <h2>See how it works in a few minutes</h2>
+                    <p>Short videos for members and for the people who run the club.</p>
                 </div>
-                <div class="features">
-                    <div class="features__group">
-                        <h3 class="features__title">For members</h3>
-                        <ul class="features__list">
-                            <li><span class="features__icon" aria-hidden="true">🔁</span><div><strong>Recurring bookings</strong><p>The same slot every week. Change one date or all following ones.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">👨‍👩‍👧</span><div><strong>Families</strong><p>Parents book and manage on behalf of their children.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">📅</span><div><strong>Club calendar</strong><p>Events with registration, head count and the organizer's questions. Share them by link or WhatsApp.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔔</span><div><strong>Notifications</strong><p>Bookings, reminders, events and news by push, by email or not at all.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🍺</span><div><strong>Clubhouse tab</strong><p>See what's on your tab at the clubhouse and pay it in the app.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🗓️</span><div><strong>Subscription planner</strong><p>A fair schedule for shared winter court subscriptions, exported to Excel.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔀</span><div><strong>Several clubs, one account</strong><p>Member of two clubs? Switch between them in the menu.</p></div></li>
-                        </ul>
-                    </div>
-                    <div class="features__group">
-                        <h3 class="features__title">For the board</h3>
-                        <ul class="features__list">
-                            <li><span class="features__icon" aria-hidden="true">👥</span><div><strong>Members and seasons</strong><p>Member list with filters, roles and enrollment per season. Members keep their own details current.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🏟️</span><div><strong>Courts, sports and rules</strong><p>Tennis and padel courts, opening hours, prime time, play modes and who may book what.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔐</span><div><strong>Roles and permissions</strong><p>Decide which role may do what, and give single members extra rights.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🚧</span><div><strong>Court blockings</strong><p>Tournaments, maintenance, weather or weekly training. Affected players are informed.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🎟️</span><div><strong>Court sales</strong><p>Sell free court time to non-members at your own prices, paid online or with a credit.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🍻</span><div><strong>Clubhouse</strong><p>Digital tabs for the clubhouse host, paid in cash, by card or in the app with SumUp.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🧾</span><div><strong>Invoices</strong><p>To members, sponsors or other clubs as a PDF with a payment QR code, with reminders.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🧭</span><div><strong>Planner</strong><p>Tournaments on a timeline over several days: drag bookings and book many slots at once.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">📣</span><div><strong>News and emails</strong><p>Club news with attachments, by email to everyone, the youth or selected roles.</p></div></li>
-                            <li><span class="features__icon" aria-hidden="true">🔌</span><div><strong>API for your own tools</strong><p>Connect your club website or your own scripts with an API key. <a href="/docs/api/">Documentation</a></p></div></li>
-                        </ul>
-                    </div>
+                <div class="video-grid">
+  <a class="video-card" href="/tutorials/overview/">
+    <span class="video-card__thumb">
+      <img src="/videos/en/overview.jpg" width="1280" height="720" loading="lazy" alt="" />
+      <span class="video-card__play" aria-hidden="true"></span><span class="video-card__time">1:24</span>
+    </span>
+    <span class="video-card__title">Clubnetz in 90 seconds</span>
+    <span class="video-card__text">A quick tour of Clubnetz: court booking and player search for members, members, fees, accounting and the clubhouse for the board.</span>
+  </a>
+  <a class="video-card" href="/tutorials/book-a-court/">
+    <span class="video-card__thumb">
+      <img src="/videos/en/book-a-court.jpg" width="1280" height="720" loading="lazy" alt="" />
+      <span class="video-card__play" aria-hidden="true"></span><span class="video-card__time">1:22</span>
+    </span>
+    <span class="video-card__title">Book a court on your phone</span>
+    <span class="video-card__text">How members book a court with a partner in a few taps, see their next matches and add Clubnetz to the home screen.</span>
+  </a>
+  <a class="video-card" href="/tutorials/membership-fees/">
+    <span class="video-card__thumb">
+      <img src="/videos/en/membership-fees.jpg" width="1280" height="720" loading="lazy" alt="" />
+      <span class="video-card__play" aria-hidden="true"></span><span class="video-card__time">1:44</span>
+    </span>
+    <span class="video-card__title">Membership fees in Clubnetz</span>
+    <span class="video-card__text">Plans per season, members choose their plan themselves, and the treasurer sees who has paid and records transfers.</span>
+  </a>
+</div>
+                <p class="center more-link"><a class="btn btn--solid" href="/tutorials/">All tutorials</a></p>
+            </div>
+        </section>
+
+
+        <section id="pricing" class="alt">
+            <div class="wrap split">
+                <div>
+                    <p class="eyebrow">Pricing</p>
+                    <h2>A fair price that grows with your club</h2>
+                    <p class="soft" style="margin-top: 12px">You pay per court and per registered member, once a year. Modules you need are added per court; packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
+                    <ul class="checks">
+                        <li>Basis <span data-price="base">€49</span> per court and <span data-price="member">€1</span> per member, at least <span data-price="minimum">€249</span> a year</li>
+                        <li><span data-price="discount">50 %</span> off in the first year</li>
+                        <li>Price guarantee for <span data-price="guarantee">3</span> years</li>
+                        <li>All prices include 20&nbsp;% VAT</li>
+                    </ul>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="/pricing/">Prices and examples</a></p>
+                </div>
+                <div class="example-box">
+                    <p class="example-box__title">Example: 6 courts, 250 members, package Complete</p>
+                    <p class="example"><span class="example__year" data-price="example:6-250-komplett:list">€760</span><span class="example__first">first year <span data-price="example:6-250-komplett:first">€380</span></span></p>
+                    <p class="example-box__title">Example: 3 courts, 80 members, only the basis</p>
+                    <p class="example"><span class="example__year" data-price="example:3-80-:list">€249</span><span class="example__first">first year <span data-price="example:3-80-:first">€124.50</span></span></p>
                 </div>
             </div>
         </section>
 
-        <section id="start" class="alt">
+        <section id="start">
             <div class="wrap">
                 <div class="section-head">
                     <p class="eyebrow">Getting started</p>
-                    <h2>Three steps to your club on Clubnetz</h2>
+                    <h2>Your club on Clubnetz in three steps</h2>
                 </div>
                 <ol class="steps">
                     <li>
-                        <h3>Write to us</h3>
-                        <p>Tell us the name of your club and how many courts you have.</p>
+                        <h3>Try the demo</h3>
+                        <p>Click through as a member, the club admin or the treasurer. No registration.</p>
                     </li>
                     <li>
-                        <h3>We set up your club</h3>
-                        <p>You get your own club area with your courts, seasons and rules.</p>
+                        <h3>Register your club</h3>
+                        <p>In a few minutes: your club gets its courts and first season right away. Free for 30 days.</p>
                     </li>
                     <li>
                         <h3>Invite your members</h3>
-                        <p>Members register with their email address and start booking.</p>
+                        <p>Members create an account with their email address, join your club and start booking.</p>
                     </li>
                 </ol>
-                <p class="center"><a class="btn btn--solid" href="mailto:hello@clubnetz.app?subject=Clubnetz%20for%20our%20club">Write to hello@clubnetz.app</a></p>
-            </div>
-        </section>
-
-        <section id="open-source">
-            <div class="wrap split">
-                <div>
-                    <p class="eyebrow">Open source</p>
-                    <h2>Your club's data is not locked in</h2>
-                    <p class="soft" style="margin-top: 12px">The complete source code of Clubnetz is public under the AGPL-3.0 license. You can read it, improve it and run it on your own server.</p>
-                    <p class="soft">One Docker image runs the whole app. It needs a PostgreSQL database and an SMTP server for emails.</p>
-                    <ul class="stack" aria-label="Technology">
-                        <li>ASP.NET Core</li>
-                        <li>Blazor WebAssembly</li>
-                        <li>PostgreSQL</li>
-                        <li>Docker</li>
-                    </ul>
-                    <p style="margin-top: 22px"><a class="btn btn--solid" href="https://github.com/sleepwalkerffs/Clubnetz#-hosting-it-yourself">Hosting guide on GitHub</a></p>
-                </div>
-                <pre><code>git clone https://github.com/sleepwalkerffs/Clubnetz.git
-cd Clubnetz
-docker build -t clubnetz .</code></pre>
-            </div>
-        </section>
-
-        <section id="api" class="alt">
-            <div class="wrap split">
-                <div>
-                    <p class="eyebrow">For tinkerers</p>
-                    <h2>An API for your own ideas</h2>
-                    <p class="soft" style="margin-top: 12px">Somebody in your club knows a little programming? With an API key, your own scripts and tools can read and change what the app shows: bookings, members, events, news and court blockings.</p>
-                    <ul class="checks">
-                        <li>Show free courts or the next events on your club website</li>
-                        <li>Export members to a spreadsheet or your accounting tool</li>
-                        <li>Read-only keys for displays and exports</li>
-                        <li>Each key belongs to one club and can be revoked at any time</li>
-                        <li>Payments, prices and the books are never reachable with a key</li>
-                    </ul>
-                    <p style="margin-top: 22px"><a class="btn btn--solid" href="/docs/api/">Read the API documentation</a></p>
-                </div>
-                <pre><code># How many members do we have?
-curl -H "Authorization: Bearer cnz_..." \
-  https://my.clubnetz.app/api/Clubs/12/Members/summary
-
-# Which courts can be booked?
-curl -H "Authorization: Bearer cnz_..." \
-  https://my.clubnetz.app/api/Clubs/12/Courts</code></pre>
+                <p class="center"><a class="btn btn--solid" href="https://my.clubnetz.app/register-club">Register your club</a></p>
             </div>
         </section>
 
@@ -376,49 +355,79 @@ curl -H "Authorization: Bearer cnz_..." \
                 <div class="faq">
                     <details>
                         <summary>Can we test Clubnetz for free?</summary>
-                        <p>Yes. The live demo shows every feature with two sample clubs, without registration. Clubnetz contains no advertising, and the source code is public under the AGPL-3.0 license.</p>
+                        <p>Yes, in two ways. The <a href="/demo/">live demo</a> shows every feature with two sample clubs, without registration. And when you register your club, you can use Clubnetz for 30 days for free before you decide.</p>
+                    </details>
+                    <details>
+                        <summary>What does Clubnetz cost?</summary>
+                        <p>A yearly price per club: <span data-price="base">€49</span> per court plus <span data-price="member">€1</span> per registered member, at least <span data-price="minimum">€249</span> a year. Modules like accounting or online payments are added per court, and the first year is <span data-price="discount">50 %</span> off. Members never pay anything to Clubnetz. All details on the <a href="/pricing/">pricing page</a>.</p>
                     </details>
                     <details>
                         <summary>Is Clubnetz only for tennis clubs?</summary>
-                        <p>No. A club can have tennis and padel courts side by side and sell memberships per sport: tennis only, padel only or both. Booking, statistics and badges know the sport of every court. Clubnetz works for any club that has courts to book and members to manage.</p>
+                        <p>No. Tennis and padel courts can be booked side by side, and Clubnetz also works for <a href="/sports/">squash, badminton, pickleball, table tennis and billiards</a>. Memberships can be sold per sport: tennis only, padel only or both.</p>
                     </details>
                     <details>
                         <summary>Do members have to install an app?</summary>
-                        <p>No. Clubnetz runs in the browser on any phone, tablet or computer. Members who want to can add it to their home screen, where it behaves like an app and can send push notifications.</p>
+                        <p>No. Clubnetz runs in the browser on every phone, tablet and computer. Members who want to add it to their home screen, where it behaves like an app and sends push notifications.</p>
                     </details>
                     <details>
-                        <summary>Can we host Clubnetz ourselves?</summary>
-                        <p>Yes. The repository contains a Dockerfile that builds one image for the whole app. You need a PostgreSQL database and an SMTP server for emails.</p>
+                        <summary>How do our members get in?</summary>
+                        <p>Members create a free account with their email address and join your club. The board enrolls them in the season by hand, or they pay their membership fee online, which enrolls them automatically.</p>
                     </details>
                     <details>
                         <summary>What about data protection?</summary>
-                        <p>The hosted Clubnetz runs on servers in the EU. Other members only see your name and profile picture. Members can export their personal data, leave a club and delete their account themselves.</p>
+                        <p>Clubnetz is hosted on servers in the EU. Other members only see your name and profile picture. Members can export their data, leave a club and delete their account themselves.</p>
                     </details>
                 </div>
+                <p class="center more-link"><a href="/help/">More answers in the help</a></p>
             </div>
         </section>
 
         <section class="cta">
             <div class="wrap">
                 <h2>Rather play than do paperwork?</h2>
-                <p>Register your club in a few minutes and try it free for 30 days. Questions? Write to <a href="mailto:hello@clubnetz.app?subject=Clubnetz%20for%20our%20club">hello@clubnetz.app</a>.</p>
-                <a class="btn btn--primary" href="https://my.clubnetz.app/register-club">Register your club</a>
-                <a class="btn btn--ghost" href="https://demo.clubnetz.app/account/login">Try the demo first</a>
+                <p>Try the demo now, or register your club and test it for 30 days for free. Questions? Write to <a href="mailto:hello@clubnetz.app?subject=Clubnetz%20for%20our%20club">hello@clubnetz.app</a>.</p>
+                <a class="btn btn--primary" href="https://demo.clubnetz.app/account/login?club=us">Open the demo</a>
+                <a class="btn btn--ghost" href="https://my.clubnetz.app/register-club">Register your club</a>
             </div>
         </section>
-    </main>
 
+    </main>
     <footer>
         <div class="wrap foot">
-            <span>Clubnetz is free software under the AGPL-3.0.</span>
-            <nav aria-label="Legal">
-                <a href="https://my.clubnetz.app/legal/imprint?lang=en">Imprint</a>
-                <a href="https://my.clubnetz.app/legal/privacy?lang=en">Privacy</a>
-                <a href="/docs/api/">API</a>
-                <a href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>
-                <a href="/de/" hreflang="de" lang="de">Deutsch</a>
-            </nav>
+            <div class="foot__cols">
+                <div>
+                    <p class="foot__title">Clubnetz</p>
+                    <a href="/features/">Features</a>
+                    <a href="/pricing/">Pricing</a>
+                    <a href="/demo/">Demo</a>
+                    <a href="https://my.clubnetz.app/register-club">Register your club</a>
+                </div>
+                <div>
+                    <p class="foot__title">For your sport</p>
+                    <a href="/features/court-booking/">Tennis court booking</a>
+                    <a href="/padel/">Padel</a>
+                    <a href="/sports/">Squash, badminton, pickleball, table tennis</a>
+                </div>
+                <div>
+                    <p class="foot__title">Learn</p>
+                    <a href="/tutorials/">Tutorials</a>
+                    <a href="/help/">Help</a>
+                    <a href="/docs/api/">API</a>
+                    <a href="/open-source/">Open source</a>
+                </div>
+                <div>
+                    <p class="foot__title">Contact</p>
+                    <a href="mailto:hello@clubnetz.app">hello@clubnetz.app</a>
+                    <a href="https://my.clubnetz.app/legal/imprint?lang=en">Imprint</a>
+                    <a href="https://my.clubnetz.app/legal/privacy?lang=en">Privacy</a>
+                    <a href="https://github.com/sleepwalkerffs/Clubnetz">GitHub</a>
+                    <a class="lang" href="/de/" hreflang="de" lang="de">Deutsch</a>
+                </div>
+            </div>
+            <p class="foot__note">Clubnetz is free software under the AGPL-3.0. All prices include 20&nbsp;% VAT.</p>
         </div>
     </footer>
+
+    <script src="/site.js?v=3236f6c8" defer></script>
 </body>
 </html>

@@ -1,0 +1,79 @@
+<!--
+key: feature-members
+title: Mitgliederverwaltung und Mitgliedsbeiträge online | Clubnetz
+description: Mitglieder, Saisonen, Familien, Rollen und Tarife an einem Ort. Mitglieder zahlen mit Karte oder SEPA-Lastschrift, und der Kassier sieht, wer bezahlt hat.
+crumb: Mitglieder und Beiträge
+parent: features
+nav: features
+-->
+        <div class="page-hero">
+            <div class="wrap page-hero__grid">
+                <div>
+                    {{breadcrumb}}
+                    <p class="eyebrow">Mitglieder und Beiträge</p>
+                    <h1>Mitgliederverwaltung und Mitgliedsbeiträge ohne Tabellenkalkulation</h1>
+                    <p class="page-hero__lead">Der Verein trägt seine Preisliste einmal pro Saison ein. Mitglieder wählen ihren Tarif, für sich oder die ganze Familie, und zahlen online. Ein bezahlter Beitrag trägt sie für die Saison ein, und der Kassier sieht auf einen Blick, wer bezahlt hat und wer nicht.</p>
+                    <div class="hero__actions">
+                        <a class="btn btn--primary" href="{{demo:Treasurer}}">Als Kassier ansehen</a>
+                        <a class="btn btn--ghost" href="{{url:pricing}}">Preise</a>
+                    </div>
+                </div>
+                <figure class="shot">
+                    {{media:fees}}
+                </figure>
+            </div>
+        </div>
+
+        <section>
+            <div class="wrap blocks">
+                <article class="block">
+                    <h2>Mitglieder und Saisonen</h2>
+                    <p>Mitglieder registrieren sich mit ihrer E-Mail-Adresse und halten ihre Daten selbst aktuell. Der Vorstand trägt sie für die Saison ein, pro Sportart, wenn der Verein mehrere hat. Die Mitgliederliste findet jeden über den Namen; mit dem Modul Mitgliederverwaltung filtert sie auch nach Saison, neuen Mitgliedern, noch nicht Zurückgekehrten, Altersgruppe und Rolle und kopiert die E-Mail-Adressen für eine Aussendung.</p>
+                </article>
+                <article class="block">
+                    <h2>Tarife pro Saison</h2>
+                    <p>Erwachsene, Jugend, Familien, nur Tennis, nur Padel oder beides: Der Verein legt seine Tarife und Preise für jede Saison fest. Mitglieder sehen die Tarife, die zu ihnen passen, und wählen einen für sich oder ihre Familie.</p>
+                </article>
+                <article class="block">
+                    <h2>Online bezahlt, automatisch erfasst</h2>
+                    <p>Mit dem Modul Online bezahlen zahlen Mitglieder mit Karte oder SEPA-Lastschrift über das eigene Stripe-Konto des Vereins; das Geld geht direkt an den Verein. Ein bezahlter Beitrag trägt die Mitglieder für die Saison ein. Überweisungen und Barzahlungen erfasst der Kassier mit einem Klick.</p>
+                </article>
+                <article class="block">
+                    <h2>Die Übersicht für den Kassier</h2>
+                    <p>Eingegangen, offen und wer bezahlt hat, pro Saison und Tarif, mit Export nach Excel. Mit dem Modul <a href="{{url:feature-accounting}}">Buchhaltung</a> kommen bezahlte Beiträge als Buchungsvorschläge in die Buchhaltung.</p>
+                </article>
+                <article class="block">
+                    <h2>Rollen und Rechte</h2>
+                    <p>Admin, Kassier, Sportwart, Trainer, Wirt, Rechnungsprüfer: Jede Rolle sieht, was sie braucht. Mit der Mitgliederverwaltung entscheidet der Verein, welche Rolle was darf, und kann einzelnen Mitgliedern zusätzliche Rechte geben, zum Beispiel für einen Platz.</p>
+                </article>
+                <article class="block">
+                    <h2>Familien</h2>
+                    <p>Eltern verwalten ihre Kinder: für sie buchen, ihren Beitrag zahlen und ihre Buchungen sehen. Kinder brauchen keine eigene E-Mail-Adresse.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="alt">
+            <div class="wrap split">
+                <div>
+                    <p class="eyebrow">Module</p>
+                    <h2>Mitgliederverwaltung und Online bezahlen</h2>
+                    <p class="soft" style="margin-top: 12px">Mitgliederliste, Saisonen und Rollen sind in der Basis. Tarife, Beiträge, Familien, Filter und Rechte sind das Modul Mitgliederverwaltung ({{price:module:MemberManagement}} pro Platz und Jahr), online bezahlen ist das Modul Online bezahlen ({{price:module:OnlinePayments}}). Beide sind im Paket Verwaltung und in Komplett enthalten.</p>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="{{url:pricing}}">Alle Preise</a></p>
+                </div>
+                <div>
+                    {{video:membership-fees}}
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap">
+                <h2 class="related__title">Auch für den Vorstand</h2>
+                <ul class="related">
+                    <li><a href="{{url:feature-accounting}}"><strong>Buchhaltung</strong><span>Die Bücher des Vereins mit Bankimport, Rechnungen und Jahresabschluss.</span></a></li>
+                    <li><a href="{{url:feature-events}}"><strong>Veranstaltungen und News</strong><span>Kalender mit Anmeldung, News per E-Mail.</span></a></li>
+                    <li><a href="{{url:feature-courtsales}}"><strong>Platzverkauf</strong><span>Nichtmitglieder kaufen freie Platzzeit online.</span></a></li>
+                </ul>
+            </div>
+        </section>

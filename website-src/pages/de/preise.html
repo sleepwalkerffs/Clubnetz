@@ -1,0 +1,131 @@
+<!--
+key: pricing
+title: Preise der Vereinssoftware für Tennis und Padel | Clubnetz
+description: Ein Jahrespreis pro Verein: Basis pro Platz und pro Mitglied, Module und Pakete dazu, Rabatt im ersten Jahr und eine Preisgarantie. Mitglieder zahlen nichts.
+crumb: Preise
+nav: pricing
+-->
+<!--head-->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            { "@type": "Question", "name": "Zahlen unsere Mitglieder etwas an Clubnetz?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Nur der Verein zahlt, einmal im Jahr. Mitglieder nutzen Clubnetz mit einem kostenlosen Konto." } },
+            { "@type": "Question", "name": "Welche Mitglieder zählen?", "acceptedAnswer": { "@type": "Answer", "text": "Mitglieder, die für eine Saison eures Vereins eingetragen sind. Die Jahresrechnung zählt die höchste Zahl des Vorjahres." } },
+            { "@type": "Question", "name": "Können wir Module später dazunehmen oder abbestellen?", "acceptedAnswer": { "@type": "Answer", "text": "Ja. Ein Modul, das ihr während des Jahres dazunehmt, wird für die restlichen Monate verrechnet. Ein Modul, das ihr abbestellt, bleibt bis zum Ende des bezahlten Jahres, und eure Daten bleiben erhalten, auch wenn ein Modul endet." } },
+            { "@type": "Question", "name": "Wie bezahlen wir?", "acceptedAnswer": { "@type": "Answer", "text": "Mit einer Jahresrechnung per E-Mail, zahlbar innerhalb von 14 Tagen online auf der Rechnungsseite." } }
+        ]
+    }
+    </script>
+<!--/head-->
+        <div class="page-hero page-hero--slim">
+            <div class="wrap">
+                {{breadcrumb}}
+                <h1>Ein fairer Preis, der mit eurem Verein wächst</h1>
+                <p class="page-hero__lead">Ihr zahlt einmal im Jahr, pro Platz und pro registriertem Mitglied. Module kommen pro Platz dazu, und Pakete machen mehrere davon günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
+                <div class="hero__actions">
+                    <a class="btn btn--primary" href="{{register}}">30 Tage kostenlos testen</a>
+                    <a class="btn btn--ghost" href="{{calculator}}">Preisrechner</a>
+                </div>
+            </div>
+        </div>
+
+        <section data-catalog>
+            <div class="wrap">
+                <div class="basis-card">
+                    <div>
+                        <p class="eyebrow">Basis – jeder Verein</p>
+                        <h2>{{price:base}} <small>pro Platz und Jahr</small></h2>
+                        <p class="basis-card__plus">+ {{price:member}} pro registriertem Mitglied, mindestens {{price:minimum}} im Jahr</p>
+                    </div>
+                    <ul class="checks">
+                        <li>Platzbuchung mit Spielmodi, Kontingenten, Serienbuchungen und Platzsperren</li>
+                        <li>Spielersuche</li>
+                        <li>Mitglieder, Saisonen und Rollen</li>
+                        <li>Vereinskalender mit Anmeldung, News und E-Mails</li>
+                        <li>Push- und E-Mail-Benachrichtigungen, auf jedem Handy installierbar</li>
+                    </ul>
+                </div>
+
+                <div class="section-head section-head--left">
+                    <h2>Pakete</h2>
+                    <p>Module zusammen kosten weniger. Wir verrechnen immer die günstigste Kombination für die Module, die ihr wählt.</p>
+                </div>
+                {{prices}}
+
+                <div class="price-notes">
+                    <p><strong>{{price:discount}} Rabatt im ersten Jahr.</strong> Euer erstes Jahr auf Clubnetz kostet die Hälfte.</p>
+                    <p><strong>Preisgarantie für {{price:guarantee}} Jahre.</strong> Eure Preise bleiben, wie sie sind, auch wenn sich die Preisliste ändert.</p>
+                    <p><strong>30 Tage kostenlos testen.</strong> Registriert euren Verein und probiert alles aus, bevor ihr euch entscheidet.</p>
+                    <p>Abrechnungszeitraum ist das Kalenderjahr; ein Start während des Jahres wird für die restlichen Monate verrechnet. Alle Preise in Euro und inkl. 20&nbsp;% USt. Die Kartengebühren für Online-Zahlungen der Mitglieder zahlt der Verein an Stripe.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="alt">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">Beispiele</p>
+                    <h2>Was ein Jahr kostet</h2>
+                </div>
+                <div class="examples">
+                    <div class="example-box">
+                        <p class="example-box__title">Kleiner Verein</p>
+                        <p class="example-box__text">3 Plätze, 80 Mitglieder, nur die Basis</p>
+                        <p class="example">{{example:3:80:}}</p>
+                    </div>
+                    <div class="example-box">
+                        <p class="example-box__title">Mittlerer Verein</p>
+                        <p class="example-box__text">6 Plätze, 250 Mitglieder, Paket Clubleben</p>
+                        <p class="example">{{example:6:250:clubleben}}</p>
+                    </div>
+                    <div class="example-box">
+                        <p class="example-box__title">Großer Verein</p>
+                        <p class="example-box__text">8 Plätze, 600 Mitglieder, Paket Komplett</p>
+                        <p class="example">{{example:8:600:komplett}}</p>
+                    </div>
+                </div>
+                <p class="center more-link">Eure eigenen Zahlen? <a href="{{calculator}}">Preisrechner öffnen</a></p>
+            </div>
+        </section>
+
+        <section>
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">Fragen</p>
+                    <h2>Zu den Preisen</h2>
+                </div>
+                <div class="faq">
+                    <details>
+                        <summary>Zahlen unsere Mitglieder etwas an Clubnetz?</summary>
+                        <p>Nein. Nur der Verein zahlt, einmal im Jahr. Mitglieder nutzen Clubnetz mit einem kostenlosen Konto.</p>
+                    </details>
+                    <details>
+                        <summary>Welche Mitglieder zählen?</summary>
+                        <p>Mitglieder, die für eine Saison eures Vereins eingetragen sind. Die Jahresrechnung zählt die höchste Zahl des Vorjahres; in eurem ersten Jahr beginnen wir mit der Zahl, die ihr habt.</p>
+                    </details>
+                    <details>
+                        <summary>Können wir Module später dazunehmen oder abbestellen?</summary>
+                        <p>Ja. Ein Modul, das ihr während des Jahres dazunehmt, wird für die restlichen Monate verrechnet. Ein Modul, das ihr abbestellt, bleibt bis zum Ende des bezahlten Jahres. Eure Daten bleiben erhalten, auch wenn ein Modul endet, und sind wieder da, sobald das Modul wieder aktiv ist.</p>
+                    </details>
+                    <details>
+                        <summary>Wie bezahlen wir?</summary>
+                        <p>Mit einer Jahresrechnung per E-Mail, zahlbar innerhalb von 14 Tagen online auf der Rechnungsseite.</p>
+                    </details>
+                    <details>
+                        <summary>Was passiert nach den 30 Tagen?</summary>
+                        <p>Wählt auf der Abrechnungsseite eures Vereins eure Module und startet das Abo. Ohne Abo pausiert der Verein: Nichts wird gelöscht, und alles ist wieder da, sobald ihr startet.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="wrap">
+                <h2>Ausprobieren, bevor ihr etwas zahlt</h2>
+                <p>Die Demo zeigt jedes Modul. Euer eigener Verein ist 30 Tage kostenlos.</p>
+                <a class="btn btn--primary" href="{{demo}}">Demo öffnen</a>
+                <a class="btn btn--ghost" href="{{register}}">Verein registrieren</a>
+            </div>
+        </section>
