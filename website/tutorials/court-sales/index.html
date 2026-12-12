@@ -24,6 +24,11 @@
     <script type="application/ld+json">
     { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [ { "@type": "ListItem", "position": 1, "name": "Clubnetz", "item": "https://clubnetz.app/" }, { "@type": "ListItem", "position": 2, "name": "Tutorials", "item": "https://clubnetz.app/tutorials/" }, { "@type": "ListItem", "position": 3, "name": "Sell court time to non-members", "item": "https://clubnetz.app/tutorials/court-sales/" } ] }
     </script>
+    <script type="application/ld+json">
+    { "@context": "https://schema.org", "@type": "VideoObject", "name": "Sell court time to non-members", "description": "Sell free court time to non-members: prices per court, weekday and time, booking credits, and online payment with Stripe.",
+      "thumbnailUrl": "https://clubnetz.app/videos/en/court-sales.jpg", "uploadDate": "2026-12-10", "duration": "PT1M20S", "inLanguage": "en",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/q530qa7wMS4" }
+    </script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -68,10 +73,11 @@
 <section class="video-page">
     <div class="wrap video-page__grid">
         <div>
-            <div class="player player--soon">
+            <button class="player" type="button" data-youtube="q530qa7wMS4" data-title="Sell court time to non-members" aria-label="Play video: Sell court time to non-members">
                 <img src="/videos/en/court-sales.jpg" width="1280" height="720" alt="" fetchpriority="high" />
-                <span class="player__soon">Video coming soon. Until then: every step below, and the demo to try it.</span>
-            </div>
+                <span class="player__play" aria-hidden="true"></span>
+            </button>
+            <p class="player__note">The video is played by YouTube (youtube-nocookie.com). Nothing is loaded from YouTube before you click.</p>
             <h2 class="video-page__h">What the video shows</h2>
             <div class="transcript">
                 <p>Not everyone plays a full season. Members who are not enrolled can buy free court time by the hour.</p>

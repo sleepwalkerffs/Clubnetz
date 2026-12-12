@@ -24,6 +24,11 @@
     <script type="application/ld+json">
     { "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [ { "@type": "ListItem", "position": 1, "name": "Clubnetz", "item": "https://clubnetz.app/" }, { "@type": "ListItem", "position": 2, "name": "Tutorials", "item": "https://clubnetz.app/tutorials/" }, { "@type": "ListItem", "position": 3, "name": "Find players without the group chat", "item": "https://clubnetz.app/tutorials/find-players/" } ] }
     </script>
+    <script type="application/ld+json">
+    { "@context": "https://schema.org", "@type": "VideoObject", "name": "Find players without the group chat", "description": "Ask members to play at a set time. They answer with one tap, and when the last spot is filled, Clubnetz books the court.",
+      "thumbnailUrl": "https://clubnetz.app/videos/en/find-players.jpg", "uploadDate": "2026-12-10", "duration": "PT1M22S", "inLanguage": "en",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/8geWimIvrus" }
+    </script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -68,10 +73,11 @@
 <section class="video-page">
     <div class="wrap video-page__grid">
         <div>
-            <div class="player player--soon">
+            <button class="player" type="button" data-youtube="8geWimIvrus" data-title="Find players without the group chat" aria-label="Play video: Find players without the group chat">
                 <img src="/videos/en/find-players.jpg" width="1280" height="720" alt="" fetchpriority="high" />
-                <span class="player__soon">Video coming soon. Until then: every step below, and the demo to try it.</span>
-            </div>
+                <span class="player__play" aria-hidden="true"></span>
+            </button>
+            <p class="player__note">The video is played by YouTube (youtube-nocookie.com). Nothing is loaded from YouTube before you click.</p>
             <h2 class="video-page__h">What the video shows</h2>
             <div class="transcript">
                 <p>Looking for someone to play with? Instead of asking around in the group chat, you ask members directly in Clubnetz.</p>
