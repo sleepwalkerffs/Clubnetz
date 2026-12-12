@@ -16,6 +16,7 @@ public class ClubhouseStore(IClubhouseHttpClient httpClient) : SemaphoreStore, I
     public GetClubhouseTabsResult? PaidTabs { get; private set; }
     public MyClubhouseTabsResult? MyTabs { get; private set; }
     public ClubhouseSumUpAccountDto? SumUpAccount { get; private set; }
+    public List<ClubhouseSumUpMerchantDto>? SumUpMerchants { get; private set; }
 
     public Task LoadItems() => RunInLoadingContextAsync(async cancellationToken =>
     {
@@ -177,6 +178,27 @@ public class ClubhouseStore(IClubhouseHttpClient httpClient) : SemaphoreStore, I
             await LoadSumUpAccount();
             return result;
         }, nameof(DisconnectSumUp));
+
+    public Task LoadSumUpMerchants() => RunInLoadingContextAsync(async cancellationToken =>
+    {
+        var response = await httpClient.GetSumUpMerchants(cancellationToken);
+        SumUpMerchants = response is { Success: true, Dto: not null } ? response.Dto : null;
+        OnClubhouseChanged?.Invoke();
+    }, nameof(LoadSumUpMerchants));
+
+    public async Task<HttpResult<ClubhouseSumUpAccountDto>> ChooseSumUpMerchant(string merchantCode)
+        => (HttpResult<ClubhouseSumUpAccountDto>)await RunInSavingContextAsync(async cancellationToken =>
+        {
+            var result = await httpClient.ChooseSumUpMerchant(new ChooseClubhouseSumUpMerchantModel { MerchantCode = merchantCode }, cancellationToken);
+            if (result is { Success: true, Dto: not null })
+            {
+                SumUpAccount = result.Dto;
+                SumUpMerchants = SumUpMerchants?.Select(m => m with { IsSelected = m.MerchantCode == result.Dto.MerchantCode }).ToList();
+                OnClubhouseChanged?.Invoke();
+            }
+
+            return result;
+        }, nameof(ChooseSumUpMerchant));
 
     private HttpResult<ClubhouseTabDto> SetTab(HttpResult<ClubhouseTabDto> result)
     {

@@ -33,6 +33,9 @@ public interface IClubhouseStore : ISemaphoreStore
     /// <summary>The host's SumUp account (status only); <c>null</c> until loaded.</summary>
     ClubhouseSumUpAccountDto? SumUpAccount { get; }
 
+    /// <summary>The merchant accounts the host can choose from; <c>null</c> until loaded or when SumUp could not be asked.</summary>
+    List<ClubhouseSumUpMerchantDto>? SumUpMerchants { get; }
+
     Task LoadItems();
     Task LoadBoard();
 
@@ -65,4 +68,13 @@ public interface IClubhouseStore : ISemaphoreStore
     Task<HttpResult<ClubhouseRedirectResult>> ConnectSumUp();
 
     Task<HttpResult> DisconnectSumUp();
+
+    /// <summary>
+    /// The merchant accounts the connected SumUp user may act for (SumUp is asked); the host chooses one. Stays <c>null</c> when SumUp
+    /// could not be asked.
+    /// </summary>
+    Task LoadSumUpMerchants();
+
+    /// <summary>The merchant account that gets the money; updates <see cref="SumUpAccount"/>.</summary>
+    Task<HttpResult<ClubhouseSumUpAccountDto>> ChooseSumUpMerchant(string merchantCode);
 }

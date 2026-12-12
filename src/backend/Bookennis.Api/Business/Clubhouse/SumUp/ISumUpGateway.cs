@@ -18,8 +18,14 @@ public interface ISumUpGateway
     /// <summary>Throws <see cref="SumUpAuthorizationException"/> when SumUp refuses the refresh token: the host has to connect again.</summary>
     Task<SumUpTokens> RefreshTokens(string refreshToken, CancellationToken cancellationToken);
 
-    /// <summary>The merchant account the token belongs to.</summary>
+    /// <summary>The main merchant account of the user the token belongs to.</summary>
     Task<SumUpMerchant> GetMerchant(string accessToken, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Every merchant account the user of the token may act for (accepted memberships), e.g. a business and its sandbox. The host
+    /// chooses which one gets the money.
+    /// </summary>
+    Task<List<SumUpMerchant>> GetMerchants(string accessToken, CancellationToken cancellationToken);
 
     /// <summary>Creates a checkout with a hosted payment page on the account of the token.</summary>
     Task<SumUpCheckout> CreateCheckout(string accessToken, SumUpCheckoutData data, CancellationToken cancellationToken);
@@ -34,7 +40,8 @@ public interface ISumUpGateway
 /// <summary>The tokens of a host. <c>RefreshToken</c> is <c>null</c> when SumUp did not send a new one (the old one stays valid).</summary>
 public record SumUpTokens(string AccessToken, DateTimeOffset ExpiresAt, string? RefreshToken, string? Scope);
 
-public record SumUpMerchant(string MerchantCode, string? Name);
+/// <summary>A merchant account (business) at SumUp. <c>IsSandbox</c>: a test account of SumUp, no real money moves.</summary>
+public record SumUpMerchant(string MerchantCode, string? Name, bool IsSandbox = false);
 
 /// <summary>
 /// A checkout to create. <c>Reference</c> is our own reference (<c>checkout_reference</c>, unique per merchant), <c>AmountCents</c> is in

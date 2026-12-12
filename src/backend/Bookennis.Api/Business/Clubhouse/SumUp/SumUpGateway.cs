@@ -71,6 +71,37 @@ public sealed class SumUpGateway(AppSettings appSettings, ILogger<SumUpGateway> 
         return new SumUpMerchant(code, me!.MerchantProfile!.CompanyName);
     }
 
+    public async Task<List<SumUpMerchant>> GetMerchants(string accessToken, CancellationToken cancellationToken)
+    {
+        const int pageSize = 25;
+        var merchants = new List<SumUpMerchant>();
+
+        // A user rarely has more than a few businesses; stop after a few pages either way
+        for (var offset = 0; offset < pageSize * 4; offset += pageSize)
+        {
+            using var response = await Send(HttpMethod.Get, $"/v0.1/memberships?kind=merchant&status=accepted&limit={pageSize}&offset={offset}",
+                accessToken, null, cancellationToken);
+            await EnsureSuccess(response, "list the merchant accounts", cancellationToken);
+
+            var page = await response.Content.ReadFromJsonAsync<MembershipsResponse>(Json, cancellationToken);
+            var items = page?.Items ?? [];
+            merchants.AddRange(items
+                .Where(m => m.Resource is { Type: "merchant" } && !string.IsNullOrWhiteSpace(m.Resource.Id))
+                .Select(m => new SumUpMerchant(m.Resource!.Id!, m.Resource.Name, IsSandbox(m.Resource.Attributes))));
+
+            if (items.Count < pageSize || offset + items.Count >= (page?.TotalCount ?? 0))
+                break;
+        }
+
+        return merchants.DistinctBy(m => m.MerchantCode).ToList();
+    }
+
+    /// <summary>SumUp marks a sandbox merchant in the attributes of the resource (<c>"sandbox": true</c>).</summary>
+    private static bool IsSandbox(JsonElement? attributes)
+        => attributes is { ValueKind: JsonValueKind.Object } a
+           && a.TryGetProperty("sandbox", out var sandbox)
+           && (sandbox.ValueKind == JsonValueKind.True || (sandbox.ValueKind == JsonValueKind.String && sandbox.GetString() == "true"));
+
     public async Task<SumUpCheckout> CreateCheckout(string accessToken, SumUpCheckoutData data, CancellationToken cancellationToken)
     {
         var body = new CreateCheckoutRequest(
@@ -256,6 +287,12 @@ public sealed class SumUpGateway(AppSettings appSettings, ILogger<SumUpGateway> 
     private sealed record MeResponse(MerchantProfileResponse? MerchantProfile);
 
     private sealed record MerchantProfileResponse(string? MerchantCode, string? CompanyName);
+
+    private sealed record MembershipsResponse(List<MembershipResponse>? Items, int? TotalCount);
+
+    private sealed record MembershipResponse(string? Status, MembershipResourceResponse? Resource);
+
+    private sealed record MembershipResourceResponse(string? Id, string? Type, string? Name, JsonElement? Attributes);
 
     private sealed record ErrorResponse(string? ErrorCode, string? Error, string? ErrorMessage);
 }

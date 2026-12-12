@@ -38,6 +38,8 @@ public class ClubhouseSecurityTests(ApiSecurityFixture app)
         (HttpMethod.Delete, $"tabs/{club.ClubhouseTabId}", null),
         (HttpMethod.Get, "sumup", null),
         (HttpMethod.Post, "sumup/connect", null),
+        (HttpMethod.Get, "sumup/merchants", null),
+        (HttpMethod.Put, "sumup/merchant", """{"merchantCode":"MATTACKER"}"""),
         (HttpMethod.Delete, "sumup", null),
     ];
 
@@ -54,7 +56,7 @@ public class ClubhouseSecurityTests(ApiSecurityFixture app)
         var key = await app.NewKey(app.ClubA);
 
         using var scope = new AssertionScope();
-        foreach (var url in new[] { "board", "guests", "items", "tabs", $"tabs/{app.ClubA.ClubhouseTabId}", "my-tabs", "sumup", $"tabs/{app.ClubA.ClubhousePaidTabId}/online-payment/{app.ClubA.ClubhouseTabPaymentId}" })
+        foreach (var url in new[] { "board", "guests", "items", "tabs", $"tabs/{app.ClubA.ClubhouseTabId}", "my-tabs", "sumup", "sumup/merchants", $"tabs/{app.ClubA.ClubhousePaidTabId}/online-payment/{app.ClubA.ClubhouseTabPaymentId}" })
         {
             var response = await app.Send(HttpMethod.Get, $"{ClubhouseOf(app.ClubA)}/{url}", key.Bearer);
             response.Status.Should().Be(HttpStatusCode.Unauthorized, url);
@@ -160,6 +162,10 @@ public class ClubhouseSecurityTests(ApiSecurityFixture app)
             }
 
             (await app.Send(HttpMethod.Delete, $"{ClubhouseOf(app.ClubA)}/sumup", key.Bearer)).Status.Should().Be(HttpStatusCode.Unauthorized);
+
+            var choose = await app.Send(HttpMethod.Put, $"{ClubhouseOf(app.ClubA)}/sumup/merchant", key.Bearer, body: """{"merchantCode":"MATTACKER"}""");
+            choose.Status.Should().Be(HttpStatusCode.Unauthorized);
+            choose.RanAsKey.Should().BeFalse();
         }
 
         (await app.Fingerprint(app.ClubA)).Should().Be(before);

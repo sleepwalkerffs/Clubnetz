@@ -5,6 +5,7 @@
 @using Bookennis.Client.Services.Store.ClubProfile
 @using Bookennis.Client.Services.Store.Clubhouse
 @using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Clubhouse
 
 @implements IDisposable
 
@@ -73,6 +74,10 @@
                             <span class="sumup-chip sumup-chip--ok">🏪 @merchantName</span>
                         }
                         <span class="sumup-chip">🔑 @string.Format(L["SumUp_MerchantCode"], account.MerchantCode)</span>
+                        @if (SelectedMerchant is { IsSandbox: true })
+                        {
+                            <span class="sumup-chip sumup-chip--warn">🧪 @L["SumUp_Sandbox"]</span>
+                        }
                         @if (account.ConnectedAt is { } connectedAt)
                         {
                             <span class="sumup-chip">🔗 @string.Format(L["SumUp_ConnectedSince"], ClubhouseHelpers.Day(connectedAt))</span>
@@ -82,6 +87,22 @@
                             <span class="sumup-chip sumup-chip--warn">📱 @string.Format(L["SumUp_PendingPayments"], account.PendingPayments)</span>
                         }
                     </div>
+                    @if (CanConnect && Store.SumUpMerchants is { Count: > 1 } merchants)
+                    {
+                        <div class="sumup-merchant">
+                            <MudSelect T="string" Value="@account.MerchantCode" ValueChanged="ChooseMerchant" Label="@L["SumUp_MerchantLabel"]"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true"
+                                       Disabled="@(Store.IsSaving || account.PendingPayments > 0)">
+                                @foreach (var merchant in merchants)
+                                {
+                                    <MudSelectItem T="string" Value="@merchant.MerchantCode">
+                                        @(merchant.Name ?? merchant.MerchantCode)@(merchant.Name is null ? null : $" ({merchant.MerchantCode})")@(merchant.IsSandbox ? $" · 🧪 {L["SumUp_Sandbox"]}" : null)
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                            <div class="sumup-state__hint">@L["SumUp_MerchantHint"]</div>
+                        </div>
+                    }
                     <div class="sumup-state__text">@L["SumUp_RefundHint"]</div>
                     <div class="sumup-state__actions">
                         <MudButton Href="https://me.sumup.com" Target="_blank" Rel="noopener" Variant="Variant.Outlined" Color="Color.Primary" EndIcon="@Icons.Material.Filled.OpenInNew">
@@ -120,10 +141,16 @@
     /// </summary>
     private bool CanConnect => !ClubProfileStore.IsSupportMode && ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.ClubhouseHost);
 
+    private ClubhouseSumUpMerchantDto? SelectedMerchant => Store.SumUpMerchants?.FirstOrDefault(m => m.IsSelected);
+
     protected override async Task OnInitializedAsync()
     {
         Store.OnClubhouseChanged += OnChanged;
         await Store.LoadSumUpAccount();
+
+        // The SumUp user may act for several merchant accounts (e.g. a business and its sandbox): the host chooses one
+        if (CanConnect && Store.SumUpAccount is { IsConnected: true, NeedsReconnect: false })
+            await Store.LoadSumUpMerchants();
 
         if (Returned is null)
             return;
@@ -150,6 +177,21 @@
 
         // Signing in and allowing the access is a page of SumUp: leave the app
         NavigationManager.NavigateTo(result.Dto.Url, forceLoad: true);
+    }
+
+    private async Task ChooseMerchant(string merchantCode)
+    {
+        if (merchantCode == Store.SumUpAccount?.MerchantCode)
+            return;
+
+        var result = await Store.ChooseSumUpMerchant(merchantCode);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L["SumUp_MerchantChosen"], Severity.Success);
     }
 
     private async Task Disconnect()

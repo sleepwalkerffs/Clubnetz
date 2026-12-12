@@ -53,11 +53,20 @@ public class ClubhouseSumUpAccount : TenantDomainEntity
     /// <summary>The host connected the account (again), possibly another one.</summary>
     public void Reconnect(string merchantCode, string? merchantName, int? connectedByMemberId, EncryptedTokens tokens, DateTimeOffset now)
     {
-        MerchantCode = merchantCode;
-        MerchantName = string.IsNullOrWhiteSpace(merchantName) ? null : merchantName.Trim()[..Math.Min(merchantName.Trim().Length, MaxMerchantNameLength)];
+        ChooseMerchant(merchantCode, merchantName);
         ConnectedByMemberId = connectedByMemberId;
         ConnectedAt = now;
         UpdateTokens(tokens);
+    }
+
+    /// <summary>
+    /// The merchant account that gets the money: the SumUp user who connected may act for several (e.g. a business and its sandbox).
+    /// </summary>
+    public void ChooseMerchant(string merchantCode, string? merchantName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(merchantCode);
+        MerchantCode = merchantCode.Trim();
+        MerchantName = string.IsNullOrWhiteSpace(merchantName) ? null : merchantName.Trim()[..Math.Min(merchantName.Trim().Length, MaxMerchantNameLength)];
     }
 
     public void UpdateTokens(EncryptedTokens tokens)

@@ -7,6 +7,7 @@ using Bookennis.Domain.Clubhouse;
 using Bookennis.Domain.Exceptions;
 using Bookennis.Domain.Members;
 using Bookennis.Shared.Controller.Clubhouse;
+using Fusonic.Extensions.Common.Entities;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using ClubhouseTabPaymentStatus = Bookennis.Domain.Clubhouse.ClubhouseTabPaymentStatus;
@@ -169,6 +170,10 @@ public record CompleteClubhouseSumUpConnect(int UserId, string? Code, string? St
             var encrypted = protector.Protect(tokens);
             var now = DateTimeOffset.UtcNow;
             var account = await context.ClubhouseSumUpAccounts.IgnoreQueryFilters().FirstOrDefaultAsync(a => a.ClubId == clubId, cancellationToken);
+
+            // Connecting again keeps the merchant account the host chose, as long as the user may still act for it
+            if (account is not null && account.MerchantCode != merchant.MerchantCode)
+                merchant = await FindMerchant(tokens.AccessToken, account.MerchantCode, clubId, cancellationToken) ?? merchant;
             if (account is null)
                 context.ClubhouseSumUpAccounts.Add(new ClubhouseSumUpAccount(clubId, merchant.MerchantCode, merchant.Name, memberId, encrypted, now));
             else
@@ -176,6 +181,106 @@ public record CompleteClubhouseSumUpConnect(int UserId, string? Code, string? St
 
             await context.SaveChangesAsync(cancellationToken);
             return $"{page}&sumup=connected";
+        }
+
+        private async Task<SumUpMerchant?> FindMerchant(string accessToken, string merchantCode, int clubId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return (await gateway.GetMerchants(accessToken, cancellationToken)).FirstOrDefault(m => m.MerchantCode == merchantCode);
+            }
+            catch (SumUpException e)
+            {
+                logger.LogWarning(e, "The merchant accounts of the SumUp user of club {ClubId} could not be listed.", clubId);
+                return null;
+            }
+        }
+    }
+}
+
+/// <summary>
+/// The merchant accounts the connected SumUp user may act for, e.g. a business and its sandbox: the host chooses which one gets the
+/// money. Asks SumUp, so only when the host opens the choice.
+/// </summary>
+public record GetClubhouseSumUpMerchants(int ClubId, int UserId) : IQuery<List<ClubhouseSumUpMerchantDto>>
+{
+    public class Handler(AppDbContext context, ISumUpGateway gateway, ISumUpAccessTokens tokens)
+        : IRequestHandler<GetClubhouseSumUpMerchants, List<ClubhouseSumUpMerchantDto>>
+    {
+        public async Task<List<ClubhouseSumUpMerchantDto>> Handle(GetClubhouseSumUpMerchants request, CancellationToken cancellationToken)
+        {
+            await context.GetRequiredHostMemberId(request.ClubId, request.UserId, cancellationToken);
+            var account = await context.ClubhouseSumUpAccounts.FirstOrDefaultAsync(a => a.ClubId == request.ClubId, cancellationToken)
+                          ?? throw new PreconditionException(ClubhouseErrorCode.ClubhouseOnlinePaymentNotAvailable, "No SumUp account is connected.");
+
+            var merchants = await gateway.ListMerchants(tokens, account, cancellationToken);
+
+            // The chosen account may be missing from the list (SumUp does not list it any more): show it anyway, it is still in use
+            if (merchants.All(m => m.MerchantCode != account.MerchantCode))
+                merchants.Insert(0, new SumUpMerchant(account.MerchantCode, account.MerchantName));
+
+            return merchants
+                .Select(m => new ClubhouseSumUpMerchantDto
+                {
+                    MerchantCode = m.MerchantCode,
+                    Name = m.Name,
+                    IsSandbox = m.IsSandbox,
+                    IsSelected = m.MerchantCode == account.MerchantCode,
+                })
+                .ToList();
+        }
+    }
+}
+
+/// <summary>
+/// The host chooses the merchant account that gets the money: one the connected SumUp user may act for (SumUp is asked). Not while a
+/// member is paying, because that payment belongs to the account chosen before.
+/// </summary>
+public record ChooseClubhouseSumUpMerchant(int ClubId, int UserId, string MerchantCode) : ICommand<ClubhouseSumUpAccountDto>
+{
+    public class Handler(AppDbContext context, ISumUpGateway gateway, ISumUpAccessTokens tokens, IMediator mediator)
+        : IRequestHandler<ChooseClubhouseSumUpMerchant, ClubhouseSumUpAccountDto>
+    {
+        public async Task<ClubhouseSumUpAccountDto> Handle(ChooseClubhouseSumUpMerchant request, CancellationToken cancellationToken)
+        {
+            await context.GetRequiredHostMemberId(request.ClubId, request.UserId, cancellationToken);
+            var account = await context.ClubhouseSumUpAccounts.FirstOrDefaultAsync(a => a.ClubId == request.ClubId, cancellationToken)
+                          ?? throw new PreconditionException(ClubhouseErrorCode.ClubhouseOnlinePaymentNotAvailable, "No SumUp account is connected.");
+
+            if (account.MerchantCode != request.MerchantCode)
+            {
+                if (await context.ClubhouseTabPayments.AnyAsync(p => p.ClubId == request.ClubId && p.Status == ClubhouseTabPaymentStatus.Pending, cancellationToken))
+                    throw new PreconditionException(ClubhouseErrorCode.ClubhouseSumUpPaymentsRunning, "A member is paying a tab right now.");
+
+                var merchant = (await gateway.ListMerchants(tokens, account, cancellationToken)).FirstOrDefault(m => m.MerchantCode == request.MerchantCode)
+                               ?? throw new EntityNotFoundException(typeof(ClubhouseSumUpAccount));
+
+                account.ChooseMerchant(merchant.MerchantCode, merchant.Name);
+                await context.SaveChangesAsync(cancellationToken);
+            }
+
+            return await mediator.Send(new GetClubhouseSumUpAccount(request.ClubId), cancellationToken);
+        }
+    }
+}
+
+internal static class ClubhouseSumUpMerchants
+{
+    /// <summary>The merchant accounts of the connected user; a refused token or an unreachable SumUp becomes an error code.</summary>
+    public static async Task<List<SumUpMerchant>> ListMerchants(this ISumUpGateway gateway, ISumUpAccessTokens tokens, ClubhouseSumUpAccount account,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await gateway.GetMerchants(await tokens.Get(account, cancellationToken), cancellationToken);
+        }
+        catch (SumUpAuthorizationException)
+        {
+            throw new PreconditionException(ClubhouseErrorCode.ClubhouseOnlinePaymentNotAvailable, "The SumUp account has to be connected again.");
+        }
+        catch (SumUpException e)
+        {
+            throw new PreconditionException(ClubhouseErrorCode.ClubhouseSumUpUnavailable, [e.Message], "SumUp declined the request or could not be reached.");
         }
     }
 }

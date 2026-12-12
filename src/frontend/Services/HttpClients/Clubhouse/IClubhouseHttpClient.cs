@@ -27,4 +27,6 @@ public interface IClubhouseHttpClient
     public Task<HttpResult<ClubhouseSumUpAccountDto>> GetSumUpAccount(CancellationToken cancellationToken = default);
     public Task<HttpResult<ClubhouseRedirectResult>> ConnectSumUp(CancellationToken cancellationToken = default);
     public Task<HttpResult> DisconnectSumUp(CancellationToken cancellationToken = default);
+    public Task<HttpResult<List<ClubhouseSumUpMerchantDto>>> GetSumUpMerchants(CancellationToken cancellationToken = default);
+    public Task<HttpResult<ClubhouseSumUpAccountDto>> ChooseSumUpMerchant(ChooseClubhouseSumUpMerchantModel model, CancellationToken cancellationToken = default);
 }
