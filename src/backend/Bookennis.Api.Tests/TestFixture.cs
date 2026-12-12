@@ -88,6 +88,7 @@ public class TestFixture : SimpleInjectorTestFixture
                 // Audit log
                 container.Register<IAuditContext, AuditContext>(Lifestyle.Scoped);
                 container.Register<IAuditWriter, AuditWriter>(Lifestyle.Scoped);
+                container.Register<Bookennis.Api.Business.Account.IFailedPasswordAttempts, Bookennis.Api.Business.Account.FailedPasswordAttempts>(Lifestyle.Scoped);
 
                 // Auth
                 container.Register(() => Substitute.For<IDomainEventDispatcher>());

@@ -1,3 +1,4 @@
+using Bookennis.Api.Business.Account;
 using System.ComponentModel.DataAnnotations;
 using Bookennis.Api.Business.Shared;
 using Bookennis.Api.Infrastructure.Exceptions;
@@ -13,7 +14,7 @@ namespace Bookennis.Api.Business.Profile;
 [SecurityAudit]
 public record ChangePassword([Required] string CurrentPassword, [Required] string NewPassword) : ICommand
 {
-    public class Handler(UserManager<User> userManager, SignInManager<User> signInManager, IUserAccessor userAccessor) : IRequestHandler<ChangePassword>
+    public class Handler(UserManager<User> userManager, SignInManager<User> signInManager, IUserAccessor userAccessor, IFailedPasswordAttempts failedAttempts) : IRequestHandler<ChangePassword>
     {
         public async Task<Unit> Handle(ChangePassword request, CancellationToken cancellationToken)
         {
@@ -24,12 +25,17 @@ public record ChangePassword([Required] string CurrentPassword, [Required] strin
                 ?? throw new AuthorizationFailedException();
 
             // ChangePasswordAsync checks the current password without counting failures: checked here first, so a taken over session
-            // can't guess the password without running into the lockout (like the email change and the account deletion)
-            var passwordCheck = await signInManager.CheckPasswordSignInAsync(user, request.CurrentPassword, lockoutOnFailure: true);
+            // can't guess the password without running into the lockout (like the email change and the account deletion). A locked
+            // account is refused by the check; a wrong password is counted by failedAttempts.
+            var passwordCheck = await signInManager.CheckPasswordSignInAsync(user, request.CurrentPassword, lockoutOnFailure: false);
             if (passwordCheck.IsLockedOut)
                 throw new PreconditionException(AccountErrorCode.IdentityError, ["LockedOut"], "The account is locked out.");
             if (!passwordCheck.Succeeded)
+            {
+                // Counted outside the transaction of the command, which the exception rolls back (see IFailedPasswordAttempts)
+                await failedAttempts.RecordAsync(user.Id, signInManager.Options.Lockout);
                 throw new PreconditionException(AccountErrorCode.IdentityError, [nameof(IdentityErrorDescriber.PasswordMismatch)], "The password is incorrect.");
+            }
 
             var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
             if (!result.Succeeded)

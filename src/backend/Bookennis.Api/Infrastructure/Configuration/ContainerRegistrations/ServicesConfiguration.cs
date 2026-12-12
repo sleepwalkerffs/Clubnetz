@@ -31,6 +31,7 @@ public static class ServicesConfiguration
         container.Register<IUserLanguageAccessor, UserLanguageAccessor>();
         container.Register<IAuditContext, AuditContext>();
         container.Register<IAuditWriter, AuditWriter>();
+        container.Register<Business.Account.IFailedPasswordAttempts, Business.Account.FailedPasswordAttempts>();
         container.Register<AuditRetentionJob>();
 
         container.Register<ITenantService, TenantService>();
