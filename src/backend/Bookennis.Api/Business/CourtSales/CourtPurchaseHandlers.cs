@@ -30,14 +30,17 @@ public static class CourtSlotRules
             return CourtSaleQuoteUnavailableReason.NotEnabled;
 
         var minutes = (interval.To - interval.From).TotalMinutes;
-        var startsOnSlot = interval.From.Second == 0 && interval.From.Millisecond == 0 && interval.From.ToUniversalTime().Minute % CourtSaleSettings.SlotMinutes == 0;
+        var timeZone = settings.GetTimeZone();
+
+        // A full or half hour of the club's clock (a time zone may be 45 minutes off UTC)
+        var localStart = TimeZoneInfo.ConvertTime(interval.From, timeZone);
+        var startsOnSlot = localStart.Second == 0 && localStart.Millisecond == 0 && localStart.Minute % CourtSaleSettings.SlotMinutes == 0;
         if (!startsOnSlot || minutes <= 0 || minutes % CourtSaleSettings.SlotMinutes != 0 || minutes > settings.MaxBookingMinutes)
             return CourtSaleQuoteUnavailableReason.InvalidDuration;
 
         if (interval.From <= now)
             return CourtSaleQuoteUnavailableReason.InThePast;
 
-        var timeZone = settings.GetTimeZone();
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, timeZone).DateTime);
         var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(interval.From, timeZone).DateTime);
         if (day.DayNumber - today.DayNumber > settings.MaxDaysInAdvance)
