@@ -168,7 +168,7 @@
                         <div class="admin-row__aside">
                             @if (e.Outcome != AuditOutcome.Succeeded)
                             {
-                                <span class="admin-chip audit-chip--@e.Outcome.ToString().ToLowerInvariant()">@L[$"AuditOutcome_{e.Outcome}"]@(e.ErrorCode is null ? "" : $" · {AuditDisplay.Short(e.ErrorCode)}")</span>
+                                <span class="admin-chip audit-chip--@e.Outcome.ToString().ToLowerInvariant()">@L[$"AuditOutcome_{e.Outcome}"]@(e.ErrorCode is null ? "" : $" · {AuditDisplay.ShortErrorCode(e.ErrorCode)}")</span>
                             }
                             @if (e.ImpersonatorUserId is not null)
                             {

@@ -33,7 +33,7 @@ public static class AuditDisplay
         => e.ActorName ?? (e.ActorUserId is { } id ? $"#{id}" : null) ?? (e.System is { } system ? $"⚙️ {system}" : l["AuditAnonymous"]);
 
     /// <summary>Error codes like <c>LoginUser.ErrorCode.InvalidCredentials</c> are long: the last part says it.</summary>
-    public static string Short(string errorCode)
+    public static string ShortErrorCode(string errorCode)
     {
         var dot = errorCode.LastIndexOf('.');
         return dot < 0 || dot == errorCode.Length - 1 ? errorCode : errorCode[(dot + 1)..];

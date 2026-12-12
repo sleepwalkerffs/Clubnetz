@@ -141,7 +141,12 @@
 
     private readonly HashSet<string> _collapsedGroups = [];
 
+    /// <summary>A link in the menu.</summary>
+    /// <param name="Href">Where the link goes.</param>
+    /// <param name="Icon">The Material icon in front of the title.</param>
+    /// <param name="Title">The visible link text.</param>
     /// <param name="Count">Shown as a small chip after the title.</param>
+    /// <param name="Hint">Tooltip on the link, and the chip's label for screen readers.</param>
     /// <param name="Upsell">Not a page of its own (it links to a page also in the list), so it is never shown as the active page.</param>
     private sealed record NavItem(string Href, string Icon, string Title, int? Count = null, string? Hint = null, bool Upsell = false);
 

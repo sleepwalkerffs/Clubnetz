@@ -402,7 +402,7 @@ else
         MembershipOrderStatus.Processing => L["My_Hint_Processing"],
         MembershipOrderStatus.Disputed => L["My_Hint_Disputed"],
         MembershipOrderStatus.Paid when !order.GrantsSeasonEnrollment => L["My_Hint_Passive"],
-        _ => null,
+        _ => (string?)null,
     };
 
     /// <summary>The members a plan is ordered for: what the member chose, else everybody the plan can cover.</summary>

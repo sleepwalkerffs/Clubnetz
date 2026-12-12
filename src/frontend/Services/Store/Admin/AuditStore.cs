@@ -7,7 +7,7 @@ namespace Bookennis.Client.Services.Store.Admin;
 
 public class AuditStore(IAuditHttpClient auditHttpClient) : SemaphoreStore, IAuditStore
 {
-    private AuditEventFilter? filter;
+    private AuditEventFilter? currentFilter;
     private string? nextCursor;
 
     public event Action? OnEventsChanged;
@@ -28,15 +28,15 @@ public class AuditStore(IAuditHttpClient auditHttpClient) : SemaphoreStore, IAud
             }
         }, nameof(LoadOptions));
 
-    public Task LoadEvents(AuditEventFilter newFilter)
+    public Task LoadEvents(AuditEventFilter filter)
         => RunInLoadingContextAsync(async cancellationToken =>
         {
-            filter = newFilter;
-            newFilter.Cursor = null;
+            currentFilter = filter;
+            filter.Cursor = null;
             EventsLoaded = false;
             var offset = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
-            var countsTask = auditHttpClient.GetCounts(newFilter, offset, cancellationToken);
-            var result = await auditHttpClient.GetEvents(newFilter, cancellationToken);
+            var countsTask = auditHttpClient.GetCounts(filter, offset, cancellationToken);
+            var result = await auditHttpClient.GetEvents(filter, cancellationToken);
             var counts = await countsTask;
             Counts = counts is { Success: true } ? counts.Dto : null;
             if (result is { Success: true, Dto: not null })
@@ -51,11 +51,11 @@ public class AuditStore(IAuditHttpClient auditHttpClient) : SemaphoreStore, IAud
     public Task LoadMore()
         => RunInLoadingContextAsync(async cancellationToken =>
         {
-            if (filter is null || nextCursor is null)
+            if (currentFilter is null || nextCursor is null)
                 return;
 
-            filter.Cursor = nextCursor;
-            var result = await auditHttpClient.GetEvents(filter, cancellationToken);
+            currentFilter.Cursor = nextCursor;
+            var result = await auditHttpClient.GetEvents(currentFilter, cancellationToken);
             if (result is { Success: true, Dto: not null })
             {
                 Events = [.. Events, .. result.Dto.Items];
@@ -66,8 +66,8 @@ public class AuditStore(IAuditHttpClient auditHttpClient) : SemaphoreStore, IAud
 
     public AuditEventCounts? Counts { get; private set; }
 
-    public Task<HttpResult<FileDownload>> Export(AuditEventFilter exportFilter)
-        => auditHttpClient.Export(exportFilter);
+    public Task<HttpResult<FileDownload>> Export(AuditEventFilter filter)
+        => auditHttpClient.Export(filter);
 
     public async Task<AuditEventDetail?> LoadEvent(long id)
     {

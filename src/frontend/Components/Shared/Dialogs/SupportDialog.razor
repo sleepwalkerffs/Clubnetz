@@ -53,8 +53,8 @@
 
     private async Task<DialogResult?> Submit()
     {
-        subjectError = string.IsNullOrWhiteSpace(subject) ? Locale["Support_SubjectRequired"] : null;
-        messageError = string.IsNullOrWhiteSpace(message) ? Locale["Support_MessageRequired"] : null;
+        subjectError = string.IsNullOrWhiteSpace(subject) ? Locale["Support_SubjectRequired"].Value : null;
+        messageError = string.IsNullOrWhiteSpace(message) ? Locale["Support_MessageRequired"].Value : null;
         if (subjectError is not null || messageError is not null)
             return null;
 

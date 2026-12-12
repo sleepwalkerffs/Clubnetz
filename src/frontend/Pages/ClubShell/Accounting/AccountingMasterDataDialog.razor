@@ -43,7 +43,7 @@
 
             case DataKind.Category:
                 <MudSelect T="AccountingCategoryKind" @bind-Value="categoryKind" Label="@L["Categories_Kind"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                           Disabled="@(Category?.IsUsed == true)" HelperText="@(Category?.IsUsed == true ? L["Categories_KindUsed"] : null)">
+                           Disabled="@(Category?.IsUsed == true)" HelperText="@(Category?.IsUsed == true ? L["Categories_KindUsed"].Value : null)">
                     @foreach (var value in Enum.GetValues<AccountingCategoryKind>())
                     {
                         <MudSelectItem T="AccountingCategoryKind" Value="@value">@L[$"CategoryKind_{value}"]</MudSelectItem>

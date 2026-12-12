@@ -32,7 +32,7 @@
                             <span class="automation-source__desc">@L[$"SourceHint_{current.Source}"]</span>
                         </span>
                     </div>
-                    <MudToggleGroup T="AccountingAutomationMode" @bind-Value="current.Mode" Color="Color.Primary" Size="Size.Small" Dense="true" FixedContent="true" Class="automation-source__modes">
+                    <MudToggleGroup T="AccountingAutomationMode" @bind-Value="current.Mode" Color="Color.Primary" Size="Size.Small" FixedContent="true" Class="automation-source__modes">
                         @foreach (var mode in Enum.GetValues<AccountingAutomationMode>())
                         {
                             <MudToggleItem Value="@mode" Text="@L[$"Mode_{mode}"]" />
