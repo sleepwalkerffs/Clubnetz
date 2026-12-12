@@ -3,6 +3,7 @@ using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure.Exceptions;
 using Bookennis.Api.Infrastructure.User;
 using Bookennis.Domain.Clubs;
+using Bookennis.Domain.Families;
 using Bookennis.Domain.Members;
 using Bookennis.Domain.Memberships;
 using Bookennis.Domain.Notifications;
@@ -270,6 +271,76 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                     order.PaidAt)
             ).ToListAsync(cancellationToken);
 
+            // Teams of the club the user plays in (and whether as captain)
+            var teams = await (
+                from teamMember in context.TeamMembers
+                join team in context.Teams.IgnoreQueryFilters() on teamMember.TeamId equals team.Id
+                join club in context.Clubs.IgnoreQueryFilters() on team.ClubId equals club.Id
+                join season in context.Seasons.IgnoreQueryFilters() on team.SeasonId equals season.Id
+                where memberIds.Contains(teamMember.MemberId)
+                orderby season.Period.From, team.SortOrder
+                select new PersonalDataTeam(club.Name, team.Name, team.Sport, season.Period.From, season.Period.To, memberIds.Contains(team.CaptainMemberId ?? 0))
+            ).ToListAsync(cancellationToken);
+
+            // Looking for players: the requests the user made and the ones the user was asked to join, with the own answer
+            var playRequests = await (
+                from playRequest in context.PlayRequests.IgnoreQueryFilters()
+                join club in context.Clubs.IgnoreQueryFilters() on playRequest.ClubId equals club.Id
+                join playMode in context.PlayModes.IgnoreQueryFilters() on playRequest.PlayModeId equals playMode.Id
+                join requester in context.Set<Member>().IgnoreQueryFilters() on playRequest.RequesterMemberId equals requester.Id
+                join requesterUser in context.Users on requester.UserId equals requesterUser.Id
+                let ownInvitation = context.PlayRequestInvitees.FirstOrDefault(i => i.PlayRequestId == playRequest.Id && memberIds.Contains(i.MemberId))
+                where memberIds.Contains(playRequest.RequesterMemberId) || ownInvitation != null
+                orderby playRequest.StartsAt
+                select new PersonalDataPlayRequest(
+                    club.Name,
+                    playRequest.StartsAt,
+                    playRequest.EndsAt,
+                    playMode.Name,
+                    playRequest.Comment,
+                    playRequest.Status,
+                    memberIds.Contains(playRequest.RequesterMemberId),
+                    requesterUser.FullName,
+                    ownInvitation == null ? null : ownInvitation.Status,
+                    ownInvitation == null ? null : ownInvitation.RespondedAt,
+                    playRequest.CreatedAt)
+            ).ToListAsync(cancellationToken);
+
+            // The own groups of players (to ask them together), with the names in them
+            var playerGroups = await (
+                from playerGroup in context.PlayerGroups.IgnoreQueryFilters()
+                join club in context.Clubs.IgnoreQueryFilters() on playerGroup.ClubId equals club.Id
+                where memberIds.Contains(playerGroup.OwnerMemberId)
+                orderby club.Name, playerGroup.Name
+                select new PersonalDataPlayerGroup(
+                    club.Name,
+                    playerGroup.Name,
+                    (from groupMember in context.PlayerGroupMembers
+                     join member in context.Set<Member>().IgnoreQueryFilters() on groupMember.MemberId equals member.Id
+                     join memberUser in context.Users on member.UserId equals memberUser.Id
+                     where groupMember.PlayerGroupId == playerGroup.Id
+                     orderby memberUser.FullName
+                     select memberUser.FullName).ToList())
+            ).ToListAsync(cancellationToken);
+
+            // The families the user is a parent or a child of, with the other members
+            var families = await (
+                from link in context.FamilyMembers.IgnoreQueryFilters()
+                join family in context.Families.IgnoreQueryFilters() on link.FamilyId equals family.Id
+                join club in context.Clubs.IgnoreQueryFilters() on family.ClubId equals club.Id
+                where memberIds.Contains(link.MemberId)
+                orderby club.Name
+                select new PersonalDataFamily(
+                    club.Name,
+                    link is ParentFamilyMember,
+                    (from other in context.FamilyMembers.IgnoreQueryFilters()
+                     join member in context.Set<Member>().IgnoreQueryFilters() on other.MemberId equals member.Id
+                     join memberUser in context.Users on member.UserId equals memberUser.Id
+                     where other.FamilyId == family.Id && !memberIds.Contains(other.MemberId)
+                     orderby memberUser.FullName
+                     select new PersonalDataFamilyMember(memberUser.FullName, other is ParentFamilyMember)).ToList())
+            ).ToListAsync(cancellationToken);
+
             return new PersonalDataExport(
                 DateTimeOffset.UtcNow,
                 new PersonalDataAccount(
@@ -313,7 +384,11 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                 accountingProposals,
                 invoices,
                 permissionGrants,
-                supportRequests);
+                supportRequests,
+                teams,
+                playRequests,
+                playerGroups,
+                families);
         }
 
         private static string? NullIfEmpty(string value) => string.IsNullOrWhiteSpace(value) ? null : value;
@@ -340,7 +415,27 @@ public record PersonalDataExport(
     List<PersonalDataAccountingProposal> AccountingProposals,
     List<PersonalDataInvoice> Invoices,
     List<PersonalDataPermissionGrant> PermissionGrants,
-    List<PersonalDataSupportRequest> SupportRequests);
+    List<PersonalDataSupportRequest> SupportRequests,
+    List<PersonalDataTeam> Teams,
+    List<PersonalDataPlayRequest> PlayRequests,
+    List<PersonalDataPlayerGroup> PlayerGroups,
+    List<PersonalDataFamily> Families);
+
+/// <summary>A team (Mannschaft) of a season the user plays in.</summary>
+public record PersonalDataTeam(string Club, string Team, Bookennis.Domain.Courts.Sport Sport, DateOnly SeasonFrom, DateOnly SeasonTo, bool IsCaptain);
+
+/// <summary>A search for players the user made (<c>IsRequester</c>) or was asked to join (<c>Answer</c>: the own answer).</summary>
+public record PersonalDataPlayRequest(string Club, DateTimeOffset From, DateTimeOffset To, string PlayMode, string? Comment,
+    Bookennis.Domain.PlayRequests.PlayRequestStatus Status, bool IsRequester, string Requester, Bookennis.Domain.PlayRequests.PlayRequestInviteeStatus? Answer,
+    DateTimeOffset? AnsweredAt, DateTimeOffset CreatedAt);
+
+/// <summary>A group of players the user keeps to ask them together.</summary>
+public record PersonalDataPlayerGroup(string Club, string Name, List<string> Players);
+
+/// <summary>A family of a club the user is a parent (<c>IsParent</c>) or a child of, with its other members.</summary>
+public record PersonalDataFamily(string Club, bool IsParent, List<PersonalDataFamilyMember> Members);
+
+public record PersonalDataFamilyMember(string Name, bool IsParent);
 
 /// <summary>A message to the support of the platform, with the page and the browser sent along.</summary>
 public record PersonalDataSupportRequest(int Number, string Club, DateTime SentAt, Bookennis.Domain.Support.SupportRequestType Type, string Subject, string Message,

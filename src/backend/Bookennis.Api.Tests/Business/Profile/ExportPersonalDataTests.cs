@@ -3,6 +3,8 @@ using Bookennis.Api.Business.Profile;
 using Bookennis.Api.Tests.Business.Memberships;
 using Bookennis.Domain.Memberships;
 using Bookennis.Api.Tests.Business.ClubEvents;
+using Bookennis.Api.Tests.Business.PlayRequests;
+using Bookennis.Api.Tests.Business.Teams;
 using Bookennis.Api.Tests.TestUtils;
 using Bookennis.Domain.Clubs;
 using Bookennis.Domain.Members;
@@ -74,6 +76,51 @@ public class ExportPersonalDataTests(TestFixture fixture) : TestBase(fixture)
         export.Badges.Should().ContainSingle().Which.Name.Should().Be("Bronze");
         export.SubscriptionPlans.Should().ContainSingle().Which.Participants.Select(p => p.Name).Should().Equal("Anna", "Ben");
         export.Children.Should().ContainSingle().Which.FirstName.Should().Be("Kid");
+    }
+
+    [Fact]
+    public async Task Export_ContainsTeamsPlayRequestsPlayerGroupsAndFamilies()
+    {
+        await QueryAsync(async ctx =>
+        {
+            var season = new Season(TestDataSeed.ClubId, new DateOnlyInterval(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31)));
+            ctx.Add(season);
+            await ctx.SaveChangesAsync();
+            await TeamSeed.AddTeam(ctx, season.Id, "Herren 1", members: [TestDataSeed.Member1Id, TestDataSeed.Member2Id], captain: TestDataSeed.Member1Id);
+            await TeamSeed.AddTeam(ctx, season.Id, "Not my team", members: [TestDataSeed.Member2Id]);
+
+            // One request of the user, one the user was asked to join, one the user has nothing to do with
+            var stranger = await PlayRequestSeed.AddPlayer(ctx, "Stranger");
+            await PlayRequestSeed.AddRequest(ctx, TestDataSeed.Member1Id, [TestDataSeed.Member2Id]);
+            var invitation = await PlayRequestSeed.AddRequest(ctx, TestDataSeed.Member2Id, [TestDataSeed.Member1Id], start: PlayRequestSeed.Start.AddDays(1));
+            invitation.Accept(TestDataSeed.Member1Id, DateTimeOffset.UtcNow);
+            await PlayRequestSeed.AddRequest(ctx, TestDataSeed.Member2Id, [stranger.MemberId], start: PlayRequestSeed.Start.AddDays(2));
+
+            ctx.Add(new Domain.PlayRequests.PlayerGroup(TestDataSeed.ClubId, TestDataSeed.Member1Id, "Doubles crew", [TestDataSeed.Member2Id]));
+            ctx.Add(new Domain.PlayRequests.PlayerGroup(TestDataSeed.ClubId, TestDataSeed.Member2Id, "Group of the admin", [TestDataSeed.Member1Id]));
+
+            var child = await MemberSeed.AddChild(ctx, TestDataSeed.UserId, "Kid");
+            await MemberSeed.AddFamily(ctx, [TestDataSeed.Member1Id], [child.MemberId]);
+            await ctx.SaveChangesAsync();
+        });
+        SetCurrentUser(TestDataSeed.UserId);
+
+        var export = await SendAsync(new ExportPersonalData());
+
+        export.Teams.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Club = "TestClub", Team = "Herren 1", IsCaptain = true, SeasonFrom = new DateOnly(2026, 1, 1) },
+            o => o.ExcludingMissingMembers());
+
+        export.PlayRequests.Should().HaveCount(2);
+        export.PlayRequests.Should().ContainSingle(r => r.IsRequester).Which.Answer.Should().BeNull();
+        var answered = export.PlayRequests.Single(r => !r.IsRequester);
+        answered.Requester.Should().Be("ad min");
+        answered.Answer.Should().Be(Domain.PlayRequests.PlayRequestInviteeStatus.Accepted);
+
+        export.PlayerGroups.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Name = "Doubles crew", Players = new[] { "ad min" } });
+
+        var family = export.Families.Should().ContainSingle().Subject;
+        family.IsParent.Should().BeTrue();
+        family.Members.Should().ContainSingle().Which.Should().Be(new PersonalDataFamilyMember("Kid Child", false));
     }
 
     [Fact]

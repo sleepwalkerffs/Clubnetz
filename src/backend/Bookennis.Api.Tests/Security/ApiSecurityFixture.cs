@@ -580,6 +580,33 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         seeded.AccountingProposalId = proposal.Id;
         seeded.BankTransactionId = bankLine.Id;
         seeded.BankRuleId = bankRule.Id;
+
+        // Resources the sweeps otherwise only reached with a made-up id: a family of a parent of its own with a child (the other tests
+        // count the families of admin and member), the badges of the season, a subscription plan of the admin and a team of the plain
+        // member, all with the text of the club
+        var parent = await AddUser(context, seeded, "parent", text, [MemberRole.User]);
+        var kid = new User($"Kid{text}", $"Last{text}", ChildBirthday, Gender.Female, parent.UserId);
+        context.Add(kid);
+        await context.SaveChangesAsync();
+        var kidMember = new ClubMember(kid.Id, club.Id, [MemberRole.User]);
+        context.Add(kidMember);
+        await context.SaveChangesAsync();
+        seeded.UserIds.Add(kid.Id);
+
+        var clubFamily = new Family(club.Id, [parent.MemberId], [kidMember.Id]);
+        var oneTimeBadge = new OneTimeBadge(club.Id, season.Id, $"Badge {text}", $"Description {text}");
+        var badgeTier = new BadgeTier(club.Id, season.Id, 1, $"Tier {text}", $"Description {text}", 1, 0);
+        var subscriptionPlan = new Bookennis.Domain.SubscriptionPlans.SubscriptionPlan(club.Id, seeded.Admin.UserId, $"Plan {text}", today, today.AddDays(90), 2);
+        var team = new Bookennis.Domain.Teams.Team(club.Id, season.Id, $"Team {text}", Sport.Tennis, false, 0);
+        team.AddMembers([seeded.Member.MemberId]);
+        context.AddRange(clubFamily, oneTimeBadge, badgeTier, subscriptionPlan, team);
+        await context.SaveChangesAsync();
+
+        seeded.FamilyId = clubFamily.Id;
+        seeded.OneTimeBadgeId = oneTimeBadge.Id;
+        seeded.BadgeTierId = badgeTier.Id;
+        seeded.SubscriptionPlanId = subscriptionPlan.Id;
+        seeded.TeamId = team.Id;
         return seeded;
     }
 
@@ -759,6 +786,19 @@ public sealed class SeededClub
 
     /// <summary>An issued invoice <c>Invoice {text}</c> to <see cref="Member"/>.</summary>
     public int InvoiceId { get; set; }
+
+    /// <summary>A family of a parent of its own (<c>parent-…</c>) with a child (<c>Kid{text}</c>).</summary>
+    public int FamilyId { get; set; }
+
+    public int OneTimeBadgeId { get; set; }
+    public int BadgeTierId { get; set; }
+
+    /// <summary>A subscription plan of <see cref="Admin"/> named <c>Plan {text}</c>.</summary>
+    public int SubscriptionPlanId { get; set; }
+
+    /// <summary>A team <c>Team {text}</c> of the season with <see cref="Member"/> in it.</summary>
+    public int TeamId { get; set; }
+
     public List<int> UserIds { get; } = [];
 }
 

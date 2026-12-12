@@ -38,6 +38,25 @@ public class SyncPlatformAdministratorsTests : TestBase
         (await QueryAsync(ctx => ctx.Users.Where(u => u.Email == Administrator).Select(u => u.SecurityStamp).SingleAsync())).Should().NotBe(stampBefore);
     }
 
+    [Theory]
+    [InlineData("platform-adm\u0131n@bookennis.com")] // dotless i (.NET keeps it when upper-casing, checked anyway)
+    [InlineData("\u017Fupport-admin@bookennis.com")] // long s: upper-cased it is SUPPORT-ADMIN@BOOKENNIS.COM
+    public async Task ALookAlikeAddress_NeverBecomesAdministrator(string lookAlike)
+    {
+        // The listed address has no account yet; somebody registers and confirms a look-alike address of their own
+        var listed = lookAlike.Replace('\u0131', 'i').Replace('\u017F', 's');
+        await QueryAsync(async ctx =>
+        {
+            ctx.Add(new User(lookAlike, lookAlike, "Look", "Alike", new DateOnly(1990, 1, 1), Gender.Male) { EmailConfirmed = true });
+            await ctx.SaveChangesAsync();
+        });
+
+        var result = await SendAsync(new SyncPlatformAdministrators($"{listed};{Administrator}"));
+
+        (await Administrators()).Should().Equal(Administrator);
+        result.WithoutAccount.Should().ContainSingle();
+    }
+
     [Fact]
     public async Task SeveralAccounts_AreAllAdministrators_AndARepeatChangesNothing()
     {

@@ -55,7 +55,7 @@ public static class RateLimitingConfiguration
             options.AddPolicy(AuthenticationPolicy, context => PerClientIp(context, permitLimit: 10, window: TimeSpan.FromMinutes(1)));
             options.AddPolicy(EmailPolicy, context => PerClientIp(context, permitLimit: 5, window: TimeSpan.FromMinutes(15)));
             options.AddPolicy(SupportPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
-                context.User.TryGetId(out var userId) ? $"support-user:{userId}" : $"support-ip:{context.Connection.RemoteIpAddress}",
+                context.User.TryGetId(out var userId) ? $"support-user:{userId}" : $"support-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
 
             options.OnRejected = async (context, cancellationToken) =>
@@ -72,6 +72,24 @@ public static class RateLimitingConfiguration
 
     private static RateLimitPartition<string> PerClientIp(HttpContext context, int permitLimit, TimeSpan window)
         => RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            ClientPartition(context.Connection.RemoteIpAddress),
             _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window, QueueLimit = 0 });
+
+    /// <summary>
+    /// The partition of a client for the per-IP limits. An IPv6 client usually owns a whole /64 network and can pick a new address
+    /// for every request, so IPv6 addresses are limited per /64; IPv4 (also mapped into IPv6) per address.
+    /// </summary>
+    public static string ClientPartition(IPAddress? address)
+    {
+        if (address is null)
+            return "unknown";
+        if (address.IsIPv4MappedToIPv6)
+            address = address.MapToIPv4();
+        if (address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetworkV6)
+            return address.ToString();
+
+        var bytes = address.GetAddressBytes();
+        Array.Clear(bytes, 8, 8);
+        return new IPAddress(bytes) + "/64";
+    }
 }

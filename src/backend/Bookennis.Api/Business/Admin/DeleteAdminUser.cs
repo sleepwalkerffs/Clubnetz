@@ -28,8 +28,9 @@ public record DeleteAdminUser(int UserId) : ICommand
             if (await MemberRemoval.FindClubLosingItsLastAdmin(context, memberIds, cancellationToken) is { } clubName)
                 throw new PreconditionException(ErrorCode.UserIsLastClubAdmin, [clubName], $"The user is the last admin of the club {clubName}.");
 
-            await UserDeletion.DeleteUser(context, user, cancellationToken);
-            auditContext.PseudonymizeAfterCommand(user.Id);
+            // The children deleted with the account are pseudonymized too: their rows in the log hold name and birthday
+            foreach (var deletedUserId in await UserDeletion.DeleteUser(context, user, cancellationToken))
+                auditContext.PseudonymizeAfterCommand(deletedUserId);
             return default;
         }
     }
