@@ -1,0 +1,40 @@
+.book-practice {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.book-practice__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.book-practice__note {
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.book-practice__preview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.88rem;
+}
+
+.book-practice__preview-title {
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.book-practice__date--ok {
+    color: var(--mud-palette-success-darken);
+}
+
+.book-practice__date--skipped {
+    color: var(--mud-palette-text-secondary);
+}

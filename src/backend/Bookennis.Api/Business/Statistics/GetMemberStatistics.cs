@@ -44,7 +44,7 @@ public record GetMemberStatistics(int UserId, int ClubId, Sport? Sport = null) :
                 .ToListAsync(cancellationToken);
 
             var chargingPlayModeIds = await context.PlayModes
-                .Where(pm => pm.IsChargingBookingSubscription)
+                .Where(pm => pm.CountsInStatistics)
                 .Select(pm => pm.Id)
                 .ToListAsync(cancellationToken);
 

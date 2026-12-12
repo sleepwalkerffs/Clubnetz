@@ -53,6 +53,8 @@ public record GetUpcomingBookings(int? Amount, int UserId) : ICommand<GetUpcomin
                                 FixedDuration = booking.PlayMode.FixedDuration,
                                 FixedPlayerCount = booking.PlayMode.FixedPlayerCount,
                                 IsChargingBookingSubscription = booking.PlayMode.IsChargingBookingSubscription,
+                                CountsInStatistics = booking.PlayMode.CountsInStatistics,
+                                CountsForRanking = booking.PlayMode.CountsForRanking,
                                 Color = booking.PlayMode.Color.ToArgb(),
                                 Name = booking.PlayMode.Name,
                                 CanOverbook = booking.PlayMode.CanOverbook,

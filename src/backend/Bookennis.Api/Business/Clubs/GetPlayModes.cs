@@ -24,6 +24,8 @@ public record GetPlayModes() : ICommand<GetPlayModesResult>
                     FixedDuration = x.FixedDuration,
                     FixedPlayerCount = x.FixedPlayerCount,
                     IsChargingBookingSubscription = x.IsChargingBookingSubscription,
+                    CountsInStatistics = x.CountsInStatistics,
+                    CountsForRanking = x.CountsForRanking,
                     Name = x.Name,
                     CanOverbook = x.CanOverbook,
                     CommentAllowed = x.CommentAllowed,

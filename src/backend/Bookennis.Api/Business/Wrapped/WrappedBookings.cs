@@ -25,7 +25,7 @@ internal static class WrappedBookings
         var to = new DateTimeOffset(period.To.AddDays(2).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
 
         var chargingPlayModeIds = await context.PlayModes
-            .Where(pm => pm.ClubId == clubId && pm.IsChargingBookingSubscription)
+            .Where(pm => pm.ClubId == clubId && pm.CountsInStatistics)
             .Select(pm => pm.Id)
             .ToListAsync(cancellationToken);
 

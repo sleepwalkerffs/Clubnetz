@@ -41,6 +41,35 @@ public class Booking : TenantDomainEntity, IAggregateRoot
 
     public IReadOnlyList<BookingPlayer> Players => players.AsReadOnly();
 
+    /// <summary>
+    /// The team whose practice this is (<c>Teams.Team</c>). The players of a practice are the members who take part ("I'm in"), not its owners:
+    /// only the captain and the team managers change or cancel it. <c>null</c> for every other booking, and for past practices of a deleted team.
+    /// </summary>
+    public int? TeamId { get; private set; }
+
+    public bool IsTeamPractice => TeamId is not null;
+
+    public void MarkAsTeamPractice(int teamId) => TeamId = teamId;
+
+    /// <summary>A member takes part in the practice. Raises no event: nothing about the booked court or time changed.</summary>
+    public void JoinPractice(int memberId)
+    {
+        if (!IsTeamPractice)
+            throw new InvalidOperationException("Only team practices can be joined");
+
+        if (players.All(p => p.MemberId != memberId))
+            players.Add(new BookingPlayer(this, memberId));
+    }
+
+    /// <summary>A member no longer takes part in the practice.</summary>
+    public void LeavePractice(int memberId)
+    {
+        if (!IsTeamPractice)
+            throw new InvalidOperationException("Only team practices can be left");
+
+        players.RemoveAll(p => p.MemberId == memberId);
+    }
+
     public void Update(int courtId, int playModeId, DateTimeOffsetInterval interval, string timeZoneInfoId, List<int> playerIds, string? comment)
     {
         // A booking that was moved gets a new reminder

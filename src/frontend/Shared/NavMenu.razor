@@ -233,6 +233,9 @@
             clubItems.Add(new($"{club}/calendar", Icons.Material.Filled.CalendarMonth, Locale["Calendar"]));
             if (isActive && !isSupport)
                 clubItems.Add(new($"{club}/play-requests", Icons.Material.Filled.PersonSearch, Locale["PlayRequests"]));
+            // Every active member: the teams they play in, with their practice (an empty page explains it when they are in none)
+            if (isActive && !isSupport)
+                clubItems.Add(new($"{club}/my-teams", Icons.Material.Filled.Diversity3, Locale["MyTeams"]));
             yield return new(null, clubItems);
 
             if (!isSupport)
@@ -291,6 +294,9 @@
             // The roles that may move any booking (see BookingDetail); the page itself needs a large screen
             if (isAdmin || Has(MemberRole.SportsDirector) || Has(MemberRole.YouthSportsDirector) || Has(MemberRole.Maintainer) || Has(MemberRole.Trainer))
                 play.Add(new($"{club}/planner", Icons.Material.Filled.ViewTimeline, Locale["Planner"]));
+            // Sports director (every team) and youth sports director (youth teams)
+            if (Can(Bookennis.Shared.Controller.Permissions.Permission.TeamsManage) || Can(Bookennis.Shared.Controller.Permissions.Permission.YouthTeamsManage))
+                play.Add(new($"{club}/teams", Icons.Material.Filled.Groups3, Locale["Teams"]));
             if (Can(Bookennis.Shared.Controller.Permissions.Permission.CourtBlockingsManage))
                 play.Add(new($"{club}/court-blockings", Icons.Material.Filled.Lock, Locale["CourtBlockings"]));
             if (hasStatistics && Can(Bookennis.Shared.Controller.Permissions.Permission.OneTimeBadgesManage))

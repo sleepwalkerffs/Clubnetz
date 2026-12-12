@@ -1,0 +1,195 @@
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Club
+@using Bookennis.Shared.Controller.Teams
+@using Bookennis.Shared.Utils
+
+@*
+    The captain books practice within the team's practice time: once, or every week on the same day and time. A weekly practice is
+    checked first, so the captain sees which dates are free and which are not (taken, outside the practice time, the hours used up).
+*@
+<MudDialog>
+    <DialogContent>
+        <div class="book-practice">
+            <MudDatePicker @bind-Date="date" Variant="Variant.Outlined" Label="@L["Book_Date"]" PickerVariant="PickerVariant.Dialog"
+                           MinDate="DateTime.Today" MaxDate="@LastDay?.ToDateTime(TimeOnly.MinValue)" TitleDateFormat="@RegionalCulture.Current.DateTimeFormat.ShortDatePattern" />
+            <div class="book-practice__row">
+                <MudTimePicker AmPm="@RegionalCulture.Current.UsesTwelveHourClock" @bind-Time="start" Variant="Variant.Outlined" Label="@L["Book_Start"]" MinuteSelectionStep="30" />
+                <MudSelect T="int" @bind-Value="minutes" Variant="Variant.Outlined" Label="@L["Book_Duration"]">
+                    @foreach (var option in Durations)
+                    {
+                        <MudSelectItem Value="option">@string.Format(L["Book_Hours"], TeamHelpers.Hours(option))</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+
+            @if (Window is { } window)
+            {
+                <ChoiceChips TItem="int" Items="AllowedCourts(window).Select(c => c.CourtId)" Value="courtId" ValueChanged="value => { courtId = value; preview = null; }"
+                             TextFunc="id => Courts.First(c => c.CourtId == id).Name" Label="@L["Book_Court"]" />
+                <div class="book-practice__note">
+                    @string.Format(L["Book_Window"], TeamHelpers.Hours(window.MinutesPerWeek), window.To.ToString("d", CultureInfo.CurrentCulture))
+                    @if (window.ExcludePrimeTime)
+                    {
+                        <span> · @L["Book_NoPrimeTime"]</span>
+                    }
+                </div>
+            }
+            else if (date is not null)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true">@L["Book_OutsideWindow"]</MudAlert>
+            }
+
+            <MudSwitch T="bool" Value="weekly" ValueChanged="value => { weekly = value; preview = null; }" Color="Color.Primary" Label="@L["Book_Weekly"]" />
+            @if (weekly)
+            {
+                <MudDatePicker Date="@until?.ToDateTime(TimeOnly.MinValue)" DateChanged="value => { until = value is null ? null : DateOnly.FromDateTime(value.Value); preview = null; }"
+                               Variant="Variant.Outlined" Label="@L["Book_Until"]" PickerVariant="PickerVariant.Dialog"
+                               MinDate="@date" MaxDate="@LastDay?.ToDateTime(TimeOnly.MinValue)" TitleDateFormat="@RegionalCulture.Current.DateTimeFormat.ShortDatePattern" />
+            }
+
+            @if (Team.SelfMemberId is not null)
+            {
+                <MudSwitch T="bool" @bind-Value="iPlay" Color="Color.Primary" Label="@L["Book_IPlay"]" />
+            }
+
+            @if (preview is not null)
+            {
+                <div class="book-practice__preview" aria-live="polite">
+                    <div class="book-practice__preview-title">@string.Format(L["Book_PreviewFree"], preview.Dates.Count)</div>
+                    @foreach (var day in preview.Dates)
+                    {
+                        <div class="book-practice__date book-practice__date--ok">✓ @day.ToString("ddd d. MMM", CultureInfo.CurrentCulture)</div>
+                    }
+                    @foreach (var skipped in preview.Skipped)
+                    {
+                        <div class="book-practice__date book-practice__date--skipped">
+                            ✕ @skipped.Date.ToString("ddd d. MMM", CultureInfo.CurrentCulture): @BackendLocale.LocalizeErrorCode(skipped.ErrorCode, skipped.Details.ToArray())
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        @if (weekly && preview is null)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!IsComplete || Store.IsSaving)" OnClick="Check">@L["Book_Check"]</MudButton>
+        }
+        else
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!IsComplete || Store.IsSaving || preview is { Dates.Count: 0 })" OnClick="Book">
+                @(preview is null ? L["Book_Book"] : string.Format(L["Book_BookCount"], preview.Dates.Count))
+            </MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public MyTeamDto Team { get; set; } = null!;
+    [Parameter] public List<CourtResult> Courts { get; set; } = [];
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private static readonly int[] Durations = [60, 90, 120, 150, 180, 240];
+
+    private DateTime? dateValue;
+    private DateTime? date
+    {
+        get => dateValue;
+        set
+        {
+            dateValue = value;
+            preview = null;
+            // The court stays if the new date allows it, the end of a weekly practice follows the practice time
+            if (Window is { } window)
+            {
+                if (!AllowedCourts(window).Any(c => c.CourtId == courtId))
+                    courtId = AllowedCourts(window).FirstOrDefault()?.CourtId ?? 0;
+                // A weekly series books at most 30 dates at once (the server's limit)
+                var last = value is null ? (DateOnly?)null : DateOnly.FromDateTime(value.Value).AddDays(7 * (MaxDates - 1));
+                until = last is not null && last < window.To ? last : window.To;
+            }
+        }
+    }
+
+    private TimeSpan? start = new(18, 0, 0);
+    private int minutes = 120;
+    private int courtId;
+    private bool weekly;
+    private DateOnly? until;
+    private bool iPlay = true;
+    private const int MaxDates = 30;
+    private BookTeamPracticeResult? preview;
+
+    /// <summary>The practice time of the chosen date.</summary>
+    private PracticeWindowDto? Window
+        => date is { } d ? Team.PracticeWindows.FirstOrDefault(w => w.From <= DateOnly.FromDateTime(d) && DateOnly.FromDateTime(d) <= w.To) : null;
+
+    private DateOnly? LastDay => Team.PracticeWindows.Select(w => w.To).DefaultIfEmpty().Max() is var last && last != default ? last : null;
+
+    private bool IsComplete => date is not null && start is not null && courtId != 0 && Window is not null && (!weekly || until is not null);
+
+    protected override void OnInitialized()
+    {
+        // The first day with practice time, today at the earliest
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var first = Team.PracticeWindows.Where(w => w.To >= today).OrderBy(w => w.From).FirstOrDefault();
+        if (first is not null)
+            date = (first.From > today ? first.From : today).ToDateTime(TimeOnly.MinValue);
+    }
+
+    private IEnumerable<CourtResult> AllowedCourts(PracticeWindowDto window)
+        => Courts.Where(c => window.CourtIds.Count == 0 || window.CourtIds.Contains(c.CourtId)).OrderBy(c => c.SortOrder);
+
+    private BookTeamPracticeModel Model(bool dryRun)
+    {
+        var from = new DateTimeOffset(date!.Value.Date + start!.Value);
+        return new BookTeamPracticeModel
+        {
+            CourtId = courtId,
+            From = from,
+            To = from.AddMinutes(minutes),
+            RepeatWeeklyUntil = weekly ? until : null,
+            PlayerIds = iPlay && Team.SelfMemberId is { } self ? [self] : [],
+            DryRun = dryRun,
+        };
+    }
+
+    private async Task Check()
+    {
+        var result = await Store.BookPractice(Team.Id, Model(true));
+        if (!result.Success || result.Dto is null)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        preview = result.Dto;
+    }
+
+    private async Task Book()
+    {
+        var result = await Store.BookPractice(Team.Id, Model(false));
+        if (!result.Success || result.Dto is null)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(string.Format(L["Book_Done"], result.Dto.BookingIds.Count), Severity.Success);
+        foreach (var skipped in result.Dto.Skipped)
+            Snackbar.Add($"{skipped.Date.ToString("d", CultureInfo.CurrentCulture)}: {BackendLocale.LocalizeErrorCode(skipped.ErrorCode, skipped.Details.ToArray())}", Severity.Warning);
+        MudDialog.Close(DialogResult.Ok(result.Dto));
+    }
+}

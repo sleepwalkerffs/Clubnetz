@@ -10,6 +10,7 @@ using Bookennis.Api.Business.Payments;
 using Bookennis.Api.Business.Payments.Stripe;
 using Bookennis.Api.Business.PlayRequests;
 using Bookennis.Api.Business.Push;
+using Bookennis.Api.Business.Teams;
 using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure.Audit;
 using Bookennis.Api.Infrastructure.Tenant;
@@ -44,6 +45,7 @@ public static class ServicesConfiguration
         container.Register<IPushNotificationService, PushNotificationService>();
         container.Register<IBookingPushNotifier, BookingPushNotifier>();
         container.Register<IPlayRequestPushNotifier, PlayRequestPushNotifier>();
+        container.Register<ITeamPracticePushNotifier, TeamPracticePushNotifier>();
         container.Register<IBookingEmailNotifier, BookingEmailNotifier>();
         container.Register<IClubEventNotifier, ClubEventNotifier>();
         container.RegisterSingleton<IStripeGateway, StripeGateway>();

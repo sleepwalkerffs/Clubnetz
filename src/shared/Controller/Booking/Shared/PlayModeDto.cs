@@ -16,6 +16,12 @@ public record PlayModeDto
     public required int? MaxBookingsPerSeason { get; init; }
     public required bool AllowRecurring { get; init; }
 
+    /// <summary>A match in the statistics, booking history and Wrapped (<see cref="IsChargingBookingSubscription"/> is only the booking limits).</summary>
+    public bool CountsInStatistics { get; init; }
+
+    /// <summary>Counts for the leaderboard and the tier badges.</summary>
+    public bool CountsForRanking { get; init; }
+
     /// <summary>The courts the play mode can be booked on; empty means every court.</summary>
     public List<int> CourtIds { get; init; } = [];
 

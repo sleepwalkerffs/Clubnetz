@@ -108,4 +108,13 @@
   <data name="PlayRequestCancelled_Body" xml:space="preserve">
     <value>{0} is off.</value>
   </data>
+  <data name="TeamPractice_Title" xml:space="preserve">
+    <value>Team practice: {0}</value>
+  </data>
+  <data name="TeamPractice_Body" xml:space="preserve">
+    <value>{0} on {1}. Tap to say whether you are in.</value>
+  </data>
+  <data name="TeamPracticeSeries_Body" xml:space="preserve">
+    <value>{0} on {1} and {2} more dates. Tap to say whether you are in.</value>
+  </data>
 </root>

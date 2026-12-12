@@ -74,6 +74,10 @@ else
                     {
                         <span class="detail-chip"><MudIcon Icon="@Icons.Material.Filled.PointOfSale" Size="Size.Small" /> @Locale["BoughtIndicator"]</span>
                     }
+                    @if (booking.TeamName is not null)
+                    {
+                        <span class="detail-chip">👥 @string.Format(Locale["TeamPracticeIndicator"], booking.TeamName)</span>
+                    }
                 </div>
             </div>
 
@@ -111,6 +115,15 @@ else
                 {
                     @Locale[IsParticipantInBooking || ChildIsParticipantInBooking ? "BoughtHintBuyer" : "BoughtHintOther"]
                 }
+            </MudAlert>
+        }
+
+        @if (booking.TeamId is not null && !booking.IsAnonymized)
+        {
+            @* Team practice belongs to the team: the captain books and cancels it, players say "I'm in" on My teams *@
+            <MudAlert Severity="Severity.Info" Class="mb-4">
+                @Locale["TeamPracticeHint"]
+                <MudLink Href="@($"clubs/{ClubId}/my-teams")" Class="ml-1">@Locale["OpenMyTeams"]</MudLink>
             </MudAlert>
         }
 
@@ -327,18 +340,17 @@ else
         => ProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.OnlinePayments)
            && (ProfileStore.IsSupportMode || ProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.CourtSalesManage));
 
+    // A team practice is no booking of its players: only the roles that move any booking change it here (the captain on My teams)
     private bool userIsAllowedToEdit
         => booking is not null
         && !booking.IsBought
-        && (IsParticipantInBooking
-            || ChildIsParticipantInBooking
-            || HasElevatedRole);
+        && booking.TeamId is null // a team practice is cancelled and booked again on My teams
+        && (IsParticipantInBooking || ChildIsParticipantInBooking || HasElevatedRole);
 
     private bool userIsAllowedToDelete
         => booking is not null
         && !booking.IsBought
-        && (IsParticipantInBooking
-            || ChildIsParticipantInBooking
+        && ((booking.TeamId is null && (IsParticipantInBooking || ChildIsParticipantInBooking))
             || ProfileStore.Roles.Contains(MemberRole.Admin));
 
     private bool IsParticipantInBooking =>

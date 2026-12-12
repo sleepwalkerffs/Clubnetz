@@ -1,0 +1,77 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Sports
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Components.Sports
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Shared
+@using Bookennis.Shared.Controller.Teams
+
+@* New team or name, sport and youth of a team. The youth sports director only makes youth teams. *@
+<MudDialog>
+    <DialogContent>
+        <div class="team-edit">
+            <MudTextField @bind-Value="name" Variant="Variant.Outlined" Label="@L["Team_Name"]" Placeholder="@L["Team_NamePlaceholder"]" MaxLength="60"
+                          Immediate="true" AutoFocus="true" OnKeyDown="OnKeyDown" />
+            @if (Sports.Count > 1)
+            {
+                <ChoiceChips TItem="Sport" Items="Sports" Value="sport" ValueChanged="value => sport = value" TextFunc="s => SportNames.Name(SportL, s)" Label="@L["Team_Sport"]" />
+            }
+            <MudSwitch T="bool" @bind-Value="isYouth" Color="Color.Primary" Disabled="YouthOnly" Label="@L["Team_IsYouth"]" />
+            @if (YouthOnly)
+            {
+                <div class="team-edit__hint">@L["Team_YouthOnlyHint"]</div>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(string.IsNullOrWhiteSpace(name) || Store.IsSaving)" OnClick="Save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public int SeasonId { get; set; }
+    [Parameter] public TeamDto? Team { get; set; }
+    [Parameter] public List<Sport> Sports { get; set; } = [];
+    [Parameter] public bool YouthOnly { get; set; }
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SportLocale> SportL { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private string name = "";
+    private Sport sport;
+    private bool isYouth;
+
+    protected override void OnInitialized()
+    {
+        name = Team?.Name ?? "";
+        sport = Team?.Sport ?? Sports.FirstOrDefault();
+        isYouth = Team?.IsYouth ?? YouthOnly;
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(name))
+            await Save();
+    }
+
+    private async Task Save()
+    {
+        var model = new SaveTeamModel { SeasonId = SeasonId, Name = name.Trim(), Sport = sport, IsYouth = isYouth || YouthOnly };
+        var result = Team is null ? await Store.Create(model) : await Store.Update(Team.Id, model);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        MudDialog.Close(DialogResult.Ok(result.Dto));
+    }
+}

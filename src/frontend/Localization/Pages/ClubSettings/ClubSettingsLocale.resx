@@ -224,7 +224,7 @@
     <value>max. {0} per season</value>
   </data>
   <data name="FlagCharging" xml:space="preserve">
-    <value>Counts as match</value>
+    <value>Booking limit</value>
   </data>
   <data name="FlagRecurring" xml:space="preserve">
     <value>Recurring</value>
@@ -287,7 +287,7 @@
     <value>per season</value>
   </data>
   <data name="FlagChargingHint" xml:space="preserve">
-    <value>Counts for the booking limit, badges and the leaderboard</value>
+    <value>Counts toward the bookings per week and the one booking in advance per day</value>
   </data>
   <data name="FlagRecurringHint" xml:space="preserve">
     <value>Members can book weekly series</value>
@@ -606,5 +606,17 @@
   </data>
   <data name="CourtDeleted@Table" xml:space="preserve">
     <value>Table {0} deleted</value>
+  </data>
+  <data name="FlagStatistics" xml:space="preserve">
+    <value>Counts in statistics</value>
+  </data>
+  <data name="FlagStatisticsHint" xml:space="preserve">
+    <value>Shows up as a match in the statistics, booking history and season review</value>
+  </data>
+  <data name="FlagRanking" xml:space="preserve">
+    <value>Leaderboard &amp; badges</value>
+  </data>
+  <data name="FlagRankingHint" xml:space="preserve">
+    <value>Counts for the leaderboard and the badges</value>
   </data>
 </root>

@@ -26,9 +26,12 @@ internal static class BookingEditRules
     /// Rejects changing a booking that started (minus the grace period of the club) unless the user has an elevated role.
     /// Returns whether the user has an elevated role; then the past booking validation of the domain is skipped as well.
     /// </summary>
-    /// <exception cref="PreconditionException"><see cref="EditBooking.ErrorCode.CannotEditBookingFromThePast"/></exception>
+    /// <exception cref="PreconditionException"><see cref="EditBooking.ErrorCode.CannotEditBookingFromThePast"/>, <see cref="EditBooking.ErrorCode.TeamPracticeCannotBeEdited"/></exception>
     public static async Task<bool> EnsureMayEdit(AppDbContext context, Booking existingBooking, int userId, CancellationToken cancellationToken)
     {
+        if (existingBooking.TeamId is not null)
+            throw new PreconditionException(EditBooking.ErrorCode.TeamPracticeCannotBeEdited, "A team practice is changed on the teams pages");
+
         var gracePeriod = await context.Clubs
             .Where(c => c.Id == existingBooking.ClubId)
             .Select(c => c.BookingGracePeriodInMinutes)

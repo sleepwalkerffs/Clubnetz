@@ -18,6 +18,7 @@ using Bookennis.Client.Services.Store.Clubhouse;
 using Bookennis.Client.Services.Store.CourtSales;
 using Bookennis.Client.Services.Store.Members;
 using Bookennis.Client.Services.Store.PlayRequests;
+using Bookennis.Client.Services.Store.Teams;
 using Bookennis.Client.Services.Store.Profile;
 using Bookennis.Client.Services.Store.Notifications;
 using Bookennis.Client.Services.Store.Legal;
@@ -56,6 +57,7 @@ public static class AddStores
         builder.Services.AddSingleton<ISubscriptionPlansStore, SubscriptionPlansStore>();
         builder.Services.AddSingleton<IClubEventsStore, ClubEventsStore>();
         builder.Services.AddSingleton<IPlayRequestsStore, PlayRequestsStore>();
+        builder.Services.AddSingleton<ITeamsStore, TeamsStore>();
         builder.Services.AddSingleton<ICourtBlockingsStore, CourtBlockingsStore>();
         builder.Services.AddSingleton<IWeatherStore, WeatherStore>();
         builder.Services.AddSingleton<IPermissionsStore, PermissionsStore>();

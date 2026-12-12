@@ -22,6 +22,12 @@ public enum Permission
     AccountingRead = 10,
     AccountingManage = 11,
     AccountingAudit = 12,
+
+    /// <summary>Make teams, put members into them, pick captains and give practice time: every team of the club.</summary>
+    TeamsManage = 13,
+
+    /// <summary>The same for youth teams only (<c>Team.IsYouth</c>).</summary>
+    YouthTeamsManage = 14,
 }
 
 public enum PermissionResourceType

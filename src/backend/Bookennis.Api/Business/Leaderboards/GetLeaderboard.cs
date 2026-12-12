@@ -39,7 +39,7 @@ public record GetLeaderboard(int UserId, int ClubId, Sport? Sport = null) : IQue
                 .ToListAsync(cancellationToken);
 
             var chargingPlayModeIds = await context.PlayModes
-                .Where(pm => pm.IsChargingBookingSubscription)
+                .Where(pm => pm.CountsForRanking)
                 .Select(pm => pm.Id)
                 .ToListAsync(cancellationToken);
 

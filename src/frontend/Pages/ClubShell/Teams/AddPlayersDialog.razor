@@ -1,0 +1,93 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Shared.Controller.Teams
+
+@* Ticks members into a team: the phone's way to fill a team, with the filters of the list on the teams page. *@
+<MudDialog>
+    <DialogContent>
+        <div class="add-players">
+            <MudTextField T="string" @bind-Value="search" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                          Placeholder="@L["Search"]" aria-label="@L["Search"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            <ChoiceChips TItem="GenderFilter" Items="Genders" Value="gender" ValueChanged="value => gender = value" TextFunc="GenderText" Label="@L["Filter_Gender"]" />
+            <ChoiceChips TItem="AgeGroup" Items="AgeGroups" Value="ageGroup" ValueChanged="value => ageGroup = value" TextFunc="AgeText" Label="@L["Filter_Age"]" />
+            <MudSwitch T="bool" @bind-Value="onlyWithoutTeam" Color="Color.Primary" Label="@L["Filter_WithoutTeam"]" />
+
+            <div class="add-players__bar">
+                <span>@string.Format(L["Selected_Count"], picked.Count)</span>
+                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="SelectAll" Disabled="Candidates.Count == 0">@L["Select_All"]</MudButton>
+            </div>
+
+            <div class="add-players__list" role="listbox" aria-multiselectable="true" aria-label="@L["Pool_Title"]">
+                @foreach (var candidate in Candidates)
+                {
+                    var isPicked = picked.Contains(candidate.MemberId);
+                    <button type="button" class="add-players__row @(isPicked ? "add-players__row--picked" : null)" role="option" aria-selected="@(isPicked ? "true" : "false")"
+                            @key="candidate.MemberId" @onclick="() => Toggle(candidate.MemberId)">
+                        <span class="add-players__check" aria-hidden="true">@(isPicked ? "✓" : null)</span>
+                        <span class="add-players__name">@TeamHelpers.Name(candidate)</span>
+                        <span class="add-players__meta">@TeamHelpers.AgeIn(Year, candidate)</span>
+                    </button>
+                }
+                @if (Candidates.Count == 0)
+                {
+                    <div class="add-players__note">@L["Pool_NoMatch"]</div>
+                }
+            </div>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="picked.Count == 0" OnClick="() => MudDialog.Close(DialogResult.Ok(picked.ToList()))">
+            @string.Format(L["Btn_AddCount"], picked.Count)
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public TeamDto Team { get; set; } = null!;
+    [Parameter] public TeamsBoardDto Board { get; set; } = null!;
+    [Parameter] public int Year { get; set; }
+
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+
+    private static readonly AgeGroup[] AgeGroups = Enum.GetValues<AgeGroup>();
+    private static readonly GenderFilter[] Genders = Enum.GetValues<GenderFilter>();
+
+    private string GenderText(GenderFilter value) => L["Gender_" + value];
+
+    private string AgeText(AgeGroup value) => L["Age_" + value];
+
+    private string? search;
+    private AgeGroup ageGroup = AgeGroup.All;
+    private GenderFilter gender = GenderFilter.All;
+    private bool onlyWithoutTeam;
+    private readonly HashSet<int> picked = [];
+
+    protected override void OnInitialized()
+    {
+        // A youth team starts with the youth
+        if (Team.IsYouth)
+            ageGroup = AgeGroup.U18;
+    }
+
+    private List<TeamCandidateDto> Candidates
+    {
+        get
+        {
+            var inTeams = Board.Teams.SelectMany(t => t.MemberIds).ToHashSet();
+            return TeamHelpers.Filter(Board.Candidates, Year, ageGroup, gender, Board.Sports.Count > 1 ? Team.Sport : null, search)
+                .Where(c => !Team.MemberIds.Contains(c.MemberId) && (!onlyWithoutTeam || !inTeams.Contains(c.MemberId)))
+                .ToList();
+        }
+    }
+
+    private void Toggle(int memberId)
+    {
+        if (!picked.Remove(memberId))
+            picked.Add(memberId);
+    }
+
+    private void SelectAll() => picked.UnionWith(Candidates.Select(c => c.MemberId));
+}

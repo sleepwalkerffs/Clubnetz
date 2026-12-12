@@ -267,7 +267,7 @@ else
                     {
                         <span class="clubhouse-chip clubhouse-chip--paying">📱 @L["Paying_Chip"]</span>
                     }
-                    @string.Format(L["ItemCount"], tab.ItemCount) · @ClubhouseHelpers.Time(tab.LastActivityAt)
+                    <span class="clubhouse-tab__count">@string.Format(L["ItemCount"], tab.ItemCount) · @ClubhouseHelpers.Time(tab.LastActivityAt)</span>
                 </span>
             </span>
             <span class="clubhouse-tab__total">@ClubhouseHelpers.Amount(tab.TotalCents)</span>

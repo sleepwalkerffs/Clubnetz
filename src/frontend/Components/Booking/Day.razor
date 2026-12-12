@@ -171,7 +171,7 @@
                             <span class="booking-block__mine" aria-label="@Locale["YourBooking"]">★</span>
                         }
                     </div>
-                    <div class="booking-block__mode">@booking.PlayMode.Name</div>
+                    <div class="booking-block__mode">@(booking.TeamName is null ? booking.PlayMode.Name : $"👥 {booking.TeamName}")</div>
                     <div class="booking-block__players">
                         <div class="booking-block__avatars">
                             @foreach (var player in booking.Players.Take(4))
@@ -415,7 +415,7 @@
     private int BookingsPerCourt(int courtId) => BookingsOfDay.Count(b => b.CourtId == courtId);
 
     private string BookingTooltip(BookingResult booking)
-        => $"{booking.Interval.From:t}–{booking.Interval.To:t} · {booking.PlayMode.Name}\n{string.Join(", ", booking.Players.Select(p => $"{p.FirstName} {p.LastName}"))}";
+        => $"{booking.Interval.From:t}–{booking.Interval.To:t} · {booking.PlayMode.Name}{(booking.TeamName is null ? "" : $" · {booking.TeamName}")}\n{string.Join(", ", booking.Players.Select(p => $"{p.FirstName} {p.LastName}"))}";
 
     /// <summary>The blocked time on this day, e.g. "14:00–18:00" or "All day" when it covers the whole day.</summary>
     private string BlockingTime(CourtBlockingOccurrenceDto blocking)

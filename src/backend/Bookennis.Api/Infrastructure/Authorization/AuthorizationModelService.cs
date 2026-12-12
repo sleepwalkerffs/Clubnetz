@@ -49,9 +49,13 @@ public class AuthorizationModelService(AppDbContext context)
             _ => throw new NotSupportedException("Unsupported resource type")
         };
 
+    /// <summary>
+    /// The players who own the booking. The players of a team practice only take part ("I'm in"): they don't own it, so they can't move or
+    /// cancel it with the booking endpoints. The captain and the team managers do that with the team endpoints (<c>TeamsController</c>).
+    /// </summary>
     private async Task<int[]> GetPlayerIds(BookingEntryAuthorizationModel bookingEntryModel)
         => await context.BookingPlayers
-            .Where(entry => entry.BookingEntryId == bookingEntryModel.BookingEntryId)
+            .Where(entry => entry.BookingEntryId == bookingEntryModel.BookingEntryId && entry.Booking.TeamId == null)
             .Select(entry => entry.MemberId)
             .ToArrayAsync();
 

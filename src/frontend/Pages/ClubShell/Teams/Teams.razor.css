@@ -1,0 +1,364 @@
+.teams-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.teams-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.teams-toolbar ::deep .teams-toolbar__season {
+    flex: 0 1 280px;
+    min-width: 200px;
+}
+
+.teams-toolbar ::deep .mud-button-root {
+    text-transform: none;
+    font-weight: 700;
+}
+
+.teams-empty {
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--mud-palette-text-secondary);
+    border: 2px dashed var(--mud-palette-lines-inputs);
+}
+
+.teams-empty--grid {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 32px 16px;
+    text-align: center;
+}
+
+.teams-empty__emoji {
+    font-size: 2rem;
+}
+
+/* Pool on the left, teams on the right; on a phone only the teams (they have "Add players") */
+.teams-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 320px) 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.teams-pool {
+    position: sticky;
+    top: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 96px);
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.teams-pool__title {
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+.teams-pool__count {
+    margin-left: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: var(--mud-palette-background-gray);
+    color: var(--mud-palette-text-secondary);
+}
+
+.teams-pool__hint,
+.teams-pool__note {
+    font-size: 0.78rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.teams-pool__filters {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* One row per filter that scrolls sideways, so the list of members stays in view */
+.teams-pool__filters ::deep .choice-chips__items {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+}
+
+.teams-pool__filters ::deep .choice-chip {
+    flex: 0 0 auto;
+}
+
+.teams-pool__filters ::deep .choice-chips__label {
+    display: none;
+}
+
+.teams-pool__select {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+}
+
+.teams-pool__select ::deep .mud-button-root {
+    text-transform: none;
+}
+
+.teams-pool__selected {
+    font-weight: 700;
+    color: var(--mud-palette-primary);
+}
+
+.teams-pool__list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 120px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.teams-pool__row {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    grid-template-areas: "check name meta" "check teams teams";
+    align-items: center;
+    column-gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: var(--mud-palette-background-gray);
+    cursor: grab;
+    user-select: none;
+    font-size: 0.88rem;
+}
+
+.teams-pool__row:hover {
+    border-color: var(--mud-palette-lines-inputs);
+}
+
+.teams-pool__row:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 1px;
+}
+
+.teams-pool__row--selected {
+    border-color: var(--mud-palette-primary);
+    background: color-mix(in srgb, var(--mud-palette-primary) 12%, var(--mud-palette-surface));
+}
+
+.teams-pool__check {
+    grid-area: check;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--mud-palette-lines-inputs);
+    color: var(--mud-palette-primary-text);
+    font-size: 0.75rem;
+    font-weight: 900;
+}
+
+.teams-pool__row--selected .teams-pool__check {
+    border-color: var(--mud-palette-primary);
+    background: var(--mud-palette-primary);
+}
+
+.teams-pool__name {
+    grid-area: name;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.teams-pool__meta {
+    grid-area: meta;
+    font-size: 0.78rem;
+    color: var(--mud-palette-text-secondary);
+    white-space: nowrap;
+}
+
+.teams-pool__teams {
+    grid-area: teams;
+    font-size: 0.72rem;
+    color: var(--mud-palette-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.team-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--mud-palette-surface);
+    border: 2px solid var(--mud-palette-lines-default);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.team-card--drop {
+    border-color: var(--mud-palette-primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--mud-palette-primary) 18%, transparent);
+}
+
+.team-card--readonly {
+    opacity: 0.75;
+}
+
+.team-card__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.team-card__titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.team-card__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.team-card__badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--mud-palette-secondary) 16%, transparent);
+    color: var(--mud-palette-secondary);
+}
+
+.team-card__badge--sport {
+    background: var(--mud-palette-background-gray);
+    color: var(--mud-palette-text-secondary);
+}
+
+.team-card__sub,
+.team-card__practice {
+    font-size: 0.8rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.team-card__warn {
+    color: var(--mud-palette-warning-darken);
+    font-weight: 600;
+}
+
+.team-card__members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 44px;
+}
+
+.team-card__empty {
+    flex: 1 1 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px dashed var(--mud-palette-lines-inputs);
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.team-member {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 2px 2px 10px;
+    border-radius: 999px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.85rem;
+    font-weight: 600;
+    max-width: 100%;
+}
+
+.team-member[draggable="true"] {
+    cursor: grab;
+}
+
+.team-member--captain {
+    background: color-mix(in srgb, var(--mud-palette-warning) 20%, var(--mud-palette-surface));
+}
+
+.team-member__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.team-member__meta {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--mud-palette-text-secondary);
+}
+
+.team-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.team-card__actions ::deep .mud-button-root {
+    text-transform: none;
+    font-weight: 700;
+}
+
+@media (max-width: 959px) {
+    .teams-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .teams-pool {
+        display: none;
+    }
+
+    .teams-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 599px) {
+    .teams-toolbar ::deep .teams-toolbar__season {
+        flex: 1 1 100%;
+    }
+
+    .teams-toolbar ::deep .mud-button-root {
+        flex: 1 1 auto;
+    }
+
+    .team-card__actions ::deep .mud-button-root {
+        flex: 1 1 auto;
+    }
+}

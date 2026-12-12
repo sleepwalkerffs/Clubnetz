@@ -69,6 +69,10 @@
   <data name="PermissionDesc_AnnouncementsManage" xml:space="preserve"><value>Ankündigungen schreiben und per E-Mail versenden.</value></data>
   <data name="Permission_OneTimeBadgesManage" xml:space="preserve"><value>Einmalige Abzeichen verwalten</value></data>
   <data name="PermissionDesc_OneTimeBadgesManage" xml:space="preserve"><value>Abzeichen für besondere Leistungen anlegen und an Mitglieder vergeben.</value></data>
+  <data name="Permission_TeamsManage" xml:space="preserve"><value>Mannschaften verwalten</value></data>
+  <data name="PermissionDesc_TeamsManage" xml:space="preserve"><value>Die Mannschaften einer Saison anlegen, Mitglieder einteilen, Mannschaftsführer bestimmen und Trainingszeit vergeben.</value></data>
+  <data name="Permission_YouthTeamsManage" xml:space="preserve"><value>Jugendmannschaften verwalten</value></data>
+  <data name="PermissionDesc_YouthTeamsManage" xml:space="preserve"><value>Wie „Mannschaften verwalten“, aber nur für Jugendmannschaften.</value></data>
   <data name="Permission_CourtBlockingsManage" xml:space="preserve"><value>Plätze sperren</value></data>
   <data name="PermissionDesc_CourtBlockingsManage" xml:space="preserve"><value>Plätze für Turniere, Instandhaltung oder Wetter sperren. Für ein Mitglied auf einzelne Plätze beschränkbar.</value></data>
   <data name="Permission_BookingsManageForAnyMember" xml:space="preserve"><value>Für jedes Mitglied buchen</value></data>

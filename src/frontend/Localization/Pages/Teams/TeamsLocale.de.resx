@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Page_Title" xml:space="preserve"><value>Mannschaften</value></data>
+  <data name="Page_Subtitle" xml:space="preserve"><value>Stell die Mitglieder der Saison in Mannschaften auf: einfach hinüberziehen oder mehrere anhaken und auf einmal hinzufügen. Jede Mannschaft hat einen Mannschaftsführer, der das Training bucht.</value></data>
+  <data name="Hero_Teams" xml:space="preserve"><value>Mannschaften: {0}</value></data>
+  <data name="Hero_Players" xml:space="preserve"><value>Spieler: {0}</value></data>
+  <data name="Season" xml:space="preserve"><value>Saison</value></data>
+  <data name="Season_Active" xml:space="preserve"><value>aktuell</value></data>
+  <data name="Btn_NewTeam" xml:space="preserve"><value>Neue Mannschaft</value></data>
+  <data name="Btn_Copy" xml:space="preserve"><value>Mannschaften von {0} übernehmen</value></data>
+  <data name="NoSeason_Title" xml:space="preserve"><value>Noch keine Saison</value></data>
+  <data name="NoSeason_Text" xml:space="preserve"><value>Mannschaften gehören zu einer Saison. Leg zuerst in den Vereinseinstellungen eine Saison an.</value></data>
+  <data name="Empty_Teams" xml:space="preserve"><value>In dieser Saison gibt es noch keine Mannschaften. Fang mit „Neue Mannschaft“ an.</value></data>
+  <data name="Empty_TeamsCopy" xml:space="preserve"><value>In dieser Saison gibt es noch keine Mannschaften. Übernimm die Mannschaften der letzten Saison mit einem Klick oder fang mit „Neue Mannschaft“ an.</value></data>
+  <data name="Pool_Title" xml:space="preserve"><value>Mitglieder der Saison</value></data>
+  <data name="Pool_Hint" xml:space="preserve"><value>Auf eine Mannschaft ziehen, mit Strg von Mannschaft zu Mannschaft kopieren. Anklicken, um mehrere anzuhaken.</value></data>
+  <data name="Pool_NoMembers" xml:space="preserve"><value>In dieser Saison ist noch niemand eingeschrieben.</value></data>
+  <data name="Pool_NoMatch" xml:space="preserve"><value>Niemand passt zu den Filtern.</value></data>
+  <data name="Search" xml:space="preserve"><value>Nach Namen suchen</value></data>
+  <data name="Filter_Gender" xml:space="preserve"><value>Geschlecht</value></data>
+  <data name="Filter_Age" xml:space="preserve"><value>Altersklasse</value></data>
+  <data name="Filter_WithoutTeam" xml:space="preserve"><value>Nur Mitglieder ohne Mannschaft</value></data>
+  <data name="Gender_All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Gender_Women" xml:space="preserve"><value>Damen</value></data>
+  <data name="Gender_Men" xml:space="preserve"><value>Herren</value></data>
+  <data name="Age_All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Age_U10" xml:space="preserve"><value>U10</value></data>
+  <data name="Age_U12" xml:space="preserve"><value>U12</value></data>
+  <data name="Age_U15" xml:space="preserve"><value>U15</value></data>
+  <data name="Age_U18" xml:space="preserve"><value>U18</value></data>
+  <data name="Age_Adults" xml:space="preserve"><value>Erwachsene</value></data>
+  <data name="Age_Over35" xml:space="preserve"><value>35+</value></data>
+  <data name="Age_Over45" xml:space="preserve"><value>45+</value></data>
+  <data name="Age_Over55" xml:space="preserve"><value>55+</value></data>
+  <data name="Age_Over65" xml:space="preserve"><value>65+</value></data>
+  <data name="Select_All" xml:space="preserve"><value>Alle angezeigten anhaken</value></data>
+  <data name="Select_None" xml:space="preserve"><value>Leeren</value></data>
+  <data name="Selected_Count" xml:space="preserve"><value>{0} angehakt</value></data>
+  <data name="Selected_Hidden" xml:space="preserve"><value>{0} angehakte Mitglieder sind durch die Filter ausgeblendet.</value></data>
+  <data name="Youth" xml:space="preserve"><value>Jugend</value></data>
+  <data name="Team_Players" xml:space="preserve"><value>{0} Spieler</value></data>
+  <data name="Team_NoCaptain" xml:space="preserve"><value>noch kein Mannschaftsführer</value></data>
+  <data name="Team_Menu" xml:space="preserve"><value>Optionen für {0}</value></data>
+  <data name="Team_Empty" xml:space="preserve"><value>Noch niemand in dieser Mannschaft.</value></data>
+  <data name="Team_EmptyDrop" xml:space="preserve"><value>Noch niemand in dieser Mannschaft. Zieh Mitglieder hierher oder nutze „Spieler hinzufügen“.</value></data>
+  <data name="UnknownMember" xml:space="preserve"><value>Ehemaliges Mitglied</value></data>
+  <data name="Captain" xml:space="preserve"><value>Mannschaftsführer</value></data>
+  <data name="Practice_None" xml:space="preserve"><value>Keine Trainingszeit</value></data>
+  <data name="Practice_Window" xml:space="preserve"><value>{0} Std./Woche, {1} – {2}</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>Name und Art</value></data>
+  <data name="Menu_Practice" xml:space="preserve"><value>Trainingszeit</value></data>
+  <data name="Menu_Up" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="Menu_Down" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="Menu_Delete" xml:space="preserve"><value>Mannschaft löschen</value></data>
+  <data name="Member_Menu" xml:space="preserve"><value>Optionen für {0}</value></data>
+  <data name="Member_MakeCaptain" xml:space="preserve"><value>Zum Mannschaftsführer machen</value></data>
+  <data name="Member_NoCaptain" xml:space="preserve"><value>Nicht mehr Mannschaftsführer</value></data>
+  <data name="Member_MoveTo" xml:space="preserve"><value>Verschieben zu {0}</value></data>
+  <data name="Member_Remove" xml:space="preserve"><value>Aus der Mannschaft nehmen</value></data>
+  <data name="Btn_AddSelected" xml:space="preserve"><value>{0} angehakte hinzufügen</value></data>
+  <data name="Btn_AddPlayers" xml:space="preserve"><value>Spieler hinzufügen</value></data>
+  <data name="Btn_AddCount" xml:space="preserve"><value>{0} hinzufügen</value></data>
+  <data name="AddPlayers_Title" xml:space="preserve"><value>Spieler zu {0} hinzufügen</value></data>
+  <data name="NewTeam_Title" xml:space="preserve"><value>Neue Mannschaft</value></data>
+  <data name="EditTeam_Title" xml:space="preserve"><value>Mannschaft bearbeiten</value></data>
+  <data name="Team_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Team_NamePlaceholder" xml:space="preserve"><value>z. B. Herren 1, Damen 35+, U15</value></data>
+  <data name="Team_Sport" xml:space="preserve"><value>Sportart</value></data>
+  <data name="Team_IsYouth" xml:space="preserve"><value>Jugendmannschaft</value></data>
+  <data name="Team_YouthOnlyHint" xml:space="preserve"><value>Als Jugendsportwart betreust du die Jugendmannschaften.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Mannschaft löschen</value></data>
+  <data name="Delete_Confirm" xml:space="preserve"><value>{0} löschen? Die Spieler bleiben Mitglieder des Vereins, das gespielte Training bleibt in ihrer Statistik.</value></data>
+  <data name="Delete_Yes" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Delete_ConfirmPractices" xml:space="preserve"><value>{0} hat {1} kommende Trainings gebucht. Mit der Mannschaft werden sie abgesagt.</value></data>
+  <data name="Delete_YesPractices" xml:space="preserve"><value>Löschen und Trainings absagen</value></data>
+  <data name="Deleted" xml:space="preserve"><value>{0} wurde gelöscht.</value></data>
+  <data name="Deleted_Practices" xml:space="preserve"><value>{0} wurde gelöscht, {1} Trainings wurden abgesagt.</value></data>
+  <data name="Copied" xml:space="preserve"><value>{0} Mannschaften übernommen, mit Mannschaftsführer und Trainingszeit.</value></data>
+  <data name="Copied_Skipped" xml:space="preserve"><value>Nicht in dieser Saison eingeschrieben und daher nicht übernommen: {0}</value></data>
+  <data name="Practice_Title" xml:space="preserve"><value>Trainingszeit von {0}</value></data>
+  <data name="Practice_Hint" xml:space="preserve"><value>Der Mannschaftsführer bucht Training innerhalb dieser Zeiträume, bis zu den Stunden pro Woche. Training zählt nicht zu den Buchungslimits der Mitglieder.</value></data>
+  <data name="Practice_Period" xml:space="preserve"><value>Zeitraum {0}</value></data>
+  <data name="Practice_Remove" xml:space="preserve"><value>Zeitraum entfernen</value></data>
+  <data name="Practice_Dates" xml:space="preserve"><value>Von – bis</value></data>
+  <data name="Practice_HoursPerWeek" xml:space="preserve"><value>Stunden pro Woche</value></data>
+  <data name="Practice_HoursUnit" xml:space="preserve"><value>Std.</value></data>
+  <data name="Practice_PlayMode" xml:space="preserve"><value>Gebucht als</value></data>
+  <data name="Practice_PlayModeHint" xml:space="preserve"><value>Die Spielart der Trainingsbuchungen: dort ist eingestellt, ob sie in die Statistik zählen.</value></data>
+  <data name="Practice_Courts" xml:space="preserve"><value>Plätze</value></data>
+  <data name="Practice_AllCourts" xml:space="preserve"><value>Keiner angehakt: alle Plätze.</value></data>
+  <data name="Practice_SomeCourts" xml:space="preserve"><value>Training nur auf den angehakten Plätzen.</value></data>
+  <data name="Practice_NoPrimeTime" xml:space="preserve"><value>Hauptspielzeit freihalten</value></data>
+  <data name="Practice_Add" xml:space="preserve"><value>Trainingszeit hinzufügen</value></data>
+  <data name="Practice_AddAnother" xml:space="preserve"><value>Weiteren Zeitraum hinzufügen</value></data>
+  <data name="My_Title" xml:space="preserve"><value>Meine Mannschaften</value></data>
+  <data name="My_Subtitle" xml:space="preserve"><value>Deine Mannschaften dieser Saison und ihr Training. Sag zu, damit der Mannschaftsführer weiß, wer kommt.</value></data>
+  <data name="My_EmptyTitle" xml:space="preserve"><value>In keiner Mannschaft</value></data>
+  <data name="My_Empty" xml:space="preserve"><value>Du bist in dieser Saison in keiner Mannschaft. Die Mannschaften stellt der Sportwart auf.</value></data>
+  <data name="My_Captain" xml:space="preserve"><value>Mannschaftsführer: {0}</value></data>
+  <data name="My_NoCaptain" xml:space="preserve"><value>Noch kein Mannschaftsführer</value></data>
+  <data name="My_Roster" xml:space="preserve"><value>Spieler</value></data>
+  <data name="My_Budget" xml:space="preserve"><value>Training diese Woche: {0} von {1} Std. gebucht</value></data>
+  <data name="My_NoPracticeTime" xml:space="preserve"><value>Der Sportwart hat für diese Mannschaft noch keine Trainingszeit festgelegt.</value></data>
+  <data name="My_NoPracticeThisWeek" xml:space="preserve"><value>Diese Woche keine Trainingszeit.</value></data>
+  <data name="My_Upcoming" xml:space="preserve"><value>Demnächst</value></data>
+  <data name="My_NoUpcoming" xml:space="preserve"><value>Kein Training gebucht.</value></data>
+  <data name="My_Recent" xml:space="preserve"><value>Letzte Tage: wer war da?</value></data>
+  <data name="My_PlayersIn" xml:space="preserve"><value>{0} dabei</value></data>
+  <data name="Btn_BookPractice" xml:space="preserve"><value>Training buchen</value></data>
+  <data name="Btn_ImIn" xml:space="preserve"><value>Bin dabei</value></data>
+  <data name="Btn_IsIn" xml:space="preserve"><value>{0} ist dabei</value></data>
+  <data name="Btn_Join" xml:space="preserve"><value>Dabei?</value></data>
+  <data name="Btn_JoinFor" xml:space="preserve"><value>{0} dabei?</value></data>
+  <data name="Btn_CancelPractice" xml:space="preserve"><value>Training absagen</value></data>
+  <data name="Btn_Attendance" xml:space="preserve"><value>Anwesenheit</value></data>
+  <data name="CancelPractice_Title" xml:space="preserve"><value>Training absagen</value></data>
+  <data name="CancelPractice_Confirm" xml:space="preserve"><value>Das Training am {0} absagen? {1} Spieler haben zugesagt, sie werden benachrichtigt.</value></data>
+  <data name="CancelPractice_Yes" xml:space="preserve"><value>Training absagen</value></data>
+  <data name="CancelPractice_Done" xml:space="preserve"><value>Das Training wurde abgesagt.</value></data>
+  <data name="Attendance_Title" xml:space="preserve"><value>Wer war da?</value></data>
+  <data name="Attendance_Hint" xml:space="preserve"><value>Hak an, wer trainiert hat. Das zählt in der Statistik.</value></data>
+  <data name="Book_Title" xml:space="preserve"><value>Training für {0} buchen</value></data>
+  <data name="Book_Date" xml:space="preserve"><value>Datum</value></data>
+  <data name="Book_Start" xml:space="preserve"><value>Beginn</value></data>
+  <data name="Book_Duration" xml:space="preserve"><value>Dauer</value></data>
+  <data name="Book_Hours" xml:space="preserve"><value>{0} Std.</value></data>
+  <data name="Book_Court" xml:space="preserve"><value>Platz</value></data>
+  <data name="Book_Window" xml:space="preserve"><value>{0} Std. pro Woche bis {1}</value></data>
+  <data name="Book_NoPrimeTime" xml:space="preserve"><value>nicht in der Hauptspielzeit</value></data>
+  <data name="Book_OutsideWindow" xml:space="preserve"><value>Die Mannschaft hat an diesem Tag keine Trainingszeit.</value></data>
+  <data name="Book_Weekly" xml:space="preserve"><value>Jede Woche</value></data>
+  <data name="Book_Until" xml:space="preserve"><value>Bis</value></data>
+  <data name="Book_IPlay" xml:space="preserve"><value>Ich trainiere mit</value></data>
+  <data name="Book_Check" xml:space="preserve"><value>Termine prüfen</value></data>
+  <data name="Book_PreviewFree" xml:space="preserve"><value>{0} Termine können gebucht werden</value></data>
+  <data name="Book_Book" xml:space="preserve"><value>Buchen</value></data>
+  <data name="Book_BookCount" xml:space="preserve"><value>{0} Termine buchen</value></data>
+  <data name="Book_Done" xml:space="preserve"><value>{0} Trainings gebucht. Die Mannschaft wurde benachrichtigt.</value></data>
+  <data name="Practice_NotInStatistics" xml:space="preserve"><value>„{0}“ zählt nicht in die Statistik, das Training erscheint also nicht in der Statistik der Spieler. Schalte dafür in den Vereinseinstellungen (Spielarten) „Zählt in der Statistik“ ein.</value></data>
+  <data name="Practice_Courts@Table" xml:space="preserve"><value>Tische</value></data>
+  <data name="Practice_AllCourts@Table" xml:space="preserve"><value>Keiner angehakt: alle Tische.</value></data>
+  <data name="Practice_SomeCourts@Table" xml:space="preserve"><value>Training nur an den angehakten Tischen.</value></data>
+  <data name="Book_Court@Table" xml:space="preserve"><value>Tisch</value></data>
+</root>

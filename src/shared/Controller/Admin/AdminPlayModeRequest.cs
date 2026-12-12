@@ -14,4 +14,10 @@ public record AdminPlayModeRequest
     public required bool CommentAllowed { get; init; }
     public int? MaxBookingsPerSeason { get; init; }
     public bool AllowRecurring { get; init; }
+
+    /// <summary>A match in the statistics, booking history and Wrapped. Not sent: the same as <see cref="IsChargingBookingSubscription"/>.</summary>
+    public bool? CountsInStatistics { get; init; }
+
+    /// <summary>Counts for the leaderboard and tier badges (only with <see cref="CountsInStatistics"/>). Not sent: the same as <see cref="IsChargingBookingSubscription"/>.</summary>
+    public bool? CountsForRanking { get; init; }
 }

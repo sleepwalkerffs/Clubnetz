@@ -18,6 +18,8 @@ public static class PermissionCatalog
         new(Permission.EventsManage, PermissionArea.Planning, false, null, [MemberRole.Maintainer, MemberRole.SportsDirector, MemberRole.YouthSportsDirector]),
         new(Permission.AnnouncementsManage, PermissionArea.Planning, false, null, [MemberRole.Maintainer, MemberRole.SportsDirector, MemberRole.YouthSportsDirector]),
         new(Permission.OneTimeBadgesManage, PermissionArea.Planning, false, null, [MemberRole.SportsDirector, MemberRole.YouthSportsDirector]),
+        new(Permission.TeamsManage, PermissionArea.Planning, false, null, [MemberRole.SportsDirector]),
+        new(Permission.YouthTeamsManage, PermissionArea.Planning, false, null, [MemberRole.YouthSportsDirector]),
         new(Permission.CourtBlockingsManage, PermissionArea.Bookings, false, PermissionResourceType.Court, [MemberRole.Maintainer, MemberRole.SportsDirector]),
         new(Permission.BookingsManageForAnyMember, PermissionArea.Bookings, false, PermissionResourceType.PlayMode, [MemberRole.SportsDirector, MemberRole.YouthSportsDirector, MemberRole.Trainer]),
         new(Permission.PaymentsManage, PermissionArea.Money, true, null, [MemberRole.Treasurer]),

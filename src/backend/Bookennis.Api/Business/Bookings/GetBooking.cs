@@ -32,7 +32,7 @@ public record GetBooking(int Id, int? AnonymousViewerUserId = null) : IQuery<Boo
 
                // IgnoreQueryFilters (needed for players of other clubs) switches the tenant filter off for the whole query, so the club is checked here
                where bookingEntry.Id == request.Id && bookingEntry.ClubId == currentClub.Id
-               select new { Booking = bookingEntry, Users = users, PlayMode = playMode, IsBought = context.CourtPurchases.Any(p => p.BookingId == bookingEntry.Id) }
+               select new { Booking = bookingEntry, Users = users, PlayMode = playMode, IsBought = context.CourtPurchases.Any(p => p.BookingId == bookingEntry.Id), TeamName = context.Teams.Where(t => t.Id == bookingEntry.TeamId).Select(t => t.Name).FirstOrDefault() }
            ).SingleRequiredAsync(cancellationToken);
 
             var allMemberIds = booking.Users.Select(u => u.Id).ToList();
@@ -65,6 +65,8 @@ public record GetBooking(int Id, int? AnonymousViewerUserId = null) : IQuery<Boo
                         FixedDuration = booking.PlayMode.FixedDuration,
                         FixedPlayerCount = booking.PlayMode.FixedPlayerCount,
                         IsChargingBookingSubscription = booking.PlayMode.IsChargingBookingSubscription,
+                        CountsInStatistics = booking.PlayMode.CountsInStatistics,
+                        CountsForRanking = booking.PlayMode.CountsForRanking,
                         Color = booking.PlayMode.Color.ToArgb(),
                         Name = booking.PlayMode.Name,
                         CanOverbook = booking.PlayMode.CanOverbook,
@@ -75,7 +77,9 @@ public record GetBooking(int Id, int? AnonymousViewerUserId = null) : IQuery<Boo
                     booking.Booking.Comment,
                     booking.Booking.RecurringBookingSeriesId,
                     booking.Booking.IsExcludedFromSeries,
-                            IsBought: booking.IsBought
+                            IsBought: booking.IsBought,
+                            TeamId: booking.Booking.TeamId,
+                            TeamName: booking.TeamName
                 );
 
             if (request.AnonymousViewerUserId is not { } viewerUserId)

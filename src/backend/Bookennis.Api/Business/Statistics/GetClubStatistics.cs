@@ -110,8 +110,8 @@ public record GetClubStatistics(int ClubId, DateOnly? Today = null, Sport? Sport
 
             var playModes = club.PlayModes.ToDictionary(pm => pm.Id, pm => (pm.Name, Color: ToHex(pm.Color)));
 
-            // Play modes that count as match (booking subscription, badges, leaderboard)
-            var matchPlayModeIds = club.PlayModes.Where(pm => pm.IsChargingBookingSubscription).Select(pm => pm.Id).ToHashSet();
+            // Play modes that count as match in the statistics
+            var matchPlayModeIds = club.PlayModes.Where(pm => pm.CountsInStatistics).Select(pm => pm.Id).ToHashSet();
 
             // Opening hours and prime time are wall-clock times of the club, like the local times the bookings are evaluated in
             static int LocalHour(TimeOnly localTime, bool isEnd) => isEnd && localTime.Hour == 0 ? 24 : localTime.Hour;

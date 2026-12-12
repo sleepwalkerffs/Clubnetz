@@ -203,6 +203,35 @@ A member asks other members to play at a given time instead of writing around in
 
 Several alternative date-times in one request (only alternative courts), a time range ("any time 18-21") where the system picks the slot, asking for substitutes after a decline, reminders before the start.
 
+## Teams (Mannschaften) and team practice
+
+### Overview
+
+A club puts the members of a season into teams (men, women, youth). A member can be in several teams; a team has **at most one captain**, and the captaincy is not a role that lingers: it ends when the captain leaves or is moved out of the team or the team is deleted, and a new captain is picked on purpose (copying a season keeps the captain). The sports director gives a team practice time (periods inside the season with hours per week); the captain books practice within it, members say "I'm in".
+
+### Domain (`Bookennis.Domain/Teams`)
+
+- `Team` (`TenantDomainEntity`, aggregate root, per `SeasonId`): `Name` (unique per season ignoring case: `TeamGuard.EnsureNameFree`, `TeamNameTaken`), `IsYouth`, `Sport`, `SortOrder`, `CaptainMemberId?`, `Members` (`TeamMember`), `PracticeWindows` (`TeamPracticeWindow`: `From`/`To` dates inside the season, `MinutesPerWeek`, `PlayModeId`, `CourtIds` (empty = every court), `ExcludePrimeTime`). Methods with `Team.ErrorCode`: `AddMembers`, `RemoveMember` (clears the captain), `SetCaptain` (must be a member), `SetPracticeWindows`, `EnsurePracticeAllowed` (window, court, prime time, weekly budget), `CopyTo` (the enrolled members, the captain if still in, the practice windows shifted into the new season). Youth and other teams are copied as two groups (`CopyTeams` skips a group the target season already has), so the youth sports director can copy first.
+- `Booking.TeamId?` marks a team practice (`MarkAsTeamPractice`); `JoinPractice`/`LeavePractice` are the "I'm in / out". A practice is a normal booking of the window's play mode, so occupancy, opening hours and blockings apply.
+
+### Rules (`Business/Teams`)
+
+- **Who manages**: permission `TeamsManage` (default SportsDirector, all teams) and `YouthTeamsManage` (default YouthSportsDirector, **only youth teams**: `TeamRights`). Admin can always. Members of a team must be enrolled in the team's season.
+- **Who books practice** (`BookTeamPractice`): the captain and the team managers, for the team's members (`BookingContextBuilder.Load(userMayBookForPlayers: true)`); outsiders only when the captain adds them as players. `LockCourts` first, then every date is checked against the windows and the minutes already booked in that week (club week, local time, converted to UTC for the query). Weekly series book what fits and return `Skipped` dates with the error; `DryRun` checks without saving. A team never practices twice at the same time (`TeamPracticeOverlaps`, also with a play mode that may overbook). Push to the team (`ITeamPracticePushNotifier`, `NotificationType.TeamPractice`).
+- **Quotas**: booking practice sets `BookingDomainService.Context.IsTeamPractice`, which skips the limits of the players (per week, per day, same time, per season) and a fixed player count; court, opening hours and blockings still apply. The quota queries of `BookingContextBuilder` ignore bookings with a `TeamId`, so practice never uses up a member's quota.
+- **Changing practice**: only through the teams endpoints. `BookingEditRules.EnsureMayEdit` refuses team practices (`TeamPracticeCannotBeEdited`, also for admins), so window, court, prime time and budget can't be bypassed; practice is cancelled and booked again. Players don't own a practice (`AuthorizationModelService.GetPlayerIds` excludes team bookings), so they can't delete it; the club admin can. `DeleteSeason` refuses a season whose teams have upcoming practices (`SeasonHasTeamPractices`).
+- **Counting flags of a play mode** (the old single "counts as match" flag is split): `PlayMode.CountsInStatistics` (member and club statistics, Wrapped) and `PlayMode.CountsForRanking` (leaderboard, badges; implies statistics). A new play mode without the flags takes them from `IsChargingBookingSubscription` (as before the split); an update without them keeps them. Practice should use a play mode that counts in statistics but not for the ranking; the practice dialog warns when it doesn't count in statistics.
+
+### API (`TeamsController`, `api/Clubs/{clubId}/Teams`)
+
+- **Cookie only, never an API key.** Base policy `TeamMember` (active member). `TeamManager` for the board (`GET`), `POST`, `copy`, `order`; resource policy `ManagesTeam` for `PUT|DELETE {teamId}`, `members`, `move`, `captain`, `practice-windows`; `BooksTeamPractice` for `practices` (book, cancel, attendance `PUT .../players`). `GET mine`, `GET {teamId}/practice`, `POST|DELETE .../players/{memberId}` (in/out, own member or own child only).
+- Deleting a team with upcoming practices needs a confirmation (`TeamHasUpcomingPractices`) and cancels them.
+- Tests: `TeamTests` (domain), `TeamHandlerTests`, `TeamPracticeHandlerTests`, `TeamSecurityTests` (keys, non-managers, players, not active, other clubs).
+
+### FE
+
+`/clubs/{id}/teams` (managers): season select, member pool with filters (gender, age group, without team) and ticks, drag and drop (drag adds, Ctrl+drag copies between teams, a plain drag moves, dropping on the pool removes; the pool is hidden below 960px, the cards then use "Add players"). `/clubs/{id}/my-teams`: practice budget of the week, book practice, in/out, attendance. Booking detail and calendar show the team.
+
 ## Member Data & Privacy
 
 - **What a member gets to know about somebody else is name and picture, nothing more.** `GET Members/{memberId}/profile` (`GetMemberProfile`, `MemberProfileResult`, policy `Member`) returns exactly that, for members of the club and for players of a club it shares its players with (both `IsAtpClub`). Never add email, birthday, gender, roles or seasons to it.

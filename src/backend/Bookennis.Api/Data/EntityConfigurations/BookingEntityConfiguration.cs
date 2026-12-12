@@ -13,6 +13,14 @@ public class BookingEntityConfiguration : IEntityTypeConfiguration<Booking>
         builder.ConfigureTenantRelation();
         builder.OwnsDateTimeOffsetInterval(n => n.Interval);
 
+        // A deleted team takes its upcoming practices with it (DeleteTeam), the past ones stay as normal bookings for the statistics
+        builder.HasOne<Bookennis.Domain.Teams.Team>()
+               .WithMany()
+               .HasForeignKey(x => x.TeamId)
+               .OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(x => x.TeamId);
+        builder.Ignore(x => x.IsTeamPractice);
+
         builder.HasOne<PlayMode>()
                .WithMany()
                .HasForeignKey(n => n.PlayModeId);

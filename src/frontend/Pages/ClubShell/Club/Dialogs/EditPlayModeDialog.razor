@@ -79,6 +79,11 @@
 
             <div class="pm-edit__flags">
                 @Toggle("💳", L["FlagCharging"], L["FlagChargingHint"], IsChargingBookingSubscription, value => IsChargingBookingSubscription = value)
+                @Toggle("📊", L["FlagStatistics"], L["FlagStatisticsHint"], CountsInStatistics, OnCountsInStatisticsChanged)
+                @if (CountsInStatistics)
+                {
+                    @Toggle("🏆", L["FlagRanking"], L["FlagRankingHint"], CountsForRanking, value => CountsForRanking = value)
+                }
                 @Toggle("🔁", L["FlagRecurring"], L["FlagRecurringHint"], AllowRecurring, value => AllowRecurring = value)
                 @Toggle("➕", L["FlagOverbook"], L["FlagOverbookHint"], CanOverbook, value => CanOverbook = value)
                 @Toggle("💬", L["FlagComment"], L["FlagCommentHint"], CommentAllowed, value => CommentAllowed = value)
@@ -136,6 +141,8 @@
     private string color = "#795548";
     private List<MemberRole> SelectedRoles = [MemberRole.User];
     private bool IsChargingBookingSubscription;
+    private bool CountsInStatistics;
+    private bool CountsForRanking;
     private bool CanOverbook;
     private bool CommentAllowed;
     private bool AllowRecurring;
@@ -164,6 +171,8 @@
         color = PlayModeColors.ToHex(PlayMode.Color);
         SelectedRoles = PlayMode.AllowedRoles.ToList();
         IsChargingBookingSubscription = PlayMode.IsChargingBookingSubscription;
+        CountsInStatistics = PlayMode.CountsInStatistics;
+        CountsForRanking = PlayMode.CountsForRanking;
         CanOverbook = PlayMode.CanOverbook;
         CommentAllowed = PlayMode.CommentAllowed;
         AllowRecurring = PlayMode.AllowRecurring;
@@ -198,6 +207,14 @@
         </div>
     };
 
+    /// <summary>Only a play mode that counts in the statistics can count for the leaderboard and badges.</summary>
+    private void OnCountsInStatisticsChanged(bool value)
+    {
+        CountsInStatistics = value;
+        if (!value)
+            CountsForRanking = false;
+    }
+
     private PlayModeRequest BuildRequest() => new()
     {
         Name = Name.Trim(),
@@ -205,6 +222,8 @@
         Color = PlayModeColors.ToArgb(color),
         FixedPlayerCount = HasFixedPlayerCount ? FixedPlayerCount : null,
         IsChargingBookingSubscription = IsChargingBookingSubscription,
+        CountsInStatistics = CountsInStatistics,
+        CountsForRanking = CountsInStatistics && CountsForRanking,
         FixedDuration = HasFixedDuration ? FixedDuration : null,
         CanOverbook = CanOverbook,
         CommentAllowed = CommentAllowed,

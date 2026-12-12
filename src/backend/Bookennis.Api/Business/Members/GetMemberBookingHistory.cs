@@ -72,6 +72,8 @@ public record GetMemberBookingHistory(int MemberId, int SeasonId, int? ViewerUse
                             FixedDuration = booking.PlayMode.FixedDuration,
                             FixedPlayerCount = booking.PlayMode.FixedPlayerCount,
                             IsChargingBookingSubscription = booking.PlayMode.IsChargingBookingSubscription,
+                            CountsInStatistics = booking.PlayMode.CountsInStatistics,
+                            CountsForRanking = booking.PlayMode.CountsForRanking,
                             Color = booking.PlayMode.Color.ToArgb(),
                             Name = booking.PlayMode.Name,
                             CanOverbook = booking.PlayMode.CanOverbook,

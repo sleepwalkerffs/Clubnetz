@@ -40,7 +40,7 @@ public record GetBookings(DateOnly DayFrom, DateOnly DayTo, int? AnonymousViewer
                 // IgnoreQueryFilters (needed for players of other clubs) switches the tenant filter off for the whole query, so the club is checked here
                 where booking.ClubId == currentClub.Id
                    && fromUtc <= booking.Interval.From && booking.Interval.From <= toUtc
-                select new { Booking = booking, Users = users, PlayMode = playMode, IsBought = context.CourtPurchases.Any(p => p.BookingId == booking.Id) }
+                select new { Booking = booking, Users = users, PlayMode = playMode, IsBought = context.CourtPurchases.Any(p => p.BookingId == booking.Id), TeamName = context.Teams.Where(t => t.Id == booking.TeamId).Select(t => t.Name).FirstOrDefault() }
             ).ToListAsync(cancellationToken);
 
             var allMemberIds = bookings.SelectMany(b => b.Users.Select(u => u.Id)).Distinct().ToList();
@@ -79,6 +79,8 @@ public record GetBookings(DateOnly DayFrom, DateOnly DayTo, int? AnonymousViewer
                                 FixedDuration = booking.PlayMode.FixedDuration,
                                 FixedPlayerCount = booking.PlayMode.FixedPlayerCount,
                                 IsChargingBookingSubscription = booking.PlayMode.IsChargingBookingSubscription,
+                                CountsInStatistics = booking.PlayMode.CountsInStatistics,
+                                CountsForRanking = booking.PlayMode.CountsForRanking,
                                 Color = booking.PlayMode.Color.ToArgb(),
                                 Name = booking.PlayMode.Name,
                                 CanOverbook = booking.PlayMode.CanOverbook,
@@ -89,7 +91,9 @@ public record GetBookings(DateOnly DayFrom, DateOnly DayTo, int? AnonymousViewer
                             booking.Booking.Comment,
                             booking.Booking.RecurringBookingSeriesId,
                             booking.Booking.IsExcludedFromSeries,
-                            IsBought: booking.IsBought
+                            IsBought: booking.IsBought,
+                            TeamId: booking.Booking.TeamId,
+                            TeamName: booking.TeamName
                         )
                 )
             );

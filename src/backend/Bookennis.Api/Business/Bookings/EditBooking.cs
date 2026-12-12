@@ -25,7 +25,10 @@ public record EditBooking(
         CannotEditBookingFromThePast = 0,
 
         /// <summary>Kept for the numbering; the check is in <see cref="BookingContextBuilder"/> and reports <see cref="BookCourt.ErrorCode.UserNotAllowedToBook"/> (same name).</summary>
-        UserNotAllowedToBook = 1
+        UserNotAllowedToBook = 1,
+
+        /// <summary>A team practice is cancelled and booked again on My teams, so the practice time of the team is checked.</summary>
+        TeamPracticeCannotBeEdited = 2,
     }
 
     public class Handler(AppDbContext context, IBookingDomainService bookingService) : AsyncRequestHandler<EditBooking>

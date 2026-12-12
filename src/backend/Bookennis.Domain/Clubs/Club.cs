@@ -41,7 +41,9 @@ public class Club : DomainEntity, IAggregateRoot
             playMode.FixedDuration,
             playMode.CanOverbook,
             playMode.CommentAllowed,
-            playMode.MaxBookingsPerSeason));
+            playMode.MaxBookingsPerSeason,
+            countsInStatistics: playMode.CountsInStatistics,
+            countsForRanking: playMode.CountsForRanking));
         BookingGracePeriodInMinutes = bookingGracePeriodInMinutes;
     }
 
@@ -214,7 +216,9 @@ public class Club : DomainEntity, IAggregateRoot
             playMode.CanOverbook,
             playMode.CommentAllowed,
             playMode.MaxBookingsPerSeason,
-            playMode.AllowRecurring);
+            playMode.AllowRecurring,
+            playMode.CountsInStatistics,
+            playMode.CountsForRanking);
         playModes.Add(added);
         return added;
     }
@@ -223,7 +227,7 @@ public class Club : DomainEntity, IAggregateRoot
     {
         var playMode = playModes.SingleOrDefault(p => p.Id == playModeId)
             ?? throw new InvalidOperationException($"PlayMode with id {playModeId} not found.");
-        playMode.Update(dto.AllowedRoles, dto.Color, dto.FixedPlayerCount, dto.IsChargingBookingSubscription, dto.Name.Clean(), dto.FixedDuration, dto.CanOverbook, dto.CommentAllowed, dto.MaxBookingsPerSeason, dto.AllowRecurring);
+        playMode.Update(dto.AllowedRoles, dto.Color, dto.FixedPlayerCount, dto.IsChargingBookingSubscription, dto.Name.Clean(), dto.FixedDuration, dto.CanOverbook, dto.CommentAllowed, dto.MaxBookingsPerSeason, dto.AllowRecurring, dto.CountsInStatistics, dto.CountsForRanking);
     }
 
     public void RemovePlayMode(int playModeId)
@@ -285,5 +289,7 @@ public class Club : DomainEntity, IAggregateRoot
         bool CanOverbook,
         bool CommentAllowed,
         int? MaxBookingsPerSeason = null,
-        bool AllowRecurring = false);
+        bool AllowRecurring = false,
+        bool? CountsInStatistics = null,
+        bool? CountsForRanking = null);
 }
