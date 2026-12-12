@@ -285,4 +285,26 @@ public class FamilySecurityTests(ApiSecurityFixture app)
 
         (await app.Fingerprint(app.ClubA)).Should().Be(before);
     }
+    [Fact]
+    public async Task ClubsThatShareTheirPlayers_NobodyBooksForPlayersOfThePartnerClubAlone()
+    {
+        var own = await app.NewClub("ATPBOOKONE", sharesPlayers: true);
+        var partner = await app.NewClub("ATPBOOKTWO", sharesPlayers: true);
+        var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(27).ToString("yyyy-MM-dd");
+        string Batch(params int[] players) => $$"""
+            {"slots":[{"courtId":{{own.CourtId}},"from":"{{day}}T12:00:00Z","to":"{{day}}T13:00:00Z"}],"timeZoneInfoId":"UTC","playModeId":{{own.PlayModeId}},"players":[{{string.Join(",", players)}}],"comment":null,"dryRun":true}
+            """;
+        var url = $"/api/Clubs/{own.Id}/Bookings/Batch";
+        var cookie = await app.SignInAgain(own.Member);
+        Task<ApiResponse> Book(string body) => app.Send(HttpMethod.Post, url, null, body, request => request.Headers.TryAddWithoutValidation("Cookie", cookie));
+
+        // A player of the partner club is a partner of the own member ...
+        var withPartner = await Book(Batch(own.Member.MemberId, partner.Member.MemberId));
+        withPartner.Body.Should().NotContain("UserNotAllowedToBook");
+
+        // ... but a member who does not play can't book in the name of the partner club's players
+        var alone = await Book(Batch(partner.Member.MemberId, partner.Admin.MemberId));
+        alone.Status.Should().Be(HttpStatusCode.PreconditionFailed);
+        alone.Body.Should().Contain("UserNotAllowedToBook");
+    }
 }
