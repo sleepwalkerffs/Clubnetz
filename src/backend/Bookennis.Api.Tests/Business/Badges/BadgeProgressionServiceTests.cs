@@ -1,3 +1,4 @@
+using System.Transactions;
 using Bookennis.Api.Business.Badges;
 using Bookennis.Api.Tests.TestUtils;
 using Bookennis.Domain.Bookings;
@@ -77,6 +78,23 @@ public class BadgeProgressionServiceTests(TestFixture fixture) : TestBase(fixtur
 
         var earned = await QueryAsync(ctx => ctx.MemberBadges.Where(b => b.MemberId == memberId).Select(b => b.BadgeTierId).ToListAsync());
         earned.Should().BeEquivalentTo([tierIds["All 3"], tierIds["Tennis 2"], tierIds["Padel 1"]]);
+    }
+
+    [Fact]
+    public async Task CheckAndAwardBadges_RunningConcurrently_AwardsEachBadgeOnce()
+    {
+        var seeded = await SeedTwoSeasonsWithDistinctTierSets();
+
+        // The progress is loaded in parallel (two tabs, a double render): every request in its own transaction, like in the app
+        var act = () => Task.WhenAll(Enumerable.Range(0, 6).Select(_ => Task.Run(() => ScopedAsync(async () =>
+        {
+            using var transaction = new TransactionScope(TransactionScopeOption.RequiresNew, new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted }, TransactionScopeAsyncFlowOption.Enabled);
+            await GetInstance<IBadgeProgressionService>().CheckAndAwardBadges(seeded.MemberId, seeded.ClubId, seeded.SeasonAId, CancellationToken.None);
+            transaction.Complete();
+        }))));
+
+        await act.Should().NotThrowAsync();
+        (await QueryAsync(ctx => ctx.MemberBadges.CountAsync(b => b.MemberId == seeded.MemberId && b.SeasonId == seeded.SeasonAId))).Should().Be(1);
     }
 
     private static void AddBooking(Data.AppDbContext ctx, int clubId, int courtId, int playModeId, int daysAgo, int memberId)
