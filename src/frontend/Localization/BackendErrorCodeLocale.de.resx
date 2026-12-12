@@ -1051,10 +1051,10 @@
     <value>Das ist in der Demo ausgeschaltet.</value>
   </data>
   <data name="CourtInactive@Table" xml:space="preserve">
-    <value>Tisch ist gesperrt</value>
+    <value>Der Tisch ist zu dieser Zeit gesperrt.</value>
   </data>
   <data name="CourtOccupied@Table" xml:space="preserve">
-    <value>Tisch wurde bereits zu der Zeit gebucht</value>
+    <value>Der Tisch ist zu dieser Zeit bereits gebucht.</value>
   </data>
   <data name="PermissionGrantResourceInvalid@Table" xml:space="preserve">
     <value>Diese Berechtigung lässt sich nicht auf diesen Tisch oder diese Spielart beschränken.</value>
