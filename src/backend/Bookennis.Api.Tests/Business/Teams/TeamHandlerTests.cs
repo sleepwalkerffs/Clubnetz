@@ -252,6 +252,22 @@ public class TeamHandlerTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task GetClubProfile_IsInTeam_OnlyForMembersOfATeamOfTheActiveSeason()
+    {
+        var season = await QueryAsync(TeamSeed.AddActiveSeason);
+        var next = await QueryAsync(TeamSeed.AddNextSeason);
+        var (playerUser, player) = await QueryAsync(ctx => TeamSeed.AddMember(ctx, "player", [MemberRole.User], season.Id));
+        var (laterUser, later) = await QueryAsync(ctx => TeamSeed.AddMember(ctx, "later", [MemberRole.User], season.Id, next.Id));
+        var (nobodyUser, _) = await QueryAsync(ctx => TeamSeed.AddMember(ctx, "nobody", [MemberRole.User], season.Id));
+        await QueryAsync(ctx => TeamSeed.AddTeam(ctx, season.Id, "Herren 1", members: [player]));
+        await QueryAsync(ctx => TeamSeed.AddTeam(ctx, next.Id, "Herren 1", members: [later]));
+
+        (await SendAsync(new Bookennis.Api.Business.ClubProfile.GetClubProfile(playerUser))).IsInTeam.Should().BeTrue();
+        (await SendAsync(new Bookennis.Api.Business.ClubProfile.GetClubProfile(laterUser))).IsInTeam.Should().BeFalse("the team is of the next season");
+        (await SendAsync(new Bookennis.Api.Business.ClubProfile.GetClubProfile(nobodyUser))).IsInTeam.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task MoveTeamMember_ToTheSameTeam_KeepsTheMember()
     {
         var season = await QueryAsync(TeamSeed.AddActiveSeason);

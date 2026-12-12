@@ -40,6 +40,7 @@ public record GetClubProfile(int UserId, int? SupportClubId = null) : IQuery<Get
                 var clubId = await context.ClubMembers.Where(m => m.Id == result.MemberId).Select(m => m.ClubId).SingleAsync(cancellationToken);
                 result.IsActiveMember = await ActiveMembership.IsActive(context, clubId, result.MemberId, cancellationToken)
                                         || request.SupportClubId is not null;
+                result.IsInTeam = await Teams.TeamRights.IsInTeamThisSeason(context, clubId, request.UserId, cancellationToken);
 
                 var roles = result.Role.Select(r => (MemberRole)r).ToArray();
                 var effective = await PermissionEvaluator.GetEffective(context, clubId, result.MemberId, roles, cancellationToken);

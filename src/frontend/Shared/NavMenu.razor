@@ -233,8 +233,8 @@
             clubItems.Add(new($"{club}/calendar", Icons.Material.Filled.CalendarMonth, Locale["Calendar"]));
             if (isActive && !isSupport)
                 clubItems.Add(new($"{club}/play-requests", Icons.Material.Filled.PersonSearch, Locale["PlayRequests"]));
-            // Every active member: the teams they play in, with their practice (an empty page explains it when they are in none)
-            if (isActive && !isSupport)
+            // Members who (or whose child) play in a team this season: its practice
+            if (isActive && !isSupport && ClubProfileStore.IsInTeam)
                 clubItems.Add(new($"{club}/my-teams", Icons.Material.Filled.Diversity3, Locale["MyTeams"]));
             yield return new(null, clubItems);
 

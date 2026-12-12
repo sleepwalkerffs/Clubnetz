@@ -1,3 +1,4 @@
+using Bookennis.Api.Business.Members;
 using Bookennis.Api.Business.Permissions;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Members;
@@ -66,6 +67,18 @@ public static class TeamRights
             .FirstOrDefaultAsync(cancellationToken);
 
         return isYouth is not null && (await ManageScope(context, clubId, userId, cancellationToken)).Covers(isYouth.Value);
+    }
+
+    /// <summary>Whether the user or a child of their family is in a team of the active season (the menu shows "My teams" then).</summary>
+    public static async Task<bool> IsInTeamThisSeason(AppDbContext context, int clubId, int userId, CancellationToken cancellationToken)
+    {
+        var season = await context.GetActiveSeason(clubId, cancellationToken);
+        if (season is null)
+            return false;
+
+        var own = await ActiveMembership.OwnAndChildMemberIds(context, clubId, userId, cancellationToken);
+        return own.Count > 0
+               && await context.TeamMembers.AnyAsync(m => own.Contains(m.MemberId) && context.Teams.Any(t => t.Id == m.TeamId && t.ClubId == clubId && t.SeasonId == season.Id), cancellationToken);
     }
 
     /// <summary>Whether the user may book, cancel and record practice of the team: its captain, or somebody who may manage it.</summary>

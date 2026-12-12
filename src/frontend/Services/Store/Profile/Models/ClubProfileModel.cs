@@ -15,6 +15,9 @@ public record ClubProfileModel
     /// <summary>See <c>GetClubProfileResult.IsActiveMember</c>: enrolled in the active season, parent of an enrolled child, staff or support mode.</summary>
     public bool IsActiveMember { get; init; }
 
+    /// <summary>See <c>GetClubProfileResult.IsInTeam</c>.</summary>
+    public bool IsInTeam { get; init; }
+
     /// <summary>IANA id of the club's time zone: the app runs on it (see <c>ClubRegion</c>).</summary>
     public string TimeZoneId { get; init; } = "Europe/Vienna";
 
