@@ -69,6 +69,10 @@ public record TeamCandidateDto
     public required List<Sport> Sports { get; init; }
 }
 
+/// <summary>A play mode the practice time can book with.</summary>
+/// <param name="Id">The play mode's id.</param>
+/// <param name="Name">The play mode's name.</param>
+/// <param name="Color">The play mode's color as ARGB.</param>
 /// <param name="CountsInStatistics">Practice booked with it shows up in the players' statistics.</param>
 public record TeamPlayModeDto(int Id, string Name, int Color, bool CountsInStatistics);
 
