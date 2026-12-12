@@ -21,9 +21,12 @@ public class DeleteBookingsOnInactiveCourt(AppDbContext context, IMediator media
         if (court.Inactive is null)
             return [];
 
+        // Like a court blocking: bookings that started or are over stay (they are part of the history and the statistics,
+        // and a bought slot that was played is not compensated)
+        var now = DateTimeOffset.UtcNow;
         var intersectingBookings = await (
             from booking in Context.Bookings
-            where booking.CourtId == court.Id && booking.Interval.Intersects(court.Inactive)
+            where booking.CourtId == court.Id && booking.Interval.Intersects(court.Inactive) && booking.Interval.From > now
             select new DeletedBookings
             {
                 Booking = booking,

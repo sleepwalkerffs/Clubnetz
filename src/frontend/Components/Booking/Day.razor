@@ -363,7 +363,9 @@
         openingHourStart = ClubInformation.OpeningHours.From.Hour;
         openingHourEnd = ClubInformation.OpeningHours.From.Hour + (int)ClubInformation.OpeningHours.GetDifference().TotalHours;
 
-        bookableRange = new DateTimeOffsetInterval(new DateTime(Date, ClubInformation.OpeningHours.From), new DateTime(Date, ClubInformation.OpeningHours.To));
+        // Opening hours until 00:00 end at midnight, at the start of the next day
+        var closingDate = ClubInformation.OpeningHours.To > ClubInformation.OpeningHours.From ? Date : Date.AddDays(1);
+        bookableRange = new DateTimeOffsetInterval(new DateTime(Date, ClubInformation.OpeningHours.From), new DateTime(closingDate, ClubInformation.OpeningHours.To));
         BookingsOfDay = Bookings.Where(b => DateOnly.FromDateTime(b.Interval.From.DateTime) == Date).ToList();
         BlockingsOfDay = Blockings.Where(b => bookableRange.Intersects(b.Interval)).ToList();
     }

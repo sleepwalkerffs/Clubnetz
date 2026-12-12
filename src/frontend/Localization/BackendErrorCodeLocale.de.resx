@@ -1320,6 +1320,9 @@
   <data name="TooManyPracticeDates" xml:space="preserve">
     <value>Es können höchstens {0} Termine auf einmal gebucht werden.</value>
   </data>
+  <data name="PlayModeHasBookings" xml:space="preserve">
+    <value>Dieser Spielmodus hat Buchungen und kann nicht gelöscht werden, sonst gingen die Buchungen und Statistiken mit. Erlaube stattdessen nur der Rolle Admin, ihn zu buchen.</value>
+  </data>
   <data name="PlayModeUsedForTeamPractice" xml:space="preserve">
     <value>Mannschaften trainieren mit diesem Spielmodus. Ändere zuerst ihre Trainingszeit.</value>
   </data>

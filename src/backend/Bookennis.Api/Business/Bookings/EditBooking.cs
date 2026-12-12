@@ -57,6 +57,10 @@ public record EditBooking(
 
             bookingService.EditBooking(bookingContext, existingBooking, request.Interval, builder.Region.TimeZoneId, request.Comment);
 
+            // An occurrence of a series changed on its own: like a single edit of the series, later series edits leave it alone
+            if (existingBooking.RecurringBookingSeriesId is not null)
+                existingBooking.ExcludeFromSeries();
+
             await context.SaveChangesAsync(cancellationToken);
         }
     }

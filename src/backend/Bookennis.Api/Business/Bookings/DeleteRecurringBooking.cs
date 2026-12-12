@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Bookennis.Api.Business.Notifications;
 using Bookennis.Api.Business.Push;
 using Bookennis.Api.Business.Clubs;
+using Bookennis.Api.Business.CourtSales;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Exceptions;
 using Bookennis.Shared.Controller.Booking;
@@ -29,6 +30,9 @@ public record DeleteRecurringBooking(
 
             if (booking.Interval.From < DateTimeOffset.UtcNow.AddMinutes((-gracePeriod) ?? 0))
                 throw new PreconditionException(DeleteBooking.ErrorCode.CannotDeleteBookingFromThePast, "Cannot delete booking in the past");
+
+            // A bought slot is cancelled by a treasurer, also when it is reached through the series endpoints
+            await context.EnsureNotBought(booking.Id, cancellationToken);
 
             if (request.Scope == RecurringDeleteScope.Single)
             {

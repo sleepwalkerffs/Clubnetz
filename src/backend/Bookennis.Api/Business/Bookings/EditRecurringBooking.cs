@@ -41,7 +41,10 @@ public record EditRecurringBooking(
         {
             var booking = await context.Bookings
                 .Include(b => b.Players)
-                .SingleAsync(b => b.Id == request.BookingEntryId, cancellationToken);
+                .SingleRequiredAsync(b => b.Id == request.BookingEntryId, cancellationToken);
+
+            // A bought slot is cancelled by a treasurer, also when it is reached through the series endpoints
+            await context.EnsureNotBought(booking.Id, cancellationToken);
 
             if (request.Scope == RecurringEditScope.Single)
             {
@@ -85,11 +88,20 @@ public record EditRecurringBooking(
             if (booking.RecurringBookingSeriesId is null)
                 throw new PreconditionException(ErrorCode.BookingNotPartOfSeries, "Booking is not part of a recurring series");
 
+            // An interval below one week would never move on to the next occurrence
+            if (request.RecurrenceIntervalWeeks is < 1)
+                throw new PreconditionException(BookRecurringCourt.ErrorCode.RecurrenceIntervalTooSmall, "RecurrenceIntervalWeeks must be at least 1");
+
             var hasElevatedRole = await BookingEditRules.EnsureMayEdit(context, booking, request.UserId, cancellationToken);
 
             var series = await context.RecurringBookingSeries
                 .Include(s => s.SeriesPlayers)
-                .SingleAsync(s => s.Id == booking.RecurringBookingSeriesId, cancellationToken);
+                .SingleRequiredAsync(s => s.Id == booking.RecurringBookingSeriesId, cancellationToken);
+
+            // The series moves to another play mode: like a new series, that play mode must allow recurring bookings
+            var playMode = await context.PlayModes.FindRequiredAsync(request.PlayModeId, cancellationToken);
+            if (playMode.Id != series.PlayModeId && !playMode.AllowRecurring)
+                throw new PreconditionException(BookRecurringCourt.ErrorCode.PlayModeDoesNotAllowRecurring, "Play mode does not allow recurring bookings");
 
             // The series is planned in the club's time zone, never the browser's
             var region = await context.GetClubRegion(series.ClubId, cancellationToken);
@@ -156,12 +168,15 @@ public record EditRecurringBooking(
                 .AsNoTracking()
                 .FirstOrDefaultAsync(cancellationToken);
 
+            // Never beyond the active season, also when the series or the request names a later end date
             var seriesEndDate = series.EndDate ?? activeSeason?.Period.To ?? editFromDate.AddMonths(6);
+            if (activeSeason is not null && seriesEndDate > activeSeason.Period.To)
+                seriesEndDate = activeSeason.Period.To;
             var duration = request.Interval.To - request.Interval.From;
 
             // Regenerate the later occurrences, the edited one is the first
             var current = editFromDate.AddDays(7 * newIntervalWeeks);
-            var playMode = await context.PlayModes.FindRequiredAsync(request.PlayModeId, cancellationToken);
+            var court = await context.Courts.FindRequiredAsync(request.CourtId, cancellationToken);
 
             while (current <= seriesEndDate)
             {
@@ -195,8 +210,8 @@ public record EditRecurringBooking(
                     }
                 }
 
-                // Blocked courts can't be booked, not even with an overbooking play mode
-                if (await context.IsCourtBlocked(request.CourtId, occurrenceInterval, cancellationToken))
+                // Closed or blocked courts can't be booked, not even with an overbooking play mode
+                if (court.IsInactive(occurrenceInterval) || await context.IsCourtBlocked(request.CourtId, occurrenceInterval, cancellationToken))
                 {
                     current = current.AddDays(7 * newIntervalWeeks);
                     continue;
