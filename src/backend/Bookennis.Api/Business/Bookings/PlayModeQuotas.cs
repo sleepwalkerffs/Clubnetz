@@ -62,6 +62,8 @@ public static class PlayModeQuotas
             var memberId = member.Id;
             var rows = await context.BookingPlayers
                 .Where(bp => bp.MemberId == memberId && playModeIds.Contains(bp.Booking.PlayModeId))
+                // Team practice doesn't use up the quota (like the limits in BookingContextBuilder)
+                .Where(bp => bp.Booking.TeamId == null)
                 .Select(bp => new { bp.Booking.PlayModeId, bp.Booking.Interval.From })
                 .ToListAsync(cancellationToken);
             bookings = rows.Select(x => (x.PlayModeId, region.LocalDate(x.From))).ToList();
