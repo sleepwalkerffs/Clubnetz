@@ -58,6 +58,34 @@ public class MemberPrivacySecurityTests(ApiSecurityFixture app)
     }
 
     [Fact]
+    public async Task ActiveMember_NoAnswerOfTheClubContainsTheEmailOrBirthdayOfAnotherMember()
+    {
+        // An active plain member reaches the most member data (bookings, play requests, teams, events, leaderboards, ...): never more than names
+        var me = app.EnrolledMemberOfA;
+        var cookie = await app.Login(me);
+        var others = new[]
+            {
+                app.ClubA.Admin, app.ClubA.Member, app.MemberOfA, app.OtherMemberOfA, app.TreasurerOfA, app.SportsDirectorOfA,
+                app.SportsDirectorWithoutModeRoleOfA, app.HostOfA, app.AuditorOfA, app.ClubB.Admin, app.ClubB.Member,
+            }
+            .Select(u => u.Email)
+            .ToList();
+
+        var endpoints = ApiEndpoint.All(app.Services)
+            .Where(e => e.IsClubRoute && e.IsRead && !e.AllowsAnonymous)
+            .ToList();
+        endpoints.Count.Should().BeGreaterThan(50);
+
+        using var scope = new AssertionScope();
+        foreach (var endpoint in endpoints)
+        {
+            var response = await Get(endpoint.Url(app.ClubA.Id, app.ClubA), cookie);
+            response.Body.Should().NotContainAny(others, endpoint.ToString());
+            response.Body.Should().NotContain(Birthday, endpoint.ToString());
+        }
+    }
+
+    [Fact]
     public async Task Member_CannotReadWhatIsReservedForThoseWhoManageTheMembers()
     {
         var cookie = await app.Login(app.MemberOfA);
