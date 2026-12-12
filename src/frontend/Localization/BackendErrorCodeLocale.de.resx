@@ -1233,4 +1233,100 @@
   <data name="SupportUnavailable" xml:space="preserve">
     <value>Der Support ist gerade nicht erreichbar. Bitte wende dich an den Betreiber dieser Installation.</value>
   </data>
+  <data name="TeamNameRequired" xml:space="preserve">
+    <value>Eine Mannschaft braucht einen Namen.</value>
+  </data>
+  <data name="TeamNameTooLong" xml:space="preserve">
+    <value>Der Name der Mannschaft ist zu lang.</value>
+  </data>
+  <data name="TeamTooManyMembers" xml:space="preserve">
+    <value>Eine Mannschaft kann höchstens {0} Mitglieder haben.</value>
+  </data>
+  <data name="TeamCaptainNotInTeam" xml:space="preserve">
+    <value>Der Mannschaftsführer muss Mitglied der Mannschaft sein.</value>
+  </data>
+  <data name="TeamPracticeWindowInvalid" xml:space="preserve">
+    <value>Prüfe die Trainingszeit: Das Ende darf nicht vor dem Beginn liegen und die Stunden pro Woche müssen mehr als 0 sein.</value>
+  </data>
+  <data name="TeamPracticeWindowsOverlap" xml:space="preserve">
+    <value>Die Trainingszeiträume einer Mannschaft dürfen sich nicht überschneiden.</value>
+  </data>
+  <data name="TeamPracticeWindowOutsideSeason" xml:space="preserve">
+    <value>Der Trainingszeitraum muss in der Saison liegen.</value>
+  </data>
+  <data name="TeamPracticeOutsideWindow" xml:space="preserve">
+    <value>Die Mannschaft hat an diesem Tag keine Trainingszeit.</value>
+  </data>
+  <data name="TeamPracticeCourtNotAllowed" xml:space="preserve">
+    <value>Die Mannschaft kann auf diesem Platz nicht trainieren.</value>
+  </data>
+  <data name="TeamPracticeCourtNotAllowed@Table" xml:space="preserve">
+    <value>Die Mannschaft kann an diesem Tisch nicht trainieren.</value>
+  </data>
+  <data name="TeamPracticeInPrimeTime" xml:space="preserve">
+    <value>Die Mannschaft kann nicht in der Prime Time trainieren.</value>
+  </data>
+  <data name="TeamPracticeBudgetExceeded" xml:space="preserve">
+    <value>Nicht genug Trainingszeit in dieser Woche: {0} von {1} Minuten übrig.</value>
+  </data>
+  <data name="TeamPracticeSpansDays" xml:space="preserve">
+    <value>Ein Training muss am selben Tag enden, an dem es beginnt.</value>
+  </data>
+  <data name="TeamMemberNotEnrolled" xml:space="preserve">
+    <value>Nur Mitglieder, die in der Saison (für die Sportart der Mannschaft) angemeldet sind, können in eine Mannschaft.</value>
+  </data>
+  <data name="TeamOnlyYouthAllowed" xml:space="preserve">
+    <value>Du kannst nur Jugendmannschaften verwalten.</value>
+  </data>
+  <data name="TeamHasUpcomingPractices" xml:space="preserve">
+    <value>Die Mannschaft hat {0} kommende Trainings. Sie werden mit der Mannschaft abgesagt.</value>
+  </data>
+  <data name="TeamsAlreadyInSeason" xml:space="preserve">
+    <value>Diese Saison hat schon Mannschaften.</value>
+  </data>
+  <data name="NoTeamsToCopy" xml:space="preserve">
+    <value>Die Saison hat keine Mannschaften zum Kopieren.</value>
+  </data>
+  <data name="TeamsInDifferentSeasons" xml:space="preserve">
+    <value>Mitglieder können nur zwischen Mannschaften derselben Saison verschoben werden.</value>
+  </data>
+  <data name="NotAPracticeOfTeam" xml:space="preserve">
+    <value>Diese Buchung ist kein Training der Mannschaft.</value>
+  </data>
+  <data name="TeamPracticeOver" xml:space="preserve">
+    <value>Dieses Training ist vorbei.</value>
+  </data>
+  <data name="NotInTeam" xml:space="preserve">
+    <value>Nur Mitglieder der Mannschaft nehmen an ihrem Training teil.</value>
+  </data>
+  <data name="PracticePlayerNotActive" xml:space="preserve">
+    <value>Nur aktive Mitglieder des Vereins können an einem Training teilnehmen.</value>
+  </data>
+  <data name="TooManyPracticeDates" xml:space="preserve">
+    <value>Es können höchstens {0} Termine auf einmal gebucht werden.</value>
+  </data>
+  <data name="PlayModeUsedForTeamPractice" xml:space="preserve">
+    <value>Mannschaften trainieren mit diesem Spielmodus. Ändere zuerst ihre Trainingszeit.</value>
+  </data>
+  <data name="TeamPracticeOverlaps" xml:space="preserve">
+    <value>Die Mannschaft trainiert zu dieser Zeit schon auf diesem Platz.</value>
+  </data>
+  <data name="TeamPracticeCannotBeEdited" xml:space="preserve">
+    <value>Ein Mannschaftstraining kann hier nicht geändert werden. Der Mannschaftsführer sagt es unter „Meine Mannschaften“ ab und bucht es neu.</value>
+  </data>
+  <data name="TeamNameTaken" xml:space="preserve">
+    <value>Die Saison hat schon eine Mannschaft „{0}“.</value>
+  </data>
+  <data name="SeasonHasTeamPractices" xml:space="preserve">
+    <value>Mannschaften dieser Saison haben noch geplante Trainings. Lösche zuerst die Mannschaften (damit werden ihre Trainings abgesagt).</value>
+  </data>
+  <data name="TeamPracticeOverlaps@Table" xml:space="preserve">
+    <value>Die Mannschaft trainiert zu dieser Zeit schon an diesem Tisch.</value>
+  </data>
+  <data name="PracticeCourtRequired" xml:space="preserve">
+    <value>Wähle mindestens einen Platz.</value>
+  </data>
+  <data name="PracticeCourtRequired@Table" xml:space="preserve">
+    <value>Wähle mindestens einen Tisch.</value>
+  </data>
 </root>

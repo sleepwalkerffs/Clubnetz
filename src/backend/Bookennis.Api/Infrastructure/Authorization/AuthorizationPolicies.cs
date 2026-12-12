@@ -78,6 +78,16 @@ public static class AuthorizationPolicies
     /// <summary>Resource: PlayRequestAuthorizationModel. The requester or a member who was asked, signed in (not with an API key).</summary>
     public const string TakesPartInPlayRequest = nameof(TakesPartInPlayRequest);
 
+    // Teams: signed in with a cookie, never with an API key
+    /// <summary>A member who may manage teams (every team or youth teams), or an application administrator.</summary>
+    public const string TeamManager = nameof(TeamManager);
+    /// <summary>Resource: TeamAuthorizationModel. The user may manage this team.</summary>
+    public const string ManagesTeam = nameof(ManagesTeam);
+    /// <summary>Resource: TeamAuthorizationModel. The captain of the team or a manager of it.</summary>
+    public const string BooksTeamPractice = nameof(BooksTeamPractice);
+    /// <summary>An active member of the club: sees their own teams and says "I'm in".</summary>
+    public const string TeamMember = nameof(TeamMember);
+
     //Booking Policies
     public const string OwnsBooking = nameof(OwnsBooking);
     public const string CanEditBooking = nameof(CanEditBooking);

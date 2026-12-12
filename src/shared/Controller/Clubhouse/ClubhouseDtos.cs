@@ -228,6 +228,28 @@ public record ClubhouseSumUpAccountDto
     public int PendingPayments { get; init; }
 }
 
+/// <summary>
+/// A merchant account the connected SumUp user may act for (<c>GET Clubhouse/sumup/merchants</c>): the host chooses which one gets the
+/// money, e.g. a business or its sandbox.
+/// </summary>
+public record ClubhouseSumUpMerchantDto
+{
+    public required string MerchantCode { get; init; }
+    public string? Name { get; init; }
+
+    /// <summary>A test account of SumUp: no real money moves.</summary>
+    public bool IsSandbox { get; init; }
+
+    /// <summary>The account that gets the money now.</summary>
+    public bool IsSelected { get; init; }
+}
+
+/// <summary>The merchant account that gets the money (<c>PUT Clubhouse/sumup/merchant</c>); one of <c>GET Clubhouse/sumup/merchants</c>.</summary>
+public record ChooseClubhouseSumUpMerchantModel
+{
+    public required string MerchantCode { get; init; }
+}
+
 /// <summary>An online payment of a tab (<c>GET Clubhouse/tabs/{tabId}/online-payment/{paymentId}</c>), checked with SumUp first.</summary>
 public record ClubhouseTabPaymentDto
 {

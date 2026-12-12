@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.Clubs;
 
-public record AddPlayMode(string Name, MemberRole[] AllowedRoles, int ColorArgb, int? FixedPlayerCount, bool IsChargingBookingSubscription, TimeSpan? FixedDuration, bool CanOverbook, bool CommentAllowed, int? MaxBookingsPerSeason = null, bool AllowRecurring = false, int[]? CourtIds = null) : ICommand
+public record AddPlayMode(string Name, MemberRole[] AllowedRoles, int ColorArgb, int? FixedPlayerCount, bool IsChargingBookingSubscription, TimeSpan? FixedDuration, bool CanOverbook, bool CommentAllowed, int? MaxBookingsPerSeason = null, bool AllowRecurring = false, int[]? CourtIds = null, bool? CountsInStatistics = null, bool? CountsForRanking = null) : ICommand
 {
     public class Handler(AppDbContext context) : IRequestHandler<AddPlayMode>
     {
@@ -26,7 +26,9 @@ public record AddPlayMode(string Name, MemberRole[] AllowedRoles, int ColorArgb,
                 request.CanOverbook,
                 request.CommentAllowed,
                 request.MaxBookingsPerSeason,
-                request.AllowRecurring));
+                request.AllowRecurring,
+                request.CountsInStatistics,
+                request.CountsForRanking));
             playMode.RestrictToCourts(request.CourtIds ?? []);
 
             await context.SaveChangesAsync(cancellationToken);

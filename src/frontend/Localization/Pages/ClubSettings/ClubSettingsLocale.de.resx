@@ -224,7 +224,7 @@
     <value>max. {0} pro Saison</value>
   </data>
   <data name="FlagCharging" xml:space="preserve">
-    <value>Zählt als Match</value>
+    <value>Buchungslimit</value>
   </data>
   <data name="FlagRecurring" xml:space="preserve">
     <value>Serien</value>
@@ -287,7 +287,7 @@
     <value>pro Saison</value>
   </data>
   <data name="FlagChargingHint" xml:space="preserve">
-    <value>Zählt für das Buchungslimit, Abzeichen und die Rangliste</value>
+    <value>Zählt zu den Buchungen pro Woche und der einen Vorausbuchung pro Tag</value>
   </data>
   <data name="FlagRecurringHint" xml:space="preserve">
     <value>Mitglieder können wöchentliche Serien buchen</value>
@@ -606,5 +606,17 @@
   </data>
   <data name="CourtDeleted@Table" xml:space="preserve">
     <value>Tisch {0} gelöscht</value>
+  </data>
+  <data name="FlagStatistics" xml:space="preserve">
+    <value>Zählt in der Statistik</value>
+  </data>
+  <data name="FlagStatisticsHint" xml:space="preserve">
+    <value>Erscheint als Match in der Statistik, im Buchungsverlauf und im Saisonrückblick</value>
+  </data>
+  <data name="FlagRanking" xml:space="preserve">
+    <value>Rangliste &amp; Abzeichen</value>
+  </data>
+  <data name="FlagRankingHint" xml:space="preserve">
+    <value>Zählt für die Rangliste und die Abzeichen</value>
   </data>
 </root>

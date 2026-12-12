@@ -25,6 +25,7 @@ using Bookennis.Client.Services.HttpClients.CourtBlockings;
 using Bookennis.Client.Services.HttpClients.Accounting;
 using Bookennis.Client.Services.HttpClients.Clubhouse;
 using Bookennis.Client.Services.HttpClients.PlayRequests;
+using Bookennis.Client.Services.HttpClients.Teams;
 using Bookennis.Client.Services.HttpClients.CourtSales;
 using Bookennis.Client.Services.HttpClients.Memberships;
 using Bookennis.Client.Services.HttpClients.SubscriptionPlans;
@@ -224,6 +225,17 @@ public static class AddHttpClients
                 {
                     var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
                     client.BaseAddress = new Uri(apiUrl! + $"Clubs/{TenantDelegatingHandler.TenantPlaceholder}/Wrapped/");
+                }
+            )
+           .AddHttpMessageHandler<TenantDelegatingHandler>()
+           .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
+
+        services
+           .AddHttpClient<ITeamsHttpClient, TeamsHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl! + $"Clubs/{TenantDelegatingHandler.TenantPlaceholder}/Teams/");
                 }
             )
            .AddHttpMessageHandler<TenantDelegatingHandler>()

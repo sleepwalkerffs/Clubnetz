@@ -16,5 +16,8 @@ public enum NotificationType
     BadgeAwarded = 7,
 
     /// <summary>Somebody looks for players (push only, there is no email for it).</summary>
-    PlayRequest = 8
+    PlayRequest = 8,
+
+    /// <summary>The captain booked practice for a team of the member (push only).</summary>
+    TeamPractice = 9,
 }

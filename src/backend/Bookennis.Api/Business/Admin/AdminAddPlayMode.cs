@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.Admin;
 
-public record AdminAddPlayMode(int ClubId, string Name, MemberRole[] AllowedRoles, int ColorArgb, int? FixedPlayerCount, bool IsChargingBookingSubscription, TimeSpan? FixedDuration, bool CanOverbook, bool CommentAllowed, int? MaxBookingsPerSeason = null, bool AllowRecurring = false) : ICommand
+public record AdminAddPlayMode(int ClubId, string Name, MemberRole[] AllowedRoles, int ColorArgb, int? FixedPlayerCount, bool IsChargingBookingSubscription, TimeSpan? FixedDuration, bool CanOverbook, bool CommentAllowed, int? MaxBookingsPerSeason = null, bool AllowRecurring = false, bool? CountsInStatistics = null, bool? CountsForRanking = null) : ICommand
 {
     public class Handler(AppDbContext context) : IRequestHandler<AdminAddPlayMode>
     {
@@ -24,7 +24,9 @@ public record AdminAddPlayMode(int ClubId, string Name, MemberRole[] AllowedRole
                 request.CanOverbook,
                 request.CommentAllowed,
                 request.MaxBookingsPerSeason,
-                request.AllowRecurring));
+                request.AllowRecurring,
+                request.CountsInStatistics,
+                request.CountsForRanking));
 
             await context.SaveChangesAsync(cancellationToken);
             return default;

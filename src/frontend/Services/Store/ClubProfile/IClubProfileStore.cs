@@ -28,6 +28,9 @@ public interface IClubProfileStore : ISemaphoreStore
     /// </summary>
     bool IsActiveMember { get; }
 
+    /// <summary>The member or a child of their family is in a team of the active season ("My teams" in the menu).</summary>
+    bool IsInTeam { get; }
+
     /// <summary>
     /// Whether the member has the permission in the club (role matrix and grants, Admin and support mode have all). Use it instead of
     /// checking roles: the club admin decides what a role may do. A convenience only, the server decides.

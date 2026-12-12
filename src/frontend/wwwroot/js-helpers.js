@@ -98,3 +98,16 @@ App.localizeErrorBar();
 App.getUserAgent = function () {
   return navigator.userAgent;
 }
+
+// Drag and drop of the teams page is handled in Blazor. Firefox only starts dragging when the drag carries data, so every element marked
+// with data-drag gets an (empty) payload; "copy" shows the plus cursor while Ctrl is held.
+document.addEventListener('dragstart', function (e) {
+  if (e.target && e.target.closest && e.target.closest('[data-drag]')) {
+    e.dataTransfer.setData('text/plain', '');
+    e.dataTransfer.effectAllowed = 'copyMove';
+  }
+});
+document.addEventListener('dragover', function (e) {
+  if (e.target && e.target.closest && e.target.closest('[data-drop]'))
+    e.dataTransfer.dropEffect = e.ctrlKey ? 'copy' : 'move';
+});

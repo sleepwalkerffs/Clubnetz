@@ -1,0 +1,250 @@
+@page "/clubs/{ClubId:int}/my-teams"
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Club
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize]
+
+@implements IDisposable
+
+@*
+    The teams of the member in the active season: who plays in them, the practice coming up with "I'm in" / "I'm out", and for the
+    captain the practice time of the week, booking practice and the attendance of the last days. Reachable from the practice push.
+*@
+
+<PageTitle>@L["My_Title"]</PageTitle>
+
+@{
+    var teams = Store.MyTeams;
+}
+
+<div class="my-teams-page">
+    <AdminHero Emoji="👥" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["My_Title"]" Subtitle="@L["My_Subtitle"]" />
+
+    @if (teams is null)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else if (teams.Count == 0)
+    {
+        <SectionCard Emoji="👥" Title="@L["My_EmptyTitle"]">
+            <div class="teams-empty">@L["My_Empty"]</div>
+        </SectionCard>
+    }
+    else
+    {
+        @foreach (var team in teams)
+        {
+            var captain = team.Roster.FirstOrDefault(r => r.MemberId == team.CaptainMemberId);
+            <SectionCard Emoji="@(team.IsYouth ? "🧒" : "👥")" Title="@team.Name" @key="team.Id"
+                         Subtitle="@(captain is null ? L["My_NoCaptain"] : string.Format(L["My_Captain"], captain.Name))">
+                <Actions>
+                    @if (team.CanBookPractice && team.PracticeWindows.Count > 0)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.EventAvailable" OnClick="() => BookPractice(team)">
+                            @L["Btn_BookPractice"]
+                        </MudButton>
+                    }
+                </Actions>
+                <ChildContent>
+                    <div class="my-team">
+                        <div class="my-team__roster" aria-label="@L["My_Roster"]">
+                            @foreach (var player in team.Roster)
+                            {
+                                <span class="my-team__player @(player.MemberId == team.CaptainMemberId ? "my-team__player--captain" : null)">
+                                    @if (player.MemberId == team.CaptainMemberId)
+                                    {
+                                        <span aria-label="@L["Captain"]" title="@L["Captain"]">👑</span>
+                                    }
+                                    @player.Name
+                                </span>
+                            }
+                        </div>
+
+                        @if (team.CanBookPractice)
+                        {
+                            @if (team.ThisWeek is { } week)
+                            {
+                                var percent = week.MinutesPerWeek == 0 ? 0 : Math.Min(100, 100.0 * week.MinutesUsed / week.MinutesPerWeek);
+                                <div class="my-team__budget">
+                                    <div class="my-team__budget-text">
+                                        @string.Format(L["My_Budget"], TeamHelpers.Hours(week.MinutesUsed), TeamHelpers.Hours(week.MinutesPerWeek))
+                                    </div>
+                                    <MudProgressLinear Value="percent" Color="@(percent >= 100 ? Color.Warning : Color.Primary)" Rounded="true" Size="Size.Medium" />
+                                </div>
+                            }
+                            else if (team.PracticeWindows.Count == 0)
+                            {
+                                <div class="my-team__note">@L["My_NoPracticeTime"]</div>
+                            }
+                            else
+                            {
+                                <div class="my-team__note">@L["My_NoPracticeThisWeek"]</div>
+                            }
+                        }
+
+                        <div class="my-team__heading">@L["My_Upcoming"]</div>
+                        @if (team.UpcomingPractices.Count == 0)
+                        {
+                            <div class="my-team__note">@L["My_NoUpcoming"]</div>
+                        }
+                        @foreach (var practice in team.UpcomingPractices)
+                        {
+                            @PracticeRow(team, practice, upcoming: true)
+                        }
+
+                        @if (team.CanBookPractice && team.RecentPractices.Count > 0)
+                        {
+                            <div class="my-team__heading">@L["My_Recent"]</div>
+                            @foreach (var practice in team.RecentPractices)
+                            {
+                                @PracticeRow(team, practice, upcoming: false)
+                            }
+                        }
+                    </div>
+                </ChildContent>
+            </SectionCard>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int ClubId { get; set; }
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private IClubStore ClubStore { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private int loadedClubId;
+
+    protected override void OnInitialized() => Store.OnMyTeamsChanged += OnChanged;
+
+    // The page stays when the user switches the club, so the teams are loaded again for the new one
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedClubId == ClubId)
+            return;
+
+        loadedClubId = ClubId;
+        await Store.LoadMyTeams();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private RenderFragment PracticeRow(MyTeamDto team, TeamPracticeDto practice, bool upcoming) => __builder =>
+    {
+        var from = practice.From.ToLocalTime();
+        var to = practice.To.ToLocalTime();
+        var playing = practice.Players.Select(p => p.MemberId).ToHashSet();
+        <div class="practice-row" @key="practice.BookingId">
+            <div class="practice-row__when">
+                <div class="practice-row__day">@from.ToString("ddd d. MMM", CultureInfo.CurrentCulture)</div>
+                <div class="practice-row__time">@from.ToString("t", CultureInfo.CurrentCulture) – @to.ToString("t", CultureInfo.CurrentCulture) · @string.Join(", ", practice.Courts.Select(c => c.CourtName))</div>
+            </div>
+            <div class="practice-row__players">
+                <span class="practice-row__count">@string.Format(L["My_PlayersIn"], practice.Players.Count)</span>
+                @if (practice.Players.Count > 0)
+                {
+                    <span class="practice-row__names">@string.Join(", ", practice.Players.Select(p => p.Name))</span>
+                }
+            </div>
+            <div class="practice-row__actions">
+                @if (upcoming)
+                {
+                    @foreach (var memberId in team.OwnMemberIds)
+                    {
+                        var isIn = playing.Contains(memberId);
+                        var who = team.OwnMemberIds.Count > 1 ? team.Roster.FirstOrDefault(r => r.MemberId == memberId)?.Name : null;
+                        <MudButton Size="Size.Small" Variant="@(isIn ? Variant.Filled : Variant.Outlined)" Color="@(isIn ? Color.Success : Color.Primary)"
+                                   StartIcon="@(isIn ? Icons.Material.Filled.Check : Icons.Material.Filled.PanToolAlt)" Disabled="Store.IsSaving"
+                                   OnClick="() => Answer(team, practice, memberId, !isIn)">
+                            @(isIn ? (who is null ? L["Btn_ImIn"] : string.Format(L["Btn_IsIn"], who)) : (who is null ? L["Btn_Join"] : string.Format(L["Btn_JoinFor"], who)))
+                        </MudButton>
+                    }
+                    @if (team.CanBookPractice && practice.From > DateTimeOffset.Now)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Filled.EventBusy" Size="Size.Small" Color="Color.Error" aria-label="@L["Btn_CancelPractice"]" title="@L["Btn_CancelPractice"]"
+                                       OnClick="() => CancelPractice(team, practice)" />
+                    }
+                }
+                else
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FactCheck" OnClick="() => EditAttendance(team, practice)">
+                        @L["Btn_Attendance"]
+                    </MudButton>
+                }
+            </div>
+        </div>
+    };
+
+    private async Task Answer(MyTeamDto team, TeamPracticeDto practice, int memberId, bool takesPart)
+    {
+        var result = await Store.AnswerPractice(team.Id, practice.BookingId, memberId, takesPart);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        await Store.LoadMyTeams();
+    }
+
+    private async Task CancelPractice(MyTeamDto team, TeamPracticeDto practice)
+    {
+        var when = practice.From.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+        var confirmed = await DialogService.ShowMessageBox(L["CancelPractice_Title"], string.Format(L["CancelPractice_Confirm"], when, practice.Players.Count),
+            yesText: L["CancelPractice_Yes"], cancelText: L["Cancel"]);
+        if (confirmed != true)
+            return;
+
+        var result = await Store.CancelPractice(team.Id, practice.BookingId);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L["CancelPractice_Done"], Severity.Success);
+        await Store.LoadMyTeams();
+    }
+
+    private async Task BookPractice(MyTeamDto team)
+    {
+        await ClubStore.LoadCourts();
+        var parameters = new DialogParameters<BookPracticeDialog>
+        {
+            { d => d.Team, team },
+            { d => d.Courts, ClubStore.Courts },
+        };
+        var dialog = await DialogService.ShowAsync<BookPracticeDialog>(string.Format(L["Book_Title"], team.Name), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await Store.LoadMyTeams();
+    }
+
+    private async Task EditAttendance(MyTeamDto team, TeamPracticeDto practice)
+    {
+        var parameters = new DialogParameters<AttendanceDialog>
+        {
+            { d => d.Team, team },
+            { d => d.Practice, practice },
+        };
+        var dialog = await DialogService.ShowAsync<AttendanceDialog>(L["Attendance_Title"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await Store.LoadMyTeams();
+    }
+
+    public void Dispose() => Store.OnMyTeamsChanged -= OnChanged;
+}

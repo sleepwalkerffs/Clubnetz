@@ -81,11 +81,11 @@
     [
         ("Bookings", [NotificationType.BookingAdded, NotificationType.BookingDeleted, NotificationType.BookingReminder]),
         ("Events", [NotificationType.ClubEventCreated, NotificationType.ClubEventReminder, NotificationType.ClubEventRegistrationDeadline]),
-        ("Club", [NotificationType.ClubAnnouncement, NotificationType.BadgeAwarded, NotificationType.PlayRequest])
+        ("Club", [NotificationType.ClubAnnouncement, NotificationType.BadgeAwarded, NotificationType.PlayRequest, NotificationType.TeamPractice])
     ];
 
     /// <summary>Types that are only sent as push notification (no email counterpart): they have no email switch.</summary>
-    private static readonly NotificationType[] PushOnly = [NotificationType.PlayRequest];
+    private static readonly NotificationType[] PushOnly = [NotificationType.PlayRequest, NotificationType.TeamPractice];
 
     [Inject] private INotificationPreferencesStore Store { get; set; } = null!;
     [Inject] private IPushStore PushStore { get; set; } = null!;

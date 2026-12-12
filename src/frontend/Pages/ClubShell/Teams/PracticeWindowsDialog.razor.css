@@ -1,0 +1,36 @@
+.practice-windows {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.practice-windows__hint,
+.practice-window__note {
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.practice-window {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-background-gray);
+}
+
+.practice-window__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.practice-window__title {
+    font-weight: 800;
+}
+
+.practice-windows ::deep .mud-button-root {
+    text-transform: none;
+    font-weight: 700;
+}

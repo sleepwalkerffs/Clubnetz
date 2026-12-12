@@ -64,11 +64,11 @@ public class ClubsController(IMediator mediator) : ControllerBase
     // PlayModes
     [HttpPost("{clubId:int}/PlayModes")]
     public Task AddPlayMode(int clubId, AdminPlayModeRequest request, CancellationToken cancellationToken)
-        => mediator.Send(new AdminAddPlayMode(clubId, request.Name, request.AllowedRoles.Select(r => (MemberRole)r).ToArray(), request.Color, request.FixedPlayerCount, request.IsChargingBookingSubscription, request.FixedDuration, request.CanOverbook, request.CommentAllowed, request.MaxBookingsPerSeason, request.AllowRecurring), cancellationToken);
+        => mediator.Send(new AdminAddPlayMode(clubId, request.Name, request.AllowedRoles.Select(r => (MemberRole)r).ToArray(), request.Color, request.FixedPlayerCount, request.IsChargingBookingSubscription, request.FixedDuration, request.CanOverbook, request.CommentAllowed, request.MaxBookingsPerSeason, request.AllowRecurring, request.CountsInStatistics, request.CountsForRanking), cancellationToken);
 
     [HttpPut("{clubId:int}/PlayModes/{playModeId:int}")]
     public Task UpdatePlayMode(int clubId, int playModeId, AdminPlayModeRequest request, CancellationToken cancellationToken)
-        => mediator.Send(new AdminUpdatePlayMode(clubId, playModeId, request.Name, request.AllowedRoles.Select(r => (MemberRole)r).ToArray(), request.Color, request.FixedPlayerCount, request.IsChargingBookingSubscription, request.FixedDuration, request.CanOverbook, request.CommentAllowed, request.MaxBookingsPerSeason, request.AllowRecurring), cancellationToken);
+        => mediator.Send(new AdminUpdatePlayMode(clubId, playModeId, request.Name, request.AllowedRoles.Select(r => (MemberRole)r).ToArray(), request.Color, request.FixedPlayerCount, request.IsChargingBookingSubscription, request.FixedDuration, request.CanOverbook, request.CommentAllowed, request.MaxBookingsPerSeason, request.AllowRecurring, request.CountsInStatistics, request.CountsForRanking), cancellationToken);
 
     [HttpDelete("{clubId:int}/PlayModes/{playModeId:int}")]
     public Task DeletePlayMode(int clubId, int playModeId, CancellationToken cancellationToken)

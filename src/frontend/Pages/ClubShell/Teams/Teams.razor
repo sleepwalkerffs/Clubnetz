@@ -1,0 +1,544 @@
+@page "/clubs/{ClubId:int}/teams"
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Sports
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Components.Sports
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Pages.ClubShell.Members.Components
+@using Bookennis.Client.Services.Store.Club
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Club
+@using Bookennis.Shared.Controller.Teams
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize]
+
+@implements IDisposable
+
+@*
+    The teams of a season, for the sports director (every team) and the youth sports director (youth teams). Made for speed:
+    on a large screen members are dragged from the list on the left onto a team (Ctrl: copy instead of move), several at once after
+    ticking them; on a phone every team has "Add players", a list with the same filters to tick.
+*@
+
+<PageTitle>@L["Page_Title"]</PageTitle>
+
+@{
+    var board = Store.Board?.SeasonId == seasonId ? Store.Board : null;
+}
+
+<div class="teams-page">
+    <AdminHero Emoji="👥" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["Page_Title"]" Subtitle="@L["Page_Subtitle"]">
+        <Chips>
+            @if (board is not null)
+            {
+                <span class="hero-chip">👥 @string.Format(L["Hero_Teams"], board.Teams.Count)</span>
+                <span class="hero-chip">🎾 @string.Format(L["Hero_Players"], board.Teams.SelectMany(t => t.MemberIds).Distinct().Count())</span>
+            }
+        </Chips>
+    </AdminHero>
+
+    <div class="teams-toolbar">
+        @if (ClubStore.Seasons.Count > 0)
+        {
+            <MudSelect T="int" Value="seasonId" ValueChanged="SeasonChanged" Variant="Variant.Outlined" Margin="Margin.Dense" Label="@L["Season"]" Class="teams-toolbar__season">
+                @foreach (var season in ClubStore.Seasons.OrderByDescending(s => s.StartDate))
+                {
+                    <MudSelectItem Value="season.Id">@MemberAdminHelpers.SeasonLabel(season)@(season.IsActive ? $" · {L["Season_Active"]}" : "")</MudSelectItem>
+                }
+            </MudSelect>
+        }
+        @if (board is not null)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="NewTeam">@L["Btn_NewTeam"]</MudButton>
+            @if (CanCopy(board) && board.SeasonsWithTeams.FirstOrDefault() is { } source)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ContentCopy" OnClick="() => CopyTeams(source)">
+                    @string.Format(L["Btn_Copy"], MemberAdminHelpers.SeasonLabel(source.From, source.To))
+                </MudButton>
+            }
+        }
+    </div>
+
+    @if (seasonsLoaded && ClubStore.Seasons.Count == 0)
+    {
+        <SectionCard Emoji="📅" Title="@L["NoSeason_Title"]">
+            <div class="teams-empty">@L["NoSeason_Text"]</div>
+        </SectionCard>
+    }
+    else if (board is null)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        <div class="teams-layout">
+            @PoolPanel(board)
+
+            <div class="teams-grid">
+                @if (board.Teams.Count == 0)
+                {
+                    <div class="teams-empty teams-empty--grid">
+                        <div class="teams-empty__emoji" aria-hidden="true">👥</div>
+                        <div>@L[board.SeasonsWithTeams.Count > 0 ? "Empty_TeamsCopy" : "Empty_Teams"]</div>
+                    </div>
+                }
+                @foreach (var team in board.Teams)
+                {
+                    @TeamCard(board, team)
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int ClubId { get; set; }
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private IClubStore ClubStore { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SportLocale> SportL { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private int seasonId;
+    private bool seasonsLoaded;
+
+    // Pool filters and the ticked members
+    private string? search;
+    private AgeGroup ageGroup = AgeGroup.All;
+    private GenderFilter gender = GenderFilter.All;
+    private bool onlyWithoutTeam;
+    private HashSet<int> selected = [];
+
+    // Drag and drop: the members dragged, and the team they come from (null: from the list)
+    private List<int> dragged = [];
+    private int? dragFromTeamId;
+    private int? dropTargetId;
+
+    private static readonly AgeGroup[] AgeGroups = Enum.GetValues<AgeGroup>();
+    private static readonly GenderFilter[] Genders = Enum.GetValues<GenderFilter>();
+
+    private string GenderText(GenderFilter value) => L["Gender_" + value];
+
+    private string AgeText(AgeGroup value) => L["Age_" + value];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnBoardChanged += OnChanged;
+        await ClubStore.LoadSeasons();
+        seasonsLoaded = true;
+
+        var seasons = ClubStore.Seasons;
+        var initial = seasons.FirstOrDefault(s => s.IsActive) ?? seasons.OrderByDescending(s => s.StartDate).FirstOrDefault();
+        if (initial is not null)
+        {
+            seasonId = initial.Id;
+            await Store.LoadBoard(seasonId);
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private SeasonResult? Season => ClubStore.Seasons.FirstOrDefault(s => s.Id == seasonId);
+
+    /// <summary>The year the ages are counted in: the year the season starts.</summary>
+    private int Year => Season?.StartDate.Year ?? DateTime.Today.Year;
+
+    private async Task SeasonChanged(int id)
+    {
+        seasonId = id;
+        selected.Clear();
+        await Store.LoadBoard(id);
+    }
+
+    // ---------- pool ----------
+
+    private RenderFragment PoolPanel(TeamsBoardDto board) => __builder =>
+    {
+        var teamsOf = board.Teams.SelectMany(t => t.MemberIds.Select(m => (m, t))).ToLookup(x => x.m, x => x.t);
+        var candidates = TeamHelpers.Filter(board.Candidates, Year, ageGroup, gender, null, search)
+            .Where(c => !onlyWithoutTeam || !teamsOf.Contains(c.MemberId))
+            .ToList();
+        var visibleSelected = candidates.Count(c => selected.Contains(c.MemberId));
+
+        <aside class="teams-pool" data-drop @ondragover:preventDefault="true" @ondrop="DropOnPool" aria-label="@L["Pool_Title"]">
+            <div class="teams-pool__head">
+                <div class="teams-pool__title">@L["Pool_Title"] <span class="teams-pool__count">@candidates.Count</span></div>
+                <div class="teams-pool__hint">@L["Pool_Hint"]</div>
+            </div>
+            <MudTextField T="string" @bind-Value="search" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+                          Placeholder="@L["Search"]" aria-label="@L["Search"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            <div class="teams-pool__filters">
+                <ChoiceChips TItem="GenderFilter" Items="Genders" Value="gender" ValueChanged="value => gender = value" TextFunc="GenderText" Label="@L["Filter_Gender"]" />
+                <ChoiceChips TItem="AgeGroup" Items="AgeGroups" Value="ageGroup" ValueChanged="value => ageGroup = value" TextFunc="AgeText" Label="@L["Filter_Age"]" />
+                <MudSwitch T="bool" @bind-Value="onlyWithoutTeam" Color="Color.Primary" Label="@L["Filter_WithoutTeam"]" />
+            </div>
+            <div class="teams-pool__select">
+                <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SelectAll(candidates)" Disabled="candidates.Count == 0">@L["Select_All"]</MudButton>
+                @if (selected.Count > 0)
+                {
+                    <span class="teams-pool__selected">@string.Format(L["Selected_Count"], selected.Count)</span>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => selected.Clear()">@L["Select_None"]</MudButton>
+                }
+            </div>
+            <div class="teams-pool__list" role="listbox" aria-multiselectable="true" aria-label="@L["Pool_Title"]">
+                @foreach (var candidate in candidates)
+                {
+                    var isSelected = selected.Contains(candidate.MemberId);
+                    var teams = teamsOf[candidate.MemberId].ToList();
+                    <div class="teams-pool__row @(isSelected ? "teams-pool__row--selected" : null)" role="option" aria-selected="@(isSelected ? "true" : "false")"
+                         tabindex="0" draggable="true" data-drag
+                         @key="candidate.MemberId"
+                         @onclick="() => Toggle(candidate.MemberId)"
+                         @onkeydown="e => OnRowKey(e, candidate.MemberId)"
+                         @ondragstart="() => StartDrag(null, candidate.MemberId)" @ondragend="EndDrag">
+                        <span class="teams-pool__check" aria-hidden="true">@(isSelected ? "✓" : null)</span>
+                        <span class="teams-pool__name">@TeamHelpers.Name(candidate)</span>
+                        <span class="teams-pool__meta">@GenderMark(candidate) @TeamHelpers.AgeIn(Year, candidate)</span>
+                        @if (teams.Count > 0)
+                        {
+                            <span class="teams-pool__teams" title="@string.Join(", ", teams.Select(t => t.Name))">@string.Join(", ", teams.Select(t => t.Name))</span>
+                        }
+                    </div>
+                }
+                @if (candidates.Count == 0)
+                {
+                    <div class="teams-pool__note">@L[board.Candidates.Count == 0 ? "Pool_NoMembers" : "Pool_NoMatch"]</div>
+                }
+            </div>
+            @if (visibleSelected < selected.Count)
+            {
+                <div class="teams-pool__note">@string.Format(L["Selected_Hidden"], selected.Count - visibleSelected)</div>
+            }
+        </aside>
+    };
+
+    private static string GenderMark(TeamCandidateDto candidate) => candidate.Gender switch
+    {
+        Bookennis.Shared.Controller.Shared.Gender.Female => "♀",
+        Bookennis.Shared.Controller.Shared.Gender.Male => "♂",
+        _ => "⚥",
+    };
+
+    private void Toggle(int memberId)
+    {
+        if (!selected.Remove(memberId))
+            selected.Add(memberId);
+    }
+
+    private void OnRowKey(KeyboardEventArgs e, int memberId)
+    {
+        if (e.Key is " " or "Enter")
+            Toggle(memberId);
+    }
+
+    private void SelectAll(IEnumerable<TeamCandidateDto> candidates) => selected.UnionWith(candidates.Select(c => c.MemberId));
+
+    // ---------- team cards ----------
+
+    private RenderFragment TeamCard(TeamsBoardDto board, TeamDto team) => __builder =>
+    {
+        var names = board.Candidates.ToDictionary(c => c.MemberId);
+        var members = team.MemberIds
+            .Select(id => (Id: id, Candidate: names.GetValueOrDefault(id)))
+            .OrderByDescending(m => m.Id == team.CaptainMemberId)
+            .ThenBy(m => m.Candidate?.LastName, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(m => m.Candidate?.FirstName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        var otherTeams = board.Teams.Where(t => t.Id != team.Id && t.CanManage).ToList();
+        var index = board.Teams.IndexOf(team);
+        var selectedToAdd = selected.Count(id => !team.MemberIds.Contains(id));
+
+        <section class="team-card @(dropTargetId == team.Id ? "team-card--drop" : null) @(team.CanManage ? null : "team-card--readonly")"
+                 @key="team.Id" data-drop="@team.CanManage"
+                 @ondragover:preventDefault="@team.CanManage" @ondragenter="() => { if (team.CanManage) dropTargetId = team.Id; }"
+                 @ondrop="e => DropOnTeam(team, e)">
+            <header class="team-card__head">
+                <div class="team-card__titles">
+                    <div class="team-card__name">
+                        @team.Name
+                        @if (team.IsYouth)
+                        {
+                            <span class="team-card__badge">@L["Youth"]</span>
+                        }
+                        @if (board.Sports.Count > 1)
+                        {
+                            <span class="team-card__badge team-card__badge--sport">@team.Sport.Emoji() @SportNames.Name(SportL, team.Sport)</span>
+                        }
+                    </div>
+                    <div class="team-card__sub">
+                        @string.Format(L["Team_Players"], team.MemberIds.Count)
+                        @if (team.CaptainMemberId is null && team.MemberIds.Count > 0)
+                        {
+                            <span class="team-card__warn"> · @L["Team_NoCaptain"]</span>
+                        }
+                    </div>
+                    <div class="team-card__practice">@PracticeSummary(team, board)</div>
+                </div>
+                @if (team.CanManage)
+                {
+                    <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" AriaLabel="@string.Format(L["Team_Menu"], team.Name)" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                        <MudMenuItem Icon="@Icons.Material.Filled.Edit" OnClick="() => EditTeam(team)">@L["Menu_Edit"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Filled.EventRepeat" OnClick="() => EditPractice(team, board)">@L["Menu_Practice"]</MudMenuItem>
+                        @if (board.CanManageAll && index > 0)
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Filled.ArrowUpward" OnClick="() => Move(board, team, -1)">@L["Menu_Up"]</MudMenuItem>
+                        }
+                        @if (board.CanManageAll && index < board.Teams.Count - 1)
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Filled.ArrowDownward" OnClick="() => Move(board, team, 1)">@L["Menu_Down"]</MudMenuItem>
+                        }
+                        <MudMenuItem Icon="@Icons.Material.Filled.Delete" IconColor="Color.Error" OnClick="() => DeleteTeam(team)">@L["Menu_Delete"]</MudMenuItem>
+                    </MudMenu>
+                }
+            </header>
+
+            <div class="team-card__members">
+                @foreach (var (id, candidate) in members)
+                {
+                    var isCaptain = id == team.CaptainMemberId;
+                    var name = candidate is null ? L["UnknownMember"].Value : TeamHelpers.Name(candidate);
+                    <div class="team-member @(isCaptain ? "team-member--captain" : null)" @key="id"
+                         draggable="@(team.CanManage ? "true" : "false")" data-drag="@team.CanManage"
+                         @ondragstart="() => StartDrag(team.Id, id)" @ondragend="EndDrag">
+                        @if (isCaptain)
+                        {
+                            <span class="team-member__crown" title="@L["Captain"]" aria-label="@L["Captain"]">👑</span>
+                        }
+                        <span class="team-member__name">@name</span>
+                        @if (candidate is not null)
+                        {
+                            <span class="team-member__meta">@GenderMark(candidate) @TeamHelpers.AgeIn(Year, candidate)</span>
+                        }
+                        @if (team.CanManage)
+                        {
+                            <MudMenu Icon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small" Dense="true" AriaLabel="@string.Format(L["Member_Menu"], name)" Class="team-member__menu">
+                                @if (isCaptain)
+                                {
+                                    <MudMenuItem Icon="@Icons.Material.Outlined.PersonRemove" OnClick="() => SetCaptain(team, null)">@L["Member_NoCaptain"]</MudMenuItem>
+                                }
+                                else
+                                {
+                                    <MudMenuItem Icon="@Icons.Material.Filled.Star" OnClick="() => SetCaptain(team, id)">@L["Member_MakeCaptain"]</MudMenuItem>
+                                }
+                                @foreach (var other in otherTeams)
+                                {
+                                    <MudMenuItem Icon="@Icons.Material.Filled.DriveFileMove" OnClick="() => MoveMember(team.Id, other.Id, id)">@string.Format(L["Member_MoveTo"], other.Name)</MudMenuItem>
+                                }
+                                <MudMenuItem Icon="@Icons.Material.Filled.Close" IconColor="Color.Error" OnClick="() => RemoveMember(team, id)">@L["Member_Remove"]</MudMenuItem>
+                            </MudMenu>
+                        }
+                    </div>
+                }
+                @if (members.Count == 0)
+                {
+                    <div class="team-card__empty">@L[team.CanManage ? "Team_EmptyDrop" : "Team_Empty"]</div>
+                }
+            </div>
+
+            @if (team.CanManage)
+            {
+                <footer class="team-card__actions">
+                    @if (selectedToAdd > 0)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.GroupAdd" OnClick="() => AddSelected(team)">
+                            @string.Format(L["Btn_AddSelected"], selectedToAdd)
+                        </MudButton>
+                    }
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="() => AddPlayers(team, board)">
+                        @L["Btn_AddPlayers"]
+                    </MudButton>
+                </footer>
+            }
+        </section>
+    };
+
+    private string PracticeSummary(TeamDto team, TeamsBoardDto board)
+    {
+        if (team.PracticeWindows.Count == 0)
+            return L["Practice_None"];
+
+        return string.Join(" · ", team.PracticeWindows.Select(w =>
+            string.Format(L["Practice_Window"], TeamHelpers.Hours(w.MinutesPerWeek), w.From.ToString("d", CultureInfo.CurrentCulture), w.To.ToString("d", CultureInfo.CurrentCulture))));
+    }
+
+    // ---------- drag and drop ----------
+
+    private void StartDrag(int? fromTeamId, int memberId)
+    {
+        dragFromTeamId = fromTeamId;
+        // Dragging a ticked member of the list takes every ticked member along
+        dragged = fromTeamId is null && selected.Contains(memberId) ? selected.ToList() : [memberId];
+    }
+
+    private void EndDrag()
+    {
+        dragged = [];
+        dragFromTeamId = null;
+        dropTargetId = null;
+    }
+
+    private async Task DropOnTeam(TeamDto team, DragEventArgs e)
+    {
+        var members = dragged;
+        var from = dragFromTeamId;
+        EndDrag();
+        if (!team.CanManage || members.Count == 0 || from == team.Id)
+            return;
+
+        // From the list, or with Ctrl from another team: added (a member can play in several teams); otherwise moved
+        if (from is null || e.CtrlKey)
+        {
+            if (await Show(await Store.AddMembers(team.Id, members)) && from is null)
+                selected.ExceptWith(members);
+        }
+        else
+        {
+            await Show(await Store.MoveMember(from.Value, team.Id, members[0]));
+        }
+    }
+
+    /// <summary>A member dragged from a team back to the list leaves the team.</summary>
+    private async Task DropOnPool()
+    {
+        var members = dragged;
+        var from = dragFromTeamId;
+        EndDrag();
+        if (from is { } teamId && members is [var memberId])
+            await Show(await Store.RemoveMember(teamId, memberId));
+    }
+
+    // ---------- actions ----------
+
+    private async Task AddSelected(TeamDto team)
+    {
+        var toAdd = selected.Where(id => !team.MemberIds.Contains(id)).ToList();
+        if (await Show(await Store.AddMembers(team.Id, toAdd)))
+            selected.ExceptWith(toAdd);
+    }
+
+    private async Task AddPlayers(TeamDto team, TeamsBoardDto board)
+    {
+        var parameters = new DialogParameters<AddPlayersDialog>
+        {
+            { d => d.Team, team },
+            { d => d.Board, board },
+            { d => d.Year, Year },
+        };
+        var dialog = await DialogService.ShowAsync<AddPlayersDialog>(string.Format(L["AddPlayers_Title"], team.Name), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false, Data: List<int> memberIds } && memberIds.Count > 0)
+            await Show(await Store.AddMembers(team.Id, memberIds));
+    }
+
+    private async Task NewTeam()
+    {
+        var board = Store.Board!;
+        var parameters = new DialogParameters<EditTeamDialog>
+        {
+            { d => d.SeasonId, seasonId },
+            { d => d.Sports, board.Sports },
+            { d => d.YouthOnly, !board.CanManageAll },
+        };
+        await (await DialogService.ShowAsync<EditTeamDialog>(L["NewTeam_Title"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true })).Result;
+    }
+
+    private async Task EditTeam(TeamDto team)
+    {
+        var board = Store.Board!;
+        var parameters = new DialogParameters<EditTeamDialog>
+        {
+            { d => d.SeasonId, seasonId },
+            { d => d.Team, team },
+            { d => d.Sports, board.Sports },
+            { d => d.YouthOnly, !board.CanManageAll },
+        };
+        await (await DialogService.ShowAsync<EditTeamDialog>(L["EditTeam_Title"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true })).Result;
+    }
+
+    private async Task EditPractice(TeamDto team, TeamsBoardDto board)
+    {
+        var parameters = new DialogParameters<PracticeWindowsDialog>
+        {
+            { d => d.Team, team },
+            { d => d.Board, board },
+            { d => d.Season, Season },
+        };
+        await (await DialogService.ShowAsync<PracticeWindowsDialog>(string.Format(L["Practice_Title"], team.Name), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true })).Result;
+    }
+
+    private async Task DeleteTeam(TeamDto team)
+    {
+        var confirmed = await DialogService.ShowMessageBox(L["Delete_Title"], string.Format(L["Delete_Confirm"], team.Name), yesText: L["Delete_Yes"], cancelText: L["Cancel"]);
+        if (confirmed != true)
+            return;
+
+        var result = await Store.Delete(team.Id, false);
+        // Upcoming practice of the team: only cancelled when confirmed on purpose
+        if (result is { Success: false, ErrorCodeResponse: { ErrorCode: "TeamHasUpcomingPractices", ErrorDetail: [var count, ..] } })
+        {
+            var cancel = await DialogService.ShowMessageBox(L["Delete_Title"], string.Format(L["Delete_ConfirmPractices"], team.Name, count),
+                yesText: L["Delete_YesPractices"], cancelText: L["Cancel"]);
+            if (cancel != true)
+                return;
+            result = await Store.Delete(team.Id, true);
+        }
+
+        if (await Show(result))
+            Snackbar.Add(result.Dto is { PracticesCancelled: > 0 } done ? string.Format(L["Deleted_Practices"], team.Name, done.PracticesCancelled) : string.Format(L["Deleted"], team.Name), Severity.Success);
+    }
+
+    private async Task SetCaptain(TeamDto team, int? memberId)
+        => await Show(await Store.SetCaptain(team.Id, memberId));
+
+    private async Task MoveMember(int fromTeamId, int toTeamId, int memberId)
+        => await Show(await Store.MoveMember(fromTeamId, toTeamId, memberId));
+
+    private async Task RemoveMember(TeamDto team, int memberId)
+        => await Show(await Store.RemoveMember(team.Id, memberId));
+
+    private async Task Move(TeamsBoardDto board, TeamDto team, int step)
+    {
+        var ids = board.Teams.Select(t => t.Id).ToList();
+        var index = ids.IndexOf(team.Id);
+        (ids[index], ids[index + step]) = (ids[index + step], ids[index]);
+        await Show(await Store.Reorder(ids));
+    }
+
+    // Youth and the other teams are copied on their own: a youth sports director may have copied the youth teams already
+    private static bool CanCopy(TeamsBoardDto board)
+        => board.Teams.Count == 0 || (board.CanManageAll && !board.Teams.Any(t => !t.IsYouth));
+
+    private async Task CopyTeams(TeamSeasonDto source)
+    {
+        var result = await Store.Copy(source.Id, seasonId);
+        if (!await Show(result) || result.Dto is null)
+            return;
+
+        await Store.LoadBoard(seasonId);
+        Snackbar.Add(string.Format(L["Copied"], result.Dto.TeamsCopied), Severity.Success);
+        if (result.Dto.MembersSkipped.Count > 0)
+            Snackbar.Add(string.Format(L["Copied_Skipped"], string.Join(", ", result.Dto.MembersSkipped)), Severity.Info,
+                options => options.RequireInteraction = true);
+    }
+
+    /// <summary>Shows the error of a failed change; <c>true</c> when it worked.</summary>
+    private Task<bool> Show(Bookennis.Client.Services.HttpClients.HttpResult result)
+    {
+        if (!result.Success)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+        return Task.FromResult(result.Success);
+    }
+
+    public void Dispose() => Store.OnBoardChanged -= OnChanged;
+}

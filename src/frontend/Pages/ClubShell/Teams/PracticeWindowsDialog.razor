@@ -1,0 +1,150 @@
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Club
+@using Bookennis.Shared.Controller.Teams
+@using Bookennis.Shared.Utils
+
+@*
+    The practice time of a team: one or more periods of the season with hours per week, the play mode the practice is booked with,
+    the courts and whether prime time is left free. The captain books within it.
+*@
+<MudDialog>
+    <DialogContent>
+        <div class="practice-windows">
+            <div class="practice-windows__hint">@L["Practice_Hint"]</div>
+
+            @foreach (var window in windows)
+            {
+                <div class="practice-window" @key="window">
+                    <div class="practice-window__head">
+                        <span class="practice-window__title">@string.Format(L["Practice_Period"], windows.IndexOf(window) + 1)</span>
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" aria-label="@L["Practice_Remove"]" OnClick="() => windows.Remove(window)" />
+                    </div>
+                    <MudDateRangePicker Variant="Variant.Outlined" Label="@L["Practice_Dates"]" DateRange="@window.Range" DateRangeChanged="value => window.Range = value"
+                                        MinDate="@Season?.StartDate.ToDateTime(TimeOnly.MinValue)" MaxDate="@Season?.EndDate.ToDateTime(TimeOnly.MinValue)"
+                                        PickerVariant="PickerVariant.Dialog" DisplayMonths="1" TitleDateFormat="@RegionalCulture.Current.DateTimeFormat.ShortDatePattern" />
+                    <MudNumericField T="double" @bind-Value="window.Hours" Variant="Variant.Outlined" Label="@L["Practice_HoursPerWeek"]" HelperText="@L["Practice_HoursHint"]" Min="0.5" Max="40" Step="0.5"
+                                     Adornment="Adornment.End" AdornmentText="@L["Practice_HoursUnit"]" Format="0.#" Culture="CultureInfo.CurrentCulture" />
+                    <MudSelect T="int" @bind-Value="window.PlayModeId" Variant="Variant.Outlined" Label="@L["Practice_PlayMode"]" HelperText="@L["Practice_PlayModeHint"]">
+                        @foreach (var playMode in Board.PlayModes)
+                        {
+                            <MudSelectItem Value="playMode.Id">@playMode.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                    @if (Board.PlayModes.FirstOrDefault(p => p.Id == window.PlayModeId) is { CountsInStatistics: false } notCounted)
+                    {
+                        <MudAlert Severity="Severity.Warning" Dense="true">@string.Format(L["Practice_NotInStatistics"], notCounted.Name)</MudAlert>
+                    }
+                    @if (Courts.Count > 1)
+                    {
+                        <MultiChoiceChips TItem="int" Items="Courts.Select(c => c.Id)" Values="window.CourtIds" ValuesChanged="values => window.CourtIds = values.ToList()"
+                                          TextFunc="id => Courts.First(c => c.Id == id).Name" Label="@L["Practice_Courts"]" Dense="true" />
+                        <div class="practice-window__note">@L[window.CourtIds.Count == 0 ? "Practice_AllCourts" : "Practice_SomeCourts"]</div>
+                    }
+                    <MudSwitch T="bool" @bind-Value="window.ExcludePrimeTime" Color="Color.Primary" Label="@L["Practice_NoPrimeTime"]" />
+                </div>
+            }
+
+            @if (windows.Count < MaxWindows)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddWindow" Disabled="Board.PlayModes.Count == 0">
+                    @L[windows.Count == 0 ? "Practice_Add" : "Practice_AddAnother"]
+                </MudButton>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!IsValid || Store.IsSaving)" OnClick="Save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private const int MaxWindows = 10;
+
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public TeamDto Team { get; set; } = null!;
+    [Parameter] public TeamsBoardDto Board { get; set; } = null!;
+    [Parameter] public SeasonResult? Season { get; set; }
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private sealed class Window
+    {
+        public DateRange Range { get; set; } = new();
+        public double Hours { get; set; } = 4;
+        public int PlayModeId { get; set; }
+        public bool ExcludePrimeTime { get; set; }
+        public List<int> CourtIds { get; set; } = [];
+    }
+
+    private List<Window> windows = [];
+
+    /// <summary>The courts of the team's sport.</summary>
+    private List<TeamCourtDto> Courts => Board.Courts.Where(c => Board.Sports.Count <= 1 || c.Sport == Team.Sport).ToList();
+
+    private bool IsValid => windows.All(w => w.Range.Start is not null && w.Range.End is not null && w.Hours > 0 && w.PlayModeId != 0);
+
+    protected override void OnInitialized()
+        => windows = Team.PracticeWindows.Select(w => new Window
+        {
+            Range = new DateRange(w.From.ToDateTime(TimeOnly.MinValue), w.To.ToDateTime(TimeOnly.MinValue)),
+            Hours = w.MinutesPerWeek / 60.0,
+            PlayModeId = w.PlayModeId,
+            ExcludePrimeTime = w.ExcludePrimeTime,
+            CourtIds = w.CourtIds.ToList(),
+        }).ToList();
+
+    private void AddWindow()
+    {
+        // The next period starts after the last one, the first one today (or at the start of the season)
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var start = windows.Select(w => w.Range.End).Where(d => d is not null).Select(d => DateOnly.FromDateTime(d!.Value).AddDays(1)).DefaultIfEmpty(today).Max();
+        if (Season is not null && start < Season.StartDate)
+            start = Season.StartDate;
+        var end = Season?.EndDate ?? start.AddMonths(3);
+        if (end < start)
+            end = start;
+
+        // A play mode that sounds like practice, else the first one
+        var playMode = Board.PlayModes.FirstOrDefault(p => p.Name.Contains("train", StringComparison.OrdinalIgnoreCase) || p.Name.Contains("practice", StringComparison.OrdinalIgnoreCase))
+                       ?? Board.PlayModes.First();
+        windows.Add(new Window
+        {
+            Range = new DateRange(start.ToDateTime(TimeOnly.MinValue), end.ToDateTime(TimeOnly.MinValue)),
+            PlayModeId = windows.LastOrDefault()?.PlayModeId ?? playMode.Id,
+            ExcludePrimeTime = windows.LastOrDefault()?.ExcludePrimeTime ?? false,
+            CourtIds = windows.LastOrDefault()?.CourtIds.ToList() ?? [],
+        });
+    }
+
+    private async Task Save()
+    {
+        var dtos = windows.Select(w => new PracticeWindowDto
+        {
+            From = DateOnly.FromDateTime(w.Range.Start!.Value),
+            To = DateOnly.FromDateTime(w.Range.End!.Value),
+            MinutesPerWeek = (int)Math.Round(w.Hours * 60),
+            PlayModeId = w.PlayModeId,
+            ExcludePrimeTime = w.ExcludePrimeTime,
+            CourtIds = w.CourtIds,
+        }).ToList();
+
+        var result = await Store.SetPracticeWindows(Team.Id, dtos);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        MudDialog.Close(DialogResult.Ok(result.Dto));
+    }
+}

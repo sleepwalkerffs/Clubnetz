@@ -46,6 +46,9 @@ public record GetClubProfileResult
     /// </summary>
     public bool IsActiveMember { get; set; }
 
+    /// <summary>The member or a child of their family is in a team of the active season: the menu shows "My teams".</summary>
+    public bool IsInTeam { get; set; }
+
     /// <summary>
     /// What the member may do in the club (role matrix and grants without a resource; Admin and support mode have everything). The app uses it to show
     /// or hide things, the server decides.

@@ -11,7 +11,8 @@ public enum NotificationType
     ClubEventRegistrationDeadline = 5,
     ClubAnnouncement = 6,
     BadgeAwarded = 7,
-    PlayRequest = 8
+    PlayRequest = 8,
+    TeamPractice = 9,
 }
 
 /// <summary>The channels the user is notified on for one type of notification.</summary>

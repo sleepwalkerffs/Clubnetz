@@ -738,4 +738,10 @@
   <data name="Pitch_Feature_CourtSales_Description@Table" xml:space="preserve">
     <value>Non-members buy free table time online – with prices per table and time.</value>
   </data>
+  <data name="Notif_Type_TeamPractice" xml:space="preserve">
+    <value>Team practice</value>
+  </data>
+  <data name="Notif_Hint_TeamPractice" xml:space="preserve">
+    <value>The captain booked practice for your team. Push only, you also see it under "My teams".</value>
+  </data>
 </root>

@@ -9,6 +9,7 @@ using Bookennis.Domain.ClubAnnouncements;
 using Bookennis.Domain.Clubhouse;
 using Bookennis.Domain.ClubEvents;
 using Bookennis.Domain.PlayRequests;
+using Bookennis.Domain.Teams;
 using Bookennis.Domain.Clubs;
 using Bookennis.Domain.Clubs.ApiKeys;
 using Bookennis.Domain.Clubs.EmailTemplates;
@@ -101,6 +102,9 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<PlayRequestInvitee> PlayRequestInvitees => Set<PlayRequestInvitee>();
     public DbSet<PlayerGroup> PlayerGroups => Set<PlayerGroup>();
     public DbSet<PlayerGroupMember> PlayerGroupMembers => Set<PlayerGroupMember>();
+    public DbSet<Team> Teams => Set<Team>();
+    public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+    public DbSet<TeamPracticeWindow> TeamPracticeWindows => Set<TeamPracticeWindow>();
     public DbSet<AccountingSettings> AccountingSettings => Set<AccountingSettings>();
     public DbSet<FiscalYear> FiscalYears => Set<FiscalYear>();
     public DbSet<MoneyAccount> MoneyAccounts => Set<MoneyAccount>();

@@ -70,6 +70,12 @@ public class ClubhouseHttpClient(HttpClient httpClient, JsonSerializerOptions js
     public async Task<HttpResult<ClubhouseRedirectResult>> ConnectSumUp(CancellationToken cancellationToken = default)
         => await (await httpClient.PostAsync("sumup/connect", null, cancellationToken)).AsHttpResult<ClubhouseRedirectResult>(jsonOptions, cancellationToken);
 
+    public async Task<HttpResult<List<ClubhouseSumUpMerchantDto>>> GetSumUpMerchants(CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync("sumup/merchants", cancellationToken)).AsHttpResult<List<ClubhouseSumUpMerchantDto>>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<ClubhouseSumUpAccountDto>> ChooseSumUpMerchant(ChooseClubhouseSumUpMerchantModel model, CancellationToken cancellationToken = default)
+        => await (await httpClient.PutAsJsonAsync("sumup/merchant", model, jsonOptions, cancellationToken)).AsHttpResult<ClubhouseSumUpAccountDto>(jsonOptions, cancellationToken);
+
     public async Task<HttpResult> DisconnectSumUp(CancellationToken cancellationToken = default)
         => await (await httpClient.DeleteAsync("sumup", cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
 }

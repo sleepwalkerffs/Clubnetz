@@ -438,4 +438,16 @@
   <data name="Section_PlayingToday_Hint@Table" xml:space="preserve">
     <value>Whoever is at the table now comes first</value>
   </data>
+  <data name="SumUp_Sandbox" xml:space="preserve">
+    <value>Sandbox</value>
+  </data>
+  <data name="SumUp_MerchantLabel" xml:space="preserve">
+    <value>Account that gets the money</value>
+  </data>
+  <data name="SumUp_MerchantHint" xml:space="preserve">
+    <value>Your SumUp login has several accounts. Payments started from now on go to the one chosen here.</value>
+  </data>
+  <data name="SumUp_MerchantChosen" xml:space="preserve">
+    <value>Members now pay to the chosen account.</value>
+  </data>
 </root>

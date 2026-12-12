@@ -345,4 +345,10 @@
   <data name="Support_Type_Wish" xml:space="preserve">
     <value>Wunsch</value>
   </data>
+  <data name="MyTeams" xml:space="preserve">
+    <value>Meine Mannschaften</value>
+  </data>
+  <data name="Teams" xml:space="preserve">
+    <value>Mannschaften</value>
+  </data>
 </root>

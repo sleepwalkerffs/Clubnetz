@@ -399,4 +399,13 @@
   <data name="OpenCourtSales@Table" xml:space="preserve">
     <value>Open Table sales</value>
   </data>
+  <data name="TeamPracticeIndicator" xml:space="preserve">
+    <value>Practice: {0}</value>
+  </data>
+  <data name="TeamPracticeHint" xml:space="preserve">
+    <value>This is a team practice. The captain books and cancels it; players say whether they're in on My teams.</value>
+  </data>
+  <data name="OpenMyTeams" xml:space="preserve">
+    <value>Open My teams</value>
+  </data>
 </root>

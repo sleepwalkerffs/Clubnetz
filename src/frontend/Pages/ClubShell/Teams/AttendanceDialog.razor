@@ -1,0 +1,67 @@
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+
+@* Who was really there: the captain corrects the players of a practice of the last days, so the statistics are right. *@
+<MudDialog>
+    <DialogContent>
+        <div class="add-players">
+            <div class="add-players__hint">@L["Attendance_Hint"]</div>
+            <div class="add-players__list" role="listbox" aria-multiselectable="true" aria-label="@L["Attendance_Title"]">
+                @foreach (var player in Players)
+                {
+                    var isIn = present.Contains(player.MemberId);
+                    <button type="button" class="add-players__row @(isIn ? "add-players__row--picked" : null)" role="option" aria-selected="@(isIn ? "true" : "false")"
+                            @key="player.MemberId" @onclick="() => Toggle(player.MemberId)">
+                        <span class="add-players__check" aria-hidden="true">@(isIn ? "✓" : null)</span>
+                        <span class="add-players__name">@player.Name</span>
+                    </button>
+                }
+            </div>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Store.IsSaving" OnClick="Save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public MyTeamDto Team { get; set; } = null!;
+    [Parameter] public TeamPracticeDto Practice { get; set; } = null!;
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private HashSet<int> present = [];
+
+    /// <summary>The team and whoever else played (a sparring partner the captain added).</summary>
+    private IEnumerable<TeamRosterEntryDto> Players
+        => Team.Roster.Concat(Practice.Players.Where(p => Team.Roster.All(r => r.MemberId != p.MemberId)));
+
+    protected override void OnInitialized() => present = Practice.Players.Select(p => p.MemberId).ToHashSet();
+
+    private void Toggle(int memberId)
+    {
+        if (!present.Remove(memberId))
+            present.Add(memberId);
+    }
+
+    private async Task Save()
+    {
+        var result = await Store.SetPracticePlayers(Team.Id, Practice.BookingId, present.ToList());
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        MudDialog.Close(DialogResult.Ok(true));
+    }
+}

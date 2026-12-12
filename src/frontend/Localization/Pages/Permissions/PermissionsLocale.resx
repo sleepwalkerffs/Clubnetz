@@ -69,6 +69,10 @@
   <data name="PermissionDesc_AnnouncementsManage" xml:space="preserve"><value>Write announcements and send them as email.</value></data>
   <data name="Permission_OneTimeBadgesManage" xml:space="preserve"><value>Manage one-time badges</value></data>
   <data name="PermissionDesc_OneTimeBadgesManage" xml:space="preserve"><value>Create badges for special achievements and award them to members.</value></data>
+  <data name="Permission_TeamsManage" xml:space="preserve"><value>Manage teams</value></data>
+  <data name="PermissionDesc_TeamsManage" xml:space="preserve"><value>Make the teams of a season, put members into them, pick the captains and give practice time.</value></data>
+  <data name="Permission_YouthTeamsManage" xml:space="preserve"><value>Manage youth teams</value></data>
+  <data name="PermissionDesc_YouthTeamsManage" xml:space="preserve"><value>The same as "Manage teams", but only for youth teams.</value></data>
   <data name="Permission_CourtBlockingsManage" xml:space="preserve"><value>Block courts</value></data>
   <data name="PermissionDesc_CourtBlockingsManage" xml:space="preserve"><value>Block courts for tournaments, maintenance or weather. Can be limited to single courts for a member.</value></data>
   <data name="Permission_BookingsManageForAnyMember" xml:space="preserve"><value>Book for any member</value></data>

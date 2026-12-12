@@ -541,4 +541,91 @@ public class ClubhouseOnlinePaymentTests : TestBase
         (await QueryAsync(ctx => ctx.ClubhouseSumUpAccounts.AnyAsync())).Should().BeFalse();
         (await SendAsync(new GetClubhouseSumUpAccount(TestDataSeed.ClubId))).IsConnected.Should().BeFalse();
     }
+
+    // ---------- choosing the merchant account (e.g. the sandbox) ----------
+
+    private const string SandboxCode = "MSANDBOX1";
+
+    /// <summary>The SumUp user of the host acts for the business and its sandbox.</summary>
+    private void SumUpUserHasBusinessAndSandbox(string accessToken = AccessToken)
+        => gateway.GetMerchants(accessToken, Arg.Any<CancellationToken>())
+            .Returns([new SumUpMerchant(MerchantCode, "Bar Huber"), new SumUpMerchant(SandboxCode, "Bar Huber Test", IsSandbox: true)]);
+
+    [Fact]
+    public async Task ChooseMerchant_TheHostPicksTheSandbox_AndTheNextPaymentGoesThere()
+    {
+        await ConnectAccount();
+        SumUpUserHasBusinessAndSandbox();
+
+        var merchants = await SendAsync(new GetClubhouseSumUpMerchants(TestDataSeed.ClubId, HostUserId));
+        merchants.Should().BeEquivalentTo(new[]
+        {
+            new ClubhouseSumUpMerchantDto { MerchantCode = MerchantCode, Name = "Bar Huber", IsSandbox = false, IsSelected = true },
+            new ClubhouseSumUpMerchantDto { MerchantCode = SandboxCode, Name = "Bar Huber Test", IsSandbox = true, IsSelected = false },
+        }, o => o.WithStrictOrdering());
+
+        var account = await SendAsync(new ChooseClubhouseSumUpMerchant(TestDataSeed.ClubId, HostUserId, SandboxCode));
+        account.Should().BeEquivalentTo(new { IsConnected = true, MerchantCode = SandboxCode, MerchantName = "Bar Huber Test" }, o => o.ExcludingMissingMembers());
+
+        var tab = await TabWithBeers();
+        SumUpCreatesCheckout();
+        await StartPayment(tab.Id);
+
+        await gateway.Received(1).CreateCheckout(AccessToken, Arg.Is<SumUpCheckoutData>(d => d.MerchantCode == SandboxCode), Arg.Any<CancellationToken>());
+        (await QueryAsync(ctx => ctx.ClubhouseTabPayments.SingleAsync(p => p.TabId == tab.Id))).MerchantCode.Should().Be(SandboxCode);
+    }
+
+    [Fact]
+    public async Task ChooseMerchant_OnlyAnAccountOfTheUser_OnlyTheHost_NotWhileAMemberPays()
+    {
+        await ConnectAccount();
+        SumUpUserHasBusinessAndSandbox();
+
+        await FluentActions.Awaiting(() => SendAsync(new ChooseClubhouseSumUpMerchant(TestDataSeed.ClubId, HostUserId, "MSOMEONEELSE")))
+            .Should().ThrowAsync<Fusonic.Extensions.Common.Entities.EntityNotFoundException>();
+        await FluentActions.Awaiting(() => SendAsync(new ChooseClubhouseSumUpMerchant(TestDataSeed.ClubId, MemberUserId, SandboxCode)))
+            .Should().ThrowAsync<Bookennis.Api.Infrastructure.Exceptions.AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new GetClubhouseSumUpMerchants(TestDataSeed.ClubId, MemberUserId)))
+            .Should().ThrowAsync<Bookennis.Api.Infrastructure.Exceptions.AccessDeniedException>();
+
+        var tab = await TabWithBeers();
+        await StartedPayment(tab.Id);
+        await Rejected(() => SendAsync(new ChooseClubhouseSumUpMerchant(TestDataSeed.ClubId, HostUserId, SandboxCode)), ClubhouseErrorCode.ClubhouseSumUpPaymentsRunning);
+
+        (await QueryAsync(ctx => ctx.ClubhouseSumUpAccounts.SingleAsync())).MerchantCode.Should().Be(MerchantCode);
+    }
+
+    [Fact]
+    public async Task ChooseMerchant_SumUpUnreachableOrTokenRefused_BecomesAnErrorCode()
+    {
+        await ConnectAccount();
+        gateway.GetMerchants(AccessToken, Arg.Any<CancellationToken>()).ThrowsAsync(new SumUpException("down"));
+        await Rejected(() => SendAsync(new GetClubhouseSumUpMerchants(TestDataSeed.ClubId, HostUserId)), ClubhouseErrorCode.ClubhouseSumUpUnavailable);
+
+        gateway.GetMerchants(AccessToken, Arg.Any<CancellationToken>()).ThrowsAsync(new SumUpAuthorizationException("revoked"));
+        await Rejected(() => SendAsync(new ChooseClubhouseSumUpMerchant(TestDataSeed.ClubId, HostUserId, SandboxCode)), ClubhouseErrorCode.ClubhouseOnlinePaymentNotAvailable);
+    }
+
+    [Theory]
+    [InlineData(true, SandboxCode)]
+    [InlineData(false, MerchantCode)]
+    public async Task Reconnect_KeepsTheChosenAccount_WhileTheUserStillActsForIt(bool stillListed, string expected)
+    {
+        await ConnectAccount();
+        SumUpUserHasBusinessAndSandbox();
+        await SendAsync(new ChooseClubhouseSumUpMerchant(TestDataSeed.ClubId, HostUserId, SandboxCode));
+
+        gateway.AuthorizeUrl(Arg.Any<string>(), Arg.Any<string>()).Returns(call => $"https://api.sumup.test/authorize?state={call.ArgAt<string>(0)}");
+        gateway.ExchangeCode("the-code", Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new SumUpTokens("new-access", DateTimeOffset.UtcNow.AddHours(1), "new-refresh", "payments"));
+        gateway.GetMerchant("new-access", Arg.Any<CancellationToken>()).Returns(new SumUpMerchant(MerchantCode, "Bar Huber"));
+        gateway.GetMerchants("new-access", Arg.Any<CancellationToken>())
+            .Returns(stillListed ? [new SumUpMerchant(MerchantCode, "Bar Huber"), new SumUpMerchant(SandboxCode, "Bar Huber Test", true)] : [new SumUpMerchant(MerchantCode, "Bar Huber")]);
+
+        var start = await SendAsync(new StartClubhouseSumUpConnect(TestDataSeed.ClubId, HostUserId));
+        var state = Uri.UnescapeDataString(start.Url.Split("state=")[1]);
+        (await SendAsync(new CompleteClubhouseSumUpConnect(HostUserId, "the-code", state, null))).Should().EndWith("sumup=connected");
+
+        (await QueryAsync(ctx => ctx.ClubhouseSumUpAccounts.SingleAsync())).MerchantCode.Should().Be(expected);
+    }
 }

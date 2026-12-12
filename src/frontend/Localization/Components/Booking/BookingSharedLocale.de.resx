@@ -399,4 +399,13 @@
   <data name="OpenCourtSales@Table" xml:space="preserve">
     <value>Tischverkauf öffnen</value>
   </data>
+  <data name="TeamPracticeIndicator" xml:space="preserve">
+    <value>Training: {0}</value>
+  </data>
+  <data name="TeamPracticeHint" xml:space="preserve">
+    <value>Das ist ein Mannschaftstraining. Der Mannschaftsführer bucht und sagt es ab, die Spieler sagen unter „Meine Mannschaften“ zu.</value>
+  </data>
+  <data name="OpenMyTeams" xml:space="preserve">
+    <value>Meine Mannschaften öffnen</value>
+  </data>
 </root>

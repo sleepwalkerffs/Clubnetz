@@ -108,4 +108,13 @@
   <data name="PlayRequestCancelled_Body" xml:space="preserve">
     <value>{0} findet nicht statt.</value>
   </data>
+  <data name="TeamPractice_Title" xml:space="preserve">
+    <value>Mannschaftstraining: {0}</value>
+  </data>
+  <data name="TeamPractice_Body" xml:space="preserve">
+    <value>{0} am {1}. Tippe, um zu- oder abzusagen.</value>
+  </data>
+  <data name="TeamPracticeSeries_Body" xml:space="preserve">
+    <value>{0} am {1} und {2} weitere Termine. Tippe, um zu- oder abzusagen.</value>
+  </data>
 </root>

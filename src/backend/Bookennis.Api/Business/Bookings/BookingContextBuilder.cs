@@ -65,6 +65,8 @@ internal sealed class BookingContextBuilder
     /// <c>intervals</c> are all times that will be booked; the bookings of the players around them are loaded once for all of them.
     /// <c>editedBookingId</c> is the booking that is moved or changed (<see cref="EditBooking"/>, <see cref="EditRecurringBooking"/>):
     /// it is left out of every count and of the intersecting bookings, because it is replaced by the new times.
+    /// <c>userMayBookForPlayers</c>: the caller already checked that the user may book for these players (the captain books team practice
+    /// for the members of the team, <c>Teams.BookTeamPractice</c>); every other booking rule still applies. The list of players may then be empty.
     /// </summary>
     /// <exception cref="EntityNotFoundException">The play mode, a court or a player does not exist in the club.</exception>
     /// <exception cref="PreconditionException"><see cref="BookCourt.ErrorCode.UserNotAllowedToBook"/></exception>
@@ -76,7 +78,8 @@ internal sealed class BookingContextBuilder
         int userId,
         IReadOnlyCollection<DateTimeOffsetInterval> intervals,
         CancellationToken cancellationToken,
-        int? editedBookingId = null)
+        int? editedBookingId = null,
+        bool userMayBookForPlayers = false)
     {
         // Ids start at 1, so 0 excludes nothing
         var excludedBookingId = editedBookingId ?? 0;
@@ -112,13 +115,13 @@ internal sealed class BookingContextBuilder
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
-        var mayBookForAnyMember = await BookingRights.MayBookForAnyMember(context, club.Id, userId, playModeId, cancellationToken);
+        var mayBookForAnyMember = userMayBookForPlayers || await BookingRights.MayBookForAnyMember(context, club.Id, userId, playModeId, cancellationToken);
         var participants = await LoadParticipants(context, club, today, SeasonWindow.Of(activeSeason, region), playModeId, players, userId, mayBookForAnyMember, excludedBookingId, cancellationToken);
 
         if (participants.Count != players.Count)
             throw new EntityNotFoundException("Player does not exist");
 
-        if (!participants.Any(i => i.IsAllowedUser))
+        if (!userMayBookForPlayers && !participants.Any(i => i.IsAllowedUser))
             throw new PreconditionException(BookCourt.ErrorCode.UserNotAllowedToBook, "User is not allowed to make booking for the provided memberIds");
 
         // The enrollments of the players with their sports (the sport of the court is checked per slot)
@@ -235,13 +238,14 @@ internal sealed class BookingContextBuilder
                 from bookingPlayer in context.BookingPlayers
                 join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                 where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.To > DateTimeOffset.UtcNow
+                    && bookingPlayer.Booking.TeamId == null // team practice doesn't count toward the limits
                     && bookingPlayer.Booking.Id != excludedBookingId
                 select bookingPlayer.Id
             ).Count()
 
             let playModeBookingsInSeasonCount = (
                 from bookingPlayer in context.BookingPlayers
-                where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == playModeId
+                where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == playModeId && bookingPlayer.Booking.TeamId == null
                     && bookingPlayer.Booking.Id != excludedBookingId
                 where hasSeason && bookingPlayer.Booking.Interval.From >= seasonStart && bookingPlayer.Booking.Interval.To <= seasonEnd
                 select bookingPlayer.Id
@@ -288,13 +292,14 @@ internal sealed class BookingContextBuilder
                     from bookingPlayer in context.BookingPlayers
                     join playMode in context.PlayModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                     where playMode.IsChargingBookingSubscription && bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.Interval.To > DateTimeOffset.UtcNow
+                    && bookingPlayer.Booking.TeamId == null // team practice doesn't count toward the limits
                     && bookingPlayer.Booking.Id != excludedBookingId
                     select bookingPlayer.Id
                 ).Count()
 
                 let playModeBookingsInSeasonCount = (
                     from bookingPlayer in context.BookingPlayers
-                    where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == playModeId
+                    where bookingPlayer.MemberId == member.Id && bookingPlayer.Booking.PlayModeId == playModeId && bookingPlayer.Booking.TeamId == null
                     && bookingPlayer.Booking.Id != excludedBookingId
                     where hasSeason && bookingPlayer.Booking.Interval.From >= seasonStart && bookingPlayer.Booking.Interval.To <= seasonEnd
                     select bookingPlayer.Id
@@ -361,6 +366,7 @@ internal sealed class BookingContextBuilder
                join playMode in playModes on bookingPlayer.Booking.PlayModeId equals playMode.Id
                where playMode.IsChargingBookingSubscription
                    && memberIds.Contains(bookingPlayer.MemberId)
+                   && bookingPlayer.Booking.TeamId == null
                    && bookingPlayer.Booking.Id != excludedBookingId
                    && bookingPlayer.Booking.Interval.To >= windowFrom
                    && bookingPlayer.Booking.Interval.From <= windowTo

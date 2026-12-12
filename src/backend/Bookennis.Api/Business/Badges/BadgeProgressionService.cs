@@ -73,7 +73,7 @@ public static class BadgeMatches
     public static async Task<int> Count(AppDbContext context, int memberId, int clubId, Season season, Sport? sport, CancellationToken cancellationToken)
     {
         var chargingPlayModeIds = await context.PlayModes
-            .Where(pm => pm.IsChargingBookingSubscription)
+            .Where(pm => pm.CountsForRanking)
             .Select(pm => pm.Id)
             .ToListAsync(cancellationToken);
 

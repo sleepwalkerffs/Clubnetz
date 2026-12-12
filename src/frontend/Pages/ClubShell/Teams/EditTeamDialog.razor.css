@@ -1,0 +1,11 @@
+.team-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 4px;
+}
+
+.team-edit__hint {
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}

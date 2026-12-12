@@ -43,5 +43,7 @@ public static class BookingAnonymizer
                 IsExcludedFromSeries = false,
                 IsAnonymized = true,
                 IsBought = false,
+                TeamId = null,
+                TeamName = null,
             };
 }

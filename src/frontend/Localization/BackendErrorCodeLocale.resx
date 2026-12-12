@@ -1233,4 +1233,100 @@
   <data name="SupportUnavailable" xml:space="preserve">
     <value>Support can't be reached right now. Please contact the operator of this installation.</value>
   </data>
+  <data name="TeamNameRequired" xml:space="preserve">
+    <value>A team needs a name.</value>
+  </data>
+  <data name="TeamNameTooLong" xml:space="preserve">
+    <value>The name of the team is too long.</value>
+  </data>
+  <data name="TeamTooManyMembers" xml:space="preserve">
+    <value>A team can have at most {0} members.</value>
+  </data>
+  <data name="TeamCaptainNotInTeam" xml:space="preserve">
+    <value>The captain must be a member of the team.</value>
+  </data>
+  <data name="TeamPracticeWindowInvalid" xml:space="preserve">
+    <value>Check the practice time: the end must not be before the start, and the hours per week must be more than 0.</value>
+  </data>
+  <data name="TeamPracticeWindowsOverlap" xml:space="preserve">
+    <value>The practice periods of a team must not overlap.</value>
+  </data>
+  <data name="TeamPracticeWindowOutsideSeason" xml:space="preserve">
+    <value>The practice period must lie in the season.</value>
+  </data>
+  <data name="TeamPracticeOutsideWindow" xml:space="preserve">
+    <value>The team has no practice time on this day.</value>
+  </data>
+  <data name="TeamPracticeCourtNotAllowed" xml:space="preserve">
+    <value>The team can't practice on this court.</value>
+  </data>
+  <data name="TeamPracticeCourtNotAllowed@Table" xml:space="preserve">
+    <value>The team can't practice at this table.</value>
+  </data>
+  <data name="TeamPracticeInPrimeTime" xml:space="preserve">
+    <value>The team can't practice in prime time.</value>
+  </data>
+  <data name="TeamPracticeBudgetExceeded" xml:space="preserve">
+    <value>Not enough practice time left this week: {0} of {1} minutes left.</value>
+  </data>
+  <data name="TeamPracticeSpansDays" xml:space="preserve">
+    <value>A practice must end on the day it starts.</value>
+  </data>
+  <data name="TeamMemberNotEnrolled" xml:space="preserve">
+    <value>Only members enrolled in the season (for the sport of the team) can be put into a team.</value>
+  </data>
+  <data name="TeamOnlyYouthAllowed" xml:space="preserve">
+    <value>You can only manage youth teams.</value>
+  </data>
+  <data name="TeamHasUpcomingPractices" xml:space="preserve">
+    <value>The team has {0} upcoming practices. They will be cancelled with the team.</value>
+  </data>
+  <data name="TeamsAlreadyInSeason" xml:space="preserve">
+    <value>This season already has teams.</value>
+  </data>
+  <data name="NoTeamsToCopy" xml:space="preserve">
+    <value>The season has no teams to copy.</value>
+  </data>
+  <data name="TeamsInDifferentSeasons" xml:space="preserve">
+    <value>Members can only be moved between teams of the same season.</value>
+  </data>
+  <data name="NotAPracticeOfTeam" xml:space="preserve">
+    <value>This booking is not a practice of the team.</value>
+  </data>
+  <data name="TeamPracticeOver" xml:space="preserve">
+    <value>This practice is over.</value>
+  </data>
+  <data name="NotInTeam" xml:space="preserve">
+    <value>Only members of the team take part in its practice.</value>
+  </data>
+  <data name="PracticePlayerNotActive" xml:space="preserve">
+    <value>Only active members of the club can take part in a practice.</value>
+  </data>
+  <data name="TooManyPracticeDates" xml:space="preserve">
+    <value>At most {0} dates can be booked at once.</value>
+  </data>
+  <data name="PlayModeUsedForTeamPractice" xml:space="preserve">
+    <value>Teams practice with this play mode. Change their practice time first.</value>
+  </data>
+  <data name="TeamPracticeOverlaps" xml:space="preserve">
+    <value>The team already practices on this court at this time.</value>
+  </data>
+  <data name="TeamPracticeCannotBeEdited" xml:space="preserve">
+    <value>A team practice can't be changed here. The captain cancels it on My teams and books it again.</value>
+  </data>
+  <data name="TeamNameTaken" xml:space="preserve">
+    <value>The season already has a team called "{0}".</value>
+  </data>
+  <data name="SeasonHasTeamPractices" xml:space="preserve">
+    <value>Teams of this season have upcoming practices. Delete the teams first (this cancels their practices).</value>
+  </data>
+  <data name="TeamPracticeOverlaps@Table" xml:space="preserve">
+    <value>The team already practices at this table at this time.</value>
+  </data>
+  <data name="PracticeCourtRequired" xml:space="preserve">
+    <value>Choose at least one court.</value>
+  </data>
+  <data name="PracticeCourtRequired@Table" xml:space="preserve">
+    <value>Choose at least one table.</value>
+  </data>
 </root>

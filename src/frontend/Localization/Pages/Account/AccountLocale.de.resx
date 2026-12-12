@@ -738,4 +738,10 @@
   <data name="Pitch_Feature_CourtSales_Description@Table" xml:space="preserve">
     <value>Nicht-Mitglieder kaufen freie Tischzeiten online – mit Preisen pro Tisch und Uhrzeit.</value>
   </data>
+  <data name="Notif_Type_TeamPractice" xml:space="preserve">
+    <value>Mannschaftstraining</value>
+  </data>
+  <data name="Notif_Hint_TeamPractice" xml:space="preserve">
+    <value>Der Mannschaftsführer hat Training für deine Mannschaft gebucht. Nur Push, du siehst es auch unter „Meine Mannschaften“.</value>
+  </data>
 </root>

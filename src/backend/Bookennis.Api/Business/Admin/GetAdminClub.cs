@@ -62,6 +62,8 @@ public record GetAdminClub(int ClubId) : IQuery<AdminClubDetailResult>
                     Color = p.Color.ToArgb(),
                     FixedPlayerCount = p.FixedPlayerCount,
                     IsChargingBookingSubscription = p.IsChargingBookingSubscription,
+                    CountsInStatistics = p.CountsInStatistics,
+                    CountsForRanking = p.CountsForRanking,
                     FixedDuration = p.FixedDuration,
                     CanOverbook = p.CanOverbook,
                     CommentAllowed = p.CommentAllowed,

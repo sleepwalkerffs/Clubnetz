@@ -87,3 +87,21 @@
         gap: 6px;
     }
 }
+
+/* The merchant account that gets the money, when the SumUp user has several (e.g. a business and its sandbox) */
+.sumup-merchant {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 6px;
+    /* The field takes the width of the card, a long account name never widens it */
+    contain: inline-size;
+}
+
+.sumup-merchant ::deep .mud-input-slot {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

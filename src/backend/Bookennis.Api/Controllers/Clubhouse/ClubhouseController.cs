@@ -115,6 +115,21 @@ public class ClubhouseController(IMediator mediator, IUserAccessor userAccessor,
     public Task<ClubhouseRedirectResult> ConnectClubhouseSumUp(int clubId, CancellationToken cancellationToken)
         => mediator.Send(new StartClubhouseSumUpConnect(clubId, userAccessor.GetUserId()), cancellationToken);
 
+    /// <summary>The merchant accounts the connected SumUp user may act for (e.g. a business and its sandbox); SumUp is asked.</summary>
+    [RequiresModule(ClubModule.OnlinePayments)]
+    [HttpGet("sumup/merchants")]
+    [Authorize(AuthorizationPolicies.ClubhouseHost)]
+    public Task<List<ClubhouseSumUpMerchantDto>> GetClubhouseSumUpMerchants(int clubId, CancellationToken cancellationToken)
+        => mediator.Send(new GetClubhouseSumUpMerchants(clubId, userAccessor.GetUserId()), cancellationToken);
+
+    /// <summary>The merchant account that gets the money: one of <c>sumup/merchants</c>. Not while a member is paying.</summary>
+    [DisabledInDemo]
+    [RequiresModule(ClubModule.OnlinePayments)]
+    [HttpPut("sumup/merchant")]
+    [Authorize(AuthorizationPolicies.ClubhouseHost)]
+    public Task<ClubhouseSumUpAccountDto> ChooseClubhouseSumUpMerchant(int clubId, [FromBody] ChooseClubhouseSumUpMerchantModel model, CancellationToken cancellationToken)
+        => mediator.Send(new ChooseClubhouseSumUpMerchant(clubId, userAccessor.GetUserId(), model.MerchantCode), cancellationToken);
+
     [RequiresModule(ClubModule.OnlinePayments)]
     [HttpDelete("sumup")]
     [Authorize(AuthorizationPolicies.ClubhouseHost)]

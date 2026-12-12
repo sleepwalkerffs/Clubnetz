@@ -28,7 +28,9 @@ public class PlayModesController(IMediator mediator) : ClubControllerBase
             request.CommentAllowed,
             request.MaxBookingsPerSeason,
             request.AllowRecurring,
-            request.CourtIds.ToArray()), cancellationToken);
+            request.CourtIds.ToArray(),
+            request.CountsInStatistics,
+            request.CountsForRanking), cancellationToken);
 
     [HttpPut("{playModeId:int}")]
     [Authorize(AuthorizationPolicies.ClubAdministrator)]
@@ -45,7 +47,9 @@ public class PlayModesController(IMediator mediator) : ClubControllerBase
             request.CommentAllowed,
             request.MaxBookingsPerSeason,
             request.AllowRecurring,
-            request.CourtIds.ToArray()), cancellationToken);
+            request.CourtIds.ToArray(),
+            request.CountsInStatistics,
+            request.CountsForRanking), cancellationToken);
 
     /// <summary>Upcoming bookings of the play mode on courts outside the given ones (they are kept when the play mode is limited).</summary>
     [HttpPost("{playModeId:int}/court-conflicts")]

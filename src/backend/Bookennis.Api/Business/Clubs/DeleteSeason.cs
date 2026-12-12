@@ -12,6 +12,9 @@ public record DeleteSeason(int SeasonId) : ICommand
     {
         /// <summary>Membership fees were paid for the season. Its orders are the record of these payments.</summary>
         SeasonHasPayments = 0,
+
+        /// <summary>Teams of the season have upcoming practices: they are cancelled on the teams page (deleting the team) first.</summary>
+        SeasonHasTeamPractices = 1,
     }
 
     public class Handler(AppDbContext context) : IRequestHandler<DeleteSeason>
@@ -28,6 +31,14 @@ public record DeleteSeason(int SeasonId) : ICommand
 
             if (hasPayments)
                 throw new PreconditionException(ErrorCode.SeasonHasPayments, "A season with paid membership fees can't be deleted.");
+
+            var now = DateTimeOffset.UtcNow;
+            var hasPractices = await context.Bookings.AnyAsync(
+                b => b.TeamId != null && b.Interval.To > now && context.Teams.Any(t => t.Id == b.TeamId && t.SeasonId == request.SeasonId),
+                cancellationToken);
+
+            if (hasPractices)
+                throw new PreconditionException(ErrorCode.SeasonHasTeamPractices, "A season whose teams have upcoming practices can't be deleted.");
 
             // Orders nobody paid go with the season. They are removed first because they point to the plans of the season.
             var orders = await context.MembershipOrders.Where(o => o.SeasonId == request.SeasonId).ToListAsync(cancellationToken);

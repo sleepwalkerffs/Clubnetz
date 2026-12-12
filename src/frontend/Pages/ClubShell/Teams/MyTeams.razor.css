@@ -1,0 +1,129 @@
+.my-teams-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.teams-empty {
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--mud-palette-text-secondary);
+    border: 2px dashed var(--mud-palette-lines-inputs);
+}
+
+.my-team {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.my-team__roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.my-team__player {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.my-team__player--captain {
+    background: color-mix(in srgb, var(--mud-palette-warning) 20%, var(--mud-palette-surface));
+}
+
+.my-team__budget {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--mud-palette-background-gray);
+}
+
+.my-team__budget-text {
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.my-team__heading {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mud-palette-text-secondary);
+}
+
+.my-team__note {
+    font-size: 0.88rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.practice-row {
+    display: grid;
+    grid-template-columns: minmax(150px, auto) 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.practice-row__day {
+    font-weight: 800;
+}
+
+.practice-row__time,
+.practice-row__names {
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.practice-row__players {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.practice-row__count {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.practice-row__names {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.practice-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.practice-row__actions ::deep .mud-button-root {
+    text-transform: none;
+    font-weight: 700;
+}
+
+@media (max-width: 599px) {
+    .practice-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .practice-row__actions {
+        justify-content: flex-start;
+    }
+}
