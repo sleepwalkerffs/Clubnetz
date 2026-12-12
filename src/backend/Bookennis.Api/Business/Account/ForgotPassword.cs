@@ -30,7 +30,7 @@ public record ForgotPassword([Required] string Email) : ICommand
                 var newUrl = new Uri(QueryHelpers.AddQueryString(url, new Dictionary<string, string?>() { { "email", user.Email }, { "token", token } }));
                 await mediator.Send(
                     // Always the stored address: Identity finds the user by the upper-cased email, so a look-alike address
-                    // ("admın@…" with a dotless i) finds the account too, and the link must never go to the address that was typed
+                    // ("ſupport@…" with a long s) finds the account too, and the link must never go to the address that was typed
                     new SendEmail(
                         user.Email,
                         Texts.ResourceManager.GetString("Subject", culture) ?? Texts.Subject,

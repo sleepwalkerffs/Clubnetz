@@ -12,22 +12,22 @@ namespace Bookennis.Api.Tests.Business.Account;
 
 public class ForgotPasswordTests
 {
-    private readonly User user = new("admin@example.com", "admin@example.com", "ad", "min", new DateOnly(2000, 1, 1), Gender.Male) { Id = 42 };
+    private readonly User user = new("support@example.com", "support@example.com", "sup", "port", new DateOnly(2000, 1, 1), Gender.Male) { Id = 42 };
     private readonly Microsoft.AspNetCore.Identity.UserManager<User> userManager = IdentityTestHelper.CreateUserManager();
     private readonly IMediator mediator = Substitute.For<IMediator>();
 
     [Fact]
     public async Task SendsTheLinkToTheStoredAddress_NotToTheTypedOne()
     {
-        // Identity finds users by the upper-cased email: "admın@example.com" (dotless i) is upper-cased to ADMIN@EXAMPLE.COM and finds the
-        // admin. The link must go to the admin's own address, never to the look-alike address an attacker typed (and owns).
-        const string lookAlike = "admın@example.com";
+        // Identity finds users by the upper-cased email: "ſupport@example.com" (long s) is upper-cased to SUPPORT@EXAMPLE.COM and finds
+        // that account. The link must go to the stored address, never to the look-alike address that was typed.
+        const string lookAlike = "\u017Fupport@example.com";
         userManager.FindByEmailAsync(lookAlike).Returns(user);
         userManager.GeneratePasswordResetTokenAsync(user).Returns("the-token");
 
         await CreateHandler().Handle(new ForgotPassword(lookAlike), CancellationToken.None);
 
-        await mediator.Received(1).Send(Arg.Is<SendEmail>(e => e.Recipient == "admin@example.com"), Arg.Any<CancellationToken>());
+        await mediator.Received(1).Send(Arg.Is<SendEmail>(e => e.Recipient == "support@example.com"), Arg.Any<CancellationToken>());
         await mediator.DidNotReceive().Send(Arg.Is<SendEmail>(e => e.Recipient == lookAlike), Arg.Any<CancellationToken>());
     }
 
