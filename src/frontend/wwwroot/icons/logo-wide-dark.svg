@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 886 300" role="img" aria-label="Clubnetz">
+  <!-- The Clubnetz icon (icon.svg) with the name next to it, for places that want a wide logo (Stripe invoices, receipts).
+       For dark backgrounds (such as the brand green #064E3B); logo-wide.svg is the version for light ones.
+       The name uses Inter, the app's font; logo-wide-dark.png is the rendered copy for uploads. -->
+  <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@700&amp;display=block');</style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#064E3B"/>
+      <stop offset="0.4" stop-color="#047857"/>
+      <stop offset="0.75" stop-color="#0D9488"/>
+      <stop offset="1.15" stop-color="#65A30D"/>
+    </linearGradient>
+    <clipPath id="shape"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g transform="translate(22 22) scale(0.5)">
+    <g clip-path="url(#shape)">
+      <rect width="512" height="512" fill="url(#bg)"/>
+      <g transform="rotate(-12 256 256)" fill="none" stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="10">
+        <rect x="-40" y="56" width="592" height="400" rx="8"/>
+        <path d="M256 56V456M90 256H422"/>
+      </g>
+    </g>
+    <!-- Thin light outline, so the icon's dark corner doesn't melt into a dark green background -->
+    <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="6"/>
+    <path d="M277 136.8A121 121 0 1 0 341.6 341.6" fill="none" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round"/>
+    <circle cx="352" cy="181" r="37" fill="#D9F99D"/>
+  </g>
+  <text x="316" y="198" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="132" letter-spacing="-4.5"><tspan fill="#FFFFFF">Club</tspan><tspan fill="#D9F99D">netz</tspan></text>
+</svg>
