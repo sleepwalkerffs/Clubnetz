@@ -61,7 +61,8 @@ public static class PlayModeQuotas
             var playModeIds = accessible.Select(pm => pm.PlayModeId).ToList();
             var memberId = member.Id;
             var rows = await context.BookingPlayers
-                .Where(bp => bp.MemberId == memberId && playModeIds.Contains(bp.Booking.PlayModeId))
+                // Team practice never uses up a quota (BookingContextBuilder ignores it as well)
+                .Where(bp => bp.MemberId == memberId && playModeIds.Contains(bp.Booking.PlayModeId) && bp.Booking.TeamId == null)
                 .Select(bp => new { bp.Booking.PlayModeId, bp.Booking.Interval.From })
                 .ToListAsync(cancellationToken);
             bookings = rows.Select(x => (x.PlayModeId, region.LocalDate(x.From))).ToList();
