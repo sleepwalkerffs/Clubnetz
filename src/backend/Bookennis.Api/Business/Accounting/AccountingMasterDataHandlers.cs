@@ -109,7 +109,10 @@ public record UpdateAccountingCategory(int ClubId, int CategoryId, SaveAccountin
             var isUsedInClosedYear = isUsed && await context.AccountingEntries.AnyAsync(e => e.ClubId == request.ClubId
                 && e.Lines.Any(l => l.CategoryId == category.Id)
                 && context.FiscalYears.Any(y => y.Id == e.FiscalYearId && y.Status == FiscalYearStatus.Closed), cancellationToken);
-            category.Update(request.Model.ToData(), isUsed, isUsedInClosedYear);
+            // Invoices, bank rules, the automatic entries and their suggestions rely on the kind too: an income category that became an
+            // expense would book the payment of an invoice as money going out
+            var kindLocked = isUsed || await context.IsReferenced(category, cancellationToken);
+            category.Update(request.Model.ToData(), kindLocked, isUsedInClosedYear);
             category.SetArchived(request.Model.IsArchived);
             await context.EnsureUniqueName(category, cancellationToken);
 
