@@ -17,10 +17,15 @@ namespace Bookennis.Api.Business.Push;
 /// </summary>
 public record SendBookingReminders : ICommand
 {
+    private const long RunLockKey = 0x424B524D4EL << 32; // "BKRMN"
+
     public class Handler(AppDbContext context, IPushNotificationService pushNotificationService, IMediator mediator, AppSettings appSettings) : IRequestHandler<SendBookingReminders>
     {
         public async Task<Unit> Handle(SendBookingReminders request, CancellationToken cancellationToken)
         {
+            // Runs that overlap (a slow run, a retry) go one after the other: the second only sees the bookings the first did not mark
+            await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({RunLockKey})", cancellationToken);
+
             var now = DateTimeOffset.UtcNow;
             var leadTime = TimeSpan.FromMinutes(appSettings.Push.BookingReminderLeadMinutes);
             var until = now.Add(leadTime);
