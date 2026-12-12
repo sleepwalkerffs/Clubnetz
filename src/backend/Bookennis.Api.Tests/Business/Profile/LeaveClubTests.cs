@@ -113,6 +113,44 @@ public class LeaveClubTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task LeaveClub_TheOnlyPlayerOfATeamPractice_ThePracticeStaysForTheTeam()
+    {
+        var start = DateTimeOffset.UtcNow.AddDays(2);
+        var seeded = await QueryAsync(async ctx =>
+        {
+            var user = await MemberSeed.AddUserWithMember(ctx, "captain@test.com");
+            var club = await ctx.Clubs.Include(c => c.Seasons).SingleAsync(c => c.Id == TestDataSeed.ClubId);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var season = club.AddSeason(new Bookennis.Global.Intervals.DateOnlyInterval(today.AddDays(-30), today.AddDays(300)));
+            await ctx.SaveChangesAsync();
+            var team = new Bookennis.Domain.Teams.Team(TestDataSeed.ClubId, season.Id, "Herren 1", Bookennis.Domain.Courts.Sport.Tennis, false, 0);
+            team.AddMembers([user.MemberId, TestDataSeed.Member1Id]);
+            team.SetCaptain(user.MemberId);
+            ctx.Add(team);
+            await ctx.SaveChangesAsync();
+
+            var playModeId = await ctx.PlayModes.Where(p => p.ClubId == TestDataSeed.ClubId).Select(p => p.Id).FirstAsync();
+            var practice = new Bookennis.Domain.Bookings.Booking(TestDataSeed.ClubId, TestDataSeed.Court1Id, playModeId,
+                new Bookennis.Global.Intervals.DateTimeOffsetInterval(start, start.AddHours(1)), TimeZoneInfo.Utc.Id, [user.MemberId]);
+            practice.MarkAsTeamPractice(team.Id);
+            ctx.Add(practice);
+            await ctx.SaveChangesAsync();
+            return new { User = user, TeamId = team.Id, PracticeId = practice.Id };
+        });
+        SetCurrentUser(seeded.User.UserId);
+
+        await SendAsync(new LeaveClub(TestDataSeed.ClubId));
+
+        await QueryAsync(async ctx =>
+        {
+            var practice = await ctx.Bookings.Include(b => b.Players).SingleAsync(b => b.Id == seeded.PracticeId);
+            practice.Players.Should().BeEmpty();
+            practice.TeamId.Should().Be(seeded.TeamId);
+            (await ctx.Teams.SingleAsync(t => t.Id == seeded.TeamId)).CaptainMemberId.Should().BeNull("the captaincy ends when the captain leaves");
+        });
+    }
+
+    [Fact]
     public async Task LeaveClub_LastAdmin_Throws()
     {
         SetCurrentUser(TestDataSeed.AdminId);
