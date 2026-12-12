@@ -1,11 +1,12 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Bookennis.Client.Services.HttpClients;
 using Microsoft.Extensions.Localization;
 using MudBlazor;
 
 namespace Bookennis.Client.Utils;
 
-public static class SnackbarExtensions
+public static partial class SnackbarExtensions
 {
     public static void ShowErrorDetails(this ISnackbar snackbar, HttpResult response, IStringLocalizer locale)
     {
@@ -37,9 +38,24 @@ public static class SnackbarExtensions
     /// e.g. for the per-slot errors of a batch booking.
     /// </summary>
     public static string LocalizeErrorCode(this IStringLocalizer locale, string errorCode, string[]? errorDetails)
-        => errorDetails is not null
+    {
+        var text = locale[errorCode].Value;
+        var needed = Placeholder().Matches(text).Select(m => int.Parse(m.Groups["index"].Value, System.Globalization.CultureInfo.InvariantCulture) + 1).DefaultIfEmpty(0).Max();
+        // Some places of the API send a code without the details its text shows (e.g. a fallback deep in the domain):
+        // string.Format would throw, so the text is shown without its placeholders
+        if ((errorDetails?.Length ?? 0) < needed)
+            return MissingDetail().Replace(text, "");
+        return errorDetails is not null
             ? locale[errorCode, FormatModuleDetails(locale, errorCode, FormatMoneyDetails(errorCode, errorDetails))]
-            : locale[errorCode];
+            : text;
+    }
+
+    [GeneratedRegex(@"(?<!\{)\{(?<index>\d+)[^{}]*\}")]
+    private static partial Regex Placeholder();
+
+    /// <summary>A placeholder with what belongs to it: " ({0})", " #{0}" or "{0}".</summary>
+    [GeneratedRegex(@"\s*\((?<!\{)\{\d+[^{}]*\}\)|\s*#?(?<!\{)\{\d+[^{}]*\}")]
+    private static partial Regex MissingDetail();
 
     /// <summary>Error codes whose first detail is a module as its enum name: shown with its localized name (<c>Module_{name}</c>).</summary>
     private static readonly HashSet<string> ModuleErrorCodes = ["ClubModuleNotIncluded", "BillingGrantOverlapsFreeGrant", "BillingGrantOverlapsPurchase"];
