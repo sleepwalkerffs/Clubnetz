@@ -396,6 +396,12 @@
   <data name="CropPhoto" xml:space="preserve">
     <value>Foto zuschneiden</value>
   </data>
+  <data name="CropPhoto_Hint" xml:space="preserve">
+    <value>Ziehen zum Verschieben · Rahmen anpassen zum Zuschneiden · Zoomen mit zwei Fingern oder dem Mausrad</value>
+  </data>
+  <data name="CropPhoto_Use" xml:space="preserve">
+    <value>Foto verwenden</value>
+  </data>
   <data name="Profile_GeneralInfoSubtitle" xml:space="preserve">
     <value>So sehen dich andere Mitglieder</value>
   </data>

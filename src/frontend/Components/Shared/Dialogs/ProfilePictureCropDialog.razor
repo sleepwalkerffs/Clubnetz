@@ -1,3 +1,5 @@
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Account
 @implements IAsyncDisposable
 
 <MudDialog>
@@ -6,17 +8,19 @@
             <img id="cropperImage" src="@ImageDataUrl" alt="" style="max-width: 100%; display: block;" />
         </div>
         <MudText Typo="Typo.caption" Class="mt-2" Style="color: var(--mud-palette-text-secondary);">
-            Drag to move · Resize the box to crop · Pinch or scroll to zoom
+            @Locale["CropPhoto_Hint"]
         </MudText>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel" Variant="Variant.Outlined" Color="Color.Secondary">Cancel</MudButton>
-        <MudButton OnClick="Confirm" Variant="Variant.Filled" Color="Color.Primary">Use Photo</MudButton>
+        <MudButton OnClick="Cancel" Variant="Variant.Outlined" Color="Color.Secondary">@SharedLocale["Cancel"]</MudButton>
+        <MudButton OnClick="Confirm" Variant="Variant.Filled" Color="Color.Primary">@Locale["CropPhoto_Use"]</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
     [Inject] private IJSRuntime JS { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountLocale> Locale { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
     [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Parameter, EditorRequired] public string ImageDataUrl { get; set; } = null!;

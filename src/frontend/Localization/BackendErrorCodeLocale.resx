@@ -118,19 +118,19 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="BookingInThePast" xml:space="preserve">
-    <value>Cannot book in the past</value>
+    <value>You can't book in the past.</value>
   </data>
   <data name="CannotBookInAdvanceTwice" xml:space="preserve">
-    <value>User {0} cannot book twice in advance on a day</value>
+    <value>{0} can't book twice in advance on the same day.</value>
   </data>
   <data name="CannotDeleteBookingFromThePast" xml:space="preserve">
-    <value>Cannot delete booking in the pas</value>
+    <value>Bookings in the past can't be deleted.</value>
   </data>
   <data name="CannotEditBookingFromThePast" xml:space="preserve">
-    <value>Cannot edit booking in the past</value>
+    <value>Bookings in the past can't be edited.</value>
   </data>
   <data name="ChildMembersAreNotAllowedToPlayWithinPrimeTime" xml:space="preserve">
-    <value>If only children play they cannot play during prime time</value>
+    <value>Children can't play on their own during prime time.</value>
   </data>
   <data name="CourtInactive" xml:space="preserve">
     <value>Court is inactive during booked time</value>
@@ -139,10 +139,16 @@
     <value>Court is already occupied during booked time</value>
   </data>
   <data name="DefaultError" xml:space="preserve">
-    <value>An unknown failure has occured.</value>
+    <value>An unknown error has occurred.</value>
   </data>
   <data name="DuplicateEmail" xml:space="preserve">
     <value>Email is already taken.</value>
+  </data>
+  <data name="DuplicateUserName" xml:space="preserve">
+    <value>Email is already taken.</value>
+  </data>
+  <data name="EmailAlreadyInUse" xml:space="preserve">
+    <value>This email address is already used by another user.</value>
   </data>
   <data name="DuplicateName" xml:space="preserve">
     <value>Name is already taken.</value>
@@ -163,7 +169,7 @@
     <value>Cannot play this amount of time</value>
   </data>
   <data name="InvalidToken" xml:space="preserve">
-    <value>Invalid token.</value>
+    <value>The link is invalid or has expired.</value>
   </data>
   <data name="InvalidUserName" xml:space="preserve">
     <value>User name is invalid, can only contain letters or digits.</value>
@@ -175,19 +181,19 @@
     <value>Lockout is not enabled for this user.</value>
   </data>
   <data name="MaxBookingsPerWeekExceeded" xml:space="preserve">
-    <value>Bookings per week is limited by Club settings</value>
+    <value>The club limits the number of bookings per week.</value>
   </data>
   <data name="MaximumReservationsReached" xml:space="preserve">
-    <value>User {0} has reached the maxiumum amount of reservations</value>
+    <value>{0} has reached the maximum number of bookings.</value>
   </data>
   <data name="MaxBookingsPerSeasonReached" xml:space="preserve">
-    <value>User {0} has reached the maximum bookings per season for {1}</value>
+    <value>{0} has reached the maximum number of bookings per season for {1}.</value>
   </data>
   <data name="NoClubId" xml:space="preserve">
-    <value>Error getting the club Id try to sign out and try again</value>
+    <value>The club could not be determined. Please sign out and try again.</value>
   </data>
   <data name="NotAllowed" xml:space="preserve">
-    <value>User is not allowed. Have you confirmed your email?</value>
+    <value>Sign-in is not allowed. Have you confirmed your email address?</value>
   </data>
   <data name="NoTokenProvider" xml:space="preserve">
     <value>No IUserTokenProvider is registered.</value>
@@ -196,31 +202,34 @@
     <value>No IUserTwoFactorProvider for is registered.</value>
   </data>
   <data name="OutsideClubOpeningHours" xml:space="preserve">
-    <value>Cannot play outside the club opening hours from {0} to {1}</value>
+    <value>You can't play outside the club's opening hours ({0} to {1}).</value>
+  </data>
+  <data name="PrimeTimeMustBeWithinClubOpening" xml:space="preserve">
+    <value>The prime time has to be within the opening hours.</value>
   </data>
   <data name="PasswordMismatch" xml:space="preserve">
     <value>Incorrect password.</value>
   </data>
-  <data name="PasswordRequireDigit" xml:space="preserve">
-    <value>Passwords must have at least one digit ('0'-'9').</value>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>The password must contain at least one digit (0-9).</value>
   </data>
-  <data name="PasswordRequireLower" xml:space="preserve">
-    <value>Passwords must have at least one lowercase ('a'-'z').</value>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>The password must contain at least one lowercase letter (a-z).</value>
   </data>
-  <data name="PasswordRequireNonLetterOrDigit" xml:space="preserve">
-    <value>Passwords must have at least one non letter or digit character.</value>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>The password must contain at least one special character.</value>
   </data>
-  <data name="PasswordRequireUpper" xml:space="preserve">
-    <value>Passwords must have at least one uppercase ('A'-'Z').</value>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>The password must contain at least one uppercase letter (A-Z).</value>
   </data>
   <data name="PasswordTooShort" xml:space="preserve">
-    <value>Passwords must be at least characters.</value>
+    <value>The password must be at least 8 characters long.</value>
   </data>
   <data name="PlayerHasActiveBookingAtBookedInterval" xml:space="preserve">
-    <value>User {0} has already booked at that time</value>
+    <value>{0} already has a booking at that time.</value>
   </data>
   <data name="PlayerIsNotAllwedToPlay" xml:space="preserve">
-    <value>User {0} is not allowed to play</value>
+    <value>{0} is not allowed to play.</value>
   </data>
   <data name="PropertyTooShort" xml:space="preserve">
     <value>Cannot be null or empty.</value>
@@ -1226,6 +1235,9 @@
   </data>
   <data name="PlatformAdministratorCannotBeBlocked" xml:space="preserve">
     <value>Platform administrators can't be blocked: they come from the setting Platform__AdministratorEmails.</value>
+  </data>
+  <data name="NotImpersonating" xml:space="preserve">
+    <value>You are not signed in as another user.</value>
   </data>
   <data name="SupportRequestInvalid" xml:space="preserve">
     <value>Please choose what it is about and enter a subject (at most 120 characters) and a message (at most 4,000 characters).</value>

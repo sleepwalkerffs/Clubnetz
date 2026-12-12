@@ -13,7 +13,8 @@ public static class SnackbarExtensions
         var error = response.ErrorCodeResponse;
         if (error is { ErrorCode: "IdentityError", ErrorDetail: not null })
         {
-            var errors = error.ErrorDetail.Select(x => locale[x].Value).ToList();
+            // Distinct: the user name is the email address, so a taken address comes as DuplicateUserName and DuplicateEmail
+            var errors = error.ErrorDetail.Select(x => locale[x].Value).Distinct().ToList();
             //translate codes here to meaningful responses for user via resx file
             errorToDisplay = errors.Count != 0 ? string.Join(Environment.NewLine, errors) : error.Message;
         }
