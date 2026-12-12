@@ -208,7 +208,7 @@
     <value>Stufe hinzufügen</value>
   </data>
   <data name="DeleteTierConfirmation" xml:space="preserve">
-    <value>Möchten Sie diese Abzeichenstufe wirklich löschen?</value>
+    <value>Möchtest du diese Abzeichenstufe wirklich löschen?</value>
   </data>
   <data name="CopyBadgeTiers" xml:space="preserve">
     <value>Von anderer Saison kopieren</value>
@@ -241,7 +241,7 @@
     <value>Abzeichen verleihen</value>
   </data>
   <data name="DeleteOneTimeBadgeConfirmation" xml:space="preserve">
-    <value>Möchten Sie dieses einmalige Abzeichen wirklich löschen?</value>
+    <value>Möchtest du dieses einmalige Abzeichen wirklich löschen?</value>
   </data>
   <data name="Guests" xml:space="preserve">
     <value>Gäste</value>
