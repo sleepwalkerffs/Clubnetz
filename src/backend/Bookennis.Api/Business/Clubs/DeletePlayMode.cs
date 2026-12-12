@@ -11,6 +11,12 @@ public record DeletePlayMode(int PlayModeId) : ICommand
     {
         /// <summary>Teams practice with the play mode (<c>TeamPracticeWindow.PlayModeId</c>): their practice time has to be changed first.</summary>
         PlayModeUsedForTeamPractice = 0,
+
+        /// <summary>
+        /// Bookings (also past ones) or a recurring series use the play mode: the foreign keys would delete them with it, and with them
+        /// the history, the statistics and the booking of bought slots. Such a play mode is limited to the role Admin instead.
+        /// </summary>
+        PlayModeHasBookings = 1,
     }
 
     public class Handler(AppDbContext context) : IRequestHandler<DeletePlayMode>
@@ -21,6 +27,12 @@ public record DeletePlayMode(int PlayModeId) : ICommand
 
             if (await context.TeamPracticeWindows.AnyAsync(w => w.PlayModeId == request.PlayModeId, cancellationToken))
                 throw new PreconditionException(ErrorCode.PlayModeUsedForTeamPractice, "Teams practice with this play mode");
+
+            // Every filter ignored: the foreign keys would delete these rows with the play mode
+            var isUsed = await context.Bookings.IgnoreQueryFilters().AnyAsync(b => b.ClubId == club.Id && b.PlayModeId == request.PlayModeId, cancellationToken)
+                         || await context.RecurringBookingSeries.IgnoreQueryFilters().AnyAsync(s => s.ClubId == club.Id && s.PlayModeId == request.PlayModeId, cancellationToken);
+            if (isUsed)
+                throw new PreconditionException(ErrorCode.PlayModeHasBookings, $"Play mode {request.PlayModeId} has bookings.");
 
             club.RemovePlayMode(request.PlayModeId);
             await Permissions.PermissionGrantCleanup.RemoveForResource(context, club.Id, Bookennis.Domain.Permissions.PermissionResourceType.PlayMode, request.PlayModeId, cancellationToken);

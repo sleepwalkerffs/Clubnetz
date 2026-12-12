@@ -38,4 +38,23 @@ public class DeletePlayModeTests(TestFixture fixture) : TestBase(fixture)
 
         await act.Should().ThrowAsync<InvalidOperationException>();
     }
+    [Fact]
+    public async Task DeletePlayMode_WithAPastBooking_IsRejectedAndKeepsTheBooking()
+    {
+        var (playModeId, bookingId) = await QueryAsync(async ctx =>
+        {
+            var playMode = ctx.TestData().Club.AddPlayMode(new Domain.Clubs.Club.PlayModeDto([MemberRole.User], System.Drawing.Color.Gray, null, false, "Used", null, false, false));
+            await ctx.SaveChangesAsync();
+            var from = DateTimeOffset.UtcNow.AddDays(-20);
+            var booking = new Domain.Bookings.Booking(TestDataSeed.ClubId, TestDataSeed.Court1Id, playMode.Id, new Global.Intervals.DateTimeOffsetInterval(from, from.AddHours(1)), "UTC", [TestDataSeed.Member1Id]);
+            ctx.Add(booking);
+            await ctx.SaveChangesAsync();
+            return (playMode.Id, booking.Id);
+        });
+
+        var act = () => SendAsync(new DeletePlayMode(playModeId));
+
+        (await act.Should().ThrowAsync<Domain.Exceptions.PreconditionException>()).Which.ErrorCode.Should().Be(nameof(DeletePlayMode.ErrorCode.PlayModeHasBookings));
+        (await QueryAsync(ctx => ctx.Bookings.AnyAsync(b => b.Id == bookingId))).Should().BeTrue();
+    }
 }

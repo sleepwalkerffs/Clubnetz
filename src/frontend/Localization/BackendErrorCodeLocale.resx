@@ -1305,6 +1305,9 @@
   <data name="TooManyPracticeDates" xml:space="preserve">
     <value>At most {0} dates can be booked at once.</value>
   </data>
+  <data name="PlayModeHasBookings" xml:space="preserve">
+    <value>This play mode has bookings and can't be deleted, otherwise the bookings and statistics would go with it. Allow only the role Admin to book it instead.</value>
+  </data>
   <data name="PlayModeUsedForTeamPractice" xml:space="preserve">
     <value>Teams practice with this play mode. Change their practice time first.</value>
   </data>
