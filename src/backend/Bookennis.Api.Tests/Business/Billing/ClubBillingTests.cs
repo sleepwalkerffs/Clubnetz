@@ -342,6 +342,25 @@ public class ClubBillingTests : TestBase
     }
 
     [Fact]
+    public async Task RenewalRun_BillsTheNewYearOfActiveSubscriptions_WithoutWaitingForTheNightlyRun()
+    {
+        await LapsedSubscription(ClubModule.Statistics);
+        (await SendAsync(new GetClubSubscriptionsToRenew())).Should().BeEmpty("a cancelled subscription is not renewed");
+        await QueryAsync(async ctx =>
+        {
+            (await ctx.ClubSubscriptions.IgnoreQueryFilters().SingleAsync(s => s.ClubId == ClubId)).Resume();
+            await ctx.SaveChangesAsync();
+        });
+        (await SendAsync(new GetClubSubscriptionsToRenew())).Should().Equal(ClubId);
+
+        await ScopedAsync(() => new ClubBillingJob(GetInstance<Fusonic.Extensions.Mediator.IMediator>(), Microsoft.Extensions.Logging.Abstractions.NullLogger<ClubBillingJob>.Instance).RunRenewals());
+
+        (await Subscription()).PaidYear.Should().Be(Today.Year);
+        (await SendAsync(new GetClubAccess(ClubId))).HasBasis.Should().BeTrue();
+        (await SendAsync(new GetClubSubscriptionsToRenew())).Should().BeEmpty("the year is billed");
+    }
+
+    [Fact]
     public async Task Resume_WhileTheYearIsPaid_BillsNothing()
     {
         await Start(Dto.ClubModule.Statistics);

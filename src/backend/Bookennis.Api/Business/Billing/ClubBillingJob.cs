@@ -48,6 +48,26 @@ public record GetClubBillingWork : IQuery<ClubBillingWork>
     }
 }
 
+/// <summary>
+/// The clubs whose subscription is renewed every year and whose new year is not billed yet, as far as the year of UTC tells (a club's own new
+/// year may be some hours away; <see cref="RenewClubSubscription"/> checks it on the club's clock).
+/// </summary>
+public record GetClubSubscriptionsToRenew : IQuery<List<int>>
+{
+    public class Handler(AppDbContext context) : IRequestHandler<GetClubSubscriptionsToRenew, List<int>>
+    {
+        public Task<List<int>> Handle(GetClubSubscriptionsToRenew request, CancellationToken cancellationToken)
+        {
+            // A club up to 14 hours ahead of UTC is in the next year already
+            var year = DateTimeOffset.UtcNow.AddHours(14).Year;
+            return context.ClubSubscriptions.IgnoreQueryFilters()
+                .Where(s => s.Status == SubscriptionStatus.Active && s.PaidYear < year && s.StartYear <= year)
+                .Select(s => s.ClubId)
+                .ToListAsync(cancellationToken);
+        }
+    }
+}
+
 /// <summary>Writes today's courts and registered members of a club (one row per day, written again when the job runs twice).</summary>
 public record RecordClubUsage(int ClubId) : ICommand
 {
@@ -195,6 +215,13 @@ public class ClubBillingJob(IMediator mediator, ILogger<ClubBillingJob> logger)
     public const string JobId = "club-billing";
     public const string Schedule = "40 3 * * *";
 
+    /// <summary>
+    /// The purchased grants end on 31 December of the club's clock: the new year is billed (and its grants given) within minutes after the
+    /// club's midnight, not at the nightly run, which comes hours later (a day later for a club in America), while the club would be locked.
+    /// </summary>
+    public const string RenewalJobId = "club-billing-renewals";
+    public const string RenewalSchedule = "*/10 * * * *";
+
     public async Task Run()
     {
         var work = await mediator.Send(new GetClubBillingWork());
@@ -208,6 +235,13 @@ public class ClubBillingJob(IMediator mediator, ILogger<ClubBillingJob> logger)
             await Try(() => mediator.Send(new SyncClubBillingInvoice(stripeInvoiceId)), "sync of " + stripeInvoiceId, 0);
         foreach (var invoiceId in work.UnpaidInvoiceIds)
             await Try(() => mediator.Send(new ProcessUnpaidClubBillingInvoice(invoiceId)), "reminders of invoice", invoiceId);
+    }
+
+    /// <summary>Renews the subscriptions whose new year has begun on the club's clock (<see cref="RenewalSchedule"/>).</summary>
+    public async Task RunRenewals()
+    {
+        foreach (var clubId in await mediator.Send(new GetClubSubscriptionsToRenew()))
+            await Try(() => mediator.Send(new RenewClubSubscription(clubId)), "renewal", clubId);
     }
 
     private async Task Try(Func<Task> action, string step, int id)
