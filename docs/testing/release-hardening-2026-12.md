@@ -96,4 +96,4 @@ Seven agents audited one area each in their own worktree, wrote a failing test p
 
 ### Not covered
 - Real Stripe and SumUp accounts (only substitutes); push on real devices.
-- Handler tests run without the tenant query filter (the test fixture registers `ITenantService` as transient), so cross-club leaks only show up in the HTTP security tests.
+- ~~Handler tests run without the tenant query filter.~~ Fixed afterwards: handler tests now run with the test club as tenant (admin, registration and other club-less handlers without one, like in the app). The switch uncovered no handler bug; only tests had relied on seeing every club.

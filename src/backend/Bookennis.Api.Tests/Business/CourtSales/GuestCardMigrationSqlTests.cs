@@ -16,7 +16,7 @@ namespace Bookennis.Api.Tests.Business.CourtSales;
 /// The data part of the migration <c>AddCourtSales</c> on seeded guest data. The test database is already migrated, so the dropped
 /// <c>GuestCards</c> table is created again for the test exactly as it was.
 /// </summary>
-public class GuestCardMigrationSqlTests(TestFixture fixture) : TestBase(fixture)
+public class GuestCardMigrationSqlTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task RemainingGuestBookings_BecomeCreditsOnAClubMembership()

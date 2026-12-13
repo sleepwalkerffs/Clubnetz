@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminRemoveClubMemberTests(TestFixture fixture) : TestBase(fixture)
+public class AdminRemoveClubMemberTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminRemoveClubMember_RemovesMember()
@@ -26,7 +26,7 @@ public class AdminRemoveClubMemberTests(TestFixture fixture) : TestBase(fixture)
             return (club.Id, member.Id);
         });
 
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new AdminRemoveClubMember(clubId, memberId));
 
@@ -38,7 +38,7 @@ public class AdminRemoveClubMemberTests(TestFixture fixture) : TestBase(fixture)
     public async Task AdminRemoveClubMember_NonExistentMember_ThrowsEntityNotFoundException()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var act = () => SendAsync(new AdminRemoveClubMember(clubId, 999999));
 
@@ -48,7 +48,7 @@ public class AdminRemoveClubMemberTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task AdminRemoveClubMember_LastAdmin_IsRefused()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var act = () => SendAsync(new AdminRemoveClubMember(TestDataSeed.ClubId, TestDataSeed.Member2Id));
 
@@ -71,7 +71,7 @@ public class AdminRemoveClubMemberTests(TestFixture fixture) : TestBase(fixture)
                 Upcoming = await MemberSeed.AddBooking(ctx, DateTimeOffset.UtcNow.AddDays(2), parent.MemberId),
             };
         });
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new AdminRemoveClubMember(TestDataSeed.ClubId, seeded.Parent.MemberId));
 

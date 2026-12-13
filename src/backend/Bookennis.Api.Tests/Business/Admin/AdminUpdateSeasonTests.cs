@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminUpdateSeasonTests(TestFixture fixture) : TestBase(fixture)
+public class AdminUpdateSeasonTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminUpdateSeason_UpdatesPeriod()

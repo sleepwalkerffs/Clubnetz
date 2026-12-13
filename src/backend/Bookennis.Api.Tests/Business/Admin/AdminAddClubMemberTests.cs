@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminAddClubMemberTests(TestFixture fixture) : TestBase(fixture)
+public class AdminAddClubMemberTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminAddClubMember_AddsNewMember()
@@ -21,7 +21,7 @@ public class AdminAddClubMemberTests(TestFixture fixture) : TestBase(fixture)
             return (club.Id, newUser.Id);
         });
 
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new AdminAddClubMember(clubId, userId, [MemberRole.User]));
 
@@ -38,7 +38,7 @@ public class AdminAddClubMemberTests(TestFixture fixture) : TestBase(fixture)
             return (member.ClubId, member.UserId);
         });
 
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new AdminAddClubMember(clubId, userId, [MemberRole.User]));
 
@@ -50,7 +50,7 @@ public class AdminAddClubMemberTests(TestFixture fixture) : TestBase(fixture)
     public async Task AdminAddClubMember_NonExistentUser_ThrowsEntityNotFoundException()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var act = () => SendAsync(new AdminAddClubMember(clubId, 999999, [MemberRole.User]));
 

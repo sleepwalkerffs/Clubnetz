@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class GetAdminUserTests(TestFixture fixture) : TestBase(fixture)
+public class GetAdminUserTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task GetAdminUser_ReturnsUserDetails()
@@ -34,7 +34,7 @@ public class GetAdminUserTests(TestFixture fixture) : TestBase(fixture)
 
             return (td.User.Id, td.Club.Id, td.Member1.Id);
         });
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminUser(userId));
 

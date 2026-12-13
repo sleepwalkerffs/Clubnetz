@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Profile;
 
-public class BecomeClubMemberTests(TestFixture fixture) : TestBase(fixture)
+public class BecomeClubMemberTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task BecomeClubMember_NewMembership_CreatesMember()
