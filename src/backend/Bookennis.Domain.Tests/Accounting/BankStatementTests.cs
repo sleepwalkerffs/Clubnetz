@@ -280,6 +280,49 @@ public class BankStatementTests
         BankStatementReader.Read(Encoding.UTF8.GetBytes(wellsFargo), null).NeedsCsvLayout.Should().BeTrue("an Austrian club maps a file without header itself");
     }
 
+    [Theory]
+    [InlineData("99999999999999999999999999.00")]
+    [InlineData("79228162514264337593543950335")]
+    public void Camt_WithAnAbsurdAmount_IsRefused_NotAnOverflow(string amount)
+    {
+        var camt = Camt.Replace("<Amt Ccy=\"EUR\">120.00</Amt>", $"<Amt Ccy=\"EUR\">{amount}</Amt>", StringComparison.Ordinal);
+
+        FluentActions.Invoking(() => Read(camt)).Should().Throw<PreconditionException>()
+            .Which.ErrorCode.Should().Be(nameof(AccountingErrorCode.AccountingBankFileInvalid));
+    }
+
+    [Fact]
+    public void Mt940_WithAnAbsurdAmount_IsRefused_NotAnOverflow()
+    {
+        const string mt940 = """
+            :20:STARTUMS
+            :25:AT611904300234573201
+            :61:2605020502CR9999999999999999999999999,00NTRFNONREF//BANKREF1
+            :86:Mitgliedsbeitrag
+            -
+            """;
+
+        FluentActions.Invoking(() => Read(mt940)).Should().Throw<PreconditionException>()
+            .Which.ErrorCode.Should().Be(nameof(AccountingErrorCode.AccountingBankFileInvalid));
+    }
+
+    [Fact]
+    public void Csv_WithBrokenRows_ReadsTheGoodOnes_AndSkipsTheRest()
+    {
+        const string csv = "﻿Buchungsdatum;Betrag;Verwendungszweck\n"
+                           + "02.05.2026;120,00;Beitrag Huber\n"
+                           + "03.05.2026\n"
+                           + "04.05.2026;zwölf;Unsinn\n"
+                           + "05.05.2026;-30,00;\"Lizenz; mit Strichpunkt\"\n"
+                           + "06.05.2026;99999999999999999999,00;zu groß\n"
+                           + "07.05.2026;1.234,56;\"offenes Anführungszeichen\n";
+
+        var lines = Read(csv).Statement!.Lines;
+
+        lines.Select(l => (l.BookingDate.Day, l.AmountCents)).Should().Equal((2, 12_000), (5, -3_000), (7, 123_456));
+        lines[1].Reference.Should().Be("Lizenz; mit Strichpunkt");
+    }
+
     [Fact]
     public void NoStatement_IsRefused()
     {

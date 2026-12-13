@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminDeleteSeasonTests(TestFixture fixture) : TestBase(fixture)
+public class AdminDeleteSeasonTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminDeleteSeason_RemovesSeason()

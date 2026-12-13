@@ -381,6 +381,9 @@
   <data name="Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Show password</value>
+  </data>
   <data name="MatchesRequired" xml:space="preserve">
     <value>Matches Required</value>
   </data>

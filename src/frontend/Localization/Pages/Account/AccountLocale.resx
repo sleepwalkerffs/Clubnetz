@@ -396,6 +396,12 @@
   <data name="CropPhoto" xml:space="preserve">
     <value>Crop photo</value>
   </data>
+  <data name="CropPhoto_Hint" xml:space="preserve">
+    <value>Drag to move · Resize the box to crop · Pinch or scroll to zoom</value>
+  </data>
+  <data name="CropPhoto_Use" xml:space="preserve">
+    <value>Use photo</value>
+  </data>
   <data name="Profile_GeneralInfoSubtitle" xml:space="preserve">
     <value>How other members see you</value>
   </data>

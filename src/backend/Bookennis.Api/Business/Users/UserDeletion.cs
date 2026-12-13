@@ -14,7 +14,8 @@ namespace Bookennis.Api.Business.Users;
 /// </summary>
 public static class UserDeletion
 {
-    public static async Task DeleteUser(AppDbContext context, User user, CancellationToken cancellationToken)
+    /// <summary>Deletes the user and returns the ids of every user that was deleted (the user and the children deleted with them).</summary>
+    public static async Task<IReadOnlyList<int>> DeleteUser(AppDbContext context, User user, CancellationToken cancellationToken)
     {
         var childrenToDelete = await MemberRemoval.HandOverOrCollectOwnedChildren(context, user.Id, cancellationToken);
         var userIds = childrenToDelete.Select(c => c.Id).Append(user.Id).ToList();
@@ -30,5 +31,6 @@ public static class UserDeletion
         context.Users.RemoveRange(childrenToDelete);
         context.Users.Remove(user);
         await context.SaveChangesAsync(cancellationToken);
+        return userIds;
     }
 }

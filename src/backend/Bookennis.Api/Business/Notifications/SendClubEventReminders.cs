@@ -17,10 +17,15 @@ public record SendClubEventReminders : ICommand
     /// <summary>When an all-day event is considered to start, so its reminder does not go out at midnight.</summary>
     public static readonly TimeOnly AllDayStart = new(8, 0);
 
+    private const long RunLockKey = 0x4556524D4EL << 32; // "EVRMN"
+
     public class Handler(AppDbContext context, IClubEventNotifier notifier) : IRequestHandler<SendClubEventReminders>
     {
         public async Task<Unit> Handle(SendClubEventReminders request, CancellationToken cancellationToken)
         {
+            // Runs that overlap (a slow run, a retry) go one after the other: the second only sees the events the first did not mark
+            await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({RunLockKey})", cancellationToken);
+
             var now = DateTimeOffset.UtcNow;
             var until = now.Add(LeadTime);
 

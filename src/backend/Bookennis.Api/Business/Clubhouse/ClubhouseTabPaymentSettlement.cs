@@ -47,6 +47,14 @@ public class ClubhouseTabPaymentSettlement(
         if (payment.Status == ClubhouseTabPaymentStatus.Paid)
             return ClubhouseTabPaymentCheck.Paid;
 
+        // The webhook, the member coming back and the job often check the same payment at the same moment: one after the other (the
+        // lock of the tab), each with what the one before saved. Otherwise the second books the payment again: an error for the member
+        // who just paid, or a false "paid twice" to the host.
+        await context.LockClubhouseTab(payment.TabId, cancellationToken);
+        await context.Entry(payment).ReloadAsync(cancellationToken);
+        if (payment.Status == ClubhouseTabPaymentStatus.Paid)
+            return ClubhouseTabPaymentCheck.Paid;
+
         if (!gateway.IsConfigured || payment.CheckoutId is not { } checkoutId)
             return ClubhouseTabPaymentCheck.Unknown;
 

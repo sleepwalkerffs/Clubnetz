@@ -6,6 +6,7 @@ using Bookennis.Domain.Billing;
 using FluentAssertions;
 using FluentAssertions.Execution;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Bookennis.Api.Tests.Security;
@@ -289,6 +290,116 @@ public class ClubBillingSecurityTests(ApiSecurityFixture app)
         }
 
         (await Send(HttpMethod.Get, announcements, club.Member)).Status.Should().Be(HttpStatusCode.OK);
+    }
+
+    /// <summary>
+    /// The reviewed list of club endpoints a locked club (no basis) still reaches: what its admin needs to start paying (billing, the courts it
+    /// pays for, the club details), the profile that tells the app the club is locked, and contacting support. A new entry needs a review.
+    /// </summary>
+    private static readonly string[] OpenWithoutBasis =
+    [
+        "ClubBilling.*", "ClubProfile.GetClubProfile", "Clubs.GetClub", "Clubs.UpdateClubInformation", "Courts.*", "Support.ContactSupport",
+    ];
+
+    /// <summary>Club endpoints with their controller and action and whether they carry <see cref="Api.Business.Billing.AllowWithoutBasisAttribute"/>.</summary>
+    private List<(ApiEndpoint Endpoint, bool AllowedWithoutBasis)> ClubEndpointsWithBasisRule()
+    {
+        var allowed = app.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<Api.Business.Billing.AllowWithoutBasisAttribute>() is not null)
+            .Select(e => e.RoutePattern.RawText)
+            .ToHashSet();
+        return ApiEndpoint.All(app.Services).Where(e => e.IsClubRoute).Select(e => (e, allowed.Contains(e.Template))).ToList();
+    }
+
+    private static bool IsReviewedOpen(ApiEndpoint endpoint)
+        => OpenWithoutBasis.Contains($"{endpoint.Controller}.*") || OpenWithoutBasis.Contains($"{endpoint.Controller}.{endpoint.Action}");
+
+    [Fact]
+    public async Task AllowWithoutBasis_IsOnlyOnTheReviewedEndpoints()
+    {
+        await Task.CompletedTask;
+        var endpoints = ClubEndpointsWithBasisRule();
+
+        using var scope = new AssertionScope();
+        foreach (var (endpoint, allowedWithoutBasis) in endpoints)
+            allowedWithoutBasis.Should().Be(IsReviewedOpen(endpoint), $"{endpoint} ({endpoint.Controller}.{endpoint.Action}) must be reviewed before a locked club reaches it");
+    }
+
+    /// <summary>The controllers that belong to a module as a whole: every endpoint of them needs it.</summary>
+    private static readonly Dictionary<string, ClubModule> ModuleControllers = new()
+    {
+        ["Accounting"] = ClubModule.Accounting,
+        ["BadgeTiers"] = ClubModule.Statistics, ["MemberBadges"] = ClubModule.Statistics, ["OneTimeBadges"] = ClubModule.Statistics,
+        ["Leaderboards"] = ClubModule.Statistics, ["Statistics"] = ClubModule.Statistics, ["Wrapped"] = ClubModule.Statistics,
+        ["ClubApiKeys"] = ClubModule.MemberManagement, ["Permissions"] = ClubModule.MemberManagement,
+        ["MembershipPlans"] = ClubModule.MemberManagement, ["Memberships"] = ClubModule.MemberManagement, ["MembershipPayments"] = ClubModule.MemberManagement,
+        ["Clubhouse"] = ClubModule.Clubhouse,
+        ["CourtSales"] = ClubModule.OnlinePayments, ["Payments"] = ClubModule.OnlinePayments, ["PaymentAccount"] = ClubModule.OnlinePayments,
+        ["SubscriptionPlans"] = ClubModule.SubscriptionPlanner,
+    };
+
+    [Fact]
+    public async Task EveryEndpointOfAModuleController_NeedsTheModule()
+    {
+        await Task.CompletedTask;
+        var required = app.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>() is not null)
+            .GroupBy(e => e.RoutePattern.RawText ?? "")
+            .ToDictionary(g => g.Key, g => g.SelectMany(e => e.Metadata.OfType<Api.Business.Billing.RequiresModuleAttribute>()).Select(a => a.Module).ToHashSet());
+
+        var endpoints = ApiEndpoint.All(app.Services).Where(e => e.IsClubRoute && ModuleControllers.ContainsKey(e.Controller)).ToList();
+        endpoints.Select(e => e.Controller).Distinct().Should().HaveCount(ModuleControllers.Count, "every module controller must still exist under its name");
+
+        using var scope = new AssertionScope();
+        foreach (var endpoint in endpoints)
+            required[endpoint.Template].Should().Contain(ModuleControllers[endpoint.Controller], endpoint.ToString());
+    }
+
+    [Fact]
+    public async Task LockedClub_EveryOtherClubEndpoint_Answers412_AndChangesNothing()
+    {
+        var club = app.ClubB;
+        var endpoints = ClubEndpointsWithBasisRule().Where(e => !e.AllowedWithoutBasis && !e.Endpoint.AllowsAnonymous).Select(e => e.Endpoint).ToList();
+
+        await SetModuleEnded(club, ClubModule.Basis, ended: true);
+        try
+        {
+            var before = await app.Fingerprint(club);
+            var locked = 0;
+            using (new AssertionScope())
+            {
+                foreach (var user in new[] { club.Admin, club.Member })
+                {
+                    var cookie = await app.Login(user);
+                    foreach (var endpoint in endpoints)
+                    {
+                        var response = await app.Send(new HttpMethod(endpoint.Method), endpoint.Url(club.Id, club), body: endpoint.HasBody ? "{}" : null,
+                            configure: request => request.Headers.TryAddWithoutValidation("Cookie", cookie));
+
+                        // Refused by its policy (403), an invalid body (400, checked before the lock), the format of an upload (415) or the lock (412): never served.
+                        // The child requests of families throw while "{}" is bound (FirstName.Clean() of null), before any filter runs; reported, not a lock issue.
+                        int[] expected = endpoint.Controller == "Families" && endpoint.Action is "AddNewChild" or "UpdateOwnedChild" ? [400, 403, 412, 415, 500] : [400, 403, 412, 415];
+                        ((int)response.Status).Should().BeOneOf(expected, $"{user.UserId} {endpoint} {response.Body}");
+                        if (response.Status == HttpStatusCode.PreconditionFailed)
+                        {
+                            response.Body.Should().Contain(nameof(BillingErrorCode.ClubBasisNotIncluded), endpoint.ToString());
+                            locked++;
+                        }
+
+                        response.Body.Should().NotContain(ApiSecurityFixture.Canary, endpoint.ToString());
+                    }
+                }
+            }
+
+            locked.Should().BeGreaterThan(100, "the sweep must reach the lock, otherwise it proves nothing");
+            (await app.Fingerprint(club)).Should().Be(before, "a locked club changes nothing outside billing and its courts");
+        }
+        finally
+        {
+            await SetModuleEnded(club, ClubModule.Basis, ended: false);
+        }
     }
 
     [Fact]

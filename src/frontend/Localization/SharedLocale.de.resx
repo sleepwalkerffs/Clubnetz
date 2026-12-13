@@ -136,7 +136,7 @@
     <value>Bearbeiten</value>
   </data>
   <data name="Email" xml:space="preserve">
-    <value>Email</value>
+    <value>E-Mail</value>
   </data>
   <data name="Firstname" xml:space="preserve">
     <value>Vorname</value>
@@ -172,7 +172,7 @@
     <value>Auswählen</value>
   </data>
   <data name="Update" xml:space="preserve">
-    <value>Update</value>
+    <value>Speichern</value>
   </data>
   <data name="Name" xml:space="preserve">
     <value>Name</value>
@@ -190,7 +190,7 @@
     <value>Einstellungen</value>
   </data>
   <data name="BadgeSettings" xml:space="preserve">
-    <value>Badge Einstellungen</value>
+    <value>Badge-Einstellungen</value>
   </data>
   <data name="DisplayBadge" xml:space="preserve">
     <value>Angezeigtes Badge</value>
@@ -208,7 +208,7 @@
     <value>Stufe hinzufügen</value>
   </data>
   <data name="DeleteTierConfirmation" xml:space="preserve">
-    <value>Möchten Sie diese Abzeichenstufe wirklich löschen?</value>
+    <value>Möchtest du diese Abzeichenstufe wirklich löschen?</value>
   </data>
   <data name="CopyBadgeTiers" xml:space="preserve">
     <value>Von anderer Saison kopieren</value>
@@ -241,7 +241,7 @@
     <value>Abzeichen verleihen</value>
   </data>
   <data name="DeleteOneTimeBadgeConfirmation" xml:space="preserve">
-    <value>Möchten Sie dieses einmalige Abzeichen wirklich löschen?</value>
+    <value>Möchtest du dieses einmalige Abzeichen wirklich löschen?</value>
   </data>
   <data name="Guests" xml:space="preserve">
     <value>Gäste</value>
@@ -334,7 +334,7 @@
     <value>Profil vervollständigen</value>
   </data>
   <data name="BadgeProgress" xml:space="preserve">
-    <value>Badge Fortschritt</value>
+    <value>Badge-Fortschritt</value>
   </data>
   <data name="MatchesPlayed" xml:space="preserve">
     <value>Gespielte Matches</value>
@@ -376,10 +376,13 @@
     <value>Stufe</value>
   </data>
   <data name="BadgeDetails" xml:space="preserve">
-    <value>Badge Details</value>
+    <value>Badge-Details</value>
   </data>
   <data name="Close" xml:space="preserve">
     <value>Schließen</value>
+  </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Passwort anzeigen</value>
   </data>
   <data name="MatchesRequired" xml:space="preserve">
     <value>Benötigte Matches</value>

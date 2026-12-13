@@ -10,14 +10,23 @@ public static class TimeOnlyIntervalExtensions
     public static bool Contains(this TimeOnlyInterval interval, TimeOnly time)
         => interval.From < time && time < interval.To;
 
+    /// <summary>Whether the intervals share time. <c>To</c> = 00:00 (<see cref="TimeOnlyInterval.EndOfDay"/>) is midnight at the end of the day.</summary>
     public static bool Intersects(this TimeOnlyInterval section, TimeOnlyInterval intersects)
-        => section.From < intersects.To && section.To > intersects.From;
+        => section.From.ToTimeSpan() < intersects.End() && section.End() > intersects.From.ToTimeSpan();
 
     public static bool Overlaps(this TimeOnlyInterval section, TimeOnlyInterval overlaps)
         => section.From < overlaps.From && section.To > overlaps.To;
 
+    /// <summary>
+    /// Whether <paramref name="section"/> lies within <paramref name="interval"/>, the borders included (prime time may end when the club closes).
+    /// <c>To</c> = 00:00 (<see cref="TimeOnlyInterval.EndOfDay"/>) is midnight at the end of the day.
+    /// </summary>
     public static bool Contains(this TimeOnlyInterval interval, TimeOnlyInterval section)
-        => interval.Contains(section.From) && interval.Contains(section.To);
+        => section.From >= interval.From && section.End() <= interval.End();
+
+    /// <summary>The end as the time since the start of the day: 24 hours for <see cref="TimeOnlyInterval.EndOfDay"/>.</summary>
+    public static TimeSpan End(this TimeOnlyInterval interval)
+        => interval.To == TimeOnlyInterval.EndOfDay ? TimeSpan.FromHours(24) : interval.To.ToTimeSpan();
 
     public static TimeSpan GetDifference(this TimeOnlyInterval interval)
         => interval.To == TimeOnlyInterval.EndOfDay ? interval.From == TimeOnlyInterval.EndOfDay ? TimeSpan.FromHours(24) : TimeSpan.FromHours(24) - interval.From.ToTimeSpan() : interval.To - interval.From;

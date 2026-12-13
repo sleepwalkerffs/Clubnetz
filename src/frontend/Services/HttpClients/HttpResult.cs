@@ -53,5 +53,21 @@ public static class HttpResultExtensions
     public static async Task<HttpResult> AsHttpResult(this HttpResponseMessage httpResponse, JsonSerializerOptions jsonOptions, CancellationToken cancellationToken = default) =>
         new(httpResponse.IsSuccessStatusCode,
             httpResponse.StatusCode,
-            httpResponse.IsSuccessStatusCode ? null : await httpResponse.Content.ReadFromJsonAsync<ErrorCodeResponse>(jsonOptions, cancellationToken));
+            httpResponse.IsSuccessStatusCode ? null : await ReadErrorAsync(httpResponse, jsonOptions, cancellationToken));
+
+    /// <summary>
+    /// The error of a failed response. A 403 or 404 has an empty body, a proxy answers a 502 with HTML: reading them as JSON
+    /// throws, which would stop the app in the middle of a click.
+    /// </summary>
+    private static async Task<ErrorCodeResponse?> ReadErrorAsync(HttpResponseMessage httpResponse, JsonSerializerOptions jsonOptions, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await httpResponse.Content.ReadFromJsonAsync<ErrorCodeResponse>(jsonOptions, cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 }

@@ -1,3 +1,4 @@
+@using Bookennis.Client.Pages.ClubShell.Members.Components
 @using System.Globalization
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Localization
@@ -82,7 +83,7 @@
                                 var enrolled = Member.AllowedSeasonIds.Contains(season.Id);
                                 <span class="account-chip @(enrolled ? "account-chip--on" : "account-chip--off")"
                                       title="@(enrolled ? Locale["Enrolled"] : Locale["NotEnrolled"])">
-                                    @(enrolled ? "✓" : "✕") @season.StartDate.Year
+                                    @(enrolled ? "✓" : "✕") @MemberAdminHelpers.SeasonLabel(season)
                                 </span>
                             }
                         </div>

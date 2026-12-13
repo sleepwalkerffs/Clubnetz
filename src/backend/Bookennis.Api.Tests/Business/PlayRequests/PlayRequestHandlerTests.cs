@@ -267,6 +267,28 @@ public class PlayRequestHandlerTests : TestBase
     }
 
     [Fact]
+    public async Task AcceptPlayRequest_TheLastTwoSpotsAtTheSameTime_OneOfThemFillsTheRequestAndBooks()
+    {
+        var (_, requester) = await QueryAsync(ctx => PlayRequestSeed.AddPlayer(ctx, "alice"));
+        var (user1, player1) = await QueryAsync(ctx => PlayRequestSeed.AddPlayer(ctx, "bob"));
+        var (user2, player2) = await QueryAsync(ctx => PlayRequestSeed.AddPlayer(ctx, "carol"));
+        var request = await QueryAsync(ctx => PlayRequestSeed.AddRequest(ctx, requester, [player1, player2, TestDataSeed.Member2Id], playersNeeded: 4));
+        await SendAsync(new AcceptPlayRequest(TestDataSeed.ClubId, TestDataSeed.AdminId, request.Id));
+
+        // Each answer runs in its own scope and transaction: LockCourts makes the second one see the first
+        var answers = await Task.WhenAll(
+            Task.Run(() => SendAsync(new AcceptPlayRequest(TestDataSeed.ClubId, user1, request.Id))),
+            Task.Run(() => SendAsync(new AcceptPlayRequest(TestDataSeed.ClubId, user2, request.Id))));
+
+        answers.Count(a => a.IsFilled).Should().Be(1, "exactly one of them took the last spot");
+        var booking = await QueryAsync(ctx => ctx.Bookings.Include(b => b.Players).SingleAsync());
+        booking.Players.Select(p => p.MemberId).Should().BeEquivalentTo([requester, player1, player2, TestDataSeed.Member2Id]);
+        var filled = await QueryAsync(ctx => ctx.PlayRequests.SingleAsync());
+        filled.Status.Should().Be(PlayRequestStatus.Filled);
+        filled.BookingId.Should().Be(booking.Id);
+    }
+
+    [Fact]
     public async Task AcceptPlayRequest_NotLastSpot_ChecksTheBookingRulesForTheAcceptorToo()
     {
         var (_, requester) = await QueryAsync(ctx => PlayRequestSeed.AddPlayer(ctx, "alice"));

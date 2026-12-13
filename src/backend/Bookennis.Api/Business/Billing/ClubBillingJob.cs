@@ -48,6 +48,26 @@ public record GetClubBillingWork : IQuery<ClubBillingWork>
     }
 }
 
+/// <summary>
+/// The clubs whose subscription is renewed every year and whose new year is not billed yet, as far as the year of UTC tells (a club's own new
+/// year may be some hours away; <see cref="RenewClubSubscription"/> checks it on the club's clock).
+/// </summary>
+public record GetClubSubscriptionsToRenew : IQuery<List<int>>
+{
+    public class Handler(AppDbContext context) : IRequestHandler<GetClubSubscriptionsToRenew, List<int>>
+    {
+        public Task<List<int>> Handle(GetClubSubscriptionsToRenew request, CancellationToken cancellationToken)
+        {
+            // A club up to 14 hours ahead of UTC is in the next year already
+            var year = DateTimeOffset.UtcNow.AddHours(14).Year;
+            return context.ClubSubscriptions.IgnoreQueryFilters()
+                .Where(s => s.Status == SubscriptionStatus.Active && s.PaidYear < year && s.StartYear <= year)
+                .Select(s => s.ClubId)
+                .ToListAsync(cancellationToken);
+        }
+    }
+}
+
 /// <summary>Writes today's courts and registered members of a club (one row per day, written again when the job runs twice).</summary>
 public record RecordClubUsage(int ClubId) : ICommand
 {
@@ -76,14 +96,16 @@ public record RecordClubUsage(int ClubId) : ICommand
 /// whole year: the courts of today, the most registered members of the year before (today's when there are no snapshots), plus the
 /// members of the year before that were not paid for (from the day that year was billed from, for those months). One that lapsed
 /// (cancelled, then resumed in a later year) is billed from today for the months left, like a start. The price list of the guarantee or
-/// the one valid then. Does nothing when the year is billed.
+/// the one valid then. Does nothing when the year is billed. <paramref name="AfterLapse"/>: a cancelled subscription is resumed after the year
+/// it paid for ended; it was not renewed then, so it is billed like a start even when the year before was paid.
 /// </summary>
-public record RenewClubSubscription(int ClubId) : ICommand
+public record RenewClubSubscription(int ClubId, bool AfterLapse = false) : ICommand
 {
     public class Handler(AppDbContext context, IMediator mediator) : IRequestHandler<RenewClubSubscription>
     {
         public async Task<Unit> Handle(RenewClubSubscription request, CancellationToken cancellationToken)
         {
+            await context.LockSubscriptionRenewal(request.ClubId, cancellationToken);
             var region = await context.GetClubRegion(request.ClubId, cancellationToken);
             var today = region.Today();
             var year = today.Year;
@@ -100,7 +122,8 @@ public record RenewClubSubscription(int ClubId) : ICommand
             }
 
             // Continuous: the year before was paid (or the subscription starts this year, billed ahead). Otherwise it lapsed.
-            var continuous = subscription.PaidYear == year - 1 || (subscription.PaidYear < subscription.StartYear && subscription.StartYear == year);
+            var continuous = !request.AfterLapse
+                             && (subscription.PaidYear == year - 1 || (subscription.PaidYear < subscription.StartYear && subscription.StartYear == year));
             var from = continuous ? new DateOnly(year, 1, 1) : today;
             var months = continuous ? 12 : BillingCalculator.MonthsLeft(today);
 
@@ -193,6 +216,13 @@ public class ClubBillingJob(IMediator mediator, ILogger<ClubBillingJob> logger)
     public const string JobId = "club-billing";
     public const string Schedule = "40 3 * * *";
 
+    /// <summary>
+    /// The purchased grants end on 31 December of the club's clock: the new year is billed (and its grants given) within minutes after the
+    /// club's midnight, not at the nightly run, which comes hours later (a day later for a club in America), while the club would be locked.
+    /// </summary>
+    public const string RenewalJobId = "club-billing-renewals";
+    public const string RenewalSchedule = "*/10 * * * *";
+
     public async Task Run()
     {
         var work = await mediator.Send(new GetClubBillingWork());
@@ -206,6 +236,13 @@ public class ClubBillingJob(IMediator mediator, ILogger<ClubBillingJob> logger)
             await Try(() => mediator.Send(new SyncClubBillingInvoice(stripeInvoiceId)), "sync of " + stripeInvoiceId, 0);
         foreach (var invoiceId in work.UnpaidInvoiceIds)
             await Try(() => mediator.Send(new ProcessUnpaidClubBillingInvoice(invoiceId)), "reminders of invoice", invoiceId);
+    }
+
+    /// <summary>Renews the subscriptions whose new year has begun on the club's clock (<see cref="RenewalSchedule"/>).</summary>
+    public async Task RunRenewals()
+    {
+        foreach (var clubId in await mediator.Send(new GetClubSubscriptionsToRenew()))
+            await Try(() => mediator.Send(new RenewClubSubscription(clubId)), "renewal", clubId);
     }
 
     private async Task Try(Func<Task> action, string step, int id)

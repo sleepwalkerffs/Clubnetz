@@ -33,6 +33,8 @@ public record StartClubhouseTabPayment(int ClubId, int UserId, int TabId) : ICom
     {
         public async Task<ClubhouseRedirectResult> Handle(StartClubhouseTabPayment request, CancellationToken cancellationToken)
         {
+            // The host can't switch or disconnect the account while the payment starts on it
+            await context.LockClubhouseSumUpAccount(request.ClubId, cancellationToken);
             var account = gateway.IsConfigured
                 ? await context.ClubhouseSumUpAccounts.FirstOrDefaultAsync(a => a.ClubId == request.ClubId, cancellationToken)
                 : null;

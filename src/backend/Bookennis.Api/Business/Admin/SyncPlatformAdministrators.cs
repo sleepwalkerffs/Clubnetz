@@ -24,6 +24,25 @@ public record SyncPlatformAdministrators(string? Emails) : ICommand<SyncPlatform
             .Distinct()
             .ToList();
 
+    /// <summary>
+    /// The same address, only the case of the letters A-Z may differ. Upper-casing a whole address is not enough: "ſupport@…" (long s)
+    /// becomes "SUPPORT@…" too, and whoever owns such a look-alike address must not become an administrator.
+    /// </summary>
+    public static bool SameAddress(string email, string listed)
+    {
+        if (email.Length != listed.Length)
+            return false;
+        for (var i = 0; i < email.Length; i++)
+        {
+            if (email[i] == listed[i])
+                continue;
+            if (!char.IsAsciiLetter(email[i]) || !char.IsAsciiLetter(listed[i]) || (email[i] | 0x20) != (listed[i] | 0x20))
+                return false;
+        }
+
+        return true;
+    }
+
     public class Handler(AppDbContext context, ILogger<SyncPlatformAdministrators> logger) : IRequestHandler<SyncPlatformAdministrators, Result>
     {
         private const int Administrator = (int)UserRoles.Administrator;
@@ -41,7 +60,7 @@ public record SyncPlatformAdministrators(string? Emails) : ICommand<SyncPlatform
             // no email). Only id and email are read, the accounts that match are loaded afterwards.
             // Only confirmed addresses: whoever registers a listed address that has no account yet must not become an administrator by it
             var emails = await context.Users.Where(u => u.Email != null && u.EmailConfirmed).Select(u => new { u.Id, u.Email }).ToListAsync(cancellationToken);
-            var listedIds = emails.Where(u => wanted.Contains(u.Email!.ToUpperInvariant())).Select(u => u.Id).ToList();
+            var listedIds = emails.Where(u => wanted.Any(e => SameAddress(u.Email!, e))).Select(u => u.Id).ToList();
             var listed = await context.Users.Where(u => listedIds.Contains(u.Id)).ToListAsync(cancellationToken);
             if (listed.Count == 0)
             {
@@ -74,7 +93,7 @@ public record SyncPlatformAdministrators(string? Emails) : ICommand<SyncPlatform
 
             await context.SaveChangesAsync(cancellationToken);
 
-            var withoutAccount = wanted.Where(e => listed.All(u => !string.Equals(u.Email, e, StringComparison.OrdinalIgnoreCase))).ToList();
+            var withoutAccount = wanted.Where(e => listed.All(u => !SameAddress(u.Email!, e))).ToList();
             foreach (var email in withoutAccount)
                 logger.LogWarning("Platform administrator {Email} has no account yet", email);
             if (added.Count > 0 || removed.Count > 0)

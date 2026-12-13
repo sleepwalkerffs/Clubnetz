@@ -263,6 +263,7 @@ public class ContactSupportTests(TestFixture fixture) : TestBase(fixture)
             return request.Id;
         });
 
+        ClearTenantId(); // the admin panel has no club
         await SendAsync(new DeleteAdminClub(clubId));
 
         (await QueryAsync(ctx => ctx.SupportRequests.IgnoreQueryFilters().AnyAsync(r => r.Id == requestId))).Should().BeFalse();

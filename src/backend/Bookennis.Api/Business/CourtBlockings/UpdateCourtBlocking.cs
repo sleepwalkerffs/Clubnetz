@@ -1,3 +1,4 @@
+using Bookennis.Api.Business.CourtSales;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Courts;
 using Bookennis.Domain.Courts.Events;
@@ -11,6 +12,9 @@ public record UpdateCourtBlocking(int ClubId, int CourtBlockingId, CourtBlocking
     {
         public async Task<Unit> Handle(UpdateCourtBlocking request, CancellationToken cancellationToken)
         {
+            // One after the other with the bookings of the club: a booking saved at the same time can't slip past the deletion of the conflicts
+            await context.LockCourts(request.ClubId, cancellationToken);
+
             var blocking = await context.CourtBlockings.GetBlockingWithDetails(request.ClubId, request.CourtBlockingId, cancellationToken);
 
             blocking.Update(await request.Data.InClubTimeZone(context, request.ClubId, cancellationToken));

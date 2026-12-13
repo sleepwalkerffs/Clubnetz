@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class DeleteAdminClubTests(TestFixture fixture) : TestBase(fixture)
+public class DeleteAdminClubTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task DeleteAdminClub_RemovesClubAndMembers()
@@ -24,7 +24,7 @@ public class DeleteAdminClubTests(TestFixture fixture) : TestBase(fixture)
             return club.Id;
         });
 
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new DeleteAdminClub(clubId));
 
@@ -35,7 +35,7 @@ public class DeleteAdminClubTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task DeleteAdminClub_NonExistentClub_ThrowsEntityNotFoundException()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var act = () => SendAsync(new DeleteAdminClub(999999));
 

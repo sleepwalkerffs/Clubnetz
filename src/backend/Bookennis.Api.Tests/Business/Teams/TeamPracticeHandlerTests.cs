@@ -404,6 +404,129 @@ public class TeamPracticeHandlerTests : TestBase
         await FluentActions.Awaiting(() => SendAsync(new GetMyTeams(TestDataSeed.ClubId, outsiderUser, s.Team.Id))).Should().ThrowAsync<AccessDeniedException>();
     }
 
+    /// <summary>The practice play mode counts toward the limits (the worst case), the club allows one booking a week, and a play mode for a weekly series.</summary>
+    private async Task<int> PracticeCountsTowardLimits_AndAddSeriesPlayMode(Setup s, int? maxPerSeason = null)
+    {
+        await QueryAsync(async ctx =>
+        {
+            var playMode = await ctx.PlayModes.SingleAsync(p => p.Id == s.PlayModeId);
+            playMode.Update([MemberRole.User], playMode.Color, null, true, playMode.Name, null, false, false, maxPerSeason, true);
+            await ctx.Database.ExecuteSqlRawAsync("""UPDATE "Clubs" SET "ConcurrentAllowedBookings" = 1""");
+            await ctx.SaveChangesAsync();
+            return 0;
+        });
+        return await QueryAsync(async ctx =>
+        {
+            var club = await ctx.Clubs.Include(c => c.PlayModes).SingleAsync(c => c.Id == TestDataSeed.ClubId);
+            var playMode = club.AddPlayMode(new Bookennis.Domain.Clubs.Club.PlayModeDto([MemberRole.User], System.Drawing.Color.Red, null, true, "Weekly", null, false, false, null, true, true, true));
+            await ctx.SaveChangesAsync();
+            return playMode.Id;
+        });
+    }
+
+    [Fact]
+    public async Task BookRecurringCourt_TheTeamPracticeOfThePlayer_DoesNotUseUpTheLimits()
+    {
+        var s = await Arrange();
+        var weekly = await PracticeCountsTowardLimits_AndAddSeriesPlayMode(s);
+        var monday = NextWeekStart(s.Region);
+        await SendAsync(Book(s, At(s.Region, monday, 10, 11)));
+
+        // One booking a week, and the same time as the practice on another court: the practice must not count (as for a single booking)
+        var series = await SendAsync(new Bookennis.Api.Business.Bookings.BookRecurringCourt(
+            TestDataSeed.Court2Id, At(s.Region, monday, 10, 11), null, weekly, [s.Captain], 1, monday.AddDays(14), null, s.CaptainUser));
+
+        series.Id.Should().BePositive();
+    }
+
+    [Fact]
+    public async Task GetMyPlayModeQuotas_TeamPracticeIsNotCounted()
+    {
+        var s = await Arrange();
+        await PracticeCountsTowardLimits_AndAddSeriesPlayMode(s, maxPerSeason: 5);
+        await SendAsync(Book(s, At(s.Region, NextWeekStart(s.Region), 10, 11), until: NextWeekStart(s.Region).AddDays(7)));
+
+        var quotas = await SendAsync(new Bookennis.Api.Business.Bookings.GetMyPlayModeQuotas(s.CaptainUser, TestDataSeed.ClubId));
+
+        quotas.Should().ContainSingle(q => q.PlayModeName == "Team practice").Which.UsedBookings.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task MinutesInWeek_TheWeekOfTheClub_InLocalTime_AcrossDaylightSavingTime(bool springForward)
+    {
+        // The next week of the club (Vienna) whose Sunday changes the clock
+        var region = ClubRegion.Default(TestDataSeed.ClubId);
+        var sunday = Enumerable.Range(1, 400).Select(d => TeamSeed.Today.AddDays(d))
+            .First(d => d.DayOfWeek == DayOfWeek.Sunday
+                        && region.TimeZone.GetUtcOffset(region.StartOfDay(d)) != region.TimeZone.GetUtcOffset(region.StartOfDay(d.AddDays(1)))
+                        && region.TimeZone.GetUtcOffset(region.StartOfDay(d)) < region.TimeZone.GetUtcOffset(region.StartOfDay(d.AddDays(1))) == springForward);
+        var s = await Arrange();
+
+        // Sunday 22:00-23:30 is the end of the week, Monday 00:00-00:30 the start of the next one (local wall-clock time)
+        await QueryAsync(async ctx =>
+        {
+            foreach (var (date, from, to) in new[] { (sunday, new TimeOnly(22, 0), new TimeOnly(23, 30)), (sunday.AddDays(1), new TimeOnly(0, 0), new TimeOnly(0, 30)) })
+            {
+                var booking = new Booking(TestDataSeed.ClubId, TestDataSeed.Court1Id, s.PlayModeId,
+                    new DateTimeOffsetInterval(region.At(date, from).ToUniversalTime(), region.At(date, to).ToUniversalTime()), region.TimeZoneId);
+                booking.MarkAsTeamPractice(s.Team.Id);
+                ctx.Add(booking);
+            }
+
+            await ctx.SaveChangesAsync();
+            return 0;
+        });
+
+        (await QueryAsync(ctx => TeamPracticeRules.MinutesInWeek(ctx, region, s.Team.Id, sunday, CancellationToken.None))).Should().Be(90);
+        (await QueryAsync(ctx => TeamPracticeRules.MinutesInWeek(ctx, region, s.Team.Id, sunday.AddDays(1), CancellationToken.None))).Should().Be(30);
+    }
+
+    [Fact]
+    public void IntersectsPrimeTime_APracticeEndingAtMidnight_RunsToTheEndOfItsDay()
+    {
+        var settings = new Bookennis.Domain.Clubs.PrimeTimeSettings(true, new TimeOnlyInterval(new TimeOnly(21, 0), new TimeOnly(23, 0)), Enum.GetValues<DayOfWeek>(), false, false, 18);
+        var day = new DateTime(2027, 1, 4);
+
+        TeamPracticeRules.IntersectsPrimeTime(settings, day.AddHours(22), day.AddDays(1)).Should().BeTrue("22:00-24:00 touches prime time 21-23");
+        TeamPracticeRules.IntersectsPrimeTime(settings, day.AddHours(23), day.AddDays(1)).Should().BeFalse("23:00-24:00 is after prime time");
+        TeamPracticeRules.IntersectsPrimeTime(settings, day.AddHours(19), day.AddHours(21)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task TheCaptainLeavesTheTeam_NoLongerBooksOrCancelsItsPractice()
+    {
+        var s = await Arrange();
+        var bookingId = (await SendAsync(Book(s, At(s.Region, NextWeekStart(s.Region), 10, 11)))).BookingIds[0];
+
+        await SendAsync(new RemoveTeamMember(TestDataSeed.ClubId, TestDataSeed.AdminId, s.Team.Id, s.Captain));
+
+        await FluentActions.Awaiting(() => SendAsync(Book(s, At(s.Region, NextWeekStart(s.Region).AddDays(1), 10, 11)))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new CancelTeamPractice(TestDataSeed.ClubId, s.CaptainUser, s.Team.Id, bookingId))).Should().ThrowAsync<AccessDeniedException>();
+        await FluentActions.Awaiting(() => SendAsync(new SetTeamPracticePlayers(TestDataSeed.ClubId, s.CaptainUser, s.Team.Id, bookingId, []))).Should().ThrowAsync<AccessDeniedException>();
+    }
+
+    [Fact]
+    public async Task AnswerTeamPractice_ThePracticeIsOver_IsRefused()
+    {
+        var s = await Arrange();
+        var past = await QueryAsync(async ctx =>
+        {
+            var start = DateTimeOffset.UtcNow.AddHours(-3);
+            var booking = new Booking(TestDataSeed.ClubId, TestDataSeed.Court1Id, s.PlayModeId, new DateTimeOffsetInterval(start, start.AddHours(1)), s.Region.TimeZoneId, [s.Captain]);
+            booking.MarkAsTeamPractice(s.Team.Id);
+            ctx.Add(booking);
+            await ctx.SaveChangesAsync();
+            return booking.Id;
+        });
+
+        var act = () => SendAsync(new AnswerTeamPractice(TestDataSeed.ClubId, s.PlayerUser, s.Team.Id, past, s.Player, true));
+
+        (await act.Should().ThrowAsync<PreconditionException>()).Which.ErrorCode.Should().Be(nameof(TeamPracticeErrorCode.TeamPracticeOver));
+        (await Players(past)).Should().Equal(s.Captain);
+    }
+
     private Task<List<int>> Players(int bookingId)
         => QueryAsync(ctx => ctx.BookingPlayers.Where(p => p.BookingEntryId == bookingId).Select(p => p.MemberId).ToListAsync());
 }

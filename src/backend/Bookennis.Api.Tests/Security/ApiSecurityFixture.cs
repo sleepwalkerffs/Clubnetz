@@ -19,6 +19,7 @@ using Bookennis.Domain.Families;
 using Bookennis.Domain.Members;
 using Bookennis.Domain.Memberships;
 using Bookennis.Domain.PlayRequests;
+using Bookennis.Domain.Teams;
 using Bookennis.Domain.User;
 using Bookennis.Global.Intervals;
 using FluentAssertions;
@@ -220,6 +221,9 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         foreach (var (table, parent, key) in new[] { ("AccountingEntryLines", "AccountingEntries", "AccountingEntryId"), ("AccountingEntryChanges", "AccountingEntries", "AccountingEntryId"), ("FiscalYearOpeningBalances", "FiscalYears", "FiscalYearId") })
             result.Append(table).Append('=').Append(await Hash(
                 $"""SELECT t::text AS row FROM "{table}" t WHERE t."{key}" IN (SELECT "Id" FROM "{parent}" WHERE "ClubId" = {club.Id})""")).Append(';');
+        foreach (var table in new[] { "TeamMembers", "TeamPracticeWindows" })
+            result.Append(table).Append('=').Append(await Hash(
+                $"""SELECT t::text AS row FROM "{table}" t WHERE t."TeamId" IN (SELECT "Id" FROM "Teams" WHERE "ClubId" = {club.Id})""")).Append(';');
         result.Append("PlayerGroupMembers=").Append(await Hash(
             $"""SELECT t::text AS row FROM "PlayerGroupMembers" t WHERE t."PlayerGroupId" IN (SELECT "Id" FROM "PlayerGroups" WHERE "ClubId" = {club.Id})""")).Append(';');
 
@@ -322,6 +326,9 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         OtherMemberOfA = await AddUser(context, ClubA, "other-member-a", Marker, [MemberRole.User]);
         EnrolledMemberOfA = await AddUser(context, ClubA, "enrolled-member-a", ActiveMemberName, [MemberRole.User]);
         context.Add(new MemberSeason(EnrolledMemberOfA.MemberId, ClubA.SeasonId));
+        // ...and in the team of club A, so the sweeps of an active member reach its roster and practice (names only)
+        var teamOfA = await context.Teams.Include(t => t.Members).SingleAsync(t => t.Id == ClubA.TeamId);
+        teamOfA.AddMembers([EnrolledMemberOfA.MemberId]);
 
         // A booking of the active member with a comment: shown in full to active members only
         var activeStart = new DateTimeOffset(DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3).ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
@@ -405,6 +412,8 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         var priceList = await context.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
         var subscription = new ClubSubscription(club.Id, priceList, today.Year, [ClubModule.Statistics],
             BillingContact.Create($"Billing {text}", $"billing-{text.ToLowerInvariant()}@example.test", $"Street {text}", "6800", "Feldkirch", "AT", null), 0, false);
+        // Billed for this year: the renewal job runs in this app every ten minutes and would bill it in the middle of a test
+        subscription.MarkBilled(today.Year, 1, 3);
         context.Add(subscription);
         await context.SaveChangesAsync();
         seeded.SubscriptionId = subscription.Id;
@@ -503,6 +512,15 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         seeded.PlayRequestId = playRequest.Id;
         seeded.PlayerGroupId = playerGroup.Id;
 
+        // Teams: a team of the season with the admin as captain and the plain member, and practice time on the court
+        var team = new Team(club.Id, season.Id, $"Team {text}", Sport.Tennis, false, 0);
+        team.AddMembers([seeded.Admin.MemberId, seeded.Member.MemberId]);
+        team.SetCaptain(seeded.Admin.MemberId);
+        team.SetPracticeWindows([new PracticeWindowData(today, today.AddDays(60), 120, seeded.PlayModeId, false, [court.Id])], season.Period.From, season.Period.To);
+        context.Add(team);
+        await context.SaveChangesAsync();
+        seeded.TeamId = team.Id;
+
         // Permissions: an extra permission taken from the plain member (nothing the other tests rely on)
         var permissionGrant = new Bookennis.Domain.Permissions.PermissionGrant(club.Id, seeded.Member.MemberId, Bookennis.Domain.Permissions.Permission.OneTimeBadgesManage,
             null, null, Bookennis.Domain.Permissions.PermissionEffect.Deny, seeded.Admin.MemberId, $"Grant {text}");
@@ -562,6 +580,30 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         seeded.AccountingProposalId = proposal.Id;
         seeded.BankTransactionId = bankLine.Id;
         seeded.BankRuleId = bankRule.Id;
+
+        // Resources the sweeps otherwise only reached with a made-up id: a family of a parent of its own with a child (the other tests
+        // count the families of admin and member), the badges of the season, a subscription plan of the admin and a team of the plain
+        // member, all with the text of the club
+        var parent = await AddUser(context, seeded, "parent", text, [MemberRole.User]);
+        var kid = new User($"Kid{text}", $"Last{text}", ChildBirthday, Gender.Female, parent.UserId);
+        context.Add(kid);
+        await context.SaveChangesAsync();
+        var kidMember = new ClubMember(kid.Id, club.Id, [MemberRole.User]);
+        context.Add(kidMember);
+        await context.SaveChangesAsync();
+        seeded.UserIds.Add(kid.Id);
+
+        var clubFamily = new Family(club.Id, [parent.MemberId], [kidMember.Id]);
+        var oneTimeBadge = new OneTimeBadge(club.Id, season.Id, $"Badge {text}", $"Description {text}");
+        var badgeTier = new BadgeTier(club.Id, season.Id, 1, $"Tier {text}", $"Description {text}", 1, 0);
+        var subscriptionPlan = new Bookennis.Domain.SubscriptionPlans.SubscriptionPlan(club.Id, seeded.Admin.UserId, $"Plan {text}", today, today.AddDays(90), 2);
+        context.AddRange(clubFamily, oneTimeBadge, badgeTier, subscriptionPlan);
+        await context.SaveChangesAsync();
+
+        seeded.FamilyId = clubFamily.Id;
+        seeded.OneTimeBadgeId = oneTimeBadge.Id;
+        seeded.BadgeTierId = badgeTier.Id;
+        seeded.SubscriptionPlanId = subscriptionPlan.Id;
         return seeded;
     }
 
@@ -707,6 +749,9 @@ public sealed class SeededClub
     /// <summary>A group of <see cref="Admin"/> with <see cref="Member"/> in it, named <c>Group {text}</c>.</summary>
     public int PlayerGroupId { get; set; }
 
+    /// <summary>A team of the season named <c>Team {text}</c>: <see cref="Admin"/> (captain) and <see cref="Member"/>, with practice time on the court.</summary>
+    public int TeamId { get; set; }
+
     /// <summary>A tab of <see cref="Member"/> paid in the app with <see cref="ClubhouseTabPaymentId"/> (checkout <c>chk_{Id}</c>).</summary>
     public int ClubhousePaidTabId { get; set; }
 
@@ -738,6 +783,16 @@ public sealed class SeededClub
 
     /// <summary>An issued invoice <c>Invoice {text}</c> to <see cref="Member"/>.</summary>
     public int InvoiceId { get; set; }
+
+    /// <summary>A family of a parent of its own (<c>parent-…</c>) with a child (<c>Kid{text}</c>).</summary>
+    public int FamilyId { get; set; }
+
+    public int OneTimeBadgeId { get; set; }
+    public int BadgeTierId { get; set; }
+
+    /// <summary>A subscription plan of <see cref="Admin"/> named <c>Plan {text}</c>.</summary>
+    public int SubscriptionPlanId { get; set; }
+
     public List<int> UserIds { get; } = [];
 }
 

@@ -1,3 +1,4 @@
+@using Bookennis.Client.Pages.ClubShell.Members.Components
 @using Bookennis.Client.Components.Shared.Dialogs
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.ClubShell
@@ -10,7 +11,7 @@
         <MudSelect Variant="Variant.Outlined" T="int?" Label="@SharedLocale["CopySourceSeason"]" @bind-Value="sourceSeasonId">
             @foreach (var season in AvailableSourceSeasons)
             {
-                <MudSelectItem T="int?" Value="@((int?)season.Id)">@ClubLocale["Season"] @season.StartDate.Year</MudSelectItem>
+                <MudSelectItem T="int?" Value="@((int?)season.Id)">@ClubLocale["Season"] @MemberAdminHelpers.SeasonLabel(season)</MudSelectItem>
             }
         </MudSelect>
     </div>

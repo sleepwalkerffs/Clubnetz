@@ -257,6 +257,24 @@ public class InvoiceHandlerTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task CategoryOfAnInvoice_CannotBecomeAnExpense_SoThePaymentStaysIncome()
+    {
+        var books = await SetUp();
+        var invoice = await Issue((await Create(books)).Id);
+        var category = (await SendAsync(new GetAccounting(ClubId, TreasurerUserId, true, false))).Categories.Single(c => c.Id == books.Sponsoring);
+
+        await Rejected(() => SendAsync(new UpdateAccountingCategory(ClubId, category.Id, new SaveAccountingCategoryModel
+        {
+            Kind = Bookennis.Shared.Controller.Accounting.AccountingCategoryKind.Expense, Name = category.Name, Number = category.Number, TaxSphere = category.TaxSphere,
+        })), AccountingErrorCode.AccountingCategoryKindInUse);
+
+        await SendAsync(new PayInvoice(ClubId, TreasurerUserId, invoice.Id, new PayInvoiceModel { MoneyAccountId = books.Bank, Date = new DateOnly(2026, 5, 10) }, Now));
+        var year = (await SendAsync(new GetAccounting(ClubId, TreasurerUserId, true, false))).FiscalYears.Single();
+        var summary = await SendAsync(new GetAccountingSummary(ClubId, year.Id));
+        summary.Accounts.Single(a => a.MoneyAccountId == books.Bank).ClosingCents.Should().Be(invoice.TotalCents);
+    }
+
+    [Fact]
     public async Task ArchivingTheCategoryAfterIssuing_DoesNotBlockThePayment()
     {
         var books = await SetUp();

@@ -1,4 +1,5 @@
 using Bookennis.Api.Business.ClubEvents;
+using Bookennis.Api.Tests.TestUtils;
 using Bookennis.Domain.ClubEvents;
 using Bookennis.Domain.Exceptions;
 using Bookennis.Domain.Members;
@@ -92,5 +93,31 @@ public class RegisterForClubEventTests(TestFixture fixture) : TestBase(fixture)
         var act = () => SendAsync(new RegisterForClubEvent(TestDataSeed.ClubId, guestUserId, clubEvent.Id, 1, null, []));
 
         await act.Should().ThrowAsync<EntityNotFoundException>();
+    }
+
+    [Fact]
+    public async Task RegisterForClubEvent_ConcurrentRegistrations_NeverExceedTheCapacity()
+    {
+        var clubEvent = await QueryAsync(ctx => ClubEventSeed.SeedEvent(ctx, ClubEventSeed.Data(maxParticipants: 4, withQuestions: false)));
+        var userIds = new List<int>();
+        for (var i = 0; i < 6; i++)
+            userIds.Add((await QueryAsync(ctx => MemberSeed.AddUserWithMember(ctx, $"race{i}@test.com"))).UserId);
+
+        // Every request runs in its own transaction (the mediator's transaction scope, like in the app)
+        var results = await Task.WhenAll(userIds.Select(userId => Task.Run(async () =>
+        {
+            try
+            {
+                await SendAsync(new RegisterForClubEvent(TestDataSeed.ClubId, userId, clubEvent.Id, 2, null, []));
+                return true;
+            }
+            catch (PreconditionException e) when (e.ErrorCode == nameof(ClubEvent.ErrorCode.ClubEventFull))
+            {
+                return false;
+            }
+        })));
+
+        results.Count(r => r).Should().Be(2, "4 places for registrations of 2 people each");
+        (await QueryAsync(ctx => ctx.ClubEventRegistrations.Where(r => r.ClubEventId == clubEvent.Id).SumAsync(r => r.HeadCount))).Should().Be(4);
     }
 }

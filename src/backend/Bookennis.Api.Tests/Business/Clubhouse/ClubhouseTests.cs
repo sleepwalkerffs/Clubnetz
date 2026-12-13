@@ -284,6 +284,55 @@ public class ClubhouseTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task ClubInLosAngeles_TheHistoryAndTheDayOfTheBoard_AreLocalDays()
+    {
+        await QueryAsync(async ctx =>
+        {
+            (await ctx.Clubs.SingleAsync(c => c.Id == TestDataSeed.ClubId)).SetRegion(Bookennis.Domain.User.Country.UnitedStates, "America/Los_Angeles", "usd");
+            return await ctx.SaveChangesAsync();
+        });
+        var beer = await AddItem("Beer", 450);
+        var lateEvening = await Open(TestDataSeed.Member1Id);
+        var nextMorning = await Open(TestDataSeed.Member2Id);
+        await Book(lateEvening.Id, (beer.Id, 1));
+        await Book(nextMorning.Id, (beer.Id, 2));
+        await Pay(lateEvening.Id);
+        await Pay(nextMorning.Id, ClubhousePaymentMethod.Card);
+
+        // 30 June 23:30 and 1 July 01:00 in Los Angeles (UTC-7): both 1 July in UTC
+        await SetPaidAt(lateEvening.Id, new DateTimeOffset(2026, 7, 1, 6, 30, 0, TimeSpan.Zero));
+        await SetPaidAt(nextMorning.Id, new DateTimeOffset(2026, 7, 1, 8, 0, 0, TimeSpan.Zero));
+        var now = new DateTimeOffset(2026, 7, 1, 18, 0, 0, TimeSpan.Zero);
+
+        var june30 = await SendAsync(new GetClubhouseTabs(TestDataSeed.ClubId, new DateOnly(2026, 6, 30), new DateOnly(2026, 6, 30), now));
+        var july1 = await SendAsync(new GetClubhouseTabs(TestDataSeed.ClubId, new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 1), now));
+        var board = await SendAsync(new GetClubhouseBoard(TestDataSeed.ClubId, now));
+
+        june30.Tabs.Select(t => t.Id).Should().Equal(lateEvening.Id);
+        june30.Should().BeEquivalentTo(new { CashCents = 450, CardCents = 0 }, o => o.ExcludingMissingMembers());
+        july1.Tabs.Select(t => t.Id).Should().Equal(nextMorning.Id);
+        july1.Should().BeEquivalentTo(new { CashCents = 0, CardCents = 900 }, o => o.ExcludingMissingMembers());
+        board.Today.Should().BeEquivalentTo(new { PaidTabCount = 1, CashCents = 0, CardCents = 900 }, o => o.ExcludingMissingMembers());
+        lateEvening.Currency.Should().Be("usd");
+    }
+
+    private Task SetPaidAt(int tabId, DateTimeOffset paidAt)
+        => QueryAsync(ctx => ctx.Database.ExecuteSqlAsync($"UPDATE \"ClubhouseTabs\" SET \"PaidAt\" = {paidAt} WHERE \"Id\" = {tabId}"));
+
+    [Fact]
+    public async Task Book_TheSameItemTappedTwiceInARound_IsMergedAndStaysWithinTheQuantityLimit()
+    {
+        var beer = await AddItem("Beer", 450);
+        var tab = await Open(TestDataSeed.Member1Id);
+
+        await Rejected(() => Book(tab.Id, (beer.Id, 30), (beer.Id, 21)), ClubhouseErrorCode.ClubhouseQuantityInvalid);
+        var booked = await Book(tab.Id, (beer.Id, 30), (beer.Id, 20));
+
+        booked.Lines.Should().ContainSingle().Which.Quantity.Should().Be(ClubhouseTab.MaxQuantity);
+        booked.TotalCents.Should().Be(50 * 450);
+    }
+
+    [Fact]
     public async Task Board_Regulars_MostTabsFirst_WithoutMembersAlreadyListed()
     {
         var beer = await AddItem();

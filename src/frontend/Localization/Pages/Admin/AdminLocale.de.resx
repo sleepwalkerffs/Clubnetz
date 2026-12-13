@@ -116,7 +116,7 @@
     <value>Bestätigungsemail konnte nicht gesendet werden.</value>
   </data>
   <data name="EnterNewEmail" xml:space="preserve">
-    <value>Bitte geben Sie eine neue E-Mail-Adresse ein.</value>
+    <value>Bitte gib eine neue E-Mail-Adresse ein.</value>
   </data>
   <data name="EmailChangeConfirmationSent" xml:space="preserve">
     <value>Bestätigung der E-Mail-Änderung an die neue Adresse gesendet.</value>
@@ -134,7 +134,7 @@
     <value>Löschung bestätigen</value>
   </data>
   <data name="DeleteUserConfirm" xml:space="preserve">
-    <value>Sind Sie sicher, dass Sie diesen Benutzer löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.</value>
+    <value>Möchtest du diesen Benutzer wirklich löschen? Das kann nicht rückgängig gemacht werden.</value>
   </data>
   <data name="UserDeleted" xml:space="preserve">
     <value>Benutzer gelöscht.</value>
@@ -167,10 +167,10 @@
     <value>Hauptzeit Ende</value>
   </data>
   <data name="FillAllFields" xml:space="preserve">
-    <value>Bitte füllen Sie alle Felder aus.</value>
+    <value>Bitte fülle alle Felder aus.</value>
   </data>
   <data name="FillRequiredFields" xml:space="preserve">
-    <value>Bitte füllen Sie alle Pflichtfelder aus.</value>
+    <value>Bitte fülle alle Pflichtfelder aus.</value>
   </data>
   <data name="ClubCreated" xml:space="preserve">
     <value>Klub erstellt.</value>
@@ -179,7 +179,7 @@
     <value>Klub konnte nicht erstellt werden.</value>
   </data>
   <data name="DeleteClubConfirm" xml:space="preserve">
-    <value>Sind Sie sicher, dass Sie '{0}' löschen möchten? Alle Mitglieder werden ebenfalls entfernt.</value>
+    <value>Möchtest du '{0}' wirklich löschen? Alle Mitglieder werden ebenfalls entfernt.</value>
   </data>
   <data name="ClubDeleted" xml:space="preserve">
     <value>Klub gelöscht.</value>
@@ -266,7 +266,7 @@
     <value>Buchung erlaubt</value>
   </data>
   <data name="SelectUser" xml:space="preserve">
-    <value>Bitte wählen Sie einen Benutzer aus.</value>
+    <value>Bitte wähle einen Benutzer aus.</value>
   </data>
   <data name="MemberAdded" xml:space="preserve">
     <value>Mitglied hinzugefügt.</value>
@@ -448,13 +448,13 @@
     <value>Benutzer imitieren</value>
   </data>
   <data name="ImpersonateDescription" xml:space="preserve">
-    <value>Als dieser Benutzer anmelden. Ihre aktuelle Admin-Sitzung wird ersetzt.</value>
+    <value>Als dieser Benutzer anmelden. Deine aktuelle Admin-Sitzung wird ersetzt.</value>
   </data>
   <data name="ImpersonateConfirm" xml:space="preserve">
-    <value>Möchten Sie wirklich diesen Benutzer imitieren? Sie werden als dieser Benutzer angemeldet und müssen sich erneut einloggen, um zu Ihrem Admin-Konto zurückzukehren.</value>
+    <value>Möchtest du dich wirklich als dieser Benutzer anmelden? Du wirst als dieser Benutzer angemeldet und musst dich erneut anmelden, um zu deinem Admin-Konto zurückzukehren.</value>
   </data>
   <data name="ImpersonationSuccess" xml:space="preserve">
-    <value>Identitätswechsel erfolgreich. Sie sind jetzt als dieser Benutzer angemeldet.</value>
+    <value>Identitätswechsel erfolgreich. Du bist jetzt als dieser Benutzer angemeldet.</value>
   </data>
   <data name="FailedImpersonate" xml:space="preserve">
     <value>Identitätswechsel fehlgeschlagen.</value>

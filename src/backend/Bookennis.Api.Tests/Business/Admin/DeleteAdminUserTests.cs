@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class DeleteAdminUserTests(TestFixture fixture) : TestBase(fixture)
+public class DeleteAdminUserTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task DeleteAdminUser_RemovesUserAndMemberships()
@@ -25,7 +25,7 @@ public class DeleteAdminUserTests(TestFixture fixture) : TestBase(fixture)
             return user.Id;
         });
 
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new DeleteAdminUser(userId));
 

@@ -26,7 +26,7 @@ public class MainSportTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task CreateAdminClub_Billiards_GetsPoolAndSnooker()
     {
-        SetTenantId(0);
+        ClearTenantId();
         var clubId = await SendAsync(new CreateAdminClub("Queue & Co", Opening, Prime, null, MainSport: Sport.Billiards));
 
         SetTenantId(clubId);
@@ -39,7 +39,7 @@ public class MainSportTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task CreateAdminClub_Tennis_InTheUnitedStates_GetsEnglishSinglesAndDoubles()
     {
-        SetTenantId(0);
+        ClearTenantId();
         var clubId = await SendAsync(new CreateAdminClub("Riverside Tennis", Opening, Prime, null, Domain.User.Country.UnitedStates, "America/New_York", "usd"));
 
         SetTenantId(clubId);
@@ -90,7 +90,7 @@ public class MainSportTests(TestFixture fixture) : TestBase(fixture)
             return club.Id;
         });
 
-        SetTenantId(0);
+        ClearTenantId();
         await SendAsync(new AdminAddCourt(clubId, "Tisch 9", "T9", 9));
 
         var table = await QueryAsync(ctx => ctx.Courts.IgnoreQueryFilters().SingleAsync(c => c.ClubId == clubId && c.Alias == "T9"));

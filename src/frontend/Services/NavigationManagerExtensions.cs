@@ -22,9 +22,14 @@ public static class NavigationManagerExtensions
         nav.NavigateTo($"/account/login?returnUrl={Uri.EscapeDataString(relativePath)}");
     }
 
-    /// <summary>Only allows relative paths of this app as return url, so the login can't be abused as an open redirect.</summary>
+    /// <summary>
+    /// Only allows relative paths of this app as return url, so the login can't be abused as an open redirect. Browsers drop tabs and
+    /// line breaks from urls and read a backslash as a slash, so "/\t/evil.example" or "/\/evil.example" would become "//evil.example":
+    /// a url with any of them is refused.
+    /// </summary>
     public static bool IsLocalReturnUrl(string? url)
-        => !string.IsNullOrEmpty(url) && url.StartsWith('/') && !url.StartsWith("//") && !url.StartsWith("/\\");
+        => !string.IsNullOrEmpty(url) && url.StartsWith('/') && !url.StartsWith("//")
+        && !url.Any(c => c == '\\' || char.IsControl(c) || char.IsWhiteSpace(c));
 
     public static void NavigateToAccessDenied(this NavigationManager nav) => nav.NavigateTo("/accessdenied");
     public static void NavigateToInternalError(this NavigationManager nav) => nav.NavigateTo("/error");

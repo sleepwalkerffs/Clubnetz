@@ -1,4 +1,5 @@
 ﻿using Bookennis.Api.Business.Billing;
+using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Billing;
 using Bookennis.Domain.Clubs;
@@ -22,8 +23,10 @@ public record GetBookings(DateOnly DayFrom, DateOnly DayTo, int? AnonymousViewer
         {
             var currentClub = await context.Clubs.SingleRequiredAsync(cancellationToken);
 
-            var fromUtc = DateTime.SpecifyKind(request.DayFrom.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
-            var toUtc = DateTime.SpecifyKind(request.DayTo.ToDateTime(TimeOnly.MaxValue), DateTimeKind.Utc);
+            // The days are local days of the club (an evening booking in New York starts on the next UTC day)
+            var region = ClubRegion.Of(currentClub);
+            var fromUtc = region.StartOfDay(request.DayFrom).ToUniversalTime();
+            var toUtc = region.StartOfDay(request.DayTo.AddDays(1)).ToUniversalTime();
             var bookings = await (
                 from booking in context.Bookings
                 join playMode in context.PlayModes on booking.PlayModeId equals playMode.Id
@@ -39,7 +42,7 @@ public record GetBookings(DateOnly DayFrom, DateOnly DayTo, int? AnonymousViewer
 
                 // IgnoreQueryFilters (needed for players of other clubs) switches the tenant filter off for the whole query, so the club is checked here
                 where booking.ClubId == currentClub.Id
-                   && fromUtc <= booking.Interval.From && booking.Interval.From <= toUtc
+                   && fromUtc <= booking.Interval.From && booking.Interval.From < toUtc
                 select new { Booking = booking, Users = users, PlayMode = playMode, IsBought = context.CourtPurchases.Any(p => p.BookingId == booking.Id), TeamName = context.Teams.Where(t => t.Id == booking.TeamId).Select(t => t.Name).FirstOrDefault() }
             ).ToListAsync(cancellationToken);
 

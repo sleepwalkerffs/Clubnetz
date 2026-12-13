@@ -11,6 +11,8 @@ public record GetBadgeTierImage(int ClubId, int TierId) : IQuery<GetBadgeTierIma
         {
             var image = await context.BadgeTierImages
                 .Where(i => i.BadgeTierId == request.TierId)
+                // Images are not tenant entities (and the public variant is anonymous): only tiers of the club in the route
+                .Where(i => context.BadgeTiers.Any(t => t.Id == i.BadgeTierId && t.ClubId == request.ClubId))
                 .Select(i => new GetBadgeTierImageResult(i.Data, i.ContentType))
                 .FirstOrDefaultAsync(cancellationToken);
 

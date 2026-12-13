@@ -1,13 +1,18 @@
 using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Data;
 using Bookennis.Api.Infrastructure;
+using Bookennis.Domain.Members;
 using Bookennis.Shared.Controller.MemberBadges;
 using Bookennis.Shared.Controller.OneTimeBadges;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.Badges;
 
-public record GetMemberBadges(int MemberId, int ClubId, int? SeasonId) : IQuery<GetMemberBadgesResult>
+/// <summary>
+/// The badges of a member. <c>RequestingUserId</c> is the signed-in user: somebody else gets nothing when the member's trophy case is private
+/// (like <see cref="GetTrophyCase"/>).
+/// </summary>
+public record GetMemberBadges(int MemberId, int ClubId, int? SeasonId, int? RequestingUserId = null) : IQuery<GetMemberBadgesResult>
 {
     public class Handler(AppDbContext context, IUserLanguageAccessor languageAccessor) : IRequestHandler<GetMemberBadges, GetMemberBadgesResult>
     {
@@ -15,6 +20,17 @@ public record GetMemberBadges(int MemberId, int ClubId, int? SeasonId) : IQuery<
         {
             // The season labels are written the club's way
             var culture = (await context.GetClubRegion(request.ClubId, cancellationToken)).Culture(languageAccessor.GetCultureInfo());
+
+            if (request.RequestingUserId is { } requestingUserId)
+            {
+                var isOwn = await context.Set<Member>().IgnoreQueryFilters().AnyAsync(m => m.Id == request.MemberId && m.UserId == requestingUserId, cancellationToken);
+                var isPublic = await context.MemberBadgeSettings
+                    .Where(s => s.MemberId == request.MemberId)
+                    .Select(s => (bool?)s.TrophyCasePublic)
+                    .FirstOrDefaultAsync(cancellationToken) ?? true;
+                if (!isOwn && !isPublic)
+                    return new GetMemberBadgesResult { Badges = [], OneTimeBadges = [] };
+            }
 
             var query = from mb in context.MemberBadges
                         join bt in context.BadgeTiers on mb.BadgeTierId equals bt.Id

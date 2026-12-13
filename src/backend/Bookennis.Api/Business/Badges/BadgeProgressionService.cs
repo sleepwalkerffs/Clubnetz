@@ -1,3 +1,4 @@
+using System.Transactions;
 using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Business.Shared;
 using Bookennis.Api.Data;
@@ -31,6 +32,14 @@ public class BadgeProgressionService(AppDbContext context) : IBadgeProgressionSe
         if (badgeTiers.Count == 0)
             return;
 
+        // The check runs whenever the progress is loaded (also twice at once, e.g. two tabs): one after the other per member, so a
+        // badge is never awarded twice (the second request would hit the unique index). The lock is held until the transaction ends:
+        // the one of the request (or of the demo seeder) when there is one, otherwise an own one (the progress is a query).
+        using var transaction = Transaction.Current is not null || context.Database.CurrentTransaction is not null ? null : new TransactionScope(TransactionScopeOption.Required, new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
+            TransactionScopeAsyncFlowOption.Enabled);
+        var lockKey = BadgeLockNamespace + memberId;
+        await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
+
         var alreadyEarned = await context.MemberBadges
             .Where(mb => mb.MemberId == memberId && mb.SeasonId == seasonId)
             .Select(mb => mb.BadgeTierId)
@@ -48,7 +57,10 @@ public class BadgeProgressionService(AppDbContext context) : IBadgeProgressionSe
         }
 
         await context.SaveChangesAsync(cancellationToken);
+        transaction?.Complete();
     }
+
+    private const long BadgeLockNamespace = 0x4241444745L << 32; // "BADGE"
 }
 
 /// <summary>

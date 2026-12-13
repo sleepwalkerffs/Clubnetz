@@ -6,14 +6,14 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class AdminDeletePlayModeTests(TestFixture fixture) : TestBase(fixture)
+public class AdminDeletePlayModeTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task AdminDeletePlayMode_RemovesPlayModeFromClub()
     {
         // Add a play mode first so we can delete it without affecting seeded data
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         await SendAsync(new AdminAddPlayMode(clubId, "ToDelete", [Bookennis.Domain.Members.MemberRole.User], System.Drawing.Color.Gray.ToArgb(), 2, false, TimeSpan.FromMinutes(45), false, false));
 
@@ -24,7 +24,7 @@ public class AdminDeletePlayModeTests(TestFixture fixture) : TestBase(fixture)
             return club.PlayModes.Single(p => p.Name == "ToDelete").Id;
         });
 
-        SetTenantId(0);
+        ClearTenantId();
         await SendAsync(new AdminDeletePlayMode(clubId, playModeId));
 
         SetTenantId(clubId);
@@ -35,7 +35,7 @@ public class AdminDeletePlayModeTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task AdminDeletePlayMode_NonExistentClub_ThrowsEntityNotFoundException()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var act = () => SendAsync(new AdminDeletePlayMode(999999, 1));
 

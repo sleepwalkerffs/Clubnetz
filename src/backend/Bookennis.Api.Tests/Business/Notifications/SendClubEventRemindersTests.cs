@@ -1,3 +1,4 @@
+using System.Transactions;
 using Bookennis.Api.Business.Notifications;
 using Bookennis.Api.Data;
 using Bookennis.Api.Tests.Business.ClubEvents;
@@ -109,6 +110,23 @@ public class SendClubEventRemindersTests(TestFixture fixture) : TestBase(fixture
         });
 
     private Task<ClubEvent> GetEvent(int eventId) => QueryAsync(ctx => ctx.ClubEvents.SingleAsync(e => e.Id == eventId));
+
+    [Fact]
+    public async Task OverlappingRuns_RemindOnce()
+    {
+        var eventId = await SeedEvent(StartingIn(TimeSpan.FromHours(12)), backdate: true);
+        var notifier = Substitute.For<IClubEventNotifier>();
+
+        // A slow run and the next one at the same time, each in its own transaction like in the app
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(async () =>
+        {
+            using var transaction = new TransactionScope(TransactionScopeOption.RequiresNew, new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted }, TransactionScopeAsyncFlowOption.Enabled);
+            await Run(notifier);
+            transaction.Complete();
+        })));
+
+        await notifier.Received(1).EventReminder(eventId, Arg.Any<CancellationToken>());
+    }
 
     private Task Run(IClubEventNotifier notifier)
         => ScopedAsync(() => new SendClubEventReminders.Handler(GetInstance<AppDbContext>(), notifier)

@@ -1,5 +1,6 @@
 ﻿@page "/clubs/{ClubId:int}"
 @page "/clubs/{ClubId:int}/my-club"
+@using Bookennis.Client.Pages.ClubShell.Members.Components
 @using System.Globalization
 @using Bookennis.Client.Components.BookingHistory
 @using Bookennis.Client.Components.Family
@@ -218,7 +219,7 @@ else
         ? null
         : StatisticsStore.Statistics?.SeasonStatistics.FirstOrDefault(s => s.SeasonId == ActiveSeason.Id);
 
-    private string? SeasonSubtitle => ActiveSeason is null ? null : string.Format(Locale["SeasonLabel"], ActiveSeason.StartDate.Year);
+    private string? SeasonSubtitle => ActiveSeason is null ? null : string.Format(Locale["SeasonLabel"], MemberAdminHelpers.SeasonLabel(ActiveSeason));
 
     protected override async Task OnInitializedAsync()
     {

@@ -1,3 +1,4 @@
+@using Bookennis.Client.Pages.ClubShell.Members.Components
 @using System.Globalization
 @using Bookennis.Shared.Controller.Statistics
 
@@ -12,7 +13,7 @@
                 <div class="season-column__fill @(isBest ? "season-column__fill--best" : "")"
                      style="height: @(maxBookings > 0 ? Math.Max(data.TotalBookings * 100.0 / maxBookings, data.TotalBookings > 0 ? 4 : 0).ToString("0.#", CultureInfo.InvariantCulture) : "0")%"></div>
             </div>
-            <div class="season-column__label">@season.StartDate.ToString("yyyy")</div>
+            <div class="season-column__label">@MemberAdminHelpers.SeasonLabel(season.StartDate, season.EndDate)</div>
             <div class="season-column__hours">@data.TotalHoursOnCourt.ToString("0.#", CultureInfo.CurrentCulture) h</div>
         </div>
     }

@@ -67,9 +67,13 @@ public static class TeamPracticeRules
     }
 
     /// <summary>Whether the time touches the prime time of the club (the same rule as the booking domain service).</summary>
+    /// <remarks>A practice may end at midnight (00:00 of the next day): it then runs to the end of its day, not "until 00:00" (which would never intersect).</remarks>
     public static bool IntersectsPrimeTime(PrimeTimeSettings settings, DateTime localFrom, DateTime localTo)
         => settings.IsPrimeTimeActiveOn(localFrom.DayOfWeek)
-           && TimeOnlyIntervalExtensions.TryCreateTimeOnlyInterval(TimeOnly.FromDateTime(localFrom), TimeOnly.FromDateTime(localTo), out var interval)
+           && TimeOnlyIntervalExtensions.TryCreateTimeOnlyInterval(
+               TimeOnly.FromDateTime(localFrom),
+               localTo.Date > localFrom.Date ? TimeOnly.MaxValue : TimeOnly.FromDateTime(localTo),
+               out var interval)
            && settings.PrimeTimeHours.Intersects(interval);
 
     /// <summary>Loads a practice booking of the team, or throws.</summary>

@@ -1,10 +1,12 @@
 using Bookennis.Api.Data;
+using Bookennis.Api.Infrastructure.Audit;
 using Bookennis.Shared.Controller.Members;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookennis.Api.Business.Members;
 
-/// <summary>Emails of all members matching the filter of the members list (not paged).</summary>
+/// <summary>Emails of all members matching the filter of the members list (not paged). An export of personal data: every call is logged.</summary>
+[AuditedRead]
 public record GetMemberEmails(MemberFilter Filter) : IQuery<GetMemberEmailsResult>
 {
     public class Handler(AppDbContext context) : IRequestHandler<GetMemberEmails, GetMemberEmailsResult>

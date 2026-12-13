@@ -533,7 +533,8 @@ else
     protected override async Task OnInitializedAsync()
     {
         // The page can be opened directly (e.g. from My Club), so load what the edit form needs
-        var loadMember = MembersStore.LoadedMemberId(ProfileStore.MemberId) ? Task.CompletedTask : MembersStore.LoadMember(ProfileStore.MemberId);
+        // Support mode has no member (and no family), like the booking page
+        var loadMember = ProfileStore.IsSupportMode || MembersStore.LoadedMemberId(ProfileStore.MemberId) ? Task.CompletedTask : MembersStore.LoadMember(ProfileStore.MemberId);
         await Task.WhenAll(
             ClubStore.Courts.Count == 0 ? ClubStore.LoadCourts() : Task.CompletedTask,
             ClubStore.PlayModes.Count == 0 ? ClubStore.LoadPlayModes() : Task.CompletedTask,

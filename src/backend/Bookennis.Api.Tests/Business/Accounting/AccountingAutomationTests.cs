@@ -94,6 +94,31 @@ public class AccountingAutomationTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task Job_OnlyRunsForClubsWithTheModuleThatAreActive()
+    {
+        var books = await SetUp();
+        await Automate(books, AccountingSource.Clubhouse, AccountingAutomationMode.Book, books.Canteen);
+
+        // The test club has only the basis: the settings stay, but nothing is booked on its own
+        (await SendAsync(new GetClubsWithAccountingAutomation())).Should().NotContain(ClubId);
+
+        await QueryAsync(async ctx =>
+        {
+            ctx.Add(new Bookennis.Domain.Billing.ClubModuleGrant(ClubId, Bookennis.Domain.Billing.ClubModule.Accounting, Bookennis.Domain.Billing.ModuleGrantSource.Granted,
+                Today.AddDays(-2), null, null, null));
+            return await ctx.SaveChangesAsync();
+        });
+        (await SendAsync(new GetClubsWithAccountingAutomation())).Should().Contain(ClubId);
+
+        await QueryAsync(async ctx =>
+        {
+            (await ctx.Clubs.SingleAsync(c => c.Id == ClubId)).Deactivate();
+            return await ctx.SaveChangesAsync();
+        });
+        (await SendAsync(new GetClubsWithAccountingAutomation())).Should().NotContain(ClubId);
+    }
+
+    [Fact]
     public async Task MembershipFees_AreSuggestedOnce_IntoTheAccountOfTheWayOfPaying()
     {
         var books = await SetUp();

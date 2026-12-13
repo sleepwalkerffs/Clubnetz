@@ -19,7 +19,7 @@ public class MemberBadgesController(IMediator mediator, IUserAccessor userAccess
     public async Task<GetMemberBadgesResult> GetMemberBadges(int clubId, int memberId, [FromQuery] int? seasonId, CancellationToken cancellationToken)
     {
         await authorizationService.EnsureSelfOrActiveMember(User, memberId);
-        return await mediator.Send(new GetMemberBadges(memberId, clubId, seasonId), cancellationToken);
+        return await mediator.Send(new GetMemberBadges(memberId, clubId, seasonId, userAccessor.GetUserId()), cancellationToken);
     }
 
     [HttpGet("Members/{memberId:int}/badge-progress")]

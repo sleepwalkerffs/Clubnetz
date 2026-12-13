@@ -310,7 +310,8 @@ internal sealed class BookingContextBuilder
                     && club.Id != clubId
                 select new ParticipantInfo
                 {
-                    IsAllowedUser = true,
+                    // A player of a sharing club is a partner: somebody of the own club still has to play (or book as staff)
+                    IsAllowedUser = mayBookForAnyMember || user.Id == userId,
                     Member = member,
                     FullName = user.FullName,
                     IsChild = isChild,

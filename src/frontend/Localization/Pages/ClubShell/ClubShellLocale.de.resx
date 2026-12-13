@@ -217,10 +217,10 @@
     <value>Saison bearbeiten</value>
   </data>
   <data name="DeleteSeasonConfirmation" xml:space="preserve">
-    <value>Sind Sie sicher, dass Sie diese Saison löschen möchten?</value>
+    <value>Möchtest du diese Saison wirklich löschen?</value>
   </data>
   <data name="DeletePlayModeConfirmation" xml:space="preserve">
-    <value>Sind Sie sicher, dass Sie diesen Spielmodus löschen möchten?</value>
+    <value>Möchtest du diesen Spielmodus wirklich löschen?</value>
   </data>
   <data name="PlayModeNameRequired" xml:space="preserve">
     <value>Name des Spielmodus ist erforderlich</value>

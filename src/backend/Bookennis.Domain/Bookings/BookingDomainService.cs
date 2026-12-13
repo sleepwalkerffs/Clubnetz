@@ -79,7 +79,12 @@ public class BookingDomainService : IBookingDomainService
         var localFrom = ClubTimeZone.ToLocal(offsetInterval.From, context.TimeZone);
         var localTo = ClubTimeZone.ToLocal(offsetInterval.To, context.TimeZone);
 
-        if (TimeOnly.FromDateTime(localFrom) < context.OpeningHours.From || TimeOnly.FromDateTime(localTo) > context.OpeningHours.To)
+        // A booking lies within one local day: it may end at midnight (24:00), but not later, and the opening hours may end at midnight too
+        var localEnd = DateOnly.FromDateTime(localTo) == DateOnly.FromDateTime(localFrom)
+            ? localTo.TimeOfDay
+            : localTo == localFrom.Date.AddDays(1) ? TimeSpan.FromHours(24) : TimeSpan.MaxValue;
+
+        if (localFrom.TimeOfDay < context.OpeningHours.From.ToTimeSpan() || localEnd > context.OpeningHours.End())
         {
             var formatTime = context.FormatTime ?? (time => $"{time}");
             throw new PreconditionException(ErrorCode.OutsideClubOpeningHours,

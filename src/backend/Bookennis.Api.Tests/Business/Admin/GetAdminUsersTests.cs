@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class GetAdminUsersTests(TestFixture fixture) : TestBase(fixture)
+public class GetAdminUsersTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
     public async Task GetAdminUsers_ReturnsUsers()

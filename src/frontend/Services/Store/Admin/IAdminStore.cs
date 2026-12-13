@@ -25,14 +25,14 @@ public interface IAdminStore : ISemaphoreStore
     public Task<List<AdminUserResult>> SearchUsers(string searchTerm);
     public Task LoadUser(int userId);
     public Task<bool> UpdateUser(int userId, UpdateAdminUserRequest request);
-    public Task<bool> DeleteUser(int userId);
+    public Task<HttpResult> DeleteUser(int userId);
     public Task<bool> ResendConfirmationEmail(int userId);
 
     /// <summary>Blocks the user or lifts the block, then loads the user again.</summary>
-    public Task<bool> SetUserBlocked(int userId, bool blocked);
+    public Task<HttpResult> SetUserBlocked(int userId, bool blocked);
     public Task<bool> ResetPassword(int userId);
-    public Task<bool> ChangeEmail(int userId, ChangeUserEmailRequest request);
-    public Task<bool> ImpersonateUser(int userId);
+    public Task<HttpResult> ChangeEmail(int userId, ChangeUserEmailRequest request);
+    public Task<HttpResult> ImpersonateUser(int userId);
 
     // Clubs
     public event Action? OnClubsChanged;

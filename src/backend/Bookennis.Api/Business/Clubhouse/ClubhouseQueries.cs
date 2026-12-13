@@ -37,6 +37,18 @@ public static class ClubhouseQueries
 
     private const long TabLockNamespace = 0x5441424CL << 32; // "TABL"
 
+    /// <summary>
+    /// An advisory lock on the SumUp account of a club until the transaction ends: starting a payment, choosing the merchant, connecting
+    /// and disconnecting take it first, so a payment never starts on a merchant account that is being switched or disconnected.
+    /// </summary>
+    public static Task LockClubhouseSumUpAccount(this AppDbContext context, int clubId, CancellationToken cancellationToken)
+    {
+        var key = SumUpAccountLockNamespace + clubId;
+        return context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({key})", cancellationToken);
+    }
+
+    private const long SumUpAccountLockNamespace = 0x53554D41L << 32; // "SUMA"
+
     /// <summary>Members can pay their tabs in the app: SumUp is configured and the host connected an account that works.</summary>
     public static Task<bool> CanPayClubhouseTabsOnline(this AppDbContext context, ISumUpGateway gateway, int clubId, CancellationToken cancellationToken)
         => gateway.IsConfigured

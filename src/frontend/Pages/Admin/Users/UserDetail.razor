@@ -195,6 +195,7 @@ else
     [Inject] private IDialogService DialogService { get; set; } = null!;
     [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
 
     private string firstName = "";
     private string lastName = "";
@@ -279,15 +280,15 @@ else
             return;
         }
 
-        var success = await AdminStore.ChangeEmail(UserId, new ChangeUserEmailRequest { NewEmail = newEmail });
-        if (success)
+        var result = await AdminStore.ChangeEmail(UserId, new ChangeUserEmailRequest { NewEmail = newEmail });
+        if (result.Success)
         {
             Snackbar.Add(L["EmailChangeConfirmationSent"], Severity.Success);
             newEmail = "";
         }
         else
         {
-            Snackbar.Add(L["FailedChangeEmail"], Severity.Error);
+            Snackbar.ShowErrorDetails(result, BackendLocale);
         }
     }
 
@@ -310,8 +311,11 @@ else
                 return;
         }
 
-        var success = await AdminStore.SetUserBlocked(UserId, blocked);
-        Snackbar.Add(success ? (blocked ? L["UserBlocked"] : L["UserUnblocked"]) : L["FailedBlockUser"], success ? Severity.Success : Severity.Error);
+        var result = await AdminStore.SetUserBlocked(UserId, blocked);
+        if (result.Success)
+            Snackbar.Add(blocked ? L["UserBlocked"] : L["UserUnblocked"], Severity.Success);
+        else
+            Snackbar.ShowErrorDetails(result, BackendLocale);
     }
 
     private async Task DeleteUser()
@@ -324,14 +328,15 @@ else
         if (result != true)
             return;
 
-        if (await AdminStore.DeleteUser(UserId))
+        var deleted = await AdminStore.DeleteUser(UserId);
+        if (deleted.Success)
         {
             Snackbar.Add(L["UserDeleted"], Severity.Success);
             NavigationManager.NavigateTo("/admin/users");
         }
         else
         {
-            Snackbar.Add(L["FailedDeleteUser"], Severity.Error);
+            Snackbar.ShowErrorDetails(deleted, BackendLocale);
         }
     }
 
@@ -345,14 +350,15 @@ else
         if (result != true)
             return;
 
-        if (await AdminStore.ImpersonateUser(UserId))
+        var impersonated = await AdminStore.ImpersonateUser(UserId);
+        if (impersonated.Success)
         {
             Snackbar.Add(L["ImpersonationSuccess"], Severity.Success);
             NavigationManager.NavigateTo("/", forceLoad: true);
         }
         else
         {
-            Snackbar.Add(L["FailedImpersonate"], Severity.Error);
+            Snackbar.ShowErrorDetails(impersonated, BackendLocale);
         }
     }
 

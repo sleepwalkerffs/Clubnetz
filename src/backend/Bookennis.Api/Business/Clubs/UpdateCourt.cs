@@ -1,3 +1,4 @@
+using Bookennis.Api.Business.CourtSales;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Courts;
 using Bookennis.Global.Intervals;
@@ -28,6 +29,8 @@ public record UpdateCourt(int CourtId, string Name, string Alias, DateTimeOffset
             }
             else
             {
+                // One after the other with the bookings of the club: a booking saved at the same time can't slip past the deletion
+                await context.LockCourts(court.ClubId, cancellationToken);
                 court.SetInactive(request.Inactive);
             }
 

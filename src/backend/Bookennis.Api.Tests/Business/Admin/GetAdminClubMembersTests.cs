@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Bookennis.Api.Tests.Business.Admin;
 
-public class GetAdminClubMembersTests(TestFixture fixture) : TestBase(fixture)
+public class GetAdminClubMembersTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     private static PaginationParameters DefaultPagination => new() { Page = 1, PageSize = 10, EnablePaging = true };
 
@@ -14,7 +14,7 @@ public class GetAdminClubMembersTests(TestFixture fixture) : TestBase(fixture)
     public async Task GetAdminClubMembers_ReturnsMembersForClub()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubMembers(clubId, DefaultPagination, null));
 
@@ -25,7 +25,7 @@ public class GetAdminClubMembersTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task GetAdminClubMembers_NonExistentClub_ReturnsEmptyResult()
     {
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubMembers(999999, DefaultPagination, null));
 
@@ -37,7 +37,7 @@ public class GetAdminClubMembersTests(TestFixture fixture) : TestBase(fixture)
     public async Task GetAdminClubMembers_WithSearchTerm_FiltersResults()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var result = await SendAsync(new GetAdminClubMembers(clubId, DefaultPagination, "nonexistentuser"));
 
@@ -49,7 +49,7 @@ public class GetAdminClubMembersTests(TestFixture fixture) : TestBase(fixture)
     public async Task GetAdminClubMembers_WithPagination_ReturnsPagedResults()
     {
         var clubId = Query(ctx => ctx.TestData().Club.Id);
-        SetTenantId(0);
+        ClearTenantId();
 
         var pagination = new PaginationParameters { Page = 1, PageSize = 1, EnablePaging = true };
         var result = await SendAsync(new GetAdminClubMembers(clubId, pagination, null));

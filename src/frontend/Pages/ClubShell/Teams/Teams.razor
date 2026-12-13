@@ -516,8 +516,11 @@
     }
 
     // Youth and the other teams are copied on their own: a youth sports director may have copied the youth teams already
+    // (or the sports director the adult teams): a group the caller manages that the season doesn't have yet can still be copied
     private static bool CanCopy(TeamsBoardDto board)
-        => board.Teams.Count == 0 || (board.CanManageAll && !board.Teams.Any(t => !t.IsYouth));
+        => board.CanManageAll
+            ? !(board.Teams.Any(t => t.IsYouth) && board.Teams.Any(t => !t.IsYouth))
+            : !board.Teams.Any(t => t.IsYouth);
 
     private async Task CopyTeams(TeamSeasonDto source)
     {

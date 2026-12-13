@@ -45,6 +45,18 @@ public static class BillingQueries
         => await context.BillingPriceLists.Where(p => p.ValidFrom <= day).OrderByDescending(p => p.ValidFrom).FirstOrDefaultAsync(cancellationToken)
            ?? throw new PreconditionException(BillingErrorCode.BillingNoPriceList, "There is no price list.");
 
+    /// <summary>
+    /// An advisory lock on the renewal of a club's subscription until the transaction ends: the nightly job, the renewal run every few
+    /// minutes and resuming a subscription may renew the same club at once, and only the first one bills the year.
+    /// </summary>
+    public static Task LockSubscriptionRenewal(this AppDbContext context, int clubId, CancellationToken cancellationToken)
+    {
+        var key = RenewalLockNamespace + clubId;
+        return context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({key})", cancellationToken);
+    }
+
+    private const long RenewalLockNamespace = 0x42494C4CL << 32; // "BILL"
+
     public static Task<ClubSubscription?> GetSubscription(this AppDbContext context, int clubId, CancellationToken cancellationToken)
         => context.ClubSubscriptions.IgnoreQueryFilters().FirstOrDefaultAsync(s => s.ClubId == clubId, cancellationToken);
 
