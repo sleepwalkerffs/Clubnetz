@@ -70,6 +70,11 @@ public class DemoResetTests(TestFixture fixture) : TestBase(fixture)
             hasher.VerifyHashedPassword(user, user.PasswordHash!, DemoAccounts.Password).Should().NotBe(PasswordVerificationResult.Failed);
         }
 
+        // Without the User role the Member policy refuses the club profile and the app fails right after login (the clubhouse host had only ClubhouseHost)
+        var personaIds = personas.Select(u => u.Id).ToList();
+        var personaMembers = await context.ClubMembers.Where(m => personaIds.Contains(m.UserId)).ToListAsync();
+        personaMembers.Should().OnlyContain(m => m.UserRoles.Contains(MemberRole.User));
+
         var demoClubIds = await DemoClubIds(context);
         var demoUsers = await context.ClubMembers.Where(m => demoClubIds.Contains(m.ClubId)).Select(m => m.UserId).Distinct().ToListAsync();
         var emails = await context.Users.Where(u => demoUsers.Contains(u.Id) && u.Email != null).Select(u => u.Email).ToListAsync();
