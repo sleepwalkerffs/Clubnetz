@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Bookennis.Api.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214125138_MemberImport")]
+    [Migration("20261214181740_MemberImport")]
     partial class MemberImport
     {
         /// <inheritdoc />
@@ -4558,6 +4558,9 @@ namespace Bookennis.Api.Data.Migrations
             modelBuilder.Entity("Bookennis.Domain.Members.ClubMember", b =>
                 {
                     b.HasBaseType("Bookennis.Domain.Members.Member");
+
+                    b.Property<bool>("Imported")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("InvitationCount")
                         .HasColumnType("integer");

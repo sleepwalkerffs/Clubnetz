@@ -31,10 +31,10 @@ public static class MemberImportColumns
     // Normalized: lower case, umlauts spelled out, only letters
     private static readonly (MemberImportField Field, string[] Names)[] Aliases =
     [
-        (MemberImportField.ParentEmail, ["elternemail", "emaileltern", "mailEltern", "parentemail", "emailparent", "parentsemail", "emailerziehungsberechtigter", "erziehungsberechtigteremail", "guardianemail"]),
+        (MemberImportField.ParentEmail, ["elternemail", "emaileltern", "maileltern", "parentemail", "emailparent", "parentsemail", "emailerziehungsberechtigter", "erziehungsberechtigteremail", "guardianemail"]),
         (MemberImportField.FirstName, ["vorname", "vornamen", "rufname", "firstname", "givenname", "forename", "first"]),
         (MemberImportField.LastName, ["nachname", "familienname", "zuname", "lastname", "surname", "familyname", "last", "name"]),
-        (MemberImportField.Email, ["email", "emailadresse", "mail", "mailadresse", "emailaddress", "eMail"]),
+        (MemberImportField.Email, ["email", "emailadresse", "mail", "mailadresse", "emailaddress"]),
         (MemberImportField.Birthday, ["geburtsdatum", "geburtstag", "gebdatum", "gebdat", "geboren", "geboram", "birthday", "birthdate", "dateofbirth", "dob"]),
         (MemberImportField.Gender, ["geschlecht", "anrede", "gender", "sex", "salutation"]),
         (MemberImportField.Street, ["strasse", "strassehausnummer", "strassenr", "adresse", "anschrift", "street", "address", "streetaddress", "addressline"]),

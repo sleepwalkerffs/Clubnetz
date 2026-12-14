@@ -30,6 +30,12 @@
     color: var(--mud-palette-text-secondary);
 }
 
+.import-card__hint {
+    margin: 12px 0 0;
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
 .import-card__list {
     margin: 0 0 16px;
     padding-left: 20px;

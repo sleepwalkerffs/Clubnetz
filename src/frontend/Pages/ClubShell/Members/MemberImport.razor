@@ -238,14 +238,17 @@
                 break;
         }
 
-        @if (Store.InvitationStatus is { WithoutLogin: > 0 } status)
+        @if (Store.InvitationStatus is { } status && status.NotInvited + status.Invited > 0)
         {
             <section class="import-card import-card--invite">
                 <h2 class="import-card__title">✉️ @L["Invite_Title"]</h2>
-                <p class="import-card__text">@Count("Invite_Text", status.WithoutLogin)</p>
-                @if (status.LastInvitedAt is { } last)
+                @if (status.NotInvited > 0)
                 {
-                    <p class="import-card__text">@string.Format(L["Invite_Last"], last.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</p>
+                    <p class="import-card__text">@Count("Invite_NotInvited", status.NotInvited)</p>
+                }
+                @if (status.Invited > 0)
+                {
+                    <p class="import-card__text">@Count("Invite_Waiting", status.Invited) @L["Invite_Rule"]</p>
                 }
                 <div class="import-actions import-actions--start">
                     @if (status.NotInvited > 0)
@@ -254,13 +257,21 @@
                             @Count("Invite_Send", status.NotInvited)
                         </LoadButton>
                     }
-                    @if (status.WithoutLogin > status.NotInvited)
+                    @if (status.ReminderDue > 0)
                     {
                         <LoadButton FullWidth="false" Variant="Variant.Outlined" Color="Color.Primary" Loading="@inviting" Disabled="@inviting" OnClick="@(() => Invite(true))">
-                            @L["Invite_Remind"]
+                            @Count("Invite_Remind", status.ReminderDue)
                         </LoadButton>
                     }
                 </div>
+                @if (status.Invited > 0 && status.ReminderDue == 0)
+                {
+                    <p class="import-card__hint">
+                        @(status.NextReminderAt is { } next
+                            ? string.Format(L["Invite_NextReminder"], next.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+                            : L["Invite_NoRemindersLeft"])
+                    </p>
+                }
             </section>
         }
     }
@@ -429,11 +440,11 @@
         }
     }
 
-    private async Task Invite(bool includeInvited)
+    private async Task Invite(bool reminders)
     {
         var confirm = await DialogService.ShowMessageBox(
-            L["Invite_ConfirmTitle"],
-            includeInvited ? L["Invite_ConfirmRemind"] : Count("Invite_ConfirmSend", Store.InvitationStatus?.NotInvited ?? 0),
+            reminders ? L["Invite_ConfirmRemindTitle"] : L["Invite_ConfirmTitle"],
+            reminders ? Count("Invite_ConfirmRemind", Store.InvitationStatus?.ReminderDue ?? 0) : Count("Invite_ConfirmSend", Store.InvitationStatus?.NotInvited ?? 0),
             yesText: L["Invite_ConfirmYes"], cancelText: L["Import_Cancel"]);
         if (confirm != true)
             return;
@@ -441,7 +452,7 @@
         inviting = true;
         try
         {
-            var response = await Store.SendInvitations(includeInvited);
+            var response = await Store.SendInvitations(reminders);
             if (response is not { Success: true, Dto: not null })
             {
                 Snackbar.ShowErrorDetails(response, BackendLocale);

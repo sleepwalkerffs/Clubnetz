@@ -54,6 +54,8 @@ public record ImportMembers(int ClubId, MemberImportRequest Request) : ICommand<
 
             context.UserRoles.AddRange(newAccounts.Values.Select(u => new IdentityUserRole<int> { UserId = u.Id, RoleId = (int)UserRoles.User }));
             var newMembers = newAccounts.ToDictionary(a => a.Key, a => new ClubMember(a.Value.Id, request.ClubId, [MemberRole.User]));
+            foreach (var member in newMembers.Values)
+                member.MarkImported();
             context.ClubMembers.AddRange(newMembers.Values);
 
             // Adults with an account: invited to join

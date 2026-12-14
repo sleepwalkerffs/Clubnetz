@@ -41,10 +41,10 @@ public class MemberImportController(IMediator mediator) : ClubControllerBase
 
     [HttpGet("invitations")]
     public Task<MemberInvitationStatus> GetInvitationStatus([FromRoute] int clubId, CancellationToken cancellationToken)
-        => mediator.Send(new GetMemberInvitationStatus(clubId), cancellationToken);
+        => mediator.Send(new GetMemberInvitationStatus(clubId, DateTimeOffset.UtcNow), cancellationToken);
 
     [HttpPost("invitations")]
     [DisabledInDemo]
     public Task<SendMemberInvitationsResult> SendInvitations([FromRoute] int clubId, SendMemberInvitationsRequest request, CancellationToken cancellationToken)
-        => mediator.Send(new SendMemberInvitations(clubId, request.IncludeInvited, DateTimeOffset.UtcNow), cancellationToken);
+        => mediator.Send(new SendMemberInvitations(clubId, request.Reminders, DateTimeOffset.UtcNow), cancellationToken);
 }

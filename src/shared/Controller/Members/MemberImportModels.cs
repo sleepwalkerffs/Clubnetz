@@ -104,15 +104,17 @@ public record MemberImportSeason(int Id, DateOnly From, DateOnly To);
 public record ImportMembersResult(int Adults, int Children, bool Enrolled, int Skipped);
 
 /// <remarks>
-/// <c>WithoutLogin</c>: People the club imported who can't use the club yet: members without a password and people invited to join.<br/>
-/// <c>NotInvited</c>: Of those, the ones the club never sent an invitation.<br/>
-/// <c>LastInvitedAt</c>: When the club last sent invitations.<br/>
+/// Counts the people the club imported who can't use the club yet (members without a password and people invited to join).<br/>
+/// <c>NotInvited</c>: Never sent an invitation.<br/>
+/// <c>Invited</c>: Invited, but they haven't set a password or joined yet.<br/>
+/// <c>ReminderDue</c>: Of those, the ones who may get a reminder now (last email at least a day ago, fewer than three emails).<br/>
+/// <c>NextReminderAt</c>: When nobody is due yet: when the next reminder is possible; <c>null</c> when no reminder is left.<br/>
 /// </remarks>
-public record MemberInvitationStatus(int WithoutLogin, int NotInvited, DateTimeOffset? LastInvitedAt);
+public record MemberInvitationStatus(int NotInvited, int Invited, int ReminderDue, DateTimeOffset? NextReminderAt);
 
 /// <remarks>
-/// <c>IncludeInvited</c>: Also invite again those who were invited before and still have no password or did not join.<br/>
+/// <c>Reminders</c>: Remind those due for a reminder instead of inviting those never invited.<br/>
 /// </remarks>
-public record SendMemberInvitationsRequest(bool IncludeInvited);
+public record SendMemberInvitationsRequest(bool Reminders);
 
 public record SendMemberInvitationsResult(int Sent);

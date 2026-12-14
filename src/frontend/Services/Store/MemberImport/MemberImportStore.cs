@@ -42,10 +42,10 @@ public class MemberImportStore(IMemberImportHttpClient httpClient) : SemaphoreSt
         }
     }, nameof(LoadInvitationStatus));
 
-    public async Task<HttpResult<SendMemberInvitationsResult>> SendInvitations(bool includeInvited)
+    public async Task<HttpResult<SendMemberInvitationsResult>> SendInvitations(bool reminders)
     {
         HttpResult<SendMemberInvitationsResult> result = null!;
-        await RunInSavingContextAsync(async cancellationToken => result = await httpClient.SendInvitations(new SendMemberInvitationsRequest(includeInvited), cancellationToken), nameof(SendInvitations));
+        await RunInSavingContextAsync(async cancellationToken => result = await httpClient.SendInvitations(new SendMemberInvitationsRequest(reminders), cancellationToken), nameof(SendInvitations));
         return result;
     }
 }

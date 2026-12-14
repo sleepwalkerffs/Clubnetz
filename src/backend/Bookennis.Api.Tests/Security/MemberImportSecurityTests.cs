@@ -32,7 +32,7 @@ public class MemberImportSecurityTests(ApiSecurityFixture app)
         (HttpMethod.Post, "preview", Body("attack@example.com")),
         (HttpMethod.Post, "", Body("attack@example.com")),
         (HttpMethod.Get, "invitations", null),
-        (HttpMethod.Post, "invitations", """{"includeInvited":true}"""),
+        (HttpMethod.Post, "invitations", """{"reminders":true}"""),
     ];
 
     [Fact]

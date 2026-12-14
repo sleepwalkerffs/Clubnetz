@@ -22,26 +22,60 @@ public class MemberInvitationsTests(TestFixture fixture) : TestBase(fixture)
     private static readonly DateTimeOffset Now = new(2026, 12, 14, 10, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public async Task Status_CountsAdultsWithoutPassword_AndThoseNeverInvited()
+    public async Task Status_CountsImportedAdultsWithoutPassword_ByWhereTheirInvitationStands()
     {
-        var (_, notInvited) = await AddMember("new@example.com");
-        var (_, invited) = await AddMember("invited@example.com", invitedAt: Now.AddDays(-2));
+        await AddMember("new@example.com");
+        await AddMember("due@example.com", invitedAt: Now.AddDays(-2));
+        await AddMember("recently@example.com", invitedAt: Now.AddHours(-3));
         await AddMember("has-password@example.com", passwordHash: "hash");
+        await AddMember("added-by-hand@example.com", imported: false);
         await AddChild();
 
-        var status = await SendAsync(new GetMemberInvitationStatus(TestDataSeed.ClubId));
+        var status = await SendAsync(new GetMemberInvitationStatus(TestDataSeed.ClubId, Now));
 
-        // The seeded members have no password either: they count as members without login
-        var seeded = await QueryAsync(ctx => MemberInvitations.WithoutLogin(ctx, TestDataSeed.ClubId).CountAsync(m => m.Id != notInvited && m.Id != invited));
-        status.WithoutLogin.Should().Be(seeded + 2);
-        status.NotInvited.Should().Be(seeded + 1);
-        status.LastInvitedAt.Should().Be(Now.AddDays(-2));
+        // The seeded members have no password either, but they weren't imported
+        status.Should().Be(new Bookennis.Shared.Controller.Members.MemberInvitationStatus(NotInvited: 1, Invited: 2, ReminderDue: 1, NextReminderAt: null));
+    }
+
+    [Fact]
+    public async Task Status_WhenNobodyIsDue_SaysWhenTheNextReminderIsPossible()
+    {
+        await AddMember("recently@example.com", invitedAt: Now.AddHours(-3));
+        await AddMember("this-morning@example.com", invitedAt: Now.AddHours(-10));
+        await AddMember("enough@example.com", invitedAt: Now.AddDays(-5), times: MemberInvitations.MaxInvitations);
+
+        var status = await SendAsync(new GetMemberInvitationStatus(TestDataSeed.ClubId, Now));
+
+        status.Should().Be(new Bookennis.Shared.Controller.Members.MemberInvitationStatus(NotInvited: 0, Invited: 3, ReminderDue: 0, NextReminderAt: Now.AddHours(14)));
+    }
+
+    [Fact]
+    public async Task Status_WhenEverybodyHadTheLastReminder_HasNoNextReminder()
+    {
+        await AddMember("enough@example.com", invitedAt: Now.AddDays(-5), times: MemberInvitations.MaxInvitations);
+
+        var status = await SendAsync(new GetMemberInvitationStatus(TestDataSeed.ClubId, Now));
+
+        status.Should().Be(new Bookennis.Shared.Controller.Members.MemberInvitationStatus(NotInvited: 0, Invited: 1, ReminderDue: 0, NextReminderAt: null));
+    }
+
+    [Fact]
+    public async Task Send_NeverInvitesMembersTheImportDidNotAdd()
+    {
+        var (_, imported) = await AddMember("imported@example.com");
+        await AddMember("added-by-hand@example.com", imported: false);
+        var mediator = Substitute.For<IMediator>();
+
+        var result = await ScopedAsync(() => new SendMemberInvitations.Handler(GetInstance<AppDbContext>(), mediator)
+            .Handle(new SendMemberInvitations(TestDataSeed.ClubId, false, Now), CancellationToken.None));
+
+        result.Sent.Should().Be(1);
+        await mediator.Received(1).Send(Arg.Is<SendMemberInvitationBatch>(b => b.MemberIds.SequenceEqual(new[] { imported })), Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Send_InvitesThoseNeverInvited_AndMarksThem()
     {
-        await RemovePasswordlessSeededMembers();
         var (_, notInvited) = await AddMember("new@example.com");
         var (_, invited) = await AddMember("invited@example.com", invitedAt: Now.AddDays(-2));
         await AddMember("has-password@example.com", passwordHash: "hash");
@@ -57,11 +91,11 @@ public class MemberInvitationsTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
-    public async Task Send_IncludeInvited_InvitesAgain_ButNotWithinADay()
+    public async Task Send_Reminders_RemindsThoseDue_NotWithinADay_NorThoseNeverInvited()
     {
-        await RemovePasswordlessSeededMembers();
         var (_, longAgo) = await AddMember("long-ago@example.com", invitedAt: Now.AddDays(-2));
         await AddMember("recently@example.com", invitedAt: Now.AddHours(-3));
+        await AddMember("never@example.com");
         var mediator = Substitute.For<IMediator>();
 
         var result = await ScopedAsync(() => new SendMemberInvitations.Handler(GetInstance<AppDbContext>(), mediator)
@@ -72,9 +106,8 @@ public class MemberInvitationsTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
-    public async Task Send_IncludeInvited_StopsAfterTheLastReminder()
+    public async Task Send_Reminders_StopAfterTheLastReminder()
     {
-        await RemovePasswordlessSeededMembers();
         var (_, twice) = await AddMember("twice@example.com", invitedAt: Now.AddDays(-5), times: MemberInvitations.MaxInvitations - 1);
         await AddMember("enough@example.com", invitedAt: Now.AddDays(-5), times: MemberInvitations.MaxInvitations);
         var mediator = Substitute.For<IMediator>();
@@ -111,7 +144,6 @@ public class MemberInvitationsTests(TestFixture fixture) : TestBase(fixture)
     [Fact]
     public async Task JoinInvitations_AreCounted_Sent_AndLeftOutOnceThePersonJoined()
     {
-        await RemovePasswordlessSeededMembers();
         var (invitedUserId, joinedUserId) = await QueryAsync(async ctx =>
         {
             var invited = new User("invited@example.com", "invited@example.com", "Ina", "Invited", new DateOnly(1980, 1, 1), Gender.Female) { PasswordHash = "hash" };
@@ -123,9 +155,9 @@ public class MemberInvitationsTests(TestFixture fixture) : TestBase(fixture)
             return (invited.Id, joined.Id);
         });
 
-        var status = await SendAsync(new GetMemberInvitationStatus(TestDataSeed.ClubId));
-        status.WithoutLogin.Should().Be(1);
+        var status = await SendAsync(new GetMemberInvitationStatus(TestDataSeed.ClubId, Now));
         status.NotInvited.Should().Be(1);
+        status.Invited.Should().Be(0);
 
         var mediator = Substitute.For<IMediator>();
         var result = await ScopedAsync(() => new SendMemberInvitations.Handler(GetInstance<AppDbContext>(), mediator)
@@ -148,15 +180,17 @@ public class MemberInvitationsTests(TestFixture fixture) : TestBase(fixture)
             && ((ClubJoinInvitationEmailVariables)e.Variables).JoinUrl == $"https://my.clubnetz.app/join-club/{TestDataSeed.ClubId}"), Arg.Any<CancellationToken>());
     }
 
-    private Task<(int UserId, int MemberId)> AddMember(string email, DateTimeOffset? invitedAt = null, string? passwordHash = null, int times = 1)
+    private Task<(int UserId, int MemberId)> AddMember(string email, DateTimeOffset? invitedAt = null, string? passwordHash = null, int times = 1, bool imported = true)
         => QueryAsync(async ctx =>
         {
             var (userId, memberId) = await MemberSeed.AddUserWithMember(ctx, email);
             var user = await ctx.Users.SingleAsync(u => u.Id == userId);
             user.PasswordHash = passwordHash;
+            var member = await ctx.ClubMembers.SingleAsync(m => m.Id == memberId);
+            if (imported)
+                member.MarkImported();
             if (invitedAt is { } at)
             {
-                var member = await ctx.ClubMembers.SingleAsync(m => m.Id == memberId);
                 for (var i = 0; i < times; i++)
                     member.MarkInvited(at);
             }
@@ -171,13 +205,5 @@ public class MemberInvitationsTests(TestFixture fixture) : TestBase(fixture)
             (await ctx.Users.SingleAsync(u => u.Id == parentUserId)).PasswordHash = "hash";
             await ctx.SaveChangesAsync();
             await MemberSeed.AddChild(ctx, parentUserId, "Kid");
-        });
-
-    private Task RemovePasswordlessSeededMembers()
-        => QueryAsync(async ctx =>
-        {
-            foreach (var user in await ctx.Users.Where(u => u.Id == TestDataSeed.AdminId || u.Id == TestDataSeed.UserId).ToListAsync())
-                user.PasswordHash = "hash";
-            await ctx.SaveChangesAsync();
         });
 }

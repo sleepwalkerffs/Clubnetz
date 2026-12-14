@@ -667,17 +667,11 @@
   <data name="Invite_Title" xml:space="preserve">
     <value>Invite to Clubnetz</value>
   </data>
-  <data name="Invite_Text" xml:space="preserve">
-    <value>{0} imported people can't use the club yet. Send them an email with a link to get started.</value>
-  </data>
-  <data name="Invite_Last" xml:space="preserve">
-    <value>Last invitations sent: {0}</value>
-  </data>
   <data name="Invite_Send" xml:space="preserve">
     <value>Send {0} invitations</value>
   </data>
   <data name="Invite_Remind" xml:space="preserve">
-    <value>Remind the others</value>
+    <value>Remind {0} people</value>
   </data>
   <data name="Invite_ConfirmTitle" xml:space="preserve">
     <value>Send invitations?</value>
@@ -686,7 +680,7 @@
     <value>{0} people get an email from your club now. You can change the text under Emails.</value>
   </data>
   <data name="Invite_ConfirmRemind" xml:space="preserve">
-    <value>Everybody who was invited more than a day ago and hasn't started yet gets the email again.</value>
+    <value>{0} people get the invitation again now.</value>
   </data>
   <data name="Invite_ConfirmYes" xml:space="preserve">
     <value>Send</value>
@@ -724,9 +718,6 @@
   <data name="Import_DoneSkippedOne" xml:space="preserve">
     <value>{0} row skipped.</value>
   </data>
-  <data name="Invite_TextOne" xml:space="preserve">
-    <value>{0} imported person can't use the club yet. Send them an email with a link to get started.</value>
-  </data>
   <data name="Invite_SendOne" xml:space="preserve">
     <value>Send {0} invitation</value>
   </data>
@@ -735,5 +726,35 @@
   </data>
   <data name="Invite_SentOne" xml:space="preserve">
     <value>{0} invitation is on its way.</value>
+  </data>
+  <data name="Invite_NotInvited" xml:space="preserve">
+    <value>{0} imported people haven't been invited yet. Send them an email with a link to get started.</value>
+  </data>
+  <data name="Invite_NotInvitedOne" xml:space="preserve">
+    <value>{0} imported person hasn't been invited yet. Send them an email with a link to get started.</value>
+  </data>
+  <data name="Invite_Waiting" xml:space="preserve">
+    <value>{0} people were invited and haven't started yet.</value>
+  </data>
+  <data name="Invite_WaitingOne" xml:space="preserve">
+    <value>{0} person was invited and hasn't started yet.</value>
+  </data>
+  <data name="Invite_Rule" xml:space="preserve">
+    <value>Everyone gets three emails at most, at least one day apart.</value>
+  </data>
+  <data name="Invite_RemindOne" xml:space="preserve">
+    <value>Remind {0} person</value>
+  </data>
+  <data name="Invite_NextReminder" xml:space="preserve">
+    <value>Next reminder possible from {0}.</value>
+  </data>
+  <data name="Invite_NoRemindersLeft" xml:space="preserve">
+    <value>Everyone has had three emails. Whoever still wants to start can use "Forgot password" on the sign-in page.</value>
+  </data>
+  <data name="Invite_ConfirmRemindTitle" xml:space="preserve">
+    <value>Send reminders?</value>
+  </data>
+  <data name="Invite_ConfirmRemindOne" xml:space="preserve">
+    <value>{0} person gets the invitation again now.</value>
   </data>
 </root>

@@ -16,5 +16,5 @@ public interface IMemberImportStore : ISemaphoreStore
     Task<HttpResult<MemberImportPreviewResult>> Preview(MemberImportRequest request);
     Task<HttpResult<ImportMembersResult>> Import(MemberImportRequest request);
     Task LoadInvitationStatus();
-    Task<HttpResult<SendMemberInvitationsResult>> SendInvitations(bool includeInvited);
+    Task<HttpResult<SendMemberInvitationsResult>> SendInvitations(bool reminders);
 }

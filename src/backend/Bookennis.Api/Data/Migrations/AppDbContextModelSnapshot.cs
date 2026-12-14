@@ -4556,6 +4556,9 @@ namespace Bookennis.Api.Data.Migrations
                 {
                     b.HasBaseType("Bookennis.Domain.Members.Member");
 
+                    b.Property<bool>("Imported")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("InvitationCount")
                         .HasColumnType("integer");
 

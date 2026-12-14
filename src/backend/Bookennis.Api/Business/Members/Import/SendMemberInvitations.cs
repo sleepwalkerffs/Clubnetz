@@ -6,24 +6,24 @@ namespace Bookennis.Api.Business.Members.Import;
 
 /// <summary>
 /// Invites the people the club imported who can't use the club yet: members without a password (<see cref="MemberInvitations.WithoutLogin"/>)
-/// to set it, people with an account (<see cref="MemberInvitations.OpenJoinInvitations"/>) to join. Those never invited, with
-/// <see cref="IncludeInvited"/> also those invited before (not within <see cref="MemberInvitations.ResendAfter"/>, at most
-/// <see cref="MemberInvitations.MaxInvitations"/> times). The emails go out in
+/// to set it, people with an account (<see cref="MemberInvitations.OpenJoinInvitations"/>) to join. Those never invited, or with
+/// <see cref="Reminders"/> only those due for a reminder (<see cref="MemberInvitations.ReminderDue"/>). The emails go out in
 /// <see cref="SendMemberInvitationBatch"/> jobs.
 /// </summary>
-public record SendMemberInvitations(int ClubId, bool IncludeInvited, DateTimeOffset Now) : ICommand<SendMemberInvitationsResult>
+public record SendMemberInvitations(int ClubId, bool Reminders, DateTimeOffset Now) : ICommand<SendMemberInvitationsResult>
 {
     public class Handler(AppDbContext context, IMediator mediator) : IRequestHandler<SendMemberInvitations, SendMemberInvitationsResult>
     {
         public async Task<SendMemberInvitationsResult> Handle(SendMemberInvitations request, CancellationToken cancellationToken)
         {
             var resendBefore = request.Now - MemberInvitations.ResendAfter;
+            // The same rule as MemberInvitations.ReminderDue, written out so EF can translate it
             var members = await MemberInvitations.WithoutLogin(context, request.ClubId)
-                .Where(m => m.InvitedAt == null || (request.IncludeInvited && m.InvitedAt < resendBefore && m.InvitationCount < MemberInvitations.MaxInvitations))
+                .Where(m => request.Reminders ? m.InvitedAt != null && m.InvitedAt <= resendBefore && m.InvitationCount < MemberInvitations.MaxInvitations : m.InvitedAt == null)
                 .OrderBy(m => m.Id)
                 .ToListAsync(cancellationToken);
             var joins = await MemberInvitations.OpenJoinInvitations(context, request.ClubId)
-                .Where(i => i.InvitedAt == null || (request.IncludeInvited && i.InvitedAt < resendBefore && i.InvitationCount < MemberInvitations.MaxInvitations))
+                .Where(i => request.Reminders ? i.InvitedAt != null && i.InvitedAt <= resendBefore && i.InvitationCount < MemberInvitations.MaxInvitations : i.InvitedAt == null)
                 .OrderBy(i => i.Id)
                 .ToListAsync(cancellationToken);
 

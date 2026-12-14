@@ -667,17 +667,11 @@
   <data name="Invite_Title" xml:space="preserve">
     <value>Zu Clubnetz einladen</value>
   </data>
-  <data name="Invite_Text" xml:space="preserve">
-    <value>{0} importierte Personen können den Verein noch nicht nutzen. Schicke ihnen eine E-Mail mit einem Link zum Loslegen.</value>
-  </data>
-  <data name="Invite_Last" xml:space="preserve">
-    <value>Zuletzt eingeladen: {0}</value>
-  </data>
   <data name="Invite_Send" xml:space="preserve">
     <value>{0} Einladungen senden</value>
   </data>
   <data name="Invite_Remind" xml:space="preserve">
-    <value>Die anderen erinnern</value>
+    <value>{0} Personen erinnern</value>
   </data>
   <data name="Invite_ConfirmTitle" xml:space="preserve">
     <value>Einladungen senden?</value>
@@ -686,7 +680,7 @@
     <value>{0} Personen bekommen jetzt eine E-Mail von deinem Verein. Den Text kannst du unter E-Mails anpassen.</value>
   </data>
   <data name="Invite_ConfirmRemind" xml:space="preserve">
-    <value>Alle, die vor mehr als einem Tag eingeladen wurden und noch nicht gestartet sind, bekommen die E-Mail noch einmal.</value>
+    <value>{0} Personen bekommen die Einladung jetzt noch einmal.</value>
   </data>
   <data name="Invite_ConfirmYes" xml:space="preserve">
     <value>Senden</value>
@@ -724,9 +718,6 @@
   <data name="Import_DoneSkippedOne" xml:space="preserve">
     <value>{0} Zeile übersprungen.</value>
   </data>
-  <data name="Invite_TextOne" xml:space="preserve">
-    <value>{0} importierte Person kann den Verein noch nicht nutzen. Schicke ihr eine E-Mail mit einem Link zum Loslegen.</value>
-  </data>
   <data name="Invite_SendOne" xml:space="preserve">
     <value>{0} Einladung senden</value>
   </data>
@@ -735,5 +726,35 @@
   </data>
   <data name="Invite_SentOne" xml:space="preserve">
     <value>{0} Einladung ist unterwegs.</value>
+  </data>
+  <data name="Invite_NotInvited" xml:space="preserve">
+    <value>{0} importierte Personen wurden noch nicht eingeladen. Schicke ihnen eine E-Mail mit einem Link zum Loslegen.</value>
+  </data>
+  <data name="Invite_NotInvitedOne" xml:space="preserve">
+    <value>{0} importierte Person wurde noch nicht eingeladen. Schicke ihr eine E-Mail mit einem Link zum Loslegen.</value>
+  </data>
+  <data name="Invite_Waiting" xml:space="preserve">
+    <value>{0} Personen wurden eingeladen und haben noch nicht losgelegt.</value>
+  </data>
+  <data name="Invite_WaitingOne" xml:space="preserve">
+    <value>{0} Person wurde eingeladen und hat noch nicht losgelegt.</value>
+  </data>
+  <data name="Invite_Rule" xml:space="preserve">
+    <value>Jede Person bekommt höchstens drei E-Mails, mindestens einen Tag auseinander.</value>
+  </data>
+  <data name="Invite_RemindOne" xml:space="preserve">
+    <value>{0} Person erinnern</value>
+  </data>
+  <data name="Invite_NextReminder" xml:space="preserve">
+    <value>Nächste Erinnerung möglich ab {0}.</value>
+  </data>
+  <data name="Invite_NoRemindersLeft" xml:space="preserve">
+    <value>Alle haben schon drei E-Mails bekommen. Wer noch loslegen möchte, kann auf der Anmeldeseite "Passwort vergessen" nutzen.</value>
+  </data>
+  <data name="Invite_ConfirmRemindTitle" xml:space="preserve">
+    <value>Erinnerungen senden?</value>
+  </data>
+  <data name="Invite_ConfirmRemindOne" xml:space="preserve">
+    <value>{0} Person bekommt die Einladung jetzt noch einmal.</value>
   </data>
 </root>
