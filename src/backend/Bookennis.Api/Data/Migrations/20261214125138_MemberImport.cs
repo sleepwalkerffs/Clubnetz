@@ -16,12 +16,6 @@ namespace Bookennis.Api.Data.Migrations
                 startValue: 10L,
                 incrementBy: 10);
 
-            migrationBuilder.AddColumn<bool>(
-                name: "Imported",
-                table: "Members",
-                type: "boolean",
-                nullable: true);
-
             migrationBuilder.AddColumn<int>(
                 name: "InvitationCount",
                 table: "Members",
@@ -82,10 +76,6 @@ namespace Bookennis.Api.Data.Migrations
         {
             migrationBuilder.DropTable(
                 name: "ClubJoinInvitations");
-
-            migrationBuilder.DropColumn(
-                name: "Imported",
-                table: "Members");
 
             migrationBuilder.DropColumn(
                 name: "InvitationCount",

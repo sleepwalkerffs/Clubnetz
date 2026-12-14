@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Bookennis.Api.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214181740_MemberImport")]
-    partial class MemberImport
+    [Migration("20261214184418_MemberImportedFlag")]
+    partial class MemberImportedFlag
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
