@@ -7,6 +7,9 @@ name: Build image and deploy
 # Each environment (Staging, Production) needs the secrets
 #   COOLIFY_WEBHOOK_URL  the deploy webhook of the application in Coolify
 #   COOLIFY_TOKEN        a Coolify API token that is allowed to deploy
+# Production also needs
+#   COOLIFY_WEBSITE_WEBHOOK_URL  the deploy webhook of the static website (clubnetz.app). Coolify builds it
+#                                from website/ of the production branch, so it goes live with the app it links to.
 
 on:
   push:
@@ -89,3 +92,15 @@ jobs:
           curl --request POST --fail-with-body --silent --show-error \
             --header "Authorization: Bearer $COOLIFY_TOKEN" \
             "$COOLIFY_WEBHOOK_URL"
+
+      # The website links to what the app of this release offers (club registration, prices, demo logins),
+      # so it is published together with production and never from master
+      - name: Ask Coolify to deploy the website
+        if: github.ref_name == 'production'
+        env:
+          COOLIFY_WEBSITE_WEBHOOK_URL: ${{ secrets.COOLIFY_WEBSITE_WEBHOOK_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          curl --request POST --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" \
+            "$COOLIFY_WEBSITE_WEBHOOK_URL"
