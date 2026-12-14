@@ -1353,4 +1353,22 @@
   <data name="BillingInvalidCourtTiers@Table" xml:space="preserve">
     <value>The table prices need a first tier from table 1, then tiers that start at later tables (at most table {1}) and cost no more than the tier before, at most {0} tiers.</value>
   </data>
+  <data name="MemberImportFileInvalid" xml:space="preserve">
+    <value>The file can't be read. Upload an Excel file (.xlsx) or a CSV file.</value>
+  </data>
+  <data name="MemberImportFileTooLarge" xml:space="preserve">
+    <value>The file is too large (at most 5 MB).</value>
+  </data>
+  <data name="MemberImportTooManyRows" xml:space="preserve">
+    <value>The file has too many rows. Split it into several files.</value>
+  </data>
+  <data name="MemberImportNothingToImport" xml:space="preserve">
+    <value>No row adds a member.</value>
+  </data>
+  <data name="MemberImportNoActiveSeason" xml:space="preserve">
+    <value>The club has no active season to enrol the members in.</value>
+  </data>
+  <data name="MemberImportProcessingNotConfirmed" xml:space="preserve">
+    <value>Confirm that the club may process the members' data.</value>
+  </data>
 </root>

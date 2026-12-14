@@ -9,13 +9,26 @@ public class MemberSeason : DomainEntity
     private MemberSeason() { }
 
     public MemberSeason(int memberId, int seasonId, int? membershipOrderId = null, IEnumerable<Sport>? sports = null)
+        : this(memberId, seasonId, membershipOrderId, sports, welcomeMember: true)
+    {
+    }
+
+    private MemberSeason(int memberId, int seasonId, int? membershipOrderId, IEnumerable<Sport>? sports, bool welcomeMember)
     {
         MemberId = memberId;
         SeasonId = seasonId;
         MembershipOrderId = membershipOrderId;
         Sports = Courts.Sports.Normalize(sports);
-        AddDomainEvent(new MemberActivatedForSeasonDomainEvent(memberId, seasonId));
+        // Sends the welcome / season email
+        if (welcomeMember)
+            AddDomainEvent(new MemberActivatedForSeasonDomainEvent(memberId, seasonId));
     }
+
+    /// <summary>
+    /// An enrollment of a member the club imported: no welcome email, the member has no password yet and gets the club's
+    /// invitation when the admin sends it.
+    /// </summary>
+    public static MemberSeason Imported(int memberId, int seasonId) => new(memberId, seasonId, null, null, welcomeMember: false);
 
     public int MemberId { get; private set; }
     public int SeasonId { get; private set; }

@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.Store.MemberImport;
 using Bookennis.Client.Services.Store.ClubRegistration;
 using Bookennis.Client.Services.Store.Billing;
 using Bookennis.Client.Services.Store.Demo;
@@ -45,6 +46,7 @@ public static class AddStores
         builder.Services.AddSingleton<IClubProfileStore, ClubProfileStore>();
         builder.Services.AddSingleton<IBookingStore, BookingStore>();
         builder.Services.AddSingleton<IMembersStore, MembersStore>();
+        builder.Services.AddSingleton<IMemberImportStore, MemberImportStore>();
         builder.Services.AddSingleton<IClubStore, ClubStore>();
         builder.Services.AddSingleton<IFamilyStore, FamilyStore>();
         builder.Services.AddSingleton<IAdminStore, AdminStore>();

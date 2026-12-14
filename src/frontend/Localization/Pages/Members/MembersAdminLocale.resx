@@ -394,4 +394,346 @@
   <data name="TotalHours@Table" xml:space="preserve">
     <value>Hours at the table</value>
   </data>
+  <data name="Import_Open" xml:space="preserve">
+    <value>Import members</value>
+  </data>
+  <data name="Import_Title" xml:space="preserve">
+    <value>Import members</value>
+  </data>
+  <data name="Import_Subtitle" xml:space="preserve">
+    <value>Bring your member list from another program: Excel or CSV.</value>
+  </data>
+  <data name="Import_NotAllowed" xml:space="preserve">
+    <value>Only admins of a club with Member management can import members.</value>
+  </data>
+  <data name="Import_StepUpload" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Import_StepMap" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="Import_StepPreview" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="Import_StepDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Import_UploadTitle" xml:space="preserve">
+    <value>Choose your member list</value>
+  </data>
+  <data name="Import_UploadText" xml:space="preserve">
+    <value>Export the members from your current program as an Excel file (.xlsx) or a CSV file, one row per person.</value>
+  </data>
+  <data name="Import_UploadHintColumns" xml:space="preserve">
+    <value>Needed: first name, last name and date of birth; adults also need an email address.</value>
+  </data>
+  <data name="Import_UploadHintExisting" xml:space="preserve">
+    <value>People who are already members are recognised and left as they are.</value>
+  </data>
+  <data name="Import_UploadHintChildren" xml:space="preserve">
+    <value>Children under 18 get their own row and are added to the family of the parent with the same email address (or the one in the parent email column).</value>
+  </data>
+  <data name="Import_ChooseFile" xml:space="preserve">
+    <value>Choose file</value>
+  </data>
+  <data name="Import_EmptyFile" xml:space="preserve">
+    <value>The file has no rows to import.</value>
+  </data>
+  <data name="Import_MapTitle" xml:space="preserve">
+    <value>Which column holds what?</value>
+  </data>
+  <data name="Import_MapText" xml:space="preserve">
+    <value>We matched the columns of {0} by their headings. Check them and change what's wrong.</value>
+  </data>
+  <data name="Import_Sheet" xml:space="preserve">
+    <value>Sheet</value>
+  </data>
+  <data name="Import_HeaderRow" xml:space="preserve">
+    <value>Row with the headings</value>
+  </data>
+  <data name="Import_RowLabel" xml:space="preserve">
+    <value>Row {0}: {1}</value>
+  </data>
+  <data name="Import_Columns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="Import_NotInFile" xml:space="preserve">
+    <value>Not in the file</value>
+  </data>
+  <data name="Import_ColumnNumber" xml:space="preserve">
+    <value>Column {0}</value>
+  </data>
+  <data name="Import_ColumnSample" xml:space="preserve">
+    <value>e.g. {0}</value>
+  </data>
+  <data name="Import_ColumnEmpty" xml:space="preserve">
+    <value>The column is empty</value>
+  </data>
+  <data name="Import_Field_FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Import_Field_LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="Import_Field_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Import_Field_Birthday" xml:space="preserve">
+    <value>Date of birth</value>
+  </data>
+  <data name="Import_Field_Gender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="Import_Field_Street" xml:space="preserve">
+    <value>Street</value>
+  </data>
+  <data name="Import_Field_ZipCode" xml:space="preserve">
+    <value>Postcode</value>
+  </data>
+  <data name="Import_Field_City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Import_Field_ParentEmail" xml:space="preserve">
+    <value>Parent's email (children)</value>
+  </data>
+  <data name="Import_Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Import_DefaultGender" xml:space="preserve">
+    <value>Gender if the file has none</value>
+  </data>
+  <data name="Import_DefaultGenderHelp" xml:space="preserve">
+    <value>Members can change it in their profile.</value>
+  </data>
+  <data name="Import_Gender_Female" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="Import_Gender_Male" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="Import_Gender_Diverse" xml:space="preserve">
+    <value>Diverse</value>
+  </data>
+  <data name="Import_MissingColumns" xml:space="preserve">
+    <value>Choose the columns for: {0}</value>
+  </data>
+  <data name="Import_OtherFile" xml:space="preserve">
+    <value>Other file</value>
+  </data>
+  <data name="Import_ToPreview" xml:space="preserve">
+    <value>Check the rows</value>
+  </data>
+  <data name="Import_PreviewTitle" xml:space="preserve">
+    <value>Check before importing</value>
+  </data>
+  <data name="Import_CountNew" xml:space="preserve">
+    <value>{0} new adults</value>
+  </data>
+  <data name="Import_CountChildren" xml:space="preserve">
+    <value>{0} new children</value>
+  </data>
+  <data name="Import_CountMembers" xml:space="preserve">
+    <value>{0} already members</value>
+  </data>
+  <data name="Import_CountSkipped" xml:space="preserve">
+    <value>{0} skipped</value>
+  </data>
+  <data name="Import_PreviewText" xml:space="preserve">
+    <value>Nothing is saved yet. Rows marked in red are skipped: fix them in your file and upload it again, or import the rest now.</value>
+  </data>
+  <data name="Import_Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Import_ShowAll" xml:space="preserve">
+    <value>All rows</value>
+  </data>
+  <data name="Import_ShowIssues" xml:space="preserve">
+    <value>Rows with notes</value>
+  </data>
+  <data name="Import_ShowSkipped" xml:space="preserve">
+    <value>Skipped rows</value>
+  </data>
+  <data name="Import_ColRow" xml:space="preserve">
+    <value>Row</value>
+  </data>
+  <data name="Import_ColName" xml:space="preserve">
+    <value>Person</value>
+  </data>
+  <data name="Import_ColStatus" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Import_ColNotes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Import_Child" xml:space="preserve">
+    <value>Child</value>
+  </data>
+  <data name="Import_NoRows" xml:space="preserve">
+    <value>No rows to show.</value>
+  </data>
+  <data name="Import_Status_New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Import_Status_NewChild" xml:space="preserve">
+    <value>New child</value>
+  </data>
+  <data name="Import_Status_AlreadyMember" xml:space="preserve">
+    <value>Already a member</value>
+  </data>
+  <data name="Import_Status_Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Import_ParentIs" xml:space="preserve">
+    <value>Family of {0}</value>
+  </data>
+  <data name="Import_ChooseParent" xml:space="preserve">
+    <value>Parent</value>
+  </data>
+  <data name="Import_Issue_MissingFirstName" xml:space="preserve">
+    <value>The first name is missing.</value>
+  </data>
+  <data name="Import_Issue_MissingLastName" xml:space="preserve">
+    <value>The last name is missing.</value>
+  </data>
+  <data name="Import_Issue_MissingBirthday" xml:space="preserve">
+    <value>The date of birth is missing.</value>
+  </data>
+  <data name="Import_Issue_InvalidBirthday" xml:space="preserve">
+    <value>The date of birth can't be read.</value>
+  </data>
+  <data name="Import_Issue_MissingEmail" xml:space="preserve">
+    <value>Adults need an email address to sign in.</value>
+  </data>
+  <data name="Import_Issue_InvalidEmail" xml:space="preserve">
+    <value>The email address is not valid.</value>
+  </data>
+  <data name="Import_Issue_EmailUsedByOtherRow" xml:space="preserve">
+    <value>Row {0} already uses this email address. Each adult needs their own.</value>
+  </data>
+  <data name="Import_Issue_DuplicateRow" xml:space="preserve">
+    <value>Same person as row {0}.</value>
+  </data>
+  <data name="Import_Issue_ChildWithoutParent" xml:space="preserve">
+    <value>No parent found for this child. Choose one, or give the child the parent's email address.</value>
+  </data>
+  <data name="Import_Issue_GenderDefaulted" xml:space="preserve">
+    <value>No gender given, set to {0}.</value>
+  </data>
+  <data name="Import_Issue_ChildEmailIgnored" xml:space="preserve">
+    <value>Children sign in through their parents, so the child's email address is not stored.</value>
+  </data>
+  <data name="Import_Issue_AccountNameDiffers" xml:space="preserve">
+    <value>Already a member as {0}.</value>
+  </data>
+  <data name="Import_Enroll" xml:space="preserve">
+    <value>Enter everybody new in the season {0}</value>
+  </data>
+  <data name="Import_EnrollHelp" xml:space="preserve">
+    <value>Without a welcome email. Membership fees are not charged by the import.</value>
+  </data>
+  <data name="Import_Confirm" xml:space="preserve">
+    <value>The club may process these people's data for the membership and has told them it uses Clubnetz.</value>
+  </data>
+  <data name="Import_BackToColumns" xml:space="preserve">
+    <value>Change columns</value>
+  </data>
+  <data name="Import_Run" xml:space="preserve">
+    <value>Import {0} people</value>
+  </data>
+  <data name="Import_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Import_DoneTitle" xml:space="preserve">
+    <value>Import finished</value>
+  </data>
+  <data name="Import_DoneAdults" xml:space="preserve">
+    <value>{0} adults: new members get an account, people who already use Clubnetz are invited to join.</value>
+  </data>
+  <data name="Import_DoneChildren" xml:space="preserve">
+    <value>{0} children, each in the family of their parent.</value>
+  </data>
+  <data name="Import_DoneEnrolled" xml:space="preserve">
+    <value>The new members are entered in the active season.</value>
+  </data>
+  <data name="Import_DoneSkipped" xml:space="preserve">
+    <value>{0} rows skipped.</value>
+  </data>
+  <data name="Import_Another" xml:space="preserve">
+    <value>Import another file</value>
+  </data>
+  <data name="Import_ToMembers" xml:space="preserve">
+    <value>To the members</value>
+  </data>
+  <data name="Invite_Title" xml:space="preserve">
+    <value>Invite to Clubnetz</value>
+  </data>
+  <data name="Invite_Text" xml:space="preserve">
+    <value>{0} imported people can't use the club yet. Send them an email with a link to get started.</value>
+  </data>
+  <data name="Invite_Last" xml:space="preserve">
+    <value>Last invitations sent: {0}</value>
+  </data>
+  <data name="Invite_Send" xml:space="preserve">
+    <value>Send {0} invitations</value>
+  </data>
+  <data name="Invite_Remind" xml:space="preserve">
+    <value>Remind the others</value>
+  </data>
+  <data name="Invite_ConfirmTitle" xml:space="preserve">
+    <value>Send invitations?</value>
+  </data>
+  <data name="Invite_ConfirmSend" xml:space="preserve">
+    <value>{0} people get an email from your club now. You can change the text under Emails.</value>
+  </data>
+  <data name="Invite_ConfirmRemind" xml:space="preserve">
+    <value>Everybody who was invited more than a day ago and hasn't started yet gets the email again.</value>
+  </data>
+  <data name="Invite_ConfirmYes" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Invite_Sent" xml:space="preserve">
+    <value>{0} invitations are on their way.</value>
+  </data>
+  <data name="Import_DoneNext" xml:space="preserve">
+    <value>Next, send the invitations below. People invited to join appear in the members list once they joined; import the file again then to add their children.</value>
+  </data>
+  <data name="Import_Born" xml:space="preserve">
+    <value>born {0}</value>
+  </data>
+  <data name="Import_CountNewOne" xml:space="preserve">
+    <value>{0} new adult</value>
+  </data>
+  <data name="Import_CountChildrenOne" xml:space="preserve">
+    <value>{0} new child</value>
+  </data>
+  <data name="Import_CountMembersOne" xml:space="preserve">
+    <value>{0} already a member</value>
+  </data>
+  <data name="Import_CountSkippedOne" xml:space="preserve">
+    <value>{0} skipped</value>
+  </data>
+  <data name="Import_RunOne" xml:space="preserve">
+    <value>Import {0} person</value>
+  </data>
+  <data name="Import_DoneAdultsOne" xml:space="preserve">
+    <value>{0} adult: a new member gets an account, somebody who already uses Clubnetz is invited to join.</value>
+  </data>
+  <data name="Import_DoneChildrenOne" xml:space="preserve">
+    <value>{0} child, in the family of their parent.</value>
+  </data>
+  <data name="Import_DoneSkippedOne" xml:space="preserve">
+    <value>{0} row skipped.</value>
+  </data>
+  <data name="Invite_TextOne" xml:space="preserve">
+    <value>{0} imported person can't use the club yet. Send them an email with a link to get started.</value>
+  </data>
+  <data name="Invite_SendOne" xml:space="preserve">
+    <value>Send {0} invitation</value>
+  </data>
+  <data name="Invite_ConfirmSendOne" xml:space="preserve">
+    <value>{0} person gets an email from your club now. You can change the text under Emails.</value>
+  </data>
+  <data name="Invite_SentOne" xml:space="preserve">
+    <value>{0} invitation is on its way.</value>
+  </data>
 </root>

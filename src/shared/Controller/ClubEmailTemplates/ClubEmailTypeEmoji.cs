@@ -26,6 +26,8 @@ public static class ClubEmailTypeEmoji
         ClubEmailType.ClubhouseTabPaid => "🍺",
         ClubEmailType.Invoice => "🧾",
         ClubEmailType.InvoiceReminder => "⏰",
+        ClubEmailType.MemberInvitation => "✉️",
+        ClubEmailType.ClubJoinInvitation => "🤝",
         ClubEmailType.ClubhouseTabNeedsAttention => "🧾",
         _ => "✉️"
     };

@@ -9,7 +9,7 @@ public static class ClubEmailTypeModule
     {
         ClubEmailType.BadgeAwarded => ClubModule.Statistics,
         ClubEmailType.MembershipPaymentReceived or ClubEmailType.MembershipApproved or ClubEmailType.MembershipPaymentFailed
-            or ClubEmailType.MembershipNeedsAttention => ClubModule.MemberManagement,
+            or ClubEmailType.MembershipNeedsAttention or ClubEmailType.MemberInvitation or ClubEmailType.ClubJoinInvitation => ClubModule.MemberManagement,
         ClubEmailType.CourtPurchaseConfirmed or ClubEmailType.CourtPurchaseFailed or ClubEmailType.CourtPurchaseNeedsAttention
             or ClubEmailType.CourtPurchaseCompensated => ClubModule.OnlinePayments,
         ClubEmailType.ClubhouseTabPaid or ClubEmailType.ClubhouseTabNeedsAttention => ClubModule.Clubhouse,

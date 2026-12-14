@@ -109,3 +109,14 @@ public record InvoiceVariables(string Number, string Amount, string Date, string
 
 /// <summary>To the recipient of an invoice (a member or somebody outside the club: <c>Member</c> carries the name as written on the invoice), with the PDF.</summary>
 public record InvoiceEmailVariables(MemberVariables Member, InvoiceVariables Invoice) : ClubEmailVariables(Member);
+
+/// <summary>A member the club imported: <paramref name="Email"/> is the login. The link to set the password comes as a button of the platform.</summary>
+/// <remarks>
+/// The link to set the password is no variable: it carries a token, and the club edits the template (an image or a link of its own
+/// could send the token anywhere). <see cref="Members.Import.SendMemberInvitationBatch"/> passes it as <see cref="SendClubEmail.Button"/>,
+/// which the layout shows below the text.
+/// </remarks>
+public record MemberInvitationEmailVariables(MemberVariables Member, string Email) : ClubEmailVariables(Member);
+
+/// <summary>A person of a member import who has an account already: <paramref name="JoinUrl"/> lets them join the club after signing in.</summary>
+public record ClubJoinInvitationEmailVariables(MemberVariables Member, string Email, string JoinUrl) : ClubEmailVariables(Member);

@@ -541,4 +541,22 @@
   <data name="TypeDescription_CourtPurchaseCompensated@Table" xml:space="preserve">
     <value>Geht an die Käuferin oder den Käufer, wenn der Verein einen gekauften Tisch braucht (überbucht, gesperrt oder deaktiviert): Die Buchung wurde entfernt und es gab Buchungsguthaben.</value>
   </data>
+  <data name="Type_MemberInvitation" xml:space="preserve">
+    <value>Einladung importierter Mitglieder</value>
+  </data>
+  <data name="TypeDescription_MemberInvitation" xml:space="preserve">
+    <value>Wird gesendet, wenn ein Admin importierte Mitglieder ohne Passwort einlädt. Über den Button legen sie eines fest (14 Tage gültig).</value>
+  </data>
+  <data name="Type_ClubJoinInvitation" xml:space="preserve">
+    <value>Einladung zum Vereinsbeitritt</value>
+  </data>
+  <data name="TypeDescription_ClubJoinInvitation" xml:space="preserve">
+    <value>Wird gesendet, wenn ein Admin importierte Personen einlädt, die schon ein Clubnetz-Konto haben. Über den Button treten sie nach der Anmeldung dem Verein bei.</value>
+  </data>
+  <data name="Variable_email" xml:space="preserve">
+    <value>E-Mail-Adresse für die Anmeldung</value>
+  </data>
+  <data name="Variable_join_url" xml:space="preserve">
+    <value>Link zum Vereinsbeitritt</value>
+  </data>
 </root>

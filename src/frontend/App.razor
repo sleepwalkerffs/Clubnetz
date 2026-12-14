@@ -108,8 +108,9 @@
             if (isAdministrator && !ProfileStore.HasClubsAssigned && IsAdminPanel())
                 return;
 
-            // Somebody without a club who registers one does not have to join another club first
-            if (!ProfileStore.HasClubsAssigned && IsClubRegistration())
+            // Somebody without a club who registers one does not have to join another club first,
+            // somebody a club invited (member import) joins that club on its page
+            if (!ProfileStore.HasClubsAssigned && (IsClubRegistration() || IsJoinClub()))
                 return;
 
             if (!ProfileStore.HasClubsAssigned)
@@ -159,6 +160,13 @@
     }
 
     /// <summary>The registration page, or the sign-in that returns to it (the auth state can change before the redirect).</summary>
+    private bool IsJoinClub()
+    {
+        var uri = new Uri(NavigationManager.Uri);
+        return uri.AbsolutePath.StartsWith("/join-club/", StringComparison.OrdinalIgnoreCase)
+               || System.Web.HttpUtility.ParseQueryString(uri.Query)["returnUrl"]?.StartsWith("/join-club/", StringComparison.OrdinalIgnoreCase) == true;
+    }
+
     private bool IsClubRegistration()
     {
         var uri = new Uri(NavigationManager.Uri);

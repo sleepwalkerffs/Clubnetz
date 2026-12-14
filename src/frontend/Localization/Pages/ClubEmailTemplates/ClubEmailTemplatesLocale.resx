@@ -541,4 +541,22 @@
   <data name="TypeDescription_CourtPurchaseCompensated@Table" xml:space="preserve">
     <value>Sent to the buyer when the club needs a bought table (overbooked, table blocked or set inactive): the booking was removed and the buyer got booking credits.</value>
   </data>
+  <data name="Type_MemberInvitation" xml:space="preserve">
+    <value>Invitation of imported members</value>
+  </data>
+  <data name="TypeDescription_MemberInvitation" xml:space="preserve">
+    <value>Sent when an admin invites imported members who have no password yet. The button lets them set one (valid for 14 days).</value>
+  </data>
+  <data name="Type_ClubJoinInvitation" xml:space="preserve">
+    <value>Invitation to join the club</value>
+  </data>
+  <data name="TypeDescription_ClubJoinInvitation" xml:space="preserve">
+    <value>Sent when an admin invites imported people who already have a Clubnetz account. The button lets them join the club after signing in.</value>
+  </data>
+  <data name="Variable_email" xml:space="preserve">
+    <value>Email address to sign in with</value>
+  </data>
+  <data name="Variable_join_url" xml:space="preserve">
+    <value>Link to join the club</value>
+  </data>
 </root>

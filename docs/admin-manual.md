@@ -136,7 +136,9 @@ Menu: *Members & fees → Members* (admins and maintainers).
 2. They choose your club in the list of clubs (*Join*). They are now a member with the role *User*, but **can't book yet**.
 3. You enroll them in the running season ([section 3.3](#33-enrolling-members-in-a-season)). That is your approval: only enrolled members can book.
 
-There is no invitation link or import of a resident list yet. Every Clubnetz user can join any club, so check the new names on the members list (quick filter *Not enrolled this season*) before you enroll them.
+Every Clubnetz user can join any club, so check the new names on the members list (quick filter *Not enrolled this season*) before you enroll them.
+
+With the module *Member management*, admins can also import a member list from another program: *Members → Import members*, upload an Excel (.xlsx) or CSV file, check which column holds what, look at the preview and import. Children under 18 get their own row and land in their parent's family. People who are already members are left as they are. Afterwards, send the invitations: new members get an email with a link to set their password, people who already have a Clubnetz account get a link to join your club.
 
 ### 3.2 The members list
 

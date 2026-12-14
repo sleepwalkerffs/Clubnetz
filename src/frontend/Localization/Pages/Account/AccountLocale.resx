@@ -750,4 +750,55 @@
   <data name="Notif_Hint_TeamPractice" xml:space="preserve">
     <value>The captain booked practice for your team. Push only, you also see it under "My teams".</value>
   </data>
+  <data name="Invitation_Title" xml:space="preserve">
+    <value>Welcome to Clubnetz</value>
+  </data>
+  <data name="Invitation_Subtitle" xml:space="preserve">
+    <value>Your club added you. Set a password for {0} to sign in.</value>
+  </data>
+  <data name="Invitation_Submit" xml:space="preserve">
+    <value>Set password</value>
+  </data>
+  <data name="Invitation_SuccessTitle" xml:space="preserve">
+    <value>You're all set</value>
+  </data>
+  <data name="Invitation_SuccessText" xml:space="preserve">
+    <value>Your password is set. Sign in to see your club.</value>
+  </data>
+  <data name="Invitation_InvalidText" xml:space="preserve">
+    <value>The invitation link is incomplete. Use the link from the email, or set your password with "Forgot password".</value>
+  </data>
+  <data name="JoinClub_Title" xml:space="preserve">
+    <value>Join a club</value>
+  </data>
+  <data name="JoinClub_SignInText" xml:space="preserve">
+    <value>Your club invited you. Sign in with your Clubnetz account to join it.</value>
+  </data>
+  <data name="JoinClub_SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="JoinClub_Invited" xml:space="preserve">
+    <value>{0} invites you</value>
+  </data>
+  <data name="JoinClub_Text" xml:space="preserve">
+    <value>Join to see what's happening in the club. The club then sees your name and contact details.</value>
+  </data>
+  <data name="JoinClub_Join" xml:space="preserve">
+    <value>Join {0}</value>
+  </data>
+  <data name="JoinClub_MemberTitle" xml:space="preserve">
+    <value>You're a member</value>
+  </data>
+  <data name="JoinClub_MemberText" xml:space="preserve">
+    <value>You already belong to this club.</value>
+  </data>
+  <data name="JoinClub_Open" xml:space="preserve">
+    <value>Open the club</value>
+  </data>
+  <data name="JoinClub_Unavailable" xml:space="preserve">
+    <value>This club can't be joined right now. Ask the club for a new invitation.</value>
+  </data>
+  <data name="JoinClub_Home" xml:space="preserve">
+    <value>To the start page</value>
+  </data>
 </root>

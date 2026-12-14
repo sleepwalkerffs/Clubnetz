@@ -15,6 +15,30 @@ namespace Bookennis.Api.Tests.Business.Profile;
 public class BecomeClubMemberTests(TestFixture fixture) : PlatformTestBase(fixture)
 {
     [Fact]
+    public async Task BecomeClubMember_AnswersTheClubsJoinInvitation()
+    {
+        var userId = await QueryAsync(async ctx =>
+        {
+            var user = new User("invited@test.com", "invited@test.com", "In", "Vited", new DateOnly(1990, 1, 1), Gender.Female);
+            ctx.Add(user);
+            await ctx.SaveChangesAsync();
+            ctx.Add(new Domain.Members.Import.ClubJoinInvitation(TestDataSeed.ClubId, user.Id));
+            await ctx.SaveChangesAsync();
+            return user.Id;
+        });
+        GetInstance<IUserAccessor>().TryGetUser(user: out Arg.Any<ClaimsPrincipal>()!).Returns(x =>
+        {
+            x[0] = new ClaimsPrincipal(new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, userId.ToString())], "test"));
+            return true;
+        });
+
+        await SendAsync(new BecomeClubMember(TestDataSeed.ClubId));
+
+        (await QueryAsync(ctx => ctx.ClubMembers.AnyAsync(m => m.UserId == userId && m.ClubId == TestDataSeed.ClubId))).Should().BeTrue();
+        (await QueryAsync(ctx => ctx.ClubJoinInvitations.AnyAsync(i => i.UserId == userId))).Should().BeFalse();
+    }
+
+    [Fact]
     public async Task BecomeClubMember_NewMembership_CreatesMember()
     {
         // Create a new user without a club membership

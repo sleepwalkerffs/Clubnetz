@@ -1,0 +1,21 @@
+.invitation-consent {
+    margin-top: 16px;
+    margin-left: -8px;
+}
+
+.invitation-consent__text {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--mud-palette-text-primary);
+}
+
+.invitation-consent__text a {
+    color: var(--mud-palette-primary);
+    font-weight: 600;
+}
+
+::deep .invitation-consent__error {
+    margin-left: 8px;
+    font-size: 0.75rem;
+    color: var(--mud-palette-error);
+}
