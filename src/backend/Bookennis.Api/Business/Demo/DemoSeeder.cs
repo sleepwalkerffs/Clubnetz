@@ -15,6 +15,7 @@ using Bookennis.Domain.Families;
 using Bookennis.Domain.Members;
 using Bookennis.Domain.Memberships;
 using Bookennis.Domain.PlayRequests;
+using Bookennis.Domain.Teams;
 using Bookennis.Domain.User;
 using Bookennis.Domain.Weather;
 using Bookennis.Global.Intervals;
@@ -120,6 +121,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             CreateFamily();
             CreateCourtBlockings();
             CreateRecurringSeries();
+            CreateTeams();
             CreatePlayRequests();
             CreateHighlightBookings();
             CreateBookings();
@@ -361,15 +363,84 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             var indoorTennis = CourtsOf(Sport.Tennis, indoor: true).ToList();
             var trainer = Persona(DemoPersona.Trainer);
             var children = members.Where(m => m.IsChild).ToList();
-            var teamPlayers = members.Where(m => m.Persona is null && !m.IsChild && m.User.Gender == Gender.Male && m.CurrentSeason && m.Plays(Sport.Tennis)).Take(5).ToList();
             var padelPlayers = new[] { Persona(DemoPersona.TwoClubs) }
                 .Concat(members.Where(m => m.Persona is null && !m.IsChild && m.CurrentSeason && m.Plays(Sport.Padel)).OrderByDescending(m => m.Sports is not null).Take(3))
                 .ToList();
 
             CreateSeries(indoorTennis[0], training, DayOfWeek.Tuesday, new(16, 0), new(17, 0), [trainer, .. children], content.KidsTrainingComment);
             CreateSeries(indoorTennis[0], training, DayOfWeek.Thursday, new(16, 0), new(17, 0), [trainer, .. children], content.KidsTrainingComment);
-            CreateSeries(indoorTennis[^1], training, DayOfWeek.Wednesday, new(19, 0), new(21, 0), [trainer, .. teamPlayers], content.TeamTrainingComment);
             CreateSeries(CourtsOf(Sport.Padel).First(), padel, DayOfWeek.Friday, new(18, 0), new(19, 30), padelPlayers.Take(4).ToList(), content.PadelMeetupComment);
+        }
+
+        /// <summary>
+        /// Three teams of the running season with practice time for the whole season and a practice every week: the member captains the men's
+        /// team, the women practice on two courts at once, and the parent's children are the youth team (the youth sports director's).
+        /// Who took part is filled in for past practices; the coming ones wait for the personas' "I'm in".
+        /// </summary>
+        private void CreateTeams()
+        {
+            var indoorTennis = CourtsOf(Sport.Tennis, indoor: true).ToList();
+            var member = Persona(DemoPersona.Member);
+            var adults = members.Where(m => m.Persona is null && !m.IsChild && m.CurrentSeason && m.Plays(Sport.Tennis)).ToList();
+            var men = adults.Where(m => m.User.Gender == Gender.Male).Take(7).Prepend(member).ToList();
+            var women = adults.Where(m => m.User.Gender == Gender.Female).Take(8).ToList();
+            var children = members.Where(m => m.IsChild).ToList();
+
+            var menTeam = AddTeam(content.Teams.Men, isYouth: false, 0, men, member);
+            var womenTeam = AddTeam(content.Teams.Women, isYouth: false, 1, women, women[0]);
+            var youthTeam = AddTeam(content.Teams.Youth, isYouth: true, 2, children, null);
+
+            CreatePractices(menTeam, men, [indoorTennis[^1]], DayOfWeek.Wednesday, new(19, 0), new(21, 0), [member]);
+            CreatePractices(womenTeam, women, indoorTennis, DayOfWeek.Sunday, new(10, 0), new(11, 30), []);
+            CreatePractices(youthTeam, children, [indoorTennis[0]], DayOfWeek.Friday, new(15, 0), new(16, 0), children);
+        }
+
+        private Team AddTeam(string name, bool isYouth, int sortOrder, List<SeedMember> players, SeedMember? captain)
+        {
+            var team = new Team(club.Id, currentSeason.Id, name, Sport.Tennis, isYouth, sortOrder);
+            context.Teams.Add(team);
+            team.AddMembers(players.Select(p => p.Id));
+            team.SetCaptain(captain?.Id);
+            return team;
+        }
+
+        /// <summary>
+        /// A practice window over the whole season on <paramref name="practiceCourts"/>, and the practice every week on all of them. The players of
+        /// a past practice are spread over its courts; <paramref name="waitingForYes"/> are left out of the coming ones, so the persona can say "I'm in".
+        /// </summary>
+        private void CreatePractices(Team team, List<SeedMember> players, List<Court> practiceCourts, DayOfWeek dayOfWeek, TimeOnly from, TimeOnly to, IReadOnlyCollection<SeedMember> waitingForYes)
+        {
+            // Twice the weekly practice: a visitor who is captain can still book an extra one
+            var minutes = (int)(to - from).TotalMinutes;
+            team.SetPracticeWindows(
+                [new PracticeWindowData(currentSeason.Period.From, currentSeason.Period.To, 2 * minutes * practiceCourts.Count, training.Id, false, practiceCourts.ConvertAll(c => c.Id).ToArray())],
+                currentSeason.Period.From,
+                currentSeason.Period.To);
+
+            var hours = (int)Math.Ceiling((to - from).TotalHours);
+            var start = currentSeason.Period.From;
+            while (start.DayOfWeek != dayOfWeek)
+                start = start.AddDays(1);
+
+            for (var day = start; day <= currentSeason.Period.To; day = day.AddDays(7))
+            {
+                if (practiceCourts.Any(c => !IsFree(c, day, from.Hour, hours)))
+                    continue;
+
+                // Past practices: most of the team was there. The next one: a few said "I'm in" already. Later ones: nobody yet.
+                var upcoming = At(day, from) > now;
+                var weeksAhead = (day.DayNumber - today.DayNumber) / 7;
+                var attending = !upcoming
+                    ? players.Where(p => random.Next(100) < 75)
+                    : weeksAhead == 0 ? players.Except(waitingForYes).Where(p => random.Next(100) < 50) : [];
+                var present = attending.Where(p => IsAvailable(p, day, from.Hour, hours)).ToList();
+
+                for (var i = 0; i < practiceCourts.Count; i++)
+                {
+                    var onCourt = present.Where((_, index) => index % practiceCourts.Count == i).ToList();
+                    Book(practiceCourts[i], training, day, from, to, onCourt).MarkAsTeamPractice(team.Id);
+                }
+            }
         }
 
         private void CreateSeries(Court court, PlayMode playMode, DayOfWeek dayOfWeek, TimeOnly from, TimeOnly to, IReadOnlyList<SeedMember> players, string comment)
