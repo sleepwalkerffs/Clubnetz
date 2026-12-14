@@ -20,7 +20,7 @@
     <meta property="og:image" content="https://clubnetz.app/og/en.jpg" />
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="/styles.css?v=b5e5c58b" />
+    <link rel="stylesheet" href="/styles.css?v=79fcb78a" />
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -49,9 +49,9 @@
                 "offers": {
                     "@type": "AggregateOffer",
                     "priceCurrency": "EUR",
-                    "lowPrice": "249",
+                    "lowPrice": "259",
                     "url": "https://clubnetz.app/pricing/",
-                    "description": "Yearly price per club: a basis per court and per registered member, modules on top. 30 days free to test."
+                    "description": "Yearly price per club: a license, a basis per court and per registered member, modules on top. 30 days free to test."
                 },
                 "featureList": [
                     "Court booking with play modes, opening hours, prime time and quotas",
@@ -78,7 +78,7 @@
         "@type": "FAQPage",
         "mainEntity": [
             { "@type": "Question", "name": "Can we test Clubnetz for free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, in two ways. The live demo shows every feature with two sample clubs, without registration. And when you register your club, you can use Clubnetz for 30 days for free before you decide." } },
-            { "@type": "Question", "name": "What does Clubnetz cost?", "acceptedAnswer": { "@type": "Answer", "text": "A yearly price per club: a basis per court plus a small amount per registered member, with a minimum per year. Modules like accounting or online payments are added per court. In the first year there is a discount. Members never pay anything to Clubnetz." } },
+            { "@type": "Question", "name": "What does Clubnetz cost?", "acceptedAnswer": { "@type": "Answer", "text": "A yearly price per club: a license, a basis per court that gets cheaper with more courts, and a small amount per registered member. Modules like accounting or online payments are added per court. Members never pay anything to Clubnetz." } },
             { "@type": "Question", "name": "Is Clubnetz only for tennis clubs?", "acceptedAnswer": { "@type": "Answer", "text": "No. Tennis and padel courts can be booked side by side, and Clubnetz also works for squash, badminton, pickleball, table tennis and billiards. Memberships can be sold per sport." } },
             { "@type": "Question", "name": "Do members have to install an app?", "acceptedAnswer": { "@type": "Answer", "text": "No. Clubnetz runs in the browser on every phone, tablet and computer. Members who want to add it to their home screen, where it behaves like an app and sends push notifications." } },
             { "@type": "Question", "name": "How do our members get in?", "acceptedAnswer": { "@type": "Answer", "text": "Members create a free account with their email address and join your club. The board enrolls them in the season by hand or they pay their membership fee online, which enrolls them automatically." } },
@@ -151,7 +151,7 @@
                     <li><strong>Hosted in the EU</strong><span>Your club's data stays in Europe.</span></li>
                     <li><strong>No app needed</strong><span>Runs in the browser on every phone.</span></li>
                     <li><strong>Tennis and padel</strong><span>In one booking grid, plus <a href="/sports/">squash and more</a>.</span></li>
-                    <li><strong>From <span data-price="minimum">€249</span> a year</strong><span>30 days free to test.</span></li>
+                    <li><strong>License <span data-price="license">€200</span> a year</strong><span>30 days free to test.</span></li>
                     <li><strong>Only the club pays</strong><span>Members use Clubnetz at no cost.</span></li>
                 </ul>
             </div>
@@ -304,20 +304,21 @@
                 <div>
                     <p class="eyebrow">Pricing</p>
                     <h2>A fair price that grows with your club</h2>
-                    <p class="soft" style="margin-top: 12px">You pay per court and per registered member, once a year. Modules you need are added per court; packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
+                    <p class="soft" style="margin-top: 12px">You pay once a year: a license, per court and per registered member. Modules you need are added per court; packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
                     <ul class="checks">
-                        <li>Basis <span data-price="base">€49</span> per court and <span data-price="member">€1</span> per member, at least <span data-price="minimum">€249</span> a year</li>
-                        <li><span data-price="discount">50 %</span> off in the first year</li>
+                        <li>License <span data-price="license">€200</span> per club and year</li>
+                        <li>Basis <span data-price="courtmax">€59</span> to <span data-price="courtmin">€29</span> per court, the more courts the cheaper, and <span data-price="member">€0.50</span> per member</li>
+                        <li>No minimum price, no setup fee</li>
                         <li>Price guarantee for <span data-price="guarantee">3</span> years</li>
                         <li>All prices include 20&nbsp;% VAT</li>
                     </ul>
                     <p style="margin-top: 22px"><a class="btn btn--solid" href="/pricing/">Prices and examples</a></p>
                 </div>
                 <div class="example-box">
-                    <p class="example-box__title">Example: 6 courts, 250 members, package Complete</p>
-                    <p class="example"><span class="example__year" data-price="example:6-250-komplett:list">€760</span><span class="example__first">first year <span data-price="example:6-250-komplett:first">€380</span></span></p>
-                    <p class="example-box__title">Example: 3 courts, 80 members, only the basis</p>
-                    <p class="example"><span class="example__year" data-price="example:3-80-:list">€249</span><span class="example__first">first year <span data-price="example:3-80-:first">€124.50</span></span></p>
+                    <p class="example-box__title">Example: 4 courts, 150 members, package Club life</p>
+                    <p class="example"><span class="example__year" data-price="example:4-150-clubleben">€561</span></p>
+                    <p class="example-box__title">Example: 2 courts, 140 members, only the basis</p>
+                    <p class="example"><span class="example__year" data-price="example:2-140-">€388</span></p>
                 </div>
             </div>
         </section>
@@ -359,7 +360,7 @@
                     </details>
                     <details>
                         <summary>What does Clubnetz cost?</summary>
-                        <p>A yearly price per club: <span data-price="base">€49</span> per court plus <span data-price="member">€1</span> per registered member, at least <span data-price="minimum">€249</span> a year. Modules like accounting or online payments are added per court, and the first year is <span data-price="discount">50 %</span> off. Members never pay anything to Clubnetz. All details on the <a href="/pricing/">pricing page</a>.</p>
+                        <p>A yearly price per club: a license of <span data-price="license">€200</span>, <span data-price="courtmax">€59</span> to <span data-price="courtmin">€29</span> per court (the more courts, the cheaper) and <span data-price="member">€0.50</span> per registered member. Modules like accounting or online payments are added per court. Members never pay anything to Clubnetz. All details on the <a href="/pricing/">pricing page</a>.</p>
                     </details>
                     <details>
                         <summary>Is Clubnetz only for tennis clubs?</summary>
@@ -428,6 +429,6 @@
         </div>
     </footer>
 
-    <script src="/site.js?v=3236f6c8" defer></script>
+    <script src="/site.js?v=8027508f" defer></script>
 </body>
 </html>

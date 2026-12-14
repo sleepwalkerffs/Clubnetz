@@ -13,7 +13,6 @@
             <MudNumericField T="int" Label="@L["PaidCourts"]" @bind-Value="paidCourts" Variant="Variant.Outlined" Min="0" />
             <MudNumericField T="int" Label="@L["PaidMembers"]" @bind-Value="paidMembers" Variant="Variant.Outlined" Min="0" />
         </div>
-        <MudSwitch T="bool" @bind-Value="firstYearDiscount" Label="@L["UseFirstYearDiscount"]" Color="Color.Primary" />
     </div>
 </BaseDialog>
 
@@ -28,7 +27,6 @@
     [Parameter, EditorRequired] public SubscriptionDto Subscription { get; set; } = null!;
 
     private int discountPercent;
-    private bool firstYearDiscount;
     private decimal credit;
     private int guaranteedUntilYear;
     private int paidCourts;
@@ -37,7 +35,6 @@
     protected override void OnInitialized()
     {
         discountPercent = Subscription.DiscountPercent;
-        firstYearDiscount = Subscription.FirstYearDiscount;
         credit = Subscription.CreditCents / 100m;
         guaranteedUntilYear = Subscription.GuaranteedUntilYear;
         paidCourts = Subscription.PaidCourts;
@@ -49,7 +46,6 @@
         var result = await Store.UpdateTerms(ClubId, new UpdateSubscriptionTermsModel
         {
             DiscountPercent = discountPercent,
-            FirstYearDiscount = firstYearDiscount,
             CreditCents = (long)Math.Round(credit * 100m, MidpointRounding.AwayFromZero),
             GuaranteedUntilYear = guaranteedUntilYear,
             PaidCourts = paidCourts,

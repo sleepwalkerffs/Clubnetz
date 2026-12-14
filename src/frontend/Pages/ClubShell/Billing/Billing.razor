@@ -126,11 +126,11 @@ else
                         </div>
                         <div class="billing-basis">
                             <div class="billing-basis__title">✅ @L["BasisTitle"]</div>
-                            <div>@string.Format(L["BasisText"], BillingFormat.Money(priceList.BasePerCourtCents, currency), BillingFormat.Money(priceList.PerMemberCents, currency), BillingFormat.Money(priceList.MinimumCents, currency))</div>
+                            <div>@string.Format(L["BasisText"], BillingFormat.Money(priceList.LicenseCents, currency), BillingFormat.CourtTiersText(L, priceList.CourtTiers, currency), BillingFormat.Money(priceList.PerMemberCents, currency))</div>
                             <ul class="billing-basis__hints">
-                                @if (priceList.FirstYearDiscountPercent > 0)
+                                @if (priceList.CourtTiers.Count > 1)
                                 {
-                                    <li>@string.Format(L["FirstYearHint"], priceList.FirstYearDiscountPercent)</li>
+                                    <li>@L["HowCourtTiers"]</li>
                                 }
                                 @if (priceList.PriceGuaranteeYears > 0)
                                 {
@@ -208,13 +208,6 @@ else
                             <div class="billing-fact">
                                 <dt>@L["FactDiscount"]</dt>
                                 <dd>−@subscription.DiscountPercent %</dd>
-                            </div>
-                        }
-                        @if (subscription.FirstYearDiscount && priceList is { FirstYearDiscountPercent: > 0 } && subscription.StartYear >= DateTime.Today.Year)
-                        {
-                            <div class="billing-fact">
-                                <dt>@L["FactFirstYear"]</dt>
-                                <dd>−@priceList.FirstYearDiscountPercent %</dd>
                             </div>
                         }
                         @if (subscription.CreditCents > 0)

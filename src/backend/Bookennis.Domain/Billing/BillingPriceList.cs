@@ -8,6 +8,12 @@ namespace Bookennis.Domain.Billing;
 public record ModulePrice(ClubModule Module, long PerCourtCents);
 
 /// <summary>
+/// The price of each court from <see cref="FromCourt"/> on (per court and year, incl. VAT, cents), until the next tier starts. The tiers
+/// are graduated: with tiers from court 1 (59 €) and court 4 (49 €), 5 courts cost 3 × 59 € + 2 × 49 €.
+/// </summary>
+public record CourtTier(int FromCourt, long PerCourtCents);
+
+/// <summary>
 /// Several modules for less than their single prices (per court and year, incl. VAT, cents). <see cref="Key"/> stays the same across
 /// versions of the price list, so a package can be recognised on invoices of different years.
 /// </summary>
@@ -34,6 +40,7 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
     public const int MaxKeyLength = 40;
     /// <summary>The cheapest selection tries every combination of packages (2^n): kept small, the price calculator is public.</summary>
     public const int MaxPackages = 10;
+    public const int MaxCourtTiers = 10;
     public const string DefaultCurrency = "eur";
 
 #pragma warning disable CS8618
@@ -48,10 +55,9 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
     }
 
     public record PriceData(
-        long BasePerCourtCents,
+        long LicenseCents,
+        IReadOnlyList<CourtTier> CourtTiers,
         long PerMemberCents,
-        long MinimumCents,
-        int FirstYearDiscountPercent,
         int PriceGuaranteeYears,
         IReadOnlyList<ModulePrice> ModulePrices,
         IReadOnlyList<BillingPackage> Packages);
@@ -59,17 +65,17 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
     public DateOnly ValidFrom { get; private set; }
     public string Currency { get; private set; }
 
-    /// <summary>The basis (booking planner and everything that is not a module) per court and year.</summary>
-    public long BasePerCourtCents { get; private set; }
+    /// <summary>The license: every club pays it once a year, however many courts and members it has.</summary>
+    public long LicenseCents { get; private set; }
+
+    /// <summary>
+    /// The basis (booking planner and everything that is not a module) per court and year, cheaper from a number of courts on. Sorted,
+    /// the first tier starts at court 1.
+    /// </summary>
+    public List<CourtTier> CourtTiers { get; private set; } = [];
 
     /// <summary>Per registered member and year.</summary>
     public long PerMemberCents { get; private set; }
-
-    /// <summary>A year never costs less (before discounts).</summary>
-    public long MinimumCents { get; private set; }
-
-    /// <summary>Discount in the year a club starts.</summary>
-    public int FirstYearDiscountPercent { get; private set; }
 
     /// <summary>How many calendar years a subscription keeps this version (the year it starts in counts).</summary>
     public int PriceGuaranteeYears { get; private set; }
@@ -83,10 +89,9 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
 
     public void Update(PriceData data)
     {
-        EnsurePrice(data.BasePerCourtCents);
+        EnsurePrice(data.LicenseCents);
         EnsurePrice(data.PerMemberCents);
-        EnsurePrice(data.MinimumCents);
-        EnsurePercent(data.FirstYearDiscountPercent);
+        var courtTiers = NormalizeCourtTiers(data.CourtTiers);
         if (data.PriceGuaranteeYears is < 1 or > 10)
             throw new PreconditionException(BillingErrorCode.BillingInvalidPercent, "The price guarantee must be between 1 and 10 years.");
 
@@ -120,16 +125,31 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
             packages.Add(new BillingPackage(key, package.NameEn.Trim(), package.NameDe.Trim(), modules, package.PerCourtCents, package.SortOrder));
         }
 
-        BasePerCourtCents = data.BasePerCourtCents;
+        LicenseCents = data.LicenseCents;
+        CourtTiers = courtTiers;
         PerMemberCents = data.PerMemberCents;
-        MinimumCents = data.MinimumCents;
-        FirstYearDiscountPercent = data.FirstYearDiscountPercent;
         PriceGuaranteeYears = data.PriceGuaranteeYears;
         ModulePrices = modulePrices;
         Packages = packages.OrderBy(p => p.SortOrder).ThenBy(p => p.Key).ToList();
     }
 
-    public PriceData ToData() => new(BasePerCourtCents, PerMemberCents, MinimumCents, FirstYearDiscountPercent, PriceGuaranteeYears, ModulePrices, Packages);
+    public PriceData ToData() => new(LicenseCents, CourtTiers, PerMemberCents, PriceGuaranteeYears, ModulePrices, Packages);
+
+    /// <summary>Sorted by the first court; the first tier starts at court 1, no two tiers start at the same court.</summary>
+    private static List<CourtTier> NormalizeCourtTiers(IReadOnlyList<CourtTier> tiers)
+    {
+        var sorted = tiers.OrderBy(t => t.FromCourt).ToList();
+        if (sorted.Count is 0 or > MaxCourtTiers || sorted[0].FromCourt != 1
+            || sorted.Zip(sorted.Skip(1)).Any(pair => pair.First.FromCourt >= pair.Second.FromCourt || pair.Second.PerCourtCents > pair.First.PerCourtCents)
+            || sorted[^1].FromCourt > BillingCalculator.MaxCourts)
+        {
+            throw new PreconditionException(BillingErrorCode.BillingInvalidCourtTiers, [MaxCourtTiers.ToString(), BillingCalculator.MaxCourts.ToString()], "Invalid court tiers.");
+        }
+
+        foreach (var tier in sorted)
+            EnsurePrice(tier.PerCourtCents);
+        return sorted;
+    }
 
     /// <summary>The version valid on <paramref name="day"/>: the latest that starts on or before it.</summary>
     public static BillingPriceList? ValidOn(IEnumerable<BillingPriceList> priceLists, DateOnly day)
@@ -147,12 +167,11 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
             throw new PreconditionException(BillingErrorCode.BillingInvalidPercent, "Invalid percentage.");
     }
 
-    /// <summary>The prices of the first version (strategy paper of December 2026, euros incl. VAT).</summary>
+    /// <summary>The prices of the first version (price model B2 of 12 December 2026, euros incl. VAT).</summary>
     public static PriceData Initial => new(
-        BasePerCourtCents: 4900,
-        PerMemberCents: 100,
-        MinimumCents: 24900,
-        FirstYearDiscountPercent: 50,
+        LicenseCents: 20000,
+        CourtTiers: [new(1, 5900), new(4, 4900), new(7, 3900), new(10, 2900)],
+        PerMemberCents: 50,
         PriceGuaranteeYears: 3,
         ModulePrices:
         [

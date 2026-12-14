@@ -25,10 +25,9 @@ public static class BillingMapper
         Id = priceList.Id,
         ValidFrom = priceList.ValidFrom,
         Currency = priceList.Currency,
-        BasePerCourtCents = priceList.BasePerCourtCents,
+        LicenseCents = priceList.LicenseCents,
+        CourtTiers = priceList.CourtTiers.Select(t => new Dto.CourtTierDto { FromCourt = t.FromCourt, PerCourtCents = t.PerCourtCents }).ToList(),
         PerMemberCents = priceList.PerMemberCents,
-        MinimumCents = priceList.MinimumCents,
-        FirstYearDiscountPercent = priceList.FirstYearDiscountPercent,
         PriceGuaranteeYears = priceList.PriceGuaranteeYears,
         ModulePrices = priceList.ModulePrices.Select(p => new Dto.ModulePriceDto { Module = (Dto.ClubModule)p.Module, PerCourtCents = p.PerCourtCents }).ToList(),
         Packages = priceList.Packages.Select(p => new Dto.BillingPackageDto
@@ -45,10 +44,9 @@ public static class BillingMapper
     };
 
     public static BillingPriceList.PriceData ToData(Dto.SavePriceListModel model) => new(
-        model.BasePerCourtCents,
+        model.LicenseCents,
+        (model.CourtTiers ?? []).OfType<Dto.CourtTierDto>().Select(t => new CourtTier(t.FromCourt, t.PerCourtCents)).ToList(),
         model.PerMemberCents,
-        model.MinimumCents,
-        model.FirstYearDiscountPercent,
         model.PriceGuaranteeYears,
         model.ModulePrices.Select(p => new ModulePrice((ClubModule)p.Module, p.PerCourtCents)).ToList(),
         model.Packages.Select(p => new BillingPackage(p.Key ?? "", p.NameEn ?? "", p.NameDe ?? "", p.Modules.Select(m => (ClubModule)m).ToList(), p.PerCourtCents, p.SortOrder)).ToList());
@@ -58,13 +56,20 @@ public static class BillingMapper
         Currency = priceList.Currency,
         Courts = price.Courts,
         Members = price.Members,
-        RatePerCourtCents = price.RatePerCourtCents,
+        LicenseCents = price.LicenseCents,
+        CourtTiers = price.CourtTiers.Select(t => new Dto.CourtTierShareDto
+        {
+            FromCourt = t.FromCourt,
+            ToCourt = t.ToCourt,
+            Courts = t.Courts,
+            PerCourtCents = t.PerCourtCents,
+            AmountCents = t.AmountCents,
+        }).ToList(),
         CourtsCents = price.CourtsCents,
+        ModulesPerCourtCents = price.Selection.PerCourtCents,
+        ModulesCents = price.ModulesCents,
         MembersCents = price.MembersCents,
-        MinimumTopUpCents = price.MinimumTopUpCents,
         YearCents = price.ListPriceCents,
-        FirstYearCents = price.ListPriceCents - BillingCalculator.PercentOf(price.ListPriceCents, priceList.FirstYearDiscountPercent),
-        FirstYearDiscountPercent = priceList.FirstYearDiscountPercent,
         PackageKeys = price.Selection.Packages.Select(p => p.Key).ToList(),
         SingleModules = price.Selection.SingleModules.Select(m => (Dto.ClubModule)m).ToList(),
         Modules = price.Selection.Modules.Select(m => (Dto.ClubModule)m).ToList(),
@@ -79,7 +84,6 @@ public static class BillingMapper
         PaidMembers = subscription.PaidMembers,
         Modules = subscription.Modules.Select(m => (Dto.ClubModule)m).ToList(),
         DiscountPercent = subscription.DiscountPercent,
-        FirstYearDiscount = subscription.FirstYearDiscount,
         CreditCents = subscription.CreditCents,
         GuaranteedUntilYear = subscription.GuaranteedUntilYear,
         PriceListId = subscription.PriceListId,
@@ -135,6 +139,7 @@ public static class BillingMapper
         Percent = line.Percent,
         Months = line.Months,
         Year = line.Year,
+        FromCourt = line.FromCourt,
     };
 
     /// <summary>What the platform administrator grants: modules and the basis, each once, the basis first.</summary>

@@ -81,20 +81,8 @@
   <data name="InUseHint" xml:space="preserve">
     <value>Vereine zahlen mit dieser Version: Sie kann nicht geändert oder gelöscht werden.</value>
   </data>
-  <data name="BasePerCourt" xml:space="preserve">
-    <value>Basis pro Platz/Jahr</value>
-  </data>
-  <data name="BasePerCourt@Table" xml:space="preserve">
-    <value>Basis pro Tisch/Jahr</value>
-  </data>
   <data name="PerMember" xml:space="preserve">
     <value>Pro registriertem Mitglied/Jahr</value>
-  </data>
-  <data name="Minimum" xml:space="preserve">
-    <value>Mindestpreis pro Jahr</value>
-  </data>
-  <data name="FirstYearDiscount" xml:space="preserve">
-    <value>Rabatt im ersten Jahr (%)</value>
   </data>
   <data name="GuaranteeYears" xml:space="preserve">
     <value>Preisgarantie (Jahre)</value>
@@ -255,9 +243,6 @@
   <data name="DiscountPercent" xml:space="preserve">
     <value>Vereinsrabatt (%)</value>
   </data>
-  <data name="UseFirstYearDiscount" xml:space="preserve">
-    <value>Rabatt im ersten Jahr laut Preisliste</value>
-  </data>
   <data name="SubscriptionStarted" xml:space="preserve">
     <value>Das Abo ist gestartet.</value>
   </data>
@@ -386,5 +371,44 @@
   </data>
   <data name="GrantHistory" xml:space="preserve">
     <value>Verlauf ({0})</value>
+  </data>
+  <data name="License" xml:space="preserve">
+    <value>Lizenz pro Verein/Jahr</value>
+  </data>
+  <data name="CourtTiersTitle" xml:space="preserve">
+    <value>Basis pro Platz/Jahr</value>
+  </data>
+  <data name="CourtTiersTitle@Table" xml:space="preserve">
+    <value>Basis pro Tisch/Jahr</value>
+  </data>
+  <data name="CourtTiersHint" xml:space="preserve">
+    <value>Jeder Preis gilt für die Plätze ab seinem ersten Platz bis zur nächsten Stufe: mit 59 € ab Platz 1 und 49 € ab Platz 4 kosten fünf Plätze 3 × 59 € + 2 × 49 €. Die erste Stufe beginnt bei Platz 1.</value>
+  </data>
+  <data name="CourtTiersHint@Table" xml:space="preserve">
+    <value>Jeder Preis gilt für die Tische ab seinem ersten Tisch bis zur nächsten Stufe: mit 59 € ab Tisch 1 und 49 € ab Tisch 4 kosten fünf Tische 3 × 59 € + 2 × 49 €. Die erste Stufe beginnt bei Tisch 1.</value>
+  </data>
+  <data name="FromCourt" xml:space="preserve">
+    <value>Ab Platz</value>
+  </data>
+  <data name="FromCourt@Table" xml:space="preserve">
+    <value>Ab Tisch</value>
+  </data>
+  <data name="FromCourtValue" xml:space="preserve">
+    <value>Ab Platz {0}</value>
+  </data>
+  <data name="FromCourtValue@Table" xml:space="preserve">
+    <value>Ab Tisch {0}</value>
+  </data>
+  <data name="PerCourt" xml:space="preserve">
+    <value>Pro Platz/Jahr</value>
+  </data>
+  <data name="PerCourt@Table" xml:space="preserve">
+    <value>Pro Tisch/Jahr</value>
+  </data>
+  <data name="AddCourtTier" xml:space="preserve">
+    <value>Stufe hinzufügen</value>
+  </data>
+  <data name="RemoveCourtTier" xml:space="preserve">
+    <value>Stufe entfernen</value>
   </data>
 </root>

@@ -1497,9 +1497,28 @@ html {
     color: var(--accent-text);
 }
 
-.example__first {
-    color: var(--text-soft);
-    font-size: 0.95rem;
+/* The court prices of the basis: one row per tier */
+.court-tiers {
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    max-width: 320px;
+}
+
+.court-tiers li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.court-tiers strong {
+    color: var(--accent-text);
 }
 
 .examples {

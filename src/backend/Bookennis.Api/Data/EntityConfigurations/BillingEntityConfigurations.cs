@@ -45,6 +45,7 @@ public class BillingPriceListEntityConfiguration : IEntityTypeConfiguration<Bill
     {
         builder.HasIndex(x => x.ValidFrom).IsUnique();
         builder.Property(x => x.Currency).HasMaxLength(3);
+        builder.Property(x => x.CourtTiers).AsJsonList();
         builder.Property(x => x.ModulePrices).AsJsonList();
         builder.Property(x => x.Packages).AsJsonList();
     }

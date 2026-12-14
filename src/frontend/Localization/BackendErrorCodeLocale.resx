@@ -1347,4 +1347,10 @@
   <data name="PracticeCourtRequired@Table" xml:space="preserve">
     <value>Choose at least one table.</value>
   </data>
+  <data name="BillingInvalidCourtTiers" xml:space="preserve">
+    <value>The court prices need a first tier from court 1, then tiers that start at later courts (at most court {1}) and cost no more than the tier before, at most {0} tiers.</value>
+  </data>
+  <data name="BillingInvalidCourtTiers@Table" xml:space="preserve">
+    <value>The table prices need a first tier from table 1, then tiers that start at later tables (at most table {1}) and cost no more than the tier before, at most {0} tiers.</value>
+  </data>
 </root>

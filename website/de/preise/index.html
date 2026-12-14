@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Preise der Vereinssoftware f&#252;r Tennis und Padel | Clubnetz</title>
-    <meta name="description" content="Ein Jahrespreis pro Verein: Basis pro Platz und pro Mitglied, Module und Pakete dazu, Rabatt im ersten Jahr und eine Preisgarantie. Mitglieder zahlen nichts." />
+    <meta name="description" content="Ein Jahrespreis pro Verein: Lizenz, Basis pro Platz und pro Mitglied, Module und Pakete dazu, und eine Preisgarantie. Mitglieder zahlen nichts." />
     <link rel="canonical" href="https://clubnetz.app/de/preise/" />
     <link rel="alternate" hreflang="en" href="https://clubnetz.app/pricing/" />
     <link rel="alternate" hreflang="de" href="https://clubnetz.app/de/preise/" />
@@ -15,12 +15,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Clubnetz" />
     <meta property="og:title" content="Preise der Vereinssoftware f&#252;r Tennis und Padel | Clubnetz" />
-    <meta property="og:description" content="Ein Jahrespreis pro Verein: Basis pro Platz und pro Mitglied, Module und Pakete dazu, Rabatt im ersten Jahr und eine Preisgarantie. Mitglieder zahlen nichts." />
+    <meta property="og:description" content="Ein Jahrespreis pro Verein: Lizenz, Basis pro Platz und pro Mitglied, Module und Pakete dazu, und eine Preisgarantie. Mitglieder zahlen nichts." />
     <meta property="og:url" content="https://clubnetz.app/de/preise/" />
     <meta property="og:image" content="https://clubnetz.app/og/de.jpg" />
     <meta property="og:locale" content="de_AT" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="/styles.css?v=b5e5c58b" />
+    <link rel="stylesheet" href="/styles.css?v=79fcb78a" />
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -71,7 +71,7 @@
             <div class="wrap">
                 
                 <h1>Ein fairer Preis, der mit eurem Verein wächst</h1>
-                <p class="page-hero__lead">Ihr zahlt einmal im Jahr, pro Platz und pro registriertem Mitglied. Module kommen pro Platz dazu, und Pakete machen mehrere davon günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
+                <p class="page-hero__lead">Ihr zahlt einmal im Jahr: eine Lizenz, pro Platz und pro registriertem Mitglied. Je mehr Plätze, desto günstiger wird jeder weitere. Module kommen pro Platz dazu, und Pakete machen mehrere davon günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
                 <div class="hero__actions">
                     <a class="btn btn--primary" href="https://my.clubnetz.app/register-club">30 Tage kostenlos testen</a>
                     <a class="btn btn--ghost" href="https://my.clubnetz.app/pricing">Preisrechner</a>
@@ -84,8 +84,16 @@
                 <div class="basis-card">
                     <div>
                         <p class="eyebrow">Basis – jeder Verein</p>
-                        <h2><span data-price="base">49 €</span> <small>pro Platz und Jahr</small></h2>
-                        <p class="basis-card__plus">+ <span data-price="member">1 €</span> pro registriertem Mitglied, mindestens <span data-price="minimum">249 €</span> im Jahr</p>
+                        <h2><span data-price="license">200 €</span> <small>Lizenz pro Verein und Jahr</small></h2>
+                        <p class="basis-card__plus">+ pro Platz und Jahr, je mehr Plätze, desto günstiger:</p>
+                        <ul class="court-tiers" data-price-tiers="1,4,7,10">
+  <li><span>Platz 1–3</span> <strong><span data-price="tier:1">59 €</span></strong></li>
+  <li><span>Platz 4–6</span> <strong><span data-price="tier:4">49 €</span></strong></li>
+  <li><span>Platz 7–9</span> <strong><span data-price="tier:7">39 €</span></strong></li>
+  <li><span>Ab Platz 10</span> <strong><span data-price="tier:10">29 €</span></strong></li>
+</ul>
+
+                        <p class="basis-card__plus">+ <span data-price="member">0,50 €</span> pro registriertem Mitglied und Jahr</p>
                     </div>
                     <ul class="checks">
                         <li>Platzbuchung mit Spielmodi, Kontingenten, Serienbuchungen und Platzsperren</li>
@@ -150,7 +158,7 @@
 
 
                 <div class="price-notes">
-                    <p><strong><span data-price="discount">50 %</span> Rabatt im ersten Jahr.</strong> Euer erstes Jahr auf Clubnetz kostet die Hälfte.</p>
+                    <p><strong>Kein Mindestpreis, keine Einrichtungsgebühr.</strong> Ihr zahlt nur Lizenz, Plätze, Mitglieder und die Module, die ihr wählt.</p>
                     <p><strong>Preisgarantie für <span data-price="guarantee">3</span> Jahre.</strong> Eure Preise bleiben, wie sie sind, auch wenn sich die Preisliste ändert.</p>
                     <p><strong>30 Tage kostenlos testen.</strong> Registriert euren Verein und probiert alles aus, bevor ihr euch entscheidet.</p>
                     <p>Abrechnungszeitraum ist das Kalenderjahr; ein Start während des Jahres wird für die restlichen Monate verrechnet. Alle Preise in Euro und inkl. 20&nbsp;% USt. Die Kartengebühren für Online-Zahlungen der Mitglieder zahlt der Verein an Stripe.</p>
@@ -167,18 +175,18 @@
                 <div class="examples">
                     <div class="example-box">
                         <p class="example-box__title">Kleiner Verein</p>
-                        <p class="example-box__text">3 Plätze, 80 Mitglieder, nur die Basis</p>
-                        <p class="example"><span class="example__year" data-price="example:3-80-:list">249 €</span><span class="example__first">im ersten Jahr <span data-price="example:3-80-:first">124,50 €</span></span></p>
+                        <p class="example-box__text">2 Plätze, 140 Mitglieder, nur die Basis</p>
+                        <p class="example"><span class="example__year" data-price="example:2-140-">388 €</span></p>
                     </div>
                     <div class="example-box">
                         <p class="example-box__title">Mittlerer Verein</p>
-                        <p class="example-box__text">6 Plätze, 250 Mitglieder, Paket Clubleben</p>
-                        <p class="example"><span class="example__year" data-price="example:6-250-clubleben:list">634 €</span><span class="example__first">im ersten Jahr <span data-price="example:6-250-clubleben:first">317 €</span></span></p>
+                        <p class="example-box__text">4 Plätze, 150 Mitglieder, Paket Clubleben</p>
+                        <p class="example"><span class="example__year" data-price="example:4-150-clubleben">561 €</span></p>
                     </div>
                     <div class="example-box">
                         <p class="example-box__title">Großer Verein</p>
-                        <p class="example-box__text">8 Plätze, 600 Mitglieder, Paket Komplett</p>
-                        <p class="example"><span class="example__year" data-price="example:8-600-komplett:list">1 280 €</span><span class="example__first">im ersten Jahr <span data-price="example:8-600-komplett:first">640 €</span></span></p>
+                        <p class="example-box__text">10 Plätze, 600 Mitglieder, Paket Komplett</p>
+                        <p class="example"><span class="example__year" data-price="example:10-600-komplett">1 330 €</span></p>
                     </div>
                 </div>
                 <p class="center more-link">Eure eigenen Zahlen? <a href="https://my.clubnetz.app/pricing">Preisrechner öffnen</a></p>
@@ -262,6 +270,6 @@
         </div>
     </footer>
 
-    <script src="/site.js?v=3236f6c8" defer></script>
+    <script src="/site.js?v=8027508f" defer></script>
 </body>
 </html>

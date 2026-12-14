@@ -163,9 +163,9 @@ public static class BillingInvoiceTexts
         string Courts(int n) => german
             ? (term == CourtTerm.Table ? (n == 1 ? "Tisch" : "Tische") : (n == 1 ? "Platz" : "Plätze"))
             : (term == CourtTerm.Table ? (n == 1 ? "table" : "tables") : (n == 1 ? "court" : "courts"));
-        string What(BillingInvoiceLine line)
+        string What(BillingInvoiceLine line, bool withBasis = true)
         {
-            var names = new List<string> { "Basis" };
+            var names = withBasis ? new List<string> { "Basis" } : [];
             var packageKeys = line.PackageKeys ?? [];
             var packages = priceList.Packages.Where(p => packageKeys.Contains(p.Key)).ToList();
             names.AddRange(packages.Select(p => german ? p.NameDe : p.NameEn));
@@ -174,23 +174,29 @@ public static class BillingInvoiceTexts
             return string.Join(", ", names);
         }
 
+        // "1–3" or "4": the courts of a tier line
+        static string CourtRange(BillingInvoiceLine line) => line.FromCourt is { } from
+            ? (line.Quantity == 1 ? $"{from}" : $"{from}–{from + line.Quantity - 1}")
+            : "";
+
         return invoice.Lines.Select(line => new StripeBillingInvoiceLine(line.Kind switch
         {
-            BillingLineKind.Courts => $"{What(line)}: {line.Quantity} {Courts(line.Quantity)} × {Money(line.UnitCents)} ({invoice.Year})",
+            BillingLineKind.License => german ? $"Lizenz Clubnetz ({invoice.Year})" : $"Clubnetz license ({invoice.Year})",
+            // "Basis, Plätze 4–6: 3 Plätze × 49,00 EUR (2027)"
+            BillingLineKind.Courts => $"Basis, {Courts(line.Quantity)} {CourtRange(line)}: {line.Quantity} {Courts(line.Quantity)} × {Money(line.UnitCents)} ({invoice.Year})",
+            BillingLineKind.Modules => $"{What(line, withBasis: false)}: {line.Quantity} {Courts(line.Quantity)} × {Money(line.UnitCents)} ({invoice.Year})",
             BillingLineKind.Members => german
                 ? $"{line.Quantity} registrierte Mitglieder × {Money(line.UnitCents)}"
                 : $"{line.Quantity} registered members × {Money(line.UnitCents)}",
-            BillingLineKind.Minimum => german ? "Aufrundung auf den Mindestpreis" : "Rounded up to the minimum price",
             BillingLineKind.PartOfYear => german ? $"Nur {line.Months} von 12 Monaten" : $"Only {line.Months} of 12 months",
-            BillingLineKind.FirstYearDiscount => german ? $"Einstiegsrabatt erstes Jahr −{line.Percent} %" : $"First year discount −{line.Percent}%",
             BillingLineKind.ClubDiscount => german ? $"Rabatt −{line.Percent} %" : $"Discount −{line.Percent}%",
             BillingLineKind.Credit => german ? "Guthaben" : "Credit",
             BillingLineKind.AddedModules => german
                 ? $"Dazugebucht: {string.Join(", ", (line.Modules ?? []).Select(m => ModuleName(m, true)))}, {line.Quantity} {Courts(line.Quantity)}, {line.Months} von 12 Monaten"
                 : $"Added: {string.Join(", ", (line.Modules ?? []).Select(m => ModuleName(m, false)))}, {line.Quantity} {Courts(line.Quantity)}, {line.Months} of 12 months",
             BillingLineKind.AddedCourts => german
-                ? $"{line.Quantity} {Courts(line.Quantity)} dazugebucht × {Money(line.UnitCents)}, {line.Months} von 12 Monaten"
-                : $"{line.Quantity} more {Courts(line.Quantity)} × {Money(line.UnitCents)}, {line.Months} of 12 months",
+                ? $"{line.Quantity} {Courts(line.Quantity)} dazugebucht ({What(line)}), {Money(line.UnitCents)} im Jahr, {line.Months} von 12 Monaten"
+                : $"{line.Quantity} more {Courts(line.Quantity)} ({What(line)}), {Money(line.UnitCents)} a year, {line.Months} of 12 months",
             BillingLineKind.AddedMembers => german
                 ? $"{line.Quantity} Mitglieder mehr als bezahlt im Jahr {line.Year}"
                 : $"{line.Quantity} more members than paid for in {line.Year}",

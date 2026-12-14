@@ -1,7 +1,7 @@
 <!--
 key: pricing
 title: Preise der Vereinssoftware für Tennis und Padel | Clubnetz
-description: Ein Jahrespreis pro Verein: Basis pro Platz und pro Mitglied, Module und Pakete dazu, Rabatt im ersten Jahr und eine Preisgarantie. Mitglieder zahlen nichts.
+description: Ein Jahrespreis pro Verein: Lizenz, Basis pro Platz und pro Mitglied, Module und Pakete dazu, und eine Preisgarantie. Mitglieder zahlen nichts.
 crumb: Preise
 nav: pricing
 -->
@@ -23,7 +23,7 @@ nav: pricing
             <div class="wrap">
                 {{breadcrumb}}
                 <h1>Ein fairer Preis, der mit eurem Verein wächst</h1>
-                <p class="page-hero__lead">Ihr zahlt einmal im Jahr, pro Platz und pro registriertem Mitglied. Module kommen pro Platz dazu, und Pakete machen mehrere davon günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
+                <p class="page-hero__lead">Ihr zahlt einmal im Jahr: eine Lizenz, pro Platz und pro registriertem Mitglied. Je mehr Plätze, desto günstiger wird jeder weitere. Module kommen pro Platz dazu, und Pakete machen mehrere davon günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
                 <div class="hero__actions">
                     <a class="btn btn--primary" href="{{register}}">30 Tage kostenlos testen</a>
                     <a class="btn btn--ghost" href="{{calculator}}">Preisrechner</a>
@@ -36,8 +36,10 @@ nav: pricing
                 <div class="basis-card">
                     <div>
                         <p class="eyebrow">Basis – jeder Verein</p>
-                        <h2>{{price:base}} <small>pro Platz und Jahr</small></h2>
-                        <p class="basis-card__plus">+ {{price:member}} pro registriertem Mitglied, mindestens {{price:minimum}} im Jahr</p>
+                        <h2>{{price:license}} <small>Lizenz pro Verein und Jahr</small></h2>
+                        <p class="basis-card__plus">+ pro Platz und Jahr, je mehr Plätze, desto günstiger:</p>
+                        {{courttiers}}
+                        <p class="basis-card__plus">+ {{price:member}} pro registriertem Mitglied und Jahr</p>
                     </div>
                     <ul class="checks">
                         <li>Platzbuchung mit Spielmodi, Kontingenten, Serienbuchungen und Platzsperren</li>
@@ -55,7 +57,7 @@ nav: pricing
                 {{prices}}
 
                 <div class="price-notes">
-                    <p><strong>{{price:discount}} Rabatt im ersten Jahr.</strong> Euer erstes Jahr auf Clubnetz kostet die Hälfte.</p>
+                    <p><strong>Kein Mindestpreis, keine Einrichtungsgebühr.</strong> Ihr zahlt nur Lizenz, Plätze, Mitglieder und die Module, die ihr wählt.</p>
                     <p><strong>Preisgarantie für {{price:guarantee}} Jahre.</strong> Eure Preise bleiben, wie sie sind, auch wenn sich die Preisliste ändert.</p>
                     <p><strong>30 Tage kostenlos testen.</strong> Registriert euren Verein und probiert alles aus, bevor ihr euch entscheidet.</p>
                     <p>Abrechnungszeitraum ist das Kalenderjahr; ein Start während des Jahres wird für die restlichen Monate verrechnet. Alle Preise in Euro und inkl. 20&nbsp;% USt. Die Kartengebühren für Online-Zahlungen der Mitglieder zahlt der Verein an Stripe.</p>
@@ -72,18 +74,18 @@ nav: pricing
                 <div class="examples">
                     <div class="example-box">
                         <p class="example-box__title">Kleiner Verein</p>
-                        <p class="example-box__text">3 Plätze, 80 Mitglieder, nur die Basis</p>
-                        <p class="example">{{example:3:80:}}</p>
+                        <p class="example-box__text">2 Plätze, 140 Mitglieder, nur die Basis</p>
+                        <p class="example">{{example:2:140:}}</p>
                     </div>
                     <div class="example-box">
                         <p class="example-box__title">Mittlerer Verein</p>
-                        <p class="example-box__text">6 Plätze, 250 Mitglieder, Paket Clubleben</p>
-                        <p class="example">{{example:6:250:clubleben}}</p>
+                        <p class="example-box__text">4 Plätze, 150 Mitglieder, Paket Clubleben</p>
+                        <p class="example">{{example:4:150:clubleben}}</p>
                     </div>
                     <div class="example-box">
                         <p class="example-box__title">Großer Verein</p>
-                        <p class="example-box__text">8 Plätze, 600 Mitglieder, Paket Komplett</p>
-                        <p class="example">{{example:8:600:komplett}}</p>
+                        <p class="example-box__text">10 Plätze, 600 Mitglieder, Paket Komplett</p>
+                        <p class="example">{{example:10:600:komplett}}</p>
                     </div>
                 </div>
                 <p class="center more-link">Eure eigenen Zahlen? <a href="{{calculator}}">Preisrechner öffnen</a></p>

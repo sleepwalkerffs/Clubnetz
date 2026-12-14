@@ -1,7 +1,7 @@
 <!--
 key: pricing
 title: Prices for tennis and padel club software | Clubnetz
-description: A yearly price per club: basis per court and per member, modules and packages on top, discount in the first year and a price guarantee. Members pay nothing.
+description: A yearly price per club: a license, basis per court and per member, modules and packages on top, and a price guarantee. Members pay nothing.
 crumb: Pricing
 nav: pricing
 -->
@@ -23,7 +23,7 @@ nav: pricing
             <div class="wrap">
                 {{breadcrumb}}
                 <h1>A fair price that grows with your club</h1>
-                <p class="page-hero__lead">You pay once a year, per court and per registered member. Modules are added per court, and packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
+                <p class="page-hero__lead">You pay once a year: a license, per court and per registered member. The more courts, the less each further one costs. Modules are added per court, and packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
                 <div class="hero__actions">
                     <a class="btn btn--primary" href="{{register}}">Test 30 days for free</a>
                     <a class="btn btn--ghost" href="{{calculator}}">Price calculator</a>
@@ -36,8 +36,10 @@ nav: pricing
                 <div class="basis-card">
                     <div>
                         <p class="eyebrow">Basis – every club</p>
-                        <h2>{{price:base}} <small>per court and year</small></h2>
-                        <p class="basis-card__plus">+ {{price:member}} per registered member, at least {{price:minimum}} a year</p>
+                        <h2>{{price:license}} <small>license per club and year</small></h2>
+                        <p class="basis-card__plus">+ per court and year, the more courts, the less each one costs:</p>
+                        {{courttiers}}
+                        <p class="basis-card__plus">+ {{price:member}} per registered member and year</p>
                     </div>
                     <ul class="checks">
                         <li>Court booking with play modes, quotas, weekly series and blockings</li>
@@ -55,7 +57,7 @@ nav: pricing
                 {{prices}}
 
                 <div class="price-notes">
-                    <p><strong>{{price:discount}} off in the first year.</strong> Your first year on Clubnetz costs half.</p>
+                    <p><strong>No minimum price, no setup fee.</strong> You only pay the license, courts, members and the modules you choose.</p>
                     <p><strong>Price guarantee for {{price:guarantee}} years.</strong> Your prices stay as they are, even when the price list changes.</p>
                     <p><strong>30 days free to test.</strong> Register your club and try everything before you decide.</p>
                     <p>The calendar year is the billing period; a start during the year is charged for the months that are left. All prices in euros and including 20&nbsp;% VAT. Card fees of online payments by members are paid by the club to Stripe.</p>
@@ -72,18 +74,18 @@ nav: pricing
                 <div class="examples">
                     <div class="example-box">
                         <p class="example-box__title">Small club</p>
-                        <p class="example-box__text">3 courts, 80 members, only the basis</p>
-                        <p class="example">{{example:3:80:}}</p>
+                        <p class="example-box__text">2 courts, 140 members, only the basis</p>
+                        <p class="example">{{example:2:140:}}</p>
                     </div>
                     <div class="example-box">
                         <p class="example-box__title">Medium club</p>
-                        <p class="example-box__text">6 courts, 250 members, package Club life</p>
-                        <p class="example">{{example:6:250:clubleben}}</p>
+                        <p class="example-box__text">4 courts, 150 members, package Club life</p>
+                        <p class="example">{{example:4:150:clubleben}}</p>
                     </div>
                     <div class="example-box">
                         <p class="example-box__title">Large club</p>
-                        <p class="example-box__text">8 courts, 600 members, package Complete</p>
-                        <p class="example">{{example:8:600:komplett}}</p>
+                        <p class="example-box__text">10 courts, 600 members, package Complete</p>
+                        <p class="example">{{example:10:600:komplett}}</p>
                     </div>
                 </div>
                 <p class="center more-link">Your own numbers? <a href="{{calculator}}">Open the price calculator</a></p>
