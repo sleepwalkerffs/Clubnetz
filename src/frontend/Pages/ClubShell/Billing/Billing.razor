@@ -132,6 +132,10 @@ else
                                 {
                                     <li>@L["HowCourtTiers"]</li>
                                 }
+                                @if (priceList.FirstYearDiscountPercent > 0)
+                                {
+                                    <li>@string.Format(L["FirstYearHint"], priceList.FirstYearDiscountPercent)</li>
+                                }
                                 @if (priceList.PriceGuaranteeYears > 0)
                                 {
                                     <li>@string.Format(L["GuaranteeHint"], priceList.PriceGuaranteeYears)</li>
@@ -208,6 +212,13 @@ else
                             <div class="billing-fact">
                                 <dt>@L["FactDiscount"]</dt>
                                 <dd>−@subscription.DiscountPercent %</dd>
+                            </div>
+                        }
+                        @if (subscription.StartYear >= DateTime.Today.Year && (subscription.FirstYearDiscountPercent ?? priceList?.FirstYearDiscountPercent ?? 0) is > 0 and var firstYear)
+                        {
+                            <div class="billing-fact">
+                                <dt>@L["FactFirstYear"]</dt>
+                                <dd>−@firstYear %</dd>
                             </div>
                         }
                         @if (subscription.CreditCents > 0)

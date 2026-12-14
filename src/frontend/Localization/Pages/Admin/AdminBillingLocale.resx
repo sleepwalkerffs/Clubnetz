@@ -411,4 +411,19 @@
   <data name="RemoveCourtTier" xml:space="preserve">
     <value>Remove tier</value>
   </data>
+  <data name="FirstYearDiscount" xml:space="preserve">
+    <value>First-year discount (%)</value>
+  </data>
+  <data name="FirstYearOverride" xml:space="preserve">
+    <value>First-year discount for this club (%)</value>
+  </data>
+  <data name="FirstYearOverrideHint" xml:space="preserve">
+    <value>Empty: the price list ({0} %). 0: no discount.</value>
+  </data>
+  <data name="FirstYearOverrideTermsHint" xml:space="preserve">
+    <value>Empty: the price list. 0: no discount. Applies to invoices of the first year that are still to come.</value>
+  </data>
+  <data name="FirstYearFromPriceList" xml:space="preserve">
+    <value>Price list</value>
+  </data>
 </root>

@@ -50,6 +50,9 @@ public enum BillingLineKind
     /// <summary>Only part of the year (negative). <see cref="BillingInvoiceLine.Months"/>: months billed.</summary>
     PartOfYear = 3,
 
+    /// <summary>Discount of the first year (negative). <see cref="BillingInvoiceLine.Percent"/>.</summary>
+    FirstYearDiscount = 4,
+
     /// <summary>Discount of the club (negative). <see cref="BillingInvoiceLine.Percent"/>.</summary>
     ClubDiscount = 5,
 

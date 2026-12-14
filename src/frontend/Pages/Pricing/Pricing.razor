@@ -55,6 +55,10 @@
                         <div class="pricing-quote__year">@BillingFormat.Money(result.YearCents, result.Currency)</div>
                         <div class="pricing-quote__per">@L["PerYear"]</div>
                         <div class="pricing-quote__month">@string.Format(L["PerMonth"], BillingFormat.Money((long)Math.Round(result.YearCents / 12m, MidpointRounding.AwayFromZero), result.Currency))</div>
+                        @if (result.FirstYearDiscountPercent > 0)
+                        {
+                            <div class="pricing-quote__first">🎉 @string.Format(L["FirstYear"], BillingFormat.Money(result.FirstYearCents, result.Currency), result.FirstYearDiscountPercent)</div>
+                        }
                         <div class="pricing-quote__lines">
                             <div class="pricing-quote__line">
                                 <span>@L["Line_License"]</span>
@@ -107,6 +111,10 @@
                     <li>@L["HowPackages"]</li>
                 }
                 <li>@L["HowYear"]</li>
+                @if (priceList.FirstYearDiscountPercent > 0)
+                {
+                    <li>@string.Format(L["HowFirstYear"], priceList.FirstYearDiscountPercent)</li>
+                }
                 @if (priceList.PriceGuaranteeYears > 0)
                 {
                     <li>@string.Format(L["GuaranteeHint"], priceList.PriceGuaranteeYears)</li>

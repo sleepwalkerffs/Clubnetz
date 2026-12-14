@@ -140,6 +140,7 @@
                         <Fact Label="@L["FactCourtLimit"]" Value="@L[subscription.HasCourtLimit ? "Yes" : "No"]" />
                         <Fact Label="@BillingLocale["FactGuarantee"]" Value="@Year(subscription.GuaranteedUntilYear)" />
                         <Fact Label="@BillingLocale["FactDiscount"]" Value="@($"{subscription.DiscountPercent} %")" />
+                        <Fact Label="@BillingLocale["FactFirstYear"]" Value="@(subscription.FirstYearDiscountPercent is { } firstYear ? $"{firstYear} %" : L["FirstYearFromPriceList"].Value)" />
                         <Fact Label="@BillingLocale["FactCredit"]" Value="@BillingFormat.Money(subscription.CreditCents, currency)" />
                         @if (subscription.NextYear is { } nextYear)
                         {

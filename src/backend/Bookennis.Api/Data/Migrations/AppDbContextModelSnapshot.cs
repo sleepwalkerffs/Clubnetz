@@ -1470,6 +1470,9 @@ namespace Bookennis.Api.Data.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
+                    b.Property<int>("FirstYearDiscountPercent")
+                        .HasColumnType("integer");
+
                     b.Property<long>("LicenseCents")
                         .HasColumnType("bigint");
 
@@ -1658,6 +1661,9 @@ namespace Bookennis.Api.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<int>("DiscountPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FirstYearDiscountPercent")
                         .HasColumnType("integer");
 
                     b.Property<int>("GuaranteedUntilYear")

@@ -25,8 +25,8 @@ internal static class BillingTestData
         => BillingContact.Create("TC Vorderland", "kassier@example.test", "Sportplatzweg 1", "6833", "Klaus", "at", null);
 
     public static ClubSubscription Subscription(BillingPriceList priceList, IEnumerable<ClubModule> modules, int startYear = 2027,
-        int discountPercent = 0)
-        => new(ClubId, priceList, startYear, modules, Contact(), discountPercent);
+        int discountPercent = 0, int? firstYearDiscountPercent = 0)
+        => new(ClubId, priceList, startYear, modules, Contact(), discountPercent, firstYearDiscountPercent);
 
     public static void Rejected(Action act, BillingErrorCode code)
         => act.Should().Throw<PreconditionException>().Which.ErrorCode.Should().Be(code.ToString());

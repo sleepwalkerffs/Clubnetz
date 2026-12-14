@@ -56,6 +56,7 @@
                     <div class="price-list__facts">
                         <Fact Label="@L["License"]" Value="@Money(priceList, priceList.LicenseCents)" />
                         <Fact Label="@L["PerMember"]" Value="@Money(priceList, priceList.PerMemberCents)" />
+                        <Fact Label="@L["FirstYearDiscount"]" Value="@($"{priceList.FirstYearDiscountPercent} %")" />
                         <Fact Label="@L["GuaranteeYears"]" Value="@priceList.PriceGuaranteeYears.ToString(System.Globalization.CultureInfo.CurrentCulture)" />
                     </div>
 

@@ -189,6 +189,7 @@ public static class BillingInvoiceTexts
                 ? $"{line.Quantity} registrierte Mitglieder × {Money(line.UnitCents)}"
                 : $"{line.Quantity} registered members × {Money(line.UnitCents)}",
             BillingLineKind.PartOfYear => german ? $"Nur {line.Months} von 12 Monaten" : $"Only {line.Months} of 12 months",
+            BillingLineKind.FirstYearDiscount => german ? $"Rabatt im ersten Jahr −{line.Percent} %" : $"First year discount −{line.Percent}%",
             BillingLineKind.ClubDiscount => german ? $"Rabatt −{line.Percent} %" : $"Discount −{line.Percent}%",
             BillingLineKind.Credit => german ? "Guthaben" : "Credit",
             BillingLineKind.AddedModules => german

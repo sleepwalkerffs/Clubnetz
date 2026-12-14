@@ -23,6 +23,7 @@
       }
     ],
     "perMemberCents": 50,
+    "firstYearDiscountPercent": 20,
     "priceGuaranteeYears": 3,
     "modulePrices": [
       {

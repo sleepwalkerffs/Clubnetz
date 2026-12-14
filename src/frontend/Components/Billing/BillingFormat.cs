@@ -97,6 +97,7 @@ public static class BillingFormat
             BillingLineKind.Modules => ModulesLine(locale, modules, line.Quantity, line.UnitCents, currency),
             BillingLineKind.Members => Counted(locale, "Line_Members", line.Quantity, unit),
             BillingLineKind.PartOfYear => string.Format(locale["Line_PartOfYear"], line.Months ?? line.Quantity),
+            BillingLineKind.FirstYearDiscount => string.Format(locale["Line_FirstYearDiscount"], line.Percent ?? 0),
             BillingLineKind.ClubDiscount => string.Format(locale["Line_ClubDiscount"], line.Percent ?? 0),
             BillingLineKind.Credit => locale["Line_Credit"].Value,
             BillingLineKind.AddedModules => Counted(locale, "Line_AddedModules", line.Quantity, unit, modules),

@@ -107,6 +107,16 @@
     color: var(--mud-palette-text-secondary);
 }
 
+.pricing-quote__first {
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--mud-palette-success) 16%, transparent);
+    color: var(--bk-dark-green, #047857);
+}
+
 .pricing-quote__lines {
     align-self: stretch;
     margin-top: 12px;

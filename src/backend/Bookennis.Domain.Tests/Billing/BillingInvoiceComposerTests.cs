@@ -71,7 +71,7 @@ public class BillingInvoiceComposerTests
     public void Credit_IsTakenOffAndUsedUp()
     {
         var subscription = Subscription(_priceList, Clubleben);
-        subscription.SetTerms(0, 10_000, 2029);
+        subscription.SetTerms(0, 0, 10_000, 2029);
 
         var lines = BillingInvoiceComposer.Year(subscription, _priceList, 2027, 12, 4, 150, null);
 
@@ -84,7 +84,7 @@ public class BillingInvoiceComposerTests
     public void CreditAboveTheTotal_CoversItAndTheRestStays()
     {
         var subscription = Subscription(_priceList, Clubleben, discountPercent: 10);
-        subscription.SetTerms(10, 60_000, 2029);
+        subscription.SetTerms(10, 0, 60_000, 2029);
 
         var lines = BillingInvoiceComposer.Year(subscription, _priceList, 2027, 12, 4, 150, null);
 
@@ -187,5 +187,73 @@ public class BillingInvoiceComposerTests
         var lines = BillingInvoiceComposer.AddedCourts(subscription, _priceList, 2028, 12, 2);
 
         lines.Sum(l => l.AmountCents).Should().Be(15_000 - 4500);
+    }
+
+    [Fact]
+    public void FirstYearDiscount_OfThePriceList_OnlyInTheStartYear()
+    {
+        var subscription = Subscription(_priceList, ClubModules.All, firstYearDiscountPercent: null);
+
+        var first = BillingInvoiceComposer.Year(subscription, _priceList, 2027, 12, 8, 600, null);
+        var second = BillingInvoiceComposer.Year(subscription, _priceList, 2028, 12, 8, 600, null);
+
+        first.Last().Should().Be(new BillingInvoiceLine(BillingLineKind.FirstYearDiscount, 1, -23_800, -23_800, Percent: 20));
+        first.Sum(l => l.AmountCents).Should().Be(95_200);
+        second.Should().NotContain(l => l.Kind == BillingLineKind.FirstYearDiscount, "the first year is over");
+    }
+
+    [Fact]
+    public void FirstYearDiscount_SetForTheClub_ReplacesThePriceList()
+    {
+        var subscription = Subscription(_priceList, ClubModules.All, firstYearDiscountPercent: 30);
+
+        var lines = BillingInvoiceComposer.Year(subscription, _priceList, 2027, 12, 8, 600, null);
+
+        lines.Last().Should().Be(new BillingInvoiceLine(BillingLineKind.FirstYearDiscount, 1, -35_700, -35_700, Percent: 30));
+    }
+
+    [Fact]
+    public void FirstYearDiscount_SetToZeroForTheClub_IsNone()
+    {
+        var subscription = Subscription(_priceList, ClubModules.All, firstYearDiscountPercent: 0);
+
+        BillingInvoiceComposer.Year(subscription, _priceList, 2027, 12, 8, 600, null)
+            .Should().NotContain(l => l.Kind == BillingLineKind.FirstYearDiscount);
+    }
+
+    [Fact]
+    public void FirstYearAndClubDiscount_ClubDiscountIsTakenFromWhatIsLeft()
+    {
+        var subscription = Subscription(_priceList, ClubModules.All, discountPercent: 10, firstYearDiscountPercent: null);
+
+        var lines = BillingInvoiceComposer.Year(subscription, _priceList, 2027, 12, 8, 600, null);
+
+        lines.TakeLast(2).Select(l => l.Kind).Should().Equal(BillingLineKind.FirstYearDiscount, BillingLineKind.ClubDiscount);
+        lines.Single(l => l.Kind == BillingLineKind.ClubDiscount).AmountCents.Should().Be(-9520, "10 % of 952 €");
+        lines.Sum(l => l.AmountCents).Should().Be(85_680);
+    }
+
+    [Fact]
+    public void AddedModules_InTheStartYear_GetTheFirstYearDiscount()
+    {
+        var subscription = Subscription(_priceList, Clubleben, firstYearDiscountPercent: null);
+        subscription.MarkBilled(2027, 6, 250);
+
+        var lines = BillingInvoiceComposer.AddedModules(subscription, _priceList, 2027, 6, [ClubModule.MemberManagement]);
+
+        lines.Select(l => l.Kind).Should().Equal(BillingLineKind.AddedModules, BillingLineKind.FirstYearDiscount);
+        lines.Sum(l => l.AmountCents).Should().Be(2160, "27 € less 20 %");
+    }
+
+    [Fact]
+    public void MoreMembersInTheFirstYear_GetItsDiscount()
+    {
+        var subscription = Subscription(_priceList, ClubModules.All);
+        var topUp = new BillingInvoiceComposer.MemberTopUp(2027, _priceList, 8, 600, 650, ClubModules.All, DiscountPercent: 20);
+
+        var lines = BillingInvoiceComposer.Year(subscription, _priceList, 2028, 12, 8, 650, topUp);
+
+        lines.Should().ContainSingle(l => l.Kind == BillingLineKind.AddedMembers)
+            .Which.Should().Be(new BillingInvoiceLine(BillingLineKind.AddedMembers, 50, 50, 2000, Percent: 20, Year: 2027));
     }
 }

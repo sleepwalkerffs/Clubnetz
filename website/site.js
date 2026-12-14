@@ -159,6 +159,7 @@
 
         if (key === "license") return money(c.licenseCents);
         if (key === "member") return money(c.perMemberCents);
+        if (key === "discount") return typeof c.firstYearDiscountPercent === "number" ? c.firstYearDiscountPercent + " %" : null;
         if (key === "courtmax") return money(tiers(c)[0].perCourtCents);
         if (key === "courtmin") return money(tiers(c)[c.courtTiers.length - 1].perCourtCents);
         if (key === "guarantee") return typeof c.priceGuaranteeYears === "number" ? String(c.priceGuaranteeYears) : null;
