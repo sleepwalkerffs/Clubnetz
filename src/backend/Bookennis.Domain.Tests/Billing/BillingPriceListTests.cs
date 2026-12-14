@@ -196,4 +196,17 @@ public class BillingPriceListTests
         Clubleben.Should().OnlyContain(m => m.Tier() == ModuleTier.Standard);
         Verwaltung.Should().OnlyContain(m => m.Tier() == ModuleTier.Premium);
     }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(101)]
+    public void InvalidFirstYearDiscount_IsRejected(int percent)
+    {
+        Rejected(() => new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { FirstYearDiscountPercent = percent }),
+            BillingErrorCode.BillingInvalidPercent);
+    }
+
+    [Fact]
+    public void Initial_HasTwentyPercentOffTheFirstYear()
+        => BillingPriceList.Initial.FirstYearDiscountPercent.Should().Be(20);
 }

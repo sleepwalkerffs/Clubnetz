@@ -771,4 +771,19 @@
   <data name="Line_ModulesOne@Table" xml:space="preserve">
     <value>{2}: 1 table × {1}</value>
   </data>
+  <data name="FirstYearHint" xml:space="preserve">
+    <value>The first year costs {0} % less.</value>
+  </data>
+  <data name="FactFirstYear" xml:space="preserve">
+    <value>First-year discount</value>
+  </data>
+  <data name="Line_FirstYearDiscount" xml:space="preserve">
+    <value>Discount first year −{0} %</value>
+  </data>
+  <data name="FirstYear" xml:space="preserve">
+    <value>First year: {0} (−{1} %)</value>
+  </data>
+  <data name="HowFirstYear" xml:space="preserve">
+    <value>The first year costs {0} % less.</value>
+  </data>
 </root>

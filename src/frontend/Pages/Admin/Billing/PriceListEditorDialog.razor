@@ -13,6 +13,7 @@
             <MudDatePicker Label="@L["ValidFrom"]" @bind-Date="validFrom" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Required="true" />
             <MudNumericField T="decimal" Label="@L["License"]" @bind-Value="license" Variant="Variant.Outlined" Min="0" Format="N2" />
             <MudNumericField T="decimal" Label="@L["PerMember"]" @bind-Value="perMember" Variant="Variant.Outlined" Min="0" Format="N2" />
+            <MudNumericField T="int" Label="@L["FirstYearDiscount"]" @bind-Value="firstYearDiscount" Variant="Variant.Outlined" Min="0" Max="100" />
             <MudNumericField T="int" Label="@L["GuaranteeYears"]" @bind-Value="guaranteeYears" Variant="Variant.Outlined" Min="0" Max="20" />
         </div>
 
@@ -116,6 +117,7 @@
     private DateTime? validFrom;
     private decimal license;
     private decimal perMember;
+    private int firstYearDiscount = 20;
     private readonly List<CourtTierModel> courtTiers = [new()];
     private int guaranteeYears = 3;
     private readonly Dictionary<ClubModule, decimal> modulePrices = ClubModuleInfo.All.ToDictionary(m => m, _ => 0m);
@@ -129,6 +131,7 @@
 
         license = Euros(source.LicenseCents);
         perMember = Euros(source.PerMemberCents);
+        firstYearDiscount = source.FirstYearDiscountPercent;
         if (source.CourtTiers.Count > 0)
         {
             courtTiers.Clear();
@@ -168,6 +171,7 @@
             LicenseCents = Cents(license),
             CourtTiers = courtTiers.OrderBy(t => t.FromCourt).Select(t => new CourtTierDto { FromCourt = t.FromCourt, PerCourtCents = Cents(t.Price) }).ToList(),
             PerMemberCents = Cents(perMember),
+            FirstYearDiscountPercent = firstYearDiscount,
             PriceGuaranteeYears = guaranteeYears,
             ModulePrices = modulePrices.Select(p => new ModulePriceDto { Module = p.Key, PerCourtCents = Cents(p.Value) }).ToList(),
             Packages = packages.Select(p => new BillingPackageDto

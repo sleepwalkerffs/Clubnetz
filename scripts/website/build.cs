@@ -402,6 +402,7 @@ string PriceValue(string lang, string name) => name switch
 {
     "license" => Span("license", Money(lang, L(prices["licenseCents"]))),
     "member" => Span("member", Money(lang, L(prices["perMemberCents"]))),
+    "discount" => Span("discount", L(prices["firstYearDiscountPercent"]) + " %"),
     // The dearest court (the first tier) and the cheapest (the last tier)
     "courtmax" => Span("courtmax", Money(lang, Tiers()[0].PerCourtCents)),
     "courtmin" => Span("courtmin", Money(lang, Tiers()[^1].PerCourtCents)),

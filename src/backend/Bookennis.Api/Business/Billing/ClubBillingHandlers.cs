@@ -78,14 +78,14 @@ public record PreviewClubBilling(int ClubId, Dto.BillingPreviewModel Model) : IQ
                         throw new PreconditionException(BillingErrorCode.BillingSubscriptionExists, "The club has a subscription already.");
                     priceList = await context.GetPriceListValidOn(today, cancellationToken);
                     var draft = new ClubSubscription(request.ClubId, priceList, today.Year, BillingCalculator.Select(priceList, modules).Modules,
-                        PlaceholderContact, discountPercent: 0);
+                        PlaceholderContact, discountPercent: 0, firstYearDiscountPercent: null);
                     var courts = await context.CountCourts(request.ClubId, cancellationToken);
                     var members = await context.CountRegisteredMembers(request.ClubId, today, cancellationToken);
                     lines = BillingInvoiceComposer.Year(draft, priceList, today.Year, BillingCalculator.MonthsLeft(today), courts, members, null);
                     resulting = draft.Modules;
                     courtsBilled = courts;
                     membersBilled = members;
-                    // From January on: a whole year at the list price
+                    // From January on: a whole year at the list price (the first year discount is only for this year)
                     var nextYearList = draft.NeedsNewPriceList(today.Year + 1)
                         ? await context.BillingPriceLists.Where(p => p.ValidFrom <= new DateOnly(today.Year + 1, 1, 1)).OrderByDescending(p => p.ValidFrom).FirstOrDefaultAsync(cancellationToken) ?? priceList
                         : priceList;
@@ -152,7 +152,7 @@ public record PreviewClubBilling(int ClubId, Dto.BillingPreviewModel Model) : IQ
 
 /// <summary>
 /// A club admin starts paying: the modules (packages may add some) for the courts and registered members of today, from today until
-/// the end of the year. The modules are switched on right away; the invoice is payable within 14 days.
+/// the end of the year with the first year discount. The modules are switched on right away; the invoice is payable within 14 days.
 /// </summary>
 public record StartClubSubscription(int ClubId, Dto.StartSubscriptionModel Model) : ICommand<Dto.ClubBillingDto>
 {
@@ -162,7 +162,7 @@ public record StartClubSubscription(int ClubId, Dto.StartSubscriptionModel Model
         {
             var today = (await context.GetClubRegion(request.ClubId, cancellationToken)).Today();
             await ClubBillingChanges.Start(context, mediator, request.ClubId, BillingMapper.ToModules(request.Model.Modules), BillingMapper.ToContact(request.Model.Contact),
-                today.Year, discountPercent: 0, cancellationToken);
+                today.Year, discountPercent: 0, firstYearDiscountPercent: null, cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, false, cancellationToken);
         }
     }
@@ -347,7 +347,7 @@ public static class ClubBillingChanges
     /// starts later is billed by the renewal in January of <paramref name="startYear"/>.
     /// </summary>
     public static async Task<ClubSubscription> Start(AppDbContext context, IMediator mediator, int clubId, IReadOnlyList<ClubModule> modules, BillingContact contact,
-        int startYear, int discountPercent, CancellationToken cancellationToken)
+        int startYear, int discountPercent, int? firstYearDiscountPercent, CancellationToken cancellationToken)
     {
         var region = await context.GetClubRegion(clubId, cancellationToken);
         var today = region.Today();
@@ -358,7 +358,7 @@ public static class ClubBillingChanges
             throw new PreconditionException(BillingErrorCode.BillingSubscriptionExists, "The club has a subscription already.");
 
         var priceList = await context.GetPriceListValidOn(startYear == today.Year ? today : new DateOnly(startYear, 1, 1), cancellationToken);
-        var subscription = new ClubSubscription(clubId, priceList, startYear, BillingCalculator.Select(priceList, modules).Modules, contact, discountPercent);
+        var subscription = new ClubSubscription(clubId, priceList, startYear, BillingCalculator.Select(priceList, modules).Modules, contact, discountPercent, firstYearDiscountPercent);
         var courts = await context.CountCourts(clubId, cancellationToken);
         var members = await context.CountRegisteredMembers(clubId, today, cancellationToken);
         subscription.SetPaid(courts, members);

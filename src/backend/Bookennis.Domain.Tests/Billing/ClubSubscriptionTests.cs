@@ -163,7 +163,7 @@ public class ClubSubscriptionTests
     public void UseCredit_TakesAtMostWhatIsThere()
     {
         var subscription = Subscription(_priceList, []);
-        subscription.SetTerms(0, 5000, 2029);
+        subscription.SetTerms(0, 0, 5000, 2029);
 
         subscription.UseCredit(-10).Should().Be(0);
         subscription.UseCredit(3000).Should().Be(3000);
@@ -176,9 +176,9 @@ public class ClubSubscriptionTests
     {
         var subscription = Subscription(_priceList, []);
 
-        Rejected(() => subscription.SetTerms(101, 0, 2029), BillingErrorCode.BillingInvalidPercent);
-        Rejected(() => subscription.SetTerms(0, -1, 2029), BillingErrorCode.BillingInvalidCredit);
-        Rejected(() => subscription.SetTerms(0, 0, 2025), BillingErrorCode.BillingInvalidStartYear);
+        Rejected(() => subscription.SetTerms(101, 0, 0, 2029), BillingErrorCode.BillingInvalidPercent);
+        Rejected(() => subscription.SetTerms(0, 0, -1, 2029), BillingErrorCode.BillingInvalidCredit);
+        Rejected(() => subscription.SetTerms(0, 0, 0, 2025), BillingErrorCode.BillingInvalidStartYear);
     }
 
     [Fact]
@@ -205,5 +205,18 @@ public class ClubSubscriptionTests
     public void Contact_Invalid_IsRejected(string name, string email, string countryCode)
     {
         Rejected(() => BillingContact.Create(name, email, "Sportplatzweg 1", "6833", "Klaus", countryCode, null), BillingErrorCode.BillingInvalidAddress);
+    }
+
+    [Fact]
+    public void FirstYearDiscount_TheClubsOrThePriceLists()
+    {
+        Subscription(_priceList, [], firstYearDiscountPercent: null).FirstYearDiscountWith(_priceList).Should().Be(20);
+        Subscription(_priceList, [], firstYearDiscountPercent: 35).FirstYearDiscountWith(_priceList).Should().Be(35);
+        Subscription(_priceList, [], firstYearDiscountPercent: 0).FirstYearDiscountWith(_priceList).Should().Be(0);
+
+        var subscription = Subscription(_priceList, [], firstYearDiscountPercent: 35);
+        subscription.SetTerms(0, null, 0, 2029);
+        subscription.FirstYearDiscountPercent.Should().BeNull();
+        Rejected(() => subscription.SetTerms(0, 101, 0, 2029), BillingErrorCode.BillingInvalidPercent);
     }
 }

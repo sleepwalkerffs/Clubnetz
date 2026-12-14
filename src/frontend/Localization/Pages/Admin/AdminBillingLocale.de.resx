@@ -411,4 +411,19 @@
   <data name="RemoveCourtTier" xml:space="preserve">
     <value>Stufe entfernen</value>
   </data>
+  <data name="FirstYearDiscount" xml:space="preserve">
+    <value>Rabatt im ersten Jahr (%)</value>
+  </data>
+  <data name="FirstYearOverride" xml:space="preserve">
+    <value>Rabatt im ersten Jahr für diesen Verein (%)</value>
+  </data>
+  <data name="FirstYearOverrideHint" xml:space="preserve">
+    <value>Leer: laut Preisliste ({0} %). 0: kein Rabatt.</value>
+  </data>
+  <data name="FirstYearOverrideTermsHint" xml:space="preserve">
+    <value>Leer: laut Preisliste. 0: kein Rabatt. Gilt für Rechnungen des ersten Jahres, die noch kommen.</value>
+  </data>
+  <data name="FirstYearFromPriceList" xml:space="preserve">
+    <value>Laut Preisliste</value>
+  </data>
 </root>

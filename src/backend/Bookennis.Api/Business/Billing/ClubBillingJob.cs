@@ -142,8 +142,9 @@ public record RenewClubSubscription(int ClubId, bool AfterLapse = false) : IComm
                     var peakBilled = await context.PeakMembers(request.ClubId, billedFrom, new DateOnly(year - 1, 12, 31), cancellationToken);
                     if (peakBilled is { } peak && peak > subscription.PaidMembers)
                     {
+                        var discount = year - 1 == subscription.StartYear ? subscription.FirstYearDiscountWith(previousList) : 0;
                         topUp = new(year - 1, previousList, subscription.PaidCourts, subscription.PaidMembers, peak, subscription.Modules,
-                            BillingCalculator.MonthsLeft(billedFrom));
+                            BillingCalculator.MonthsLeft(billedFrom), discount);
                     }
                 }
             }

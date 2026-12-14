@@ -58,6 +58,7 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
         long LicenseCents,
         IReadOnlyList<CourtTier> CourtTiers,
         long PerMemberCents,
+        int FirstYearDiscountPercent,
         int PriceGuaranteeYears,
         IReadOnlyList<ModulePrice> ModulePrices,
         IReadOnlyList<BillingPackage> Packages);
@@ -77,6 +78,9 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
     /// <summary>Per registered member and year.</summary>
     public long PerMemberCents { get; private set; }
 
+    /// <summary>Discount in the year a club starts (a whole invoice of that year, percent).</summary>
+    public int FirstYearDiscountPercent { get; private set; }
+
     /// <summary>How many calendar years a subscription keeps this version (the year it starts in counts).</summary>
     public int PriceGuaranteeYears { get; private set; }
 
@@ -91,6 +95,7 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
     {
         EnsurePrice(data.LicenseCents);
         EnsurePrice(data.PerMemberCents);
+        EnsurePercent(data.FirstYearDiscountPercent);
         var courtTiers = NormalizeCourtTiers(data.CourtTiers);
         if (data.PriceGuaranteeYears is < 1 or > 10)
             throw new PreconditionException(BillingErrorCode.BillingInvalidPercent, "The price guarantee must be between 1 and 10 years.");
@@ -128,12 +133,13 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
         LicenseCents = data.LicenseCents;
         CourtTiers = courtTiers;
         PerMemberCents = data.PerMemberCents;
+        FirstYearDiscountPercent = data.FirstYearDiscountPercent;
         PriceGuaranteeYears = data.PriceGuaranteeYears;
         ModulePrices = modulePrices;
         Packages = packages.OrderBy(p => p.SortOrder).ThenBy(p => p.Key).ToList();
     }
 
-    public PriceData ToData() => new(LicenseCents, CourtTiers, PerMemberCents, PriceGuaranteeYears, ModulePrices, Packages);
+    public PriceData ToData() => new(LicenseCents, CourtTiers, PerMemberCents, FirstYearDiscountPercent, PriceGuaranteeYears, ModulePrices, Packages);
 
     /// <summary>Sorted by the first court; the first tier starts at court 1, no two tiers start at the same court.</summary>
     private static List<CourtTier> NormalizeCourtTiers(IReadOnlyList<CourtTier> tiers)
@@ -172,6 +178,7 @@ public class BillingPriceList : DomainEntity, IAggregateRoot
         LicenseCents: 20000,
         CourtTiers: [new(1, 5900), new(4, 4900), new(7, 3900), new(10, 2900)],
         PerMemberCents: 50,
+        FirstYearDiscountPercent: 20,
         PriceGuaranteeYears: 3,
         ModulePrices:
         [

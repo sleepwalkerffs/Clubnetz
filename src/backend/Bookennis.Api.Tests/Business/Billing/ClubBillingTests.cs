@@ -133,6 +133,59 @@ public class ClubBillingTests : TestBase
     }
 
     [Fact]
+    public async Task Start_ByTheClub_GetsTheFirstYearDiscountOfThePriceList()
+    {
+        await Start(Dto.ClubModule.Statistics);
+
+        (await Subscription()).FirstYearDiscountPercent.Should().BeNull("the price list decides");
+        var line = (await Invoices()).Single().Lines.Should().ContainSingle(l => l.Kind == BillingLineKind.FirstYearDiscount).Subject;
+        line.Percent.Should().Be(20);
+    }
+
+    [Fact]
+    public async Task AdminStart_WithAFirstYearDiscountForTheClub_UsesIt_AndTheTermsChangeIt()
+    {
+        await SendAsync(new AdminStartClubSubscription(ClubId, new Dto.AdminStartSubscriptionModel
+        {
+            Modules = [Dto.ClubModule.Statistics], Contact = Contact, StartYear = Today.Year, FirstYearDiscountPercent = 35,
+        }));
+
+        var subscription = await Subscription();
+        subscription.FirstYearDiscountPercent.Should().Be(35);
+        (await Invoices()).Single().Lines.Should().ContainSingle(l => l.Kind == BillingLineKind.FirstYearDiscount).Which.Percent.Should().Be(35);
+
+        var billing = await SendAsync(new UpdateClubSubscriptionTerms(ClubId, new Dto.UpdateSubscriptionTermsModel
+        {
+            FirstYearDiscountPercent = 0, GuaranteedUntilYear = subscription.GuaranteedUntilYear, PaidCourts = subscription.PaidCourts, PaidMembers = subscription.PaidMembers,
+        }));
+
+        billing.Subscription!.FirstYearDiscountPercent.Should().Be(0);
+        (await Subscription()).FirstYearDiscountWith(new BillingPriceList(Today, BillingPriceList.Initial)).Should().Be(0, "0 means no discount");
+    }
+
+    [Fact]
+    public async Task Renewal_AfterTheFirstYear_ChargesItsMissingMembersWithItsDiscount()
+    {
+        var lastYear = Today.Year - 1;
+        await QueryAsync(async ctx =>
+        {
+            var priceList = await ctx.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
+            var subscription = new ClubSubscription(ClubId, priceList, lastYear, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0, null);
+            subscription.SetPaid(6, 10);
+            subscription.MarkBilled(lastYear, 6, 10, new DateOnly(lastYear, 1, 1));
+            ctx.Add(subscription);
+            ctx.Add(new ClubUsageSnapshot(ClubId, new DateOnly(lastYear, 12, 1), 6, 40));
+            await ctx.SaveChangesAsync();
+        });
+
+        await SendAsync(new RenewClubSubscription(ClubId));
+
+        var invoice = (await Invoices()).Single();
+        invoice.Lines.Should().ContainSingle(l => l.Kind == BillingLineKind.AddedMembers).Which.Percent.Should().Be(20);
+        invoice.Lines.Should().NotContain(l => l.Kind == BillingLineKind.FirstYearDiscount, "the new year is not the first");
+    }
+
+    [Fact]
     public async Task Preview_MatchesTheInvoiceOfTheStart_AndChangesNothing()
     {
         var preview = await SendAsync(new PreviewClubBilling(ClubId, new Dto.BillingPreviewModel { Kind = Dto.BillingInvoiceKind.Year, Modules = [Dto.ClubModule.Accounting] }));
@@ -206,7 +259,7 @@ public class ClubBillingTests : TestBase
         await QueryAsync(async ctx =>
         {
             var priceList = await ctx.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
-            var subscription = new ClubSubscription(ClubId, priceList, lastYear, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0);
+            var subscription = new ClubSubscription(ClubId, priceList, lastYear, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0, 0);
             subscription.SetPaid(6, 10);
             subscription.MarkBilled(lastYear, 6, 10);
             ctx.Add(subscription);
@@ -236,7 +289,7 @@ public class ClubBillingTests : TestBase
         await QueryAsync(async ctx =>
         {
             var priceList = await ctx.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
-            var subscription = new ClubSubscription(ClubId, priceList, lastYear, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0);
+            var subscription = new ClubSubscription(ClubId, priceList, lastYear, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0, 0);
             subscription.MarkBilled(lastYear, 2, 10);
             subscription.Cancel(DateTimeOffset.UtcNow);
             ctx.Add(subscription);
@@ -257,7 +310,7 @@ public class ClubBillingTests : TestBase
         await QueryAsync(async ctx =>
         {
             priceList = await ctx.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
-            var subscription = new ClubSubscription(ClubId, priceList, lastYear, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0);
+            var subscription = new ClubSubscription(ClubId, priceList, lastYear, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0, 0);
             subscription.SetPaid(6, 10);
             subscription.MarkBilled(lastYear, 6, 10, new DateOnly(lastYear, 11, 1));
             ctx.Add(subscription);
@@ -286,7 +339,7 @@ public class ClubBillingTests : TestBase
         await QueryAsync(async ctx =>
         {
             var priceList = await ctx.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
-            var subscription = new ClubSubscription(ClubId, priceList, twoYearsAgo, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0);
+            var subscription = new ClubSubscription(ClubId, priceList, twoYearsAgo, [ClubModule.Statistics], BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0, 0);
             subscription.SetPaid(6, 10);
             subscription.MarkBilled(twoYearsAgo, 6, 10);
             ctx.Add(subscription);
@@ -314,7 +367,7 @@ public class ClubBillingTests : TestBase
         await QueryAsync(async ctx =>
         {
             var priceList = await ctx.BillingPriceLists.OrderBy(p => p.ValidFrom).FirstAsync();
-            var subscription = new ClubSubscription(ClubId, priceList, lastYear, modules, BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0);
+            var subscription = new ClubSubscription(ClubId, priceList, lastYear, modules, BillingContact.Create("TC Test", "billing@example.test", "Weg 1", "6800", "Feldkirch", "AT", null), 0, 0);
             subscription.MarkBilled(lastYear, 2, 10);
             subscription.Cancel(DateTimeOffset.UtcNow);
             ctx.Add(subscription);
@@ -395,7 +448,7 @@ public class ClubBillingTests : TestBase
         await QueryAsync(async ctx =>
         {
             var subscription = await ctx.ClubSubscriptions.IgnoreQueryFilters().SingleAsync(s => s.ClubId == ClubId);
-            subscription.SetTerms(0, 100, subscription.GuaranteedUntilYear);
+            subscription.SetTerms(0, 0, 100, subscription.GuaranteedUntilYear);
             await ctx.SaveChangesAsync();
         });
 

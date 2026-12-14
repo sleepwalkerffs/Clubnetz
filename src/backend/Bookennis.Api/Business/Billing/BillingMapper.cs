@@ -28,6 +28,7 @@ public static class BillingMapper
         LicenseCents = priceList.LicenseCents,
         CourtTiers = priceList.CourtTiers.Select(t => new Dto.CourtTierDto { FromCourt = t.FromCourt, PerCourtCents = t.PerCourtCents }).ToList(),
         PerMemberCents = priceList.PerMemberCents,
+        FirstYearDiscountPercent = priceList.FirstYearDiscountPercent,
         PriceGuaranteeYears = priceList.PriceGuaranteeYears,
         ModulePrices = priceList.ModulePrices.Select(p => new Dto.ModulePriceDto { Module = (Dto.ClubModule)p.Module, PerCourtCents = p.PerCourtCents }).ToList(),
         Packages = priceList.Packages.Select(p => new Dto.BillingPackageDto
@@ -47,6 +48,7 @@ public static class BillingMapper
         model.LicenseCents,
         (model.CourtTiers ?? []).OfType<Dto.CourtTierDto>().Select(t => new CourtTier(t.FromCourt, t.PerCourtCents)).ToList(),
         model.PerMemberCents,
+        model.FirstYearDiscountPercent,
         model.PriceGuaranteeYears,
         model.ModulePrices.Select(p => new ModulePrice((ClubModule)p.Module, p.PerCourtCents)).ToList(),
         model.Packages.Select(p => new BillingPackage(p.Key ?? "", p.NameEn ?? "", p.NameDe ?? "", p.Modules.Select(m => (ClubModule)m).ToList(), p.PerCourtCents, p.SortOrder)).ToList());
@@ -70,6 +72,8 @@ public static class BillingMapper
         ModulesCents = price.ModulesCents,
         MembersCents = price.MembersCents,
         YearCents = price.ListPriceCents,
+        FirstYearCents = price.ListPriceCents - BillingCalculator.PercentOf(price.ListPriceCents, priceList.FirstYearDiscountPercent),
+        FirstYearDiscountPercent = priceList.FirstYearDiscountPercent,
         PackageKeys = price.Selection.Packages.Select(p => p.Key).ToList(),
         SingleModules = price.Selection.SingleModules.Select(m => (Dto.ClubModule)m).ToList(),
         Modules = price.Selection.Modules.Select(m => (Dto.ClubModule)m).ToList(),
@@ -84,6 +88,7 @@ public static class BillingMapper
         PaidMembers = subscription.PaidMembers,
         Modules = subscription.Modules.Select(m => (Dto.ClubModule)m).ToList(),
         DiscountPercent = subscription.DiscountPercent,
+        FirstYearDiscountPercent = subscription.FirstYearDiscountPercent,
         CreditCents = subscription.CreditCents,
         GuaranteedUntilYear = subscription.GuaranteedUntilYear,
         PriceListId = subscription.PriceListId,

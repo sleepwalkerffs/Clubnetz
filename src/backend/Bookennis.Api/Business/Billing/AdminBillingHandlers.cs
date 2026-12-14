@@ -196,13 +196,13 @@ public record AdminStartClubSubscription(int ClubId, Dto.AdminStartSubscriptionM
             await GrantClubModules.EnsureClub(context, request.ClubId, cancellationToken);
             var model = request.Model;
             await ClubBillingChanges.Start(context, mediator, request.ClubId, BillingMapper.ToModules(model.Modules), BillingMapper.ToContact(model.Contact),
-                model.StartYear, model.DiscountPercent, cancellationToken);
+                model.StartYear, model.DiscountPercent, model.FirstYearDiscountPercent, cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, includeEndedGrants: true, cancellationToken);
         }
     }
 }
 
-/// <summary>Discount, credit (e.g. for a recommendation), price guarantee and what was paid for.</summary>
+/// <summary>Discount, first year discount, credit (e.g. for a recommendation), price guarantee and what was paid for.</summary>
 public record UpdateClubSubscriptionTerms(int ClubId, Dto.UpdateSubscriptionTermsModel Model) : ICommand<Dto.ClubBillingDto>
 {
     public class Handler(AppDbContext context, IStripeBillingGateway gateway) : IRequestHandler<UpdateClubSubscriptionTerms, Dto.ClubBillingDto>
@@ -211,7 +211,7 @@ public record UpdateClubSubscriptionTerms(int ClubId, Dto.UpdateSubscriptionTerm
         {
             var subscription = await context.GetRequiredSubscription(request.ClubId, cancellationToken);
             var model = request.Model;
-            subscription.SetTerms(model.DiscountPercent, model.CreditCents, model.GuaranteedUntilYear);
+            subscription.SetTerms(model.DiscountPercent, model.FirstYearDiscountPercent, model.CreditCents, model.GuaranteedUntilYear);
             subscription.SetPaid(model.PaidCourts, model.PaidMembers);
             await context.SaveChangesAsync(cancellationToken);
             return await context.LoadClubBilling(gateway, request.ClubId, includeEndedGrants: true, cancellationToken);
