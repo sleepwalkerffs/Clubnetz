@@ -33,9 +33,9 @@ nav: home
                 "offers": {
                     "@type": "AggregateOffer",
                     "priceCurrency": "EUR",
-                    "lowPrice": "{{plain:minimum}}",
+                    "lowPrice": "{{plain:lowest}}",
                     "url": "https://clubnetz.app/de/preise/",
-                    "description": "Jahrespreis pro Verein: eine Basis pro Platz und pro registriertem Mitglied, Module dazu. 30 Tage kostenlos testen."
+                    "description": "Jahrespreis pro Verein: eine Lizenz, eine Basis pro Platz und pro registriertem Mitglied, Module dazu. 30 Tage kostenlos testen."
                 },
                 "featureList": [
                     "Platzbuchung mit Spielmodi, Öffnungszeiten, Primetime und Kontingenten",
@@ -62,7 +62,7 @@ nav: home
         "@type": "FAQPage",
         "mainEntity": [
             { "@type": "Question", "name": "Können wir Clubnetz kostenlos testen?", "acceptedAnswer": { "@type": "Answer", "text": "Ja, auf zwei Arten. Die Live-Demo zeigt jede Funktion mit zwei Beispielvereinen, ohne Anmeldung. Und wenn ihr euren Verein registriert, könnt ihr Clubnetz 30 Tage kostenlos nutzen, bevor ihr euch entscheidet." } },
-            { "@type": "Question", "name": "Was kostet Clubnetz?", "acceptedAnswer": { "@type": "Answer", "text": "Einen Jahrespreis pro Verein: eine Basis pro Platz und ein kleiner Betrag pro registriertem Mitglied, mit einem Mindestpreis im Jahr. Module wie Buchhaltung oder Online bezahlen kommen pro Platz dazu. Im ersten Jahr gibt es einen Rabatt. Mitglieder zahlen nie etwas an Clubnetz." } },
+            { "@type": "Question", "name": "Was kostet Clubnetz?", "acceptedAnswer": { "@type": "Answer", "text": "Einen Jahrespreis pro Verein: eine Lizenz, eine Basis pro Platz, die mit mehr Plätzen günstiger wird, und ein kleiner Betrag pro registriertem Mitglied. Module wie Buchhaltung oder Online bezahlen kommen pro Platz dazu. Mitglieder zahlen nie etwas an Clubnetz." } },
             { "@type": "Question", "name": "Ist Clubnetz nur für Tennisvereine?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Tennis- und Padelplätze werden nebeneinander gebucht, und Clubnetz funktioniert auch für Squash, Badminton, Pickleball, Tischtennis und Billard. Mitgliedschaften lassen sich pro Sportart verkaufen." } },
             { "@type": "Question", "name": "Müssen Mitglieder eine App installieren?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Clubnetz läuft im Browser auf jedem Handy, Tablet und Computer. Wer will, legt es auf den Startbildschirm, dann verhält es sich wie eine App und schickt Push-Nachrichten." } },
             { "@type": "Question", "name": "Wie kommen unsere Mitglieder hinein?", "acceptedAnswer": { "@type": "Answer", "text": "Mitglieder erstellen mit ihrer E-Mail-Adresse ein kostenloses Konto und treten eurem Verein bei. Der Vorstand trägt sie für die Saison ein, oder sie zahlen ihren Mitgliedsbeitrag online und sind damit automatisch eingetragen." } },
@@ -101,7 +101,7 @@ nav: home
                     <li><strong>Server in der EU</strong><span>Eure Vereinsdaten bleiben in Europa.</span></li>
                     <li><strong>Keine App nötig</strong><span>Läuft im Browser auf jedem Handy.</span></li>
                     <li><strong>Tennis und Padel</strong><span>In einem Buchungsplan, dazu <a href="{{url:sports}}">Squash und mehr</a>.</span></li>
-                    <li><strong>Ab {{price:minimum}} im Jahr</strong><span>30 Tage kostenlos testen.</span></li>
+                    <li><strong>Lizenz {{price:license}} im Jahr</strong><span>30 Tage kostenlos testen.</span></li>
                     <li><strong>Nur der Verein zahlt</strong><span>Mitglieder nutzen Clubnetz ohne Kosten.</span></li>
                 </ul>
             </div>
@@ -214,20 +214,21 @@ nav: home
                 <div>
                     <p class="eyebrow">Preise</p>
                     <h2>Ein fairer Preis, der mit eurem Verein wächst</h2>
-                    <p class="soft" style="margin-top: 12px">Ihr zahlt einmal im Jahr, pro Platz und pro registriertem Mitglied. Module, die ihr braucht, kommen pro Platz dazu; Pakete machen mehrere günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
+                    <p class="soft" style="margin-top: 12px">Ihr zahlt einmal im Jahr: eine Lizenz, pro Platz und pro registriertem Mitglied. Module, die ihr braucht, kommen pro Platz dazu; Pakete machen mehrere günstiger. Mitglieder zahlen nie etwas an Clubnetz.</p>
                     <ul class="checks">
-                        <li>Basis {{price:base}} pro Platz und {{price:member}} pro Mitglied, mindestens {{price:minimum}} im Jahr</li>
-                        <li>{{price:discount}} Rabatt im ersten Jahr</li>
+                        <li>Lizenz {{price:license}} pro Verein und Jahr</li>
+                        <li>Basis {{price:courtmax}} bis {{price:courtmin}} pro Platz, je mehr Plätze, desto günstiger, und {{price:member}} pro Mitglied</li>
+                        <li>Kein Mindestpreis, keine Einrichtungsgebühr</li>
                         <li>Preisgarantie für {{price:guarantee}} Jahre</li>
                         <li>Alle Preise inkl. 20&nbsp;% USt.</li>
                     </ul>
                     <p style="margin-top: 22px"><a class="btn btn--solid" href="{{url:pricing}}">Preise und Beispiele</a></p>
                 </div>
                 <div class="example-box">
-                    <p class="example-box__title">Beispiel: 6 Plätze, 250 Mitglieder, Paket Komplett</p>
-                    <p class="example">{{example:6:250:komplett}}</p>
-                    <p class="example-box__title">Beispiel: 3 Plätze, 80 Mitglieder, nur die Basis</p>
-                    <p class="example">{{example:3:80:}}</p>
+                    <p class="example-box__title">Beispiel: 4 Plätze, 150 Mitglieder, Paket Clubleben</p>
+                    <p class="example">{{example:4:150:clubleben}}</p>
+                    <p class="example-box__title">Beispiel: 2 Plätze, 140 Mitglieder, nur die Basis</p>
+                    <p class="example">{{example:2:140:}}</p>
                 </div>
             </div>
         </section>
@@ -269,7 +270,7 @@ nav: home
                     </details>
                     <details>
                         <summary>Was kostet Clubnetz?</summary>
-                        <p>Einen Jahrespreis pro Verein: {{price:base}} pro Platz plus {{price:member}} pro registriertem Mitglied, mindestens {{price:minimum}} im Jahr. Module wie Buchhaltung oder Online bezahlen kommen pro Platz dazu, und im ersten Jahr gibt es {{price:discount}} Rabatt. Mitglieder zahlen nie etwas an Clubnetz. Alles Weitere auf der <a href="{{url:pricing}}">Preisseite</a>.</p>
+                        <p>Einen Jahrespreis pro Verein: eine Lizenz von {{price:license}}, {{price:courtmax}} bis {{price:courtmin}} pro Platz (je mehr Plätze, desto günstiger) und {{price:member}} pro registriertem Mitglied. Module wie Buchhaltung oder Online bezahlen kommen pro Platz dazu. Mitglieder zahlen nie etwas an Clubnetz. Alles Weitere auf der <a href="{{url:pricing}}">Preisseite</a>.</p>
                     </details>
                     <details>
                         <summary>Ist Clubnetz nur für Tennisvereine?</summary>

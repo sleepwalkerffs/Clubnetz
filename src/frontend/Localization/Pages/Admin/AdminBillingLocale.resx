@@ -81,20 +81,8 @@
   <data name="InUseHint" xml:space="preserve">
     <value>Clubs pay with this version: it can't be changed or deleted.</value>
   </data>
-  <data name="BasePerCourt" xml:space="preserve">
-    <value>Basis per court/year</value>
-  </data>
-  <data name="BasePerCourt@Table" xml:space="preserve">
-    <value>Basis per table/year</value>
-  </data>
   <data name="PerMember" xml:space="preserve">
     <value>Per registered member/year</value>
-  </data>
-  <data name="Minimum" xml:space="preserve">
-    <value>Minimum per year</value>
-  </data>
-  <data name="FirstYearDiscount" xml:space="preserve">
-    <value>First-year discount (%)</value>
   </data>
   <data name="GuaranteeYears" xml:space="preserve">
     <value>Price guarantee (years)</value>
@@ -255,9 +243,6 @@
   <data name="DiscountPercent" xml:space="preserve">
     <value>Club discount (%)</value>
   </data>
-  <data name="UseFirstYearDiscount" xml:space="preserve">
-    <value>First-year discount of the price list</value>
-  </data>
   <data name="SubscriptionStarted" xml:space="preserve">
     <value>The subscription is started.</value>
   </data>
@@ -386,5 +371,44 @@
   </data>
   <data name="GrantHistory" xml:space="preserve">
     <value>History ({0})</value>
+  </data>
+  <data name="License" xml:space="preserve">
+    <value>License per club/year</value>
+  </data>
+  <data name="CourtTiersTitle" xml:space="preserve">
+    <value>Basis per court/year</value>
+  </data>
+  <data name="CourtTiersTitle@Table" xml:space="preserve">
+    <value>Basis per table/year</value>
+  </data>
+  <data name="CourtTiersHint" xml:space="preserve">
+    <value>Each price applies to the courts from its first court up to the next tier: with 59 € from court 1 and 49 € from court 4, five courts cost 3 × 59 € + 2 × 49 €. The first tier starts at court 1.</value>
+  </data>
+  <data name="CourtTiersHint@Table" xml:space="preserve">
+    <value>Each price applies to the tables from its first table up to the next tier: with 59 € from table 1 and 49 € from table 4, five tables cost 3 × 59 € + 2 × 49 €. The first tier starts at table 1.</value>
+  </data>
+  <data name="FromCourt" xml:space="preserve">
+    <value>From court</value>
+  </data>
+  <data name="FromCourt@Table" xml:space="preserve">
+    <value>From table</value>
+  </data>
+  <data name="FromCourtValue" xml:space="preserve">
+    <value>From court {0}</value>
+  </data>
+  <data name="FromCourtValue@Table" xml:space="preserve">
+    <value>From table {0}</value>
+  </data>
+  <data name="PerCourt" xml:space="preserve">
+    <value>Per court/year</value>
+  </data>
+  <data name="PerCourt@Table" xml:space="preserve">
+    <value>Per table/year</value>
+  </data>
+  <data name="AddCourtTier" xml:space="preserve">
+    <value>Add tier</value>
+  </data>
+  <data name="RemoveCourtTier" xml:space="preserve">
+    <value>Remove tier</value>
   </data>
 </root>

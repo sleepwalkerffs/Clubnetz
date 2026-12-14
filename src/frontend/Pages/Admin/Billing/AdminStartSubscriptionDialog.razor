@@ -13,7 +13,6 @@
                              Min="DateTime.Today.Year" Max="DateTime.Today.Year + 5" />
             <MudNumericField T="int" Label="@L["DiscountPercent"]" @bind-Value="discountPercent" Variant="Variant.Outlined" Min="0" Max="100" />
         </div>
-        <MudSwitch T="bool" @bind-Value="firstYearDiscount" Label="@L["UseFirstYearDiscount"]" Color="Color.Primary" />
         <div class="admin-billing-dialog__title">@L["Contact"]</div>
         <BillingContactForm Contact="contact" Disabled="Store.IsSaving" Changed="StateHasChanged" />
     </div>
@@ -38,7 +37,6 @@
     private IReadOnlyCollection<ClubModule> modules = [];
     private int startYear = DateTime.Today.Year;
     private int discountPercent;
-    private bool firstYearDiscount = true;
     private BillingContactDto contact = new();
 
     protected override void OnInitialized()
@@ -55,7 +53,6 @@
             Contact = contact,
             StartYear = startYear,
             DiscountPercent = discountPercent,
-            FirstYearDiscount = firstYearDiscount,
         });
         if (result.Success)
         {

@@ -160,13 +160,10 @@
     <value>Basis</value>
   </data>
   <data name="BasisText" xml:space="preserve">
-    <value>Buchen, Mitglieder, Saisonen, News und Kalender: {0} pro Platz und Jahr plus {1} pro registriertem Mitglied, mindestens {2} im Jahr.</value>
+    <value>Buchen, Mitglieder, Saisonen, News und Kalender: eine Lizenz von {0} im Jahr, pro Platz und Jahr {1}, dazu {2} pro registriertem Mitglied.</value>
   </data>
   <data name="BasisText@Table" xml:space="preserve">
-    <value>Buchen, Mitglieder, Saisonen, News und Kalender: {0} pro Tisch und Jahr plus {1} pro registriertem Mitglied, mindestens {2} im Jahr.</value>
-  </data>
-  <data name="FirstYearHint" xml:space="preserve">
-    <value>Das erste Jahr kostet {0} % weniger.</value>
+    <value>Buchen, Mitglieder, Saisonen, News und Kalender: eine Lizenz von {0} im Jahr, pro Tisch und Jahr {1}, dazu {2} pro registriertem Mitglied.</value>
   </data>
   <data name="GuaranteeHint" xml:space="preserve">
     <value>Die Preise gelten garantiert {0} Jahre.</value>
@@ -333,9 +330,6 @@
   <data name="FactDiscount" xml:space="preserve">
     <value>Vereinsrabatt</value>
   </data>
-  <data name="FactFirstYear" xml:space="preserve">
-    <value>Rabatt im ersten Jahr</value>
-  </data>
   <data name="FactCredit" xml:space="preserve">
     <value>Guthaben</value>
   </data>
@@ -496,16 +490,16 @@
     <value>Details ausblenden</value>
   </data>
   <data name="Line_Courts" xml:space="preserve">
-    <value>{0} Plätze × {1} ({2})</value>
+    <value>{2}: {0} Plätze × {1}</value>
   </data>
   <data name="Line_Courts@Table" xml:space="preserve">
-    <value>{0} Tische × {1} ({2})</value>
+    <value>{2}: {0} Tische × {1}</value>
   </data>
   <data name="Line_CourtsOne" xml:space="preserve">
-    <value>1 Platz × {1} ({2})</value>
+    <value>{2}: 1 Platz × {1}</value>
   </data>
   <data name="Line_CourtsOne@Table" xml:space="preserve">
-    <value>1 Tisch × {1} ({2})</value>
+    <value>{2}: 1 Tisch × {1}</value>
   </data>
   <data name="Line_Members" xml:space="preserve">
     <value>{0} registrierte Mitglieder × {1}</value>
@@ -513,14 +507,8 @@
   <data name="Line_MembersOne" xml:space="preserve">
     <value>1 registriertes Mitglied × {1}</value>
   </data>
-  <data name="Line_Minimum" xml:space="preserve">
-    <value>Aufschlag auf den Mindestpreis</value>
-  </data>
   <data name="Line_PartOfYear" xml:space="preserve">
     <value>{0} von 12 Monaten</value>
-  </data>
-  <data name="Line_FirstYearDiscount" xml:space="preserve">
-    <value>Rabatt im ersten Jahr −{0} %</value>
   </data>
   <data name="Line_ClubDiscount" xml:space="preserve">
     <value>Vereinsrabatt −{0} %</value>
@@ -541,16 +529,16 @@
     <value>{2} für 1 Tisch × {1}</value>
   </data>
   <data name="Line_AddedCourts" xml:space="preserve">
-    <value>{0} weitere Plätze × {1} ({2})</value>
+    <value>{0} weitere Plätze ({2}): {1} im Jahr</value>
   </data>
   <data name="Line_AddedCourts@Table" xml:space="preserve">
-    <value>{0} weitere Tische × {1} ({2})</value>
+    <value>{0} weitere Tische ({2}): {1} im Jahr</value>
   </data>
   <data name="Line_AddedCourtsOne" xml:space="preserve">
-    <value>1 weiterer Platz × {1} ({2})</value>
+    <value>1 weiterer Platz ({2}): {1} im Jahr</value>
   </data>
   <data name="Line_AddedCourtsOne@Table" xml:space="preserve">
-    <value>1 weiterer Tisch × {1} ({2})</value>
+    <value>1 weiterer Tisch ({2}): {1} im Jahr</value>
   </data>
   <data name="Line_AddedMembers" xml:space="preserve">
     <value>{0} weitere Mitglieder in {1}</value>
@@ -597,20 +585,8 @@
   <data name="PerMonth" xml:space="preserve">
     <value>{0} pro Monat</value>
   </data>
-  <data name="FirstYear" xml:space="preserve">
-    <value>Erstes Jahr: {0} (−{1} %)</value>
-  </data>
-  <data name="QuoteBreakdownCourts" xml:space="preserve">
-    <value>{0} Plätze × {1}</value>
-  </data>
-  <data name="QuoteBreakdownCourts@Table" xml:space="preserve">
-    <value>{0} Tische × {1}</value>
-  </data>
   <data name="QuoteBreakdownMembers" xml:space="preserve">
     <value>{0} Mitglieder × {1}</value>
-  </data>
-  <data name="QuoteBreakdownMinimum" xml:space="preserve">
-    <value>Aufschlag auf das Minimum von {0}</value>
   </data>
   <data name="QuoteIncludes" xml:space="preserve">
     <value>Enthält: {0}</value>
@@ -619,10 +595,10 @@
     <value>So funktioniert's</value>
   </data>
   <data name="HowBasis" xml:space="preserve">
-    <value>Basis: Buchen, Mitglieder, Saisonen, News und Kalender um {0} pro Platz und Jahr plus {1} pro registriertem Mitglied, mindestens {2} im Jahr.</value>
+    <value>Basis: Buchen, Mitglieder, Saisonen, News und Kalender. Jeder Verein zahlt eine Lizenz von {0} im Jahr, pro Platz und Jahr {1}, dazu {2} pro registriertem Mitglied.</value>
   </data>
   <data name="HowBasis@Table" xml:space="preserve">
-    <value>Basis: Buchen, Mitglieder, Saisonen, News und Kalender um {0} pro Tisch und Jahr plus {1} pro registriertem Mitglied, mindestens {2} im Jahr.</value>
+    <value>Basis: Buchen, Mitglieder, Saisonen, News und Kalender. Jeder Verein zahlt eine Lizenz von {0} im Jahr, pro Tisch und Jahr {1}, dazu {2} pro registriertem Mitglied.</value>
   </data>
   <data name="HowModules" xml:space="preserve">
     <value>Module: Bucht dazu, was euer Verein braucht, mit einem Preis pro Platz und Jahr.</value>
@@ -635,9 +611,6 @@
   </data>
   <data name="HowYear" xml:space="preserve">
     <value>Abgerechnet wird pro Kalenderjahr. Wer unterm Jahr startet, zahlt nur die restlichen Monate.</value>
-  </data>
-  <data name="HowFirstYear" xml:space="preserve">
-    <value>Das erste Jahr kostet {0} % weniger.</value>
   </data>
   <data name="PricingToLogin" xml:space="preserve">
     <value>Anmelden</value>
@@ -746,5 +719,56 @@
   </data>
   <data name="PausedNoBooking" xml:space="preserve">
     <value>Eine offene Rechnung hält eure gebuchten Module pausiert. Bezahlt sie zuerst, dann könnt ihr mehr buchen.</value>
+  </data>
+  <data name="HowCourtTiers" xml:space="preserve">
+    <value>Je mehr Plätze, desto weniger kostet jeder weitere Platz.</value>
+  </data>
+  <data name="HowCourtTiers@Table" xml:space="preserve">
+    <value>Je mehr Tische, desto weniger kostet jeder weitere Tisch.</value>
+  </data>
+  <data name="TierRange" xml:space="preserve">
+    <value>Platz {0}–{1} je {2}</value>
+  </data>
+  <data name="TierRange@Table" xml:space="preserve">
+    <value>Tisch {0}–{1} je {2}</value>
+  </data>
+  <data name="TierOne" xml:space="preserve">
+    <value>Platz {0} {1}</value>
+  </data>
+  <data name="TierOne@Table" xml:space="preserve">
+    <value>Tisch {0} {1}</value>
+  </data>
+  <data name="TierFrom" xml:space="preserve">
+    <value>ab Platz {0} je {1}</value>
+  </data>
+  <data name="TierFrom@Table" xml:space="preserve">
+    <value>ab Tisch {0} je {1}</value>
+  </data>
+  <data name="CourtRange" xml:space="preserve">
+    <value>Plätze {0}–{1}</value>
+  </data>
+  <data name="CourtRange@Table" xml:space="preserve">
+    <value>Tische {0}–{1}</value>
+  </data>
+  <data name="CourtRangeOne" xml:space="preserve">
+    <value>Platz {0}</value>
+  </data>
+  <data name="CourtRangeOne@Table" xml:space="preserve">
+    <value>Tisch {0}</value>
+  </data>
+  <data name="Line_License" xml:space="preserve">
+    <value>Lizenz</value>
+  </data>
+  <data name="Line_Modules" xml:space="preserve">
+    <value>{2}: {0} Plätze × {1}</value>
+  </data>
+  <data name="Line_Modules@Table" xml:space="preserve">
+    <value>{2}: {0} Tische × {1}</value>
+  </data>
+  <data name="Line_ModulesOne" xml:space="preserve">
+    <value>{2}: 1 Platz × {1}</value>
+  </data>
+  <data name="Line_ModulesOne@Table" xml:space="preserve">
+    <value>{2}: 1 Tisch × {1}</value>
   </data>
 </root>

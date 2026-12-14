@@ -134,7 +134,22 @@
         return lang === "de" ? amount + " €" : "€" + amount;
     }
 
-    function roundAway(x) { return x < 0 ? -Math.round(-x) : Math.round(x); }
+    // The court tiers sorted by their first court, as the calculator of the app uses them
+    function tiers(c) {
+        return c.courtTiers.slice().sort(function (a, b) { return a.fromCourt - b.fromCourt; });
+    }
+
+    // What a year costs: license + courts tier by tier + courts x package + members (like BillingCalculator.YearPrice)
+    function yearCents(c, courts, members, packageCents) {
+        var t = tiers(c), sum = c.licenseCents + courts * packageCents + members * c.perMemberCents;
+        for (var court = 1; court <= courts; court++) {
+            var price = null;
+            t.forEach(function (tier) { if (tier.fromCourt <= court) price = tier.perCourtCents; });
+            if (price === null) return null;
+            sum += price;
+        }
+        return sum;
+    }
 
     function value(c, key) {
         var modules = {};
@@ -142,15 +157,19 @@
         var packages = {};
         (c.packages || []).forEach(function (p) { packages[p.key] = p; });
 
-        if (key === "base") return money(c.basePerCourtCents);
+        if (key === "license") return money(c.licenseCents);
         if (key === "member") return money(c.perMemberCents);
-        if (key === "minimum") return money(c.minimumCents);
-        if (key === "discount") return isFinite(c.firstYearDiscountPercent) ? c.firstYearDiscountPercent + " %" : null;
+        if (key === "courtmax") return money(tiers(c)[0].perCourtCents);
+        if (key === "courtmin") return money(tiers(c)[c.courtTiers.length - 1].perCourtCents);
         if (key === "guarantee") return typeof c.priceGuaranteeYears === "number" ? String(c.priceGuaranteeYears) : null;
 
         var parts = key.split(":");
         if (parts[0] === "module" && parts[1] in modules) return money(modules[parts[1]]);
         if (parts[0] === "package" && packages[parts[1]]) return money(packages[parts[1]].perCourtCents);
+        if (parts[0] === "tier") {
+            var tier = c.courtTiers.filter(function (t) { return t.fromCourt === +parts[1]; })[0];
+            return tier ? money(tier.perCourtCents) : null;
+        }
         if (parts[0] === "package-single" && packages[parts[1]]) {
             if (!Array.isArray(packages[parts[1]].modules)) return null;
             if (packages[parts[1]].modules.some(function (m) { return !(m in modules); })) return null;
@@ -160,18 +179,26 @@
             var n = parts[1].split("-");
             var courts = +n[0], members = +n[1], pkg = n[2] || "";
             if (pkg && !packages[pkg]) return null;
-            var rate = c.basePerCourtCents + (pkg ? packages[pkg].perCourtCents : 0);
-            var list = Math.max(courts * rate + members * c.perMemberCents, c.minimumCents);
-            if (parts[2] === "list") return money(list);
-            return money(list - roundAway(list * c.firstYearDiscountPercent / 100));
+            return money(yearCents(c, courts, members, pkg ? packages[pkg].perCourtCents : 0));
         }
         return null;
     }
 
     function valid(c) {
-        return c && typeof c.basePerCourtCents === "number" && typeof c.perMemberCents === "number" &&
-            typeof c.minimumCents === "number" && typeof c.firstYearDiscountPercent === "number" &&
+        return c && typeof c.licenseCents === "number" && typeof c.perMemberCents === "number" &&
+            Array.isArray(c.courtTiers) && c.courtTiers.length > 0 &&
+            c.courtTiers.every(function (t) { return typeof t.fromCourt === "number" && typeof t.perCourtCents === "number"; }) &&
             Array.isArray(c.modulePrices) && Array.isArray(c.packages);
+    }
+
+    // A list of court tiers shows the tiers of the day it was built: other tiers in the catalog keep the whole page as it is
+    function sameTiers(c) {
+        var built = document.querySelectorAll("[data-price-tiers]");
+        var live = tiers(c).map(function (t) { return t.fromCourt; }).join(",");
+        for (var i = 0; i < built.length; i++) {
+            if (built[i].getAttribute("data-price-tiers") !== live) return false;
+        }
+        return true;
     }
 
     var controller = "AbortController" in window ? new AbortController() : null;
@@ -181,7 +208,7 @@
         .then(function (body) {
             clearTimeout(timer);
             var catalog = body && body.priceList;
-            if (!valid(catalog)) return;
+            if (!valid(catalog) || !sameTiers(catalog)) return;
             // All or nothing: one page never mixes two price lists. A price the catalog no longer
             // knows (a module or package renamed or removed) keeps the whole page on its built prices.
             var texts = [];

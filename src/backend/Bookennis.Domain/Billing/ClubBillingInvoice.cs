@@ -35,20 +35,20 @@ public enum BillingInvoiceStatus
 
 public enum BillingLineKind
 {
-    /// <summary>Courts × (basis + modules). <see cref="BillingInvoiceLine.Modules"/>: the modules, <see cref="BillingInvoiceLine.PackageKeys"/>: the packages.</summary>
+    /// <summary>
+    /// The basis of the courts of one court tier: <see cref="BillingInvoiceLine.Quantity"/> courts from court
+    /// <see cref="BillingInvoiceLine.FromCourt"/> on × the price of the tier. One line per tier.
+    /// </summary>
     Courts = 0,
 
     /// <summary>Members × price per member.</summary>
     Members = 1,
 
-    /// <summary>Up to the minimum price.</summary>
-    Minimum = 2,
+    /// <summary>The license of the club (once a year).</summary>
+    License = 2,
 
     /// <summary>Only part of the year (negative). <see cref="BillingInvoiceLine.Months"/>: months billed.</summary>
     PartOfYear = 3,
-
-    /// <summary>Discount of the first year (negative). <see cref="BillingInvoiceLine.Percent"/>.</summary>
-    FirstYearDiscount = 4,
 
     /// <summary>Discount of the club (negative). <see cref="BillingInvoiceLine.Percent"/>.</summary>
     ClubDiscount = 5,
@@ -59,11 +59,20 @@ public enum BillingLineKind
     /// <summary>Modules booked during the year: courts × extra per court for <see cref="BillingInvoiceLine.Months"/> months.</summary>
     AddedModules = 7,
 
-    /// <summary>Courts booked during the year for <see cref="BillingInvoiceLine.Months"/> months.</summary>
+    /// <summary>
+    /// Courts booked during the year for <see cref="BillingInvoiceLine.Months"/> months: <see cref="BillingInvoiceLine.Quantity"/> courts,
+    /// <see cref="BillingInvoiceLine.UnitCents"/> what they add to a whole year (basis of their tiers + modules), with the modules and packages.
+    /// </summary>
     AddedCourts = 8,
 
     /// <summary>More members than paid for in the year before (<see cref="BillingInvoiceLine.Year"/>).</summary>
     AddedMembers = 9,
+
+    /// <summary>
+    /// Courts × the modules per court. <see cref="BillingInvoiceLine.Modules"/>: the modules, <see cref="BillingInvoiceLine.PackageKeys"/>:
+    /// the packages.
+    /// </summary>
+    Modules = 10,
 }
 
 /// <summary>Which reminder of an unpaid invoice is due (see <see cref="ClubBillingInvoice.DueReminder"/>).</summary>
@@ -89,14 +98,15 @@ public record BillingInvoiceLine(
     List<string>? PackageKeys = null,
     int? Percent = null,
     int? Months = null,
-    int? Year = null)
+    int? Year = null,
+    int? FromCourt = null)
 {
     public virtual bool Equals(BillingInvoiceLine? other)
         => other is not null && Kind == other.Kind && Quantity == other.Quantity && UnitCents == other.UnitCents && AmountCents == other.AmountCents
-           && Percent == other.Percent && Months == other.Months && Year == other.Year
+           && Percent == other.Percent && Months == other.Months && Year == other.Year && FromCourt == other.FromCourt
            && (Modules ?? []).SequenceEqual(other.Modules ?? []) && (PackageKeys ?? []).SequenceEqual(other.PackageKeys ?? []);
 
-    public override int GetHashCode() => HashCode.Combine(Kind, Quantity, UnitCents, AmountCents, Percent, Months, Year);
+    public override int GetHashCode() => HashCode.Combine(Kind, Quantity, UnitCents, AmountCents, Percent, Months, Year, FromCourt);
 }
 
 /// <summary>

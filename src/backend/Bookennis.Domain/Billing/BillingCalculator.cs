@@ -5,13 +5,28 @@ namespace Bookennis.Domain.Billing;
 /// <summary>The cheapest way to get a set of modules: packages plus single modules (per court and year).</summary>
 public record BillingSelection(IReadOnlyList<BillingPackage> Packages, IReadOnlyList<ClubModule> SingleModules, IReadOnlyList<ClubModule> Modules, long PerCourtCents);
 
-/// <summary>
-/// The list price of one year (gross incl. VAT, cents): courts × (basis + modules) + members × price per member, at least the minimum.
-/// <see cref="Selection"/> may cover more modules than were asked for, when a package is not dearer than the single modules.
-/// </summary>
-public record BillingYearPrice(int Courts, int Members, BillingSelection Selection, long RatePerCourtCents, long CourtsCents, long MembersCents, long MinimumTopUpCents)
+/// <summary>The courts of one tier: <see cref="Courts"/> courts from court <see cref="FromCourt"/> on, at <see cref="PerCourtCents"/> each.</summary>
+public record CourtTierShare(int FromCourt, int Courts, long PerCourtCents)
 {
-    public long ListPriceCents => CourtsCents + MembersCents + MinimumTopUpCents;
+    public int ToCourt => FromCourt + Courts - 1;
+    public long AmountCents => Courts * PerCourtCents;
+}
+
+/// <summary>
+/// The list price of one year (gross incl. VAT, cents): the license + the courts (graduated by the court tiers) + courts × modules +
+/// members × price per member. <see cref="Selection"/> may cover more modules than were asked for, when a package is not dearer than the
+/// single modules.
+/// </summary>
+public record BillingYearPrice(int Courts, int Members, BillingSelection Selection, long LicenseCents, IReadOnlyList<CourtTierShare> CourtTiers,
+    long MembersCents)
+{
+    /// <summary>The basis of all courts, tier by tier.</summary>
+    public long CourtsCents => CourtTiers.Sum(t => t.AmountCents);
+
+    /// <summary>The modules: courts × the price per court of the selection.</summary>
+    public long ModulesCents => Courts * Selection.PerCourtCents;
+
+    public long ListPriceCents => LicenseCents + CourtsCents + ModulesCents + MembersCents;
 }
 
 /// <summary>Everything about prices that is arithmetic. Amounts are cents, rounded half away from zero.</summary>
@@ -59,11 +74,21 @@ public static class BillingCalculator
     {
         EnsureCounts(courts, members);
         var selection = Select(priceList, modules);
-        var rate = priceList.BasePerCourtCents + selection.PerCourtCents;
-        var courtsCents = courts * rate;
-        var membersCents = members * priceList.PerMemberCents;
-        var topUp = Math.Max(0, priceList.MinimumCents - courtsCents - membersCents);
-        return new BillingYearPrice(courts, members, selection, rate, courtsCents, membersCents, topUp);
+        return new BillingYearPrice(courts, members, selection, priceList.LicenseCents, CourtTiers(priceList, courts), members * priceList.PerMemberCents);
+    }
+
+    /// <summary>How <paramref name="courts"/> courts fall into the court tiers of the price list (tiers without a court are left out).</summary>
+    public static List<CourtTierShare> CourtTiers(BillingPriceList priceList, int courts)
+    {
+        var shares = new List<CourtTierShare>();
+        var tiers = priceList.CourtTiers;
+        for (var i = 0; i < tiers.Count && tiers[i].FromCourt <= courts; i++)
+        {
+            var to = i + 1 < tiers.Count ? Math.Min(courts, tiers[i + 1].FromCourt - 1) : courts;
+            shares.Add(new CourtTierShare(tiers[i].FromCourt, to - tiers[i].FromCourt + 1, tiers[i].PerCourtCents));
+        }
+
+        return shares;
     }
 
     public static void EnsureCounts(int courts, int members)

@@ -1347,4 +1347,10 @@
   <data name="PracticeCourtRequired@Table" xml:space="preserve">
     <value>Wähle mindestens einen Tisch.</value>
   </data>
+  <data name="BillingInvalidCourtTiers" xml:space="preserve">
+    <value>Die Platzpreise brauchen eine erste Stufe ab Platz 1, danach Stufen, die bei späteren Plätzen beginnen (höchstens Platz {1}) und nicht mehr kosten als die Stufe davor, höchstens {0} Stufen.</value>
+  </data>
+  <data name="BillingInvalidCourtTiers@Table" xml:space="preserve">
+    <value>Die Tischpreise brauchen eine erste Stufe ab Tisch 1, danach Stufen, die bei späteren Tischen beginnen (höchstens Tisch {1}) und nicht mehr kosten als die Stufe davor, höchstens {0} Stufen.</value>
+  </data>
 </root>

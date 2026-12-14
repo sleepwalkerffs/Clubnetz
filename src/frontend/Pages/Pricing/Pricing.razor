@@ -55,26 +55,29 @@
                         <div class="pricing-quote__year">@BillingFormat.Money(result.YearCents, result.Currency)</div>
                         <div class="pricing-quote__per">@L["PerYear"]</div>
                         <div class="pricing-quote__month">@string.Format(L["PerMonth"], BillingFormat.Money((long)Math.Round(result.YearCents / 12m, MidpointRounding.AwayFromZero), result.Currency))</div>
-                        @if (result.FirstYearDiscountPercent > 0)
-                        {
-                            <div class="pricing-quote__first">🎉 @string.Format(L["FirstYear"], BillingFormat.Money(result.FirstYearCents, result.Currency), result.FirstYearDiscountPercent)</div>
-                        }
                         <div class="pricing-quote__lines">
                             <div class="pricing-quote__line">
-                                <span>@string.Format(L["QuoteBreakdownCourts"], result.Courts, BillingFormat.Money(result.RatePerCourtCents, result.Currency))</span>
-                                <span>@BillingFormat.Money(result.CourtsCents, result.Currency)</span>
+                                <span>@L["Line_License"]</span>
+                                <span>@BillingFormat.Money(result.LicenseCents, result.Currency)</span>
                             </div>
+                            @foreach (var tier in result.CourtTiers)
+                            {
+                                <div class="pricing-quote__line">
+                                    <span>@BillingFormat.CourtTierLine(L, tier.FromCourt, tier.Courts, tier.PerCourtCents, result.Currency)</span>
+                                    <span>@BillingFormat.Money(tier.AmountCents, result.Currency)</span>
+                                </div>
+                            }
+                            @if (result.ModulesCents > 0)
+                            {
+                                <div class="pricing-quote__line">
+                                    <span>@BillingFormat.ModulesLine(L, BillingFormat.ModulesText(ModulesLocale, priceList, result.PackageKeys, result.SingleModules), result.Courts, result.ModulesPerCourtCents, result.Currency)</span>
+                                    <span>@BillingFormat.Money(result.ModulesCents, result.Currency)</span>
+                                </div>
+                            }
                             <div class="pricing-quote__line">
                                 <span>@string.Format(L["QuoteBreakdownMembers"], result.Members, BillingFormat.Money(priceList.PerMemberCents, currency))</span>
                                 <span>@BillingFormat.Money(result.MembersCents, result.Currency)</span>
                             </div>
-                            @if (result.MinimumTopUpCents > 0)
-                            {
-                                <div class="pricing-quote__line">
-                                    <span>@string.Format(L["QuoteBreakdownMinimum"], BillingFormat.Money(priceList.MinimumCents, currency))</span>
-                                    <span>@BillingFormat.Money(result.MinimumTopUpCents, result.Currency)</span>
-                                </div>
-                            }
                         </div>
                         <div class="pricing-quote__includes">
                             @string.Format(L["QuoteIncludes"], result.PackageKeys.Count + result.SingleModules.Count == 0
@@ -93,17 +96,17 @@
 
         <SectionCard Emoji="💡" Title="@L["HowTitle"]">
             <ul class="pricing__how">
-                <li>@string.Format(L["HowBasis"], BillingFormat.Money(priceList.BasePerCourtCents, currency), BillingFormat.Money(priceList.PerMemberCents, currency), BillingFormat.Money(priceList.MinimumCents, currency))</li>
+                <li>@string.Format(L["HowBasis"], BillingFormat.Money(priceList.LicenseCents, currency), BillingFormat.CourtTiersText(L, priceList.CourtTiers, currency), BillingFormat.Money(priceList.PerMemberCents, currency))</li>
+                @if (priceList.CourtTiers.Count > 1)
+                {
+                    <li>@L["HowCourtTiers"]</li>
+                }
                 <li>@L["HowModules"]</li>
                 @if (priceList.Packages.Count > 0)
                 {
                     <li>@L["HowPackages"]</li>
                 }
                 <li>@L["HowYear"]</li>
-                @if (priceList.FirstYearDiscountPercent > 0)
-                {
-                    <li>@string.Format(L["HowFirstYear"], priceList.FirstYearDiscountPercent)</li>
-                }
                 @if (priceList.PriceGuaranteeYears > 0)
                 {
                     <li>@string.Format(L["GuaranteeHint"], priceList.PriceGuaranteeYears)</li>

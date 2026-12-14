@@ -3,10 +3,26 @@
     "id": 10,
     "validFrom": "2026-12-01",
     "currency": "eur",
-    "basePerCourtCents": 4900,
-    "perMemberCents": 100,
-    "minimumCents": 24900,
-    "firstYearDiscountPercent": 50,
+    "licenseCents": 20000,
+    "courtTiers": [
+      {
+        "fromCourt": 1,
+        "perCourtCents": 5900
+      },
+      {
+        "fromCourt": 4,
+        "perCourtCents": 4900
+      },
+      {
+        "fromCourt": 7,
+        "perCourtCents": 3900
+      },
+      {
+        "fromCourt": 10,
+        "perCourtCents": 2900
+      }
+    ],
+    "perMemberCents": 50,
     "priceGuaranteeYears": 3,
     "modulePrices": [
       {

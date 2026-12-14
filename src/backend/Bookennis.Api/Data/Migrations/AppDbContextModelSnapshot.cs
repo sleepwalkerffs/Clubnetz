@@ -1461,18 +1461,16 @@ namespace Bookennis.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "BillingPriceLists_Id_Sequence");
 
-                    b.Property<long>("BasePerCourtCents")
-                        .HasColumnType("bigint");
+                    b.Property<string>("CourtTiers")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
-                    b.Property<int>("FirstYearDiscountPercent")
-                        .HasColumnType("integer");
-
-                    b.Property<long>("MinimumCents")
+                    b.Property<long>("LicenseCents")
                         .HasColumnType("bigint");
 
                     b.Property<string>("ModulePrices")
@@ -1661,9 +1659,6 @@ namespace Bookennis.Api.Data.Migrations
 
                     b.Property<int>("DiscountPercent")
                         .HasColumnType("integer");
-
-                    b.Property<bool>("FirstYearDiscount")
-                        .HasColumnType("boolean");
 
                     b.Property<int>("GuaranteedUntilYear")
                         .HasColumnType("integer");

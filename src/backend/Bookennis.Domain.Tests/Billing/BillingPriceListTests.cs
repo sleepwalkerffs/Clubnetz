@@ -12,15 +12,14 @@ public class BillingPriceListTests
         => BillingPriceList.Initial with { Packages = packages };
 
     [Fact]
-    public void Initial_HasTheStrategyPrices()
+    public void Initial_HasThePricesOfModelB2()
     {
         var priceList = InitialPriceList();
 
         priceList.Currency.Should().Be("eur");
-        priceList.BasePerCourtCents.Should().Be(4900);
-        priceList.PerMemberCents.Should().Be(100);
-        priceList.MinimumCents.Should().Be(24_900);
-        priceList.FirstYearDiscountPercent.Should().Be(50);
+        priceList.LicenseCents.Should().Be(20_000);
+        priceList.CourtTiers.Should().Equal(new CourtTier(1, 5900), new CourtTier(4, 4900), new CourtTier(7, 3900), new CourtTier(10, 2900));
+        priceList.PerMemberCents.Should().Be(50);
         priceList.PriceGuaranteeYears.Should().Be(3);
         priceList.PriceOf(ClubModule.Clubhouse).Should().Be(600);
         priceList.PriceOf(ClubModule.Accounting).Should().Be(900);
@@ -53,7 +52,7 @@ public class BillingPriceListTests
     [Fact]
     public void NegativePrice_IsRejected()
     {
-        Rejected(() => new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { BasePerCourtCents = -1 }),
+        Rejected(() => new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { LicenseCents = -1 }),
             BillingErrorCode.BillingInvalidPrice);
     }
 
@@ -72,13 +71,38 @@ public class BillingPriceListTests
             BillingErrorCode.BillingInvalidPrice);
     }
 
-    [Theory]
-    [InlineData(-1)]
-    [InlineData(101)]
-    public void InvalidFirstYearDiscount_IsRejected(int percent)
+    [Fact]
+    public void NegativeCourtPrice_IsRejected()
     {
-        Rejected(() => new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { FirstYearDiscountPercent = percent }),
-            BillingErrorCode.BillingInvalidPercent);
+        Rejected(() => new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { CourtTiers = [new(1, 5900), new(4, -1)] }),
+            BillingErrorCode.BillingInvalidPrice);
+    }
+
+    [Fact]
+    public void CourtTiers_AreSorted()
+    {
+        var priceList = new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { CourtTiers = [new(5, 3000), new(1, 5000)] });
+
+        priceList.CourtTiers.Should().Equal(new CourtTier(1, 5000), new CourtTier(5, 3000));
+    }
+
+    public static TheoryData<CourtTier[]> InvalidCourtTiers => new()
+    {
+        Array.Empty<CourtTier>(),
+        new CourtTier[] { new(2, 5900) },
+        new CourtTier[] { new(1, 5900), new(4, 4900), new(4, 3900) },
+        new CourtTier[] { new(1, 5900), new(0, 4900) },
+        new CourtTier[] { new(1, 5900), new(BillingCalculator.MaxCourts + 1, 2900) },
+        new CourtTier[] { new(1, 4900), new(4, 5900) },
+        Enumerable.Range(0, BillingPriceList.MaxCourtTiers + 1).Select(i => new CourtTier(1 + i, 5000)).ToArray(),
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidCourtTiers))]
+    public void InvalidCourtTiers_AreRejected(CourtTier[] tiers)
+    {
+        Rejected(() => new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { CourtTiers = tiers }),
+            BillingErrorCode.BillingInvalidCourtTiers);
     }
 
     [Theory]
@@ -147,17 +171,18 @@ public class BillingPriceListTests
     {
         var priceList = InitialPriceList();
 
-        Rejected(() => priceList.Update(BillingPriceList.Initial with { BasePerCourtCents = 5900, MinimumCents = -1 }), BillingErrorCode.BillingInvalidPrice);
+        Rejected(() => priceList.Update(BillingPriceList.Initial with { LicenseCents = 30_000, CourtTiers = [new(2, 4900)] }),
+            BillingErrorCode.BillingInvalidCourtTiers);
 
-        priceList.BasePerCourtCents.Should().Be(4900);
-        priceList.MinimumCents.Should().Be(24_900);
+        priceList.LicenseCents.Should().Be(20_000);
+        priceList.CourtTiers.Should().HaveCount(4);
     }
 
     [Fact]
     public void ValidOn_IsTheLatestVersionStartedBeforeTheDay()
     {
         var first = new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial);
-        var second = new BillingPriceList(new DateOnly(2028, 1, 1), BillingPriceList.Initial with { BasePerCourtCents = 5500 });
+        var second = new BillingPriceList(new DateOnly(2028, 1, 1), BillingPriceList.Initial with { LicenseCents = 25_000 });
         BillingPriceList[] lists = [second, first];
 
         BillingPriceList.ValidOn(lists, new DateOnly(2026, 12, 31)).Should().BeNull();

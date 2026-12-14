@@ -11,12 +11,27 @@
         <div class="price-editor__hint">@L["AmountsHint"]</div>
         <div class="price-editor__grid">
             <MudDatePicker Label="@L["ValidFrom"]" @bind-Date="validFrom" Variant="Variant.Outlined" PickerVariant="PickerVariant.Dialog" Required="true" />
-            <MudNumericField T="decimal" Label="@L["BasePerCourt"]" @bind-Value="basePerCourt" Variant="Variant.Outlined" Min="0" Format="N2" />
+            <MudNumericField T="decimal" Label="@L["License"]" @bind-Value="license" Variant="Variant.Outlined" Min="0" Format="N2" />
             <MudNumericField T="decimal" Label="@L["PerMember"]" @bind-Value="perMember" Variant="Variant.Outlined" Min="0" Format="N2" />
-            <MudNumericField T="decimal" Label="@L["Minimum"]" @bind-Value="minimum" Variant="Variant.Outlined" Min="0" Format="N2" />
-            <MudNumericField T="int" Label="@L["FirstYearDiscount"]" @bind-Value="firstYearDiscount" Variant="Variant.Outlined" Min="0" Max="100" />
             <MudNumericField T="int" Label="@L["GuaranteeYears"]" @bind-Value="guaranteeYears" Variant="Variant.Outlined" Min="0" Max="20" />
         </div>
+
+        <div class="price-editor__title">
+            <span>@L["CourtTiersTitle"]</span>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="AddCourtTier"
+                       Disabled="@(courtTiers.Count >= MaxCourtTiers)">@L["AddCourtTier"]</MudButton>
+        </div>
+        <div class="price-editor__hint">@L["CourtTiersHint"]</div>
+        @foreach (var tier in courtTiers)
+        {
+            var first = tier == courtTiers[0];
+            <div class="price-editor__tier">
+                <MudNumericField T="int" Label="@L["FromCourt"]" @bind-Value="tier.FromCourt" Variant="Variant.Outlined" Min="1" Max="200" Disabled="first" />
+                <MudNumericField T="decimal" Label="@L["PerCourt"]" @bind-Value="tier.Price" Variant="Variant.Outlined" Min="0" Format="N2" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" Disabled="first"
+                               aria-label="@L["RemoveCourtTier"]" title="@L["RemoveCourtTier"]" OnClick="() => courtTiers.Remove(tier)" />
+            </div>
+        }
 
         <div class="price-editor__title">@L["ModulePricesTitle"]</div>
         <div class="price-editor__grid">
@@ -79,6 +94,15 @@
 
     [Parameter] public DateOnly ValidFrom { get; set; }
 
+    /// <summary>Kept small like the backend (<c>BillingPriceList.MaxCourtTiers</c>).</summary>
+    private const int MaxCourtTiers = 10;
+
+    private sealed class CourtTierModel
+    {
+        public int FromCourt { get; set; } = 1;
+        public decimal Price { get; set; }
+    }
+
     private sealed class PackageModel
     {
         public string Key { get; set; } = "";
@@ -90,10 +114,9 @@
     }
 
     private DateTime? validFrom;
-    private decimal basePerCourt;
+    private decimal license;
     private decimal perMember;
-    private decimal minimum;
-    private int firstYearDiscount;
+    private readonly List<CourtTierModel> courtTiers = [new()];
     private int guaranteeYears = 3;
     private readonly Dictionary<ClubModule, decimal> modulePrices = ClubModuleInfo.All.ToDictionary(m => m, _ => 0m);
     private readonly List<PackageModel> packages = [];
@@ -104,10 +127,13 @@
         if (Source is not { } source)
             return;
 
-        basePerCourt = Euros(source.BasePerCourtCents);
+        license = Euros(source.LicenseCents);
         perMember = Euros(source.PerMemberCents);
-        minimum = Euros(source.MinimumCents);
-        firstYearDiscount = source.FirstYearDiscountPercent;
+        if (source.CourtTiers.Count > 0)
+        {
+            courtTiers.Clear();
+            courtTiers.AddRange(source.CourtTiers.OrderBy(t => t.FromCourt).Select(t => new CourtTierModel { FromCourt = t.FromCourt, Price = Euros(t.PerCourtCents) }));
+        }
         guaranteeYears = source.PriceGuaranteeYears;
         foreach (var price in source.ModulePrices)
             modulePrices[price.Module] = Euros(price.PerCourtCents);
@@ -121,6 +147,13 @@
 
     private static long Cents(decimal euros) => (long)Math.Round(euros * 100m, MidpointRounding.AwayFromZero);
 
+    /// <summary>A new tier three courts after the last one, at its price (the admin lowers it).</summary>
+    private void AddCourtTier()
+    {
+        var last = courtTiers.MaxBy(t => t.FromCourt);
+        courtTiers.Add(new CourtTierModel { FromCourt = (last?.FromCourt ?? 0) + 3, Price = last?.Price ?? 0 });
+    }
+
     private void AddPackage()
         => packages.Add(new PackageModel { SortOrder = packages.Count == 0 ? 1 : packages.Max(p => p.SortOrder) + 1 });
 
@@ -132,10 +165,9 @@
         var model = new SavePriceListModel
         {
             ValidFrom = DateOnly.FromDateTime(from),
-            BasePerCourtCents = Cents(basePerCourt),
+            LicenseCents = Cents(license),
+            CourtTiers = courtTiers.OrderBy(t => t.FromCourt).Select(t => new CourtTierDto { FromCourt = t.FromCourt, PerCourtCents = Cents(t.Price) }).ToList(),
             PerMemberCents = Cents(perMember),
-            MinimumCents = Cents(minimum),
-            FirstYearDiscountPercent = firstYearDiscount,
             PriceGuaranteeYears = guaranteeYears,
             ModulePrices = modulePrices.Select(p => new ModulePriceDto { Module = p.Key, PerCourtCents = Cents(p.Value) }).ToList(),
             Packages = packages.Select(p => new BillingPackageDto

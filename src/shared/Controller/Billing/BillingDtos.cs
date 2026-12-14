@@ -62,14 +62,14 @@ public enum BillingLineKind
 {
     Courts = 0,
     Members = 1,
-    Minimum = 2,
+    License = 2,
     PartOfYear = 3,
-    FirstYearDiscount = 4,
     ClubDiscount = 5,
     Credit = 6,
     AddedModules = 7,
     AddedCourts = 8,
     AddedMembers = 9,
+    Modules = 10,
 }
 
 public static class ClubModuleInfo
@@ -93,6 +93,13 @@ public record ModulePriceDto
     public long PerCourtCents { get; set; }
 }
 
+/// <summary>The basis costs <see cref="PerCourtCents"/> for every court from <see cref="FromCourt"/> on, until the next tier starts.</summary>
+public record CourtTierDto
+{
+    public int FromCourt { get; set; } = 1;
+    public long PerCourtCents { get; set; }
+}
+
 public record BillingPackageDto
 {
     /// <summary>Lower case letters, digits and dashes; stays the same across versions of the price list.</summary>
@@ -110,10 +117,11 @@ public record PriceListDto
     public int Id { get; set; }
     public DateOnly ValidFrom { get; set; }
     public string Currency { get; set; } = "eur";
-    public long BasePerCourtCents { get; set; }
+    public long LicenseCents { get; set; }
+
+    /// <summary>Sorted, the first starts at court 1.</summary>
+    public List<CourtTierDto> CourtTiers { get; set; } = [];
     public long PerMemberCents { get; set; }
-    public long MinimumCents { get; set; }
-    public int FirstYearDiscountPercent { get; set; }
     public int PriceGuaranteeYears { get; set; }
     public List<ModulePriceDto> ModulePrices { get; set; } = [];
     public List<BillingPackageDto> Packages { get; set; } = [];
@@ -128,10 +136,9 @@ public record PriceListDto
 public record SavePriceListModel
 {
     public DateOnly ValidFrom { get; set; }
-    public long BasePerCourtCents { get; set; }
+    public long LicenseCents { get; set; }
+    public List<CourtTierDto> CourtTiers { get; set; } = [];
     public long PerMemberCents { get; set; }
-    public long MinimumCents { get; set; }
-    public int FirstYearDiscountPercent { get; set; }
     public int PriceGuaranteeYears { get; set; } = 3;
     public List<ModulePriceDto> ModulePrices { get; set; } = [];
     public List<BillingPackageDto> Packages { get; set; } = [];
@@ -151,21 +158,21 @@ public record PriceQuoteResult
     public int Courts { get; set; }
     public int Members { get; set; }
 
-    /// <summary>Basis + modules per court and year.</summary>
-    public long RatePerCourtCents { get; set; }
-    public long CourtsCents { get; set; }
-    public long MembersCents { get; set; }
+    public long LicenseCents { get; set; }
 
-    /// <summary>Added to reach the minimum price.</summary>
-    public long MinimumTopUpCents { get; set; }
+    /// <summary>The basis of the courts, tier by tier (tiers without a court are left out).</summary>
+    public List<CourtTierShareDto> CourtTiers { get; set; } = [];
+    public long CourtsCents { get; set; }
+
+    /// <summary>The modules per court (packages and single modules).</summary>
+    public long ModulesPerCourtCents { get; set; }
+
+    /// <summary>Courts × <see cref="ModulesPerCourtCents"/>.</summary>
+    public long ModulesCents { get; set; }
+    public long MembersCents { get; set; }
 
     /// <summary>A year at list price.</summary>
     public long YearCents { get; set; }
-
-    /// <summary>The first year with the discount of the price list (from January).</summary>
-    public long FirstYearCents { get; set; }
-
-    public int FirstYearDiscountPercent { get; set; }
 
     /// <summary>The cheapest packages for the modules asked for.</summary>
     public List<string> PackageKeys { get; set; } = [];
@@ -173,6 +180,16 @@ public record PriceQuoteResult
 
     /// <summary>Everything that is included (a package may bring more than was asked for).</summary>
     public List<ClubModule> Modules { get; set; } = [];
+}
+
+/// <summary>The courts of one tier in a quote.</summary>
+public record CourtTierShareDto
+{
+    public int FromCourt { get; set; }
+    public int ToCourt { get; set; }
+    public int Courts { get; set; }
+    public long PerCourtCents { get; set; }
+    public long AmountCents { get; set; }
 }
 
 /// <summary>The price list that is valid today, for the public price page.</summary>
@@ -229,7 +246,6 @@ public record SubscriptionDto
     public int PaidMembers { get; set; }
     public List<ClubModule> Modules { get; set; } = [];
     public int DiscountPercent { get; set; }
-    public bool FirstYearDiscount { get; set; }
     public long CreditCents { get; set; }
     public int GuaranteedUntilYear { get; set; }
     public int PriceListId { get; set; }
@@ -256,6 +272,9 @@ public record BillingInvoiceLineDto
     public int? Percent { get; set; }
     public int? Months { get; set; }
     public int? Year { get; set; }
+
+    /// <summary>The first court of a court tier line.</summary>
+    public int? FromCourt { get; set; }
 }
 
 public record BillingInvoiceDto
@@ -340,7 +359,7 @@ public record BillingPreviewDto
 
     /// <summary>
     /// Starting a subscription: what a whole year costs from 1 January of <see cref="NextYear"/> (list price with the courts and members of
-    /// today, without the first year discount; the club's discount and credit come off the invoice).
+    /// today; the club's discount and credit come off the invoice).
     /// </summary>
     public long? NextYearCents { get; set; }
     public int NextYear { get; set; }
@@ -397,13 +416,11 @@ public record AdminStartSubscriptionModel
     public BillingContactDto Contact { get; set; } = new();
     public int StartYear { get; set; }
     public int DiscountPercent { get; set; }
-    public bool FirstYearDiscount { get; set; } = true;
 }
 
 public record UpdateSubscriptionTermsModel
 {
     public int DiscountPercent { get; set; }
-    public bool FirstYearDiscount { get; set; }
     public long CreditCents { get; set; }
     public int GuaranteedUntilYear { get; set; }
     public int PaidCourts { get; set; }

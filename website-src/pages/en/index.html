@@ -33,9 +33,9 @@ nav: home
                 "offers": {
                     "@type": "AggregateOffer",
                     "priceCurrency": "EUR",
-                    "lowPrice": "{{plain:minimum}}",
+                    "lowPrice": "{{plain:lowest}}",
                     "url": "https://clubnetz.app/pricing/",
-                    "description": "Yearly price per club: a basis per court and per registered member, modules on top. 30 days free to test."
+                    "description": "Yearly price per club: a license, a basis per court and per registered member, modules on top. 30 days free to test."
                 },
                 "featureList": [
                     "Court booking with play modes, opening hours, prime time and quotas",
@@ -62,7 +62,7 @@ nav: home
         "@type": "FAQPage",
         "mainEntity": [
             { "@type": "Question", "name": "Can we test Clubnetz for free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, in two ways. The live demo shows every feature with two sample clubs, without registration. And when you register your club, you can use Clubnetz for 30 days for free before you decide." } },
-            { "@type": "Question", "name": "What does Clubnetz cost?", "acceptedAnswer": { "@type": "Answer", "text": "A yearly price per club: a basis per court plus a small amount per registered member, with a minimum per year. Modules like accounting or online payments are added per court. In the first year there is a discount. Members never pay anything to Clubnetz." } },
+            { "@type": "Question", "name": "What does Clubnetz cost?", "acceptedAnswer": { "@type": "Answer", "text": "A yearly price per club: a license, a basis per court that gets cheaper with more courts, and a small amount per registered member. Modules like accounting or online payments are added per court. Members never pay anything to Clubnetz." } },
             { "@type": "Question", "name": "Is Clubnetz only for tennis clubs?", "acceptedAnswer": { "@type": "Answer", "text": "No. Tennis and padel courts can be booked side by side, and Clubnetz also works for squash, badminton, pickleball, table tennis and billiards. Memberships can be sold per sport." } },
             { "@type": "Question", "name": "Do members have to install an app?", "acceptedAnswer": { "@type": "Answer", "text": "No. Clubnetz runs in the browser on every phone, tablet and computer. Members who want to add it to their home screen, where it behaves like an app and sends push notifications." } },
             { "@type": "Question", "name": "How do our members get in?", "acceptedAnswer": { "@type": "Answer", "text": "Members create a free account with their email address and join your club. The board enrolls them in the season by hand or they pay their membership fee online, which enrolls them automatically." } },
@@ -101,7 +101,7 @@ nav: home
                     <li><strong>Hosted in the EU</strong><span>Your club's data stays in Europe.</span></li>
                     <li><strong>No app needed</strong><span>Runs in the browser on every phone.</span></li>
                     <li><strong>Tennis and padel</strong><span>In one booking grid, plus <a href="{{url:sports}}">squash and more</a>.</span></li>
-                    <li><strong>From {{price:minimum}} a year</strong><span>30 days free to test.</span></li>
+                    <li><strong>License {{price:license}} a year</strong><span>30 days free to test.</span></li>
                     <li><strong>Only the club pays</strong><span>Members use Clubnetz at no cost.</span></li>
                 </ul>
             </div>
@@ -214,20 +214,21 @@ nav: home
                 <div>
                     <p class="eyebrow">Pricing</p>
                     <h2>A fair price that grows with your club</h2>
-                    <p class="soft" style="margin-top: 12px">You pay per court and per registered member, once a year. Modules you need are added per court; packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
+                    <p class="soft" style="margin-top: 12px">You pay once a year: a license, per court and per registered member. Modules you need are added per court; packages make several of them cheaper. Members never pay anything to Clubnetz.</p>
                     <ul class="checks">
-                        <li>Basis {{price:base}} per court and {{price:member}} per member, at least {{price:minimum}} a year</li>
-                        <li>{{price:discount}} off in the first year</li>
+                        <li>License {{price:license}} per club and year</li>
+                        <li>Basis {{price:courtmax}} to {{price:courtmin}} per court, the more courts the cheaper, and {{price:member}} per member</li>
+                        <li>No minimum price, no setup fee</li>
                         <li>Price guarantee for {{price:guarantee}} years</li>
                         <li>All prices include 20&nbsp;% VAT</li>
                     </ul>
                     <p style="margin-top: 22px"><a class="btn btn--solid" href="{{url:pricing}}">Prices and examples</a></p>
                 </div>
                 <div class="example-box">
-                    <p class="example-box__title">Example: 6 courts, 250 members, package Complete</p>
-                    <p class="example">{{example:6:250:komplett}}</p>
-                    <p class="example-box__title">Example: 3 courts, 80 members, only the basis</p>
-                    <p class="example">{{example:3:80:}}</p>
+                    <p class="example-box__title">Example: 4 courts, 150 members, package Club life</p>
+                    <p class="example">{{example:4:150:clubleben}}</p>
+                    <p class="example-box__title">Example: 2 courts, 140 members, only the basis</p>
+                    <p class="example">{{example:2:140:}}</p>
                 </div>
             </div>
         </section>
@@ -269,7 +270,7 @@ nav: home
                     </details>
                     <details>
                         <summary>What does Clubnetz cost?</summary>
-                        <p>A yearly price per club: {{price:base}} per court plus {{price:member}} per registered member, at least {{price:minimum}} a year. Modules like accounting or online payments are added per court, and the first year is {{price:discount}} off. Members never pay anything to Clubnetz. All details on the <a href="{{url:pricing}}">pricing page</a>.</p>
+                        <p>A yearly price per club: a license of {{price:license}}, {{price:courtmax}} to {{price:courtmin}} per court (the more courts, the cheaper) and {{price:member}} per registered member. Modules like accounting or online payments are added per court. Members never pay anything to Clubnetz. All details on the <a href="{{url:pricing}}">pricing page</a>.</p>
                     </details>
                     <details>
                         <summary>Is Clubnetz only for tennis clubs?</summary>

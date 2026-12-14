@@ -57,7 +57,7 @@ public class ClubSubscription : TenantDomainEntity, IAggregateRoot
 #pragma warning restore CS8618
 
     public ClubSubscription(int clubId, BillingPriceList priceList, int startYear, IEnumerable<ClubModule> modules, BillingContact contact,
-        int discountPercent, bool firstYearDiscount)
+        int discountPercent)
     {
         ClubId = clubId;
         StartYear = startYear;
@@ -65,7 +65,6 @@ public class ClubSubscription : TenantDomainEntity, IAggregateRoot
         Modules = ClubModules.Normalize(modules);
         Contact = contact;
         SetDiscount(discountPercent);
-        FirstYearDiscount = firstYearDiscount;
         Status = SubscriptionStatus.Active;
     }
 
@@ -94,9 +93,6 @@ public class ClubSubscription : TenantDomainEntity, IAggregateRoot
 
     /// <summary>Discount of the club on every invoice (e.g. a founding club), percent.</summary>
     public int DiscountPercent { get; private set; }
-
-    /// <summary>The first year gets the discount of the price list (<see cref="BillingPriceList.FirstYearDiscountPercent"/>).</summary>
-    public bool FirstYearDiscount { get; private set; }
 
     /// <summary>Credit (e.g. for a club that was recommended) taken off the next invoices.</summary>
     public long CreditCents { get; private set; }
@@ -135,7 +131,7 @@ public class ClubSubscription : TenantDomainEntity, IAggregateRoot
         DiscountPercent = percent;
     }
 
-    public void SetTerms(int discountPercent, bool firstYearDiscount, long creditCents, int guaranteedUntilYear)
+    public void SetTerms(int discountPercent, long creditCents, int guaranteedUntilYear)
     {
         SetDiscount(discountPercent);
         if (creditCents is < 0 or > BillingPriceList.MaxPriceCents)
@@ -143,7 +139,6 @@ public class ClubSubscription : TenantDomainEntity, IAggregateRoot
         if (guaranteedUntilYear < StartYear - 1 || guaranteedUntilYear > StartYear + 20)
             throw new PreconditionException(BillingErrorCode.BillingInvalidStartYear, "Invalid year of the price guarantee.");
 
-        FirstYearDiscount = firstYearDiscount;
         CreditCents = creditCents;
         GuaranteedUntilYear = guaranteedUntilYear;
     }

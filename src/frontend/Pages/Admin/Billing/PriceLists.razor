@@ -54,11 +54,17 @@
                     </div>
 
                     <div class="price-list__facts">
-                        <Fact Label="@L["BasePerCourt"]" Value="@Money(priceList, priceList.BasePerCourtCents)" />
+                        <Fact Label="@L["License"]" Value="@Money(priceList, priceList.LicenseCents)" />
                         <Fact Label="@L["PerMember"]" Value="@Money(priceList, priceList.PerMemberCents)" />
-                        <Fact Label="@L["Minimum"]" Value="@Money(priceList, priceList.MinimumCents)" />
-                        <Fact Label="@L["FirstYearDiscount"]" Value="@($"{priceList.FirstYearDiscountPercent} %")" />
                         <Fact Label="@L["GuaranteeYears"]" Value="@priceList.PriceGuaranteeYears.ToString(System.Globalization.CultureInfo.CurrentCulture)" />
+                    </div>
+
+                    <div class="price-list__subtitle">@L["CourtTiersTitle"]</div>
+                    <div class="price-list__facts">
+                        @foreach (var tier in priceList.CourtTiers)
+                        {
+                            <Fact Label="@string.Format(L["FromCourtValue"], tier.FromCourt)" Value="@Money(priceList, tier.PerCourtCents)" />
+                        }
                     </div>
 
                     <div class="price-list__subtitle">@L["ModulePricesTitle"]</div>

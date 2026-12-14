@@ -30,6 +30,14 @@
     }
 }
 
+/* One court tier: from which court, the price, remove */
+.price-editor__tier {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+
 .price-editor__package {
     padding: 12px;
     border-radius: 14px;

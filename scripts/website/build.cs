@@ -37,7 +37,7 @@ if (args.Length >= 2 && args[0] == "--prices")
     using var http = new HttpClient();
     var json = await http.GetStringAsync(args[1]);
     var node = JsonNode.Parse(json) ?? throw new InvalidOperationException("Empty catalog");
-    if (node["priceList"] is not JsonObject list || list["basePerCourtCents"] is null || list["modulePrices"] is not JsonArray || list["packages"] is not JsonArray)
+    if (node["priceList"] is not JsonObject list || list["licenseCents"] is null || list["courtTiers"] is not JsonArray { Count: > 0 } || list["modulePrices"] is not JsonArray || list["packages"] is not JsonArray)
     {
         Console.Error.WriteLine("error: the catalog has no current price list; prices.json was not changed");
         return 1;
@@ -373,7 +373,9 @@ string Expand(string html, Page page)
     html = Regex.Replace(html, @"\{\{videos(?::([a-z0-9,-]+))?\}\}", m => VideoCards(lang, m.Groups[1].Success ? m.Groups[1].Value.Split(',') : null));
     html = Regex.Replace(html, @"\{\{video:([a-z0-9-]+)\}\}", m => VideoCards(lang, [m.Groups[1].Value]));
     html = html.Replace("{{prices}}", PriceTables(lang));
-    html = Regex.Replace(html, @"\{\{plain:minimum\}\}", _ => (L(prices["minimumCents"]) / 100m).ToString("0.##", CultureInfo.InvariantCulture));
+    html = html.Replace("{{courttiers}}", CourtTiers(lang));
+    // The least a year can cost (structured data): the license and one court
+    html = Regex.Replace(html, @"\{\{plain:lowest\}\}", _ => (YearCents(1, 0, "") / 100m).ToString("0.##", CultureInfo.InvariantCulture));
     html = Regex.Replace(html, @"\{\{media:([a-z-]+)\}\}", m => Media(lang, m.Groups[1].Value));
     if (html.Contains("{{tutorials-teaser}}"))
         html = html.Replace("{{tutorials-teaser}}", !videos.Any(v => Ready(v, lang)) ? "" : Expand(Partial("tutorials-teaser", page), page));
@@ -398,10 +400,11 @@ string Span(string key, string value) => $"<span data-price=\"{key}\">{value}</s
 
 string PriceValue(string lang, string name) => name switch
 {
-    "base" => Span("base", Money(lang, L(prices["basePerCourtCents"]))),
+    "license" => Span("license", Money(lang, L(prices["licenseCents"]))),
     "member" => Span("member", Money(lang, L(prices["perMemberCents"]))),
-    "minimum" => Span("minimum", Money(lang, L(prices["minimumCents"]))),
-    "discount" => Span("discount", L(prices["firstYearDiscountPercent"]) + " %"),
+    // The dearest court (the first tier) and the cheapest (the last tier)
+    "courtmax" => Span("courtmax", Money(lang, Tiers()[0].PerCourtCents)),
+    "courtmin" => Span("courtmin", Money(lang, Tiers()[^1].PerCourtCents)),
     "guarantee" => Span("guarantee", L(prices["priceGuaranteeYears"]).ToString(CultureInfo.InvariantCulture)),
     _ when name.StartsWith("module:") && prices["modulePrices"]!.AsArray().FirstOrDefault(m => (string)m!["module"]! == name[7..]) is { } module
         => Span(name, Money(lang, L(module["perCourtCents"]))),
@@ -426,14 +429,42 @@ long PackagePerCourt(string key)
     return 0;
 }
 
-string PriceExample(string lang, int courts, int members, string package)
+// The court tiers of the price list, sorted (the first starts at court 1).
+List<(int FromCourt, long PerCourtCents)> Tiers()
+    => prices["courtTiers"]!.AsArray().Select(t => ((int)t!["fromCourt"]!, L(t["perCourtCents"]))).OrderBy(t => t.Item1).ToList();
+
+// What a year costs, like BillingCalculator.YearPrice: license + courts tier by tier + courts × package + members.
+long YearCents(int courts, int members, string package)
 {
-    var rate = L(prices["basePerCourtCents"]) + PackagePerCourt(package);
-    var list = Math.Max(courts * rate + members * L(prices["perMemberCents"]), L(prices["minimumCents"]));
-    var first = list - (long)Math.Round(list * (decimal)L(prices["firstYearDiscountPercent"]) / 100, MidpointRounding.AwayFromZero);
-    var id = $"{courts}-{members}-{package}";
-    return $"<span class=\"example__year\" data-price=\"example:{id}:list\">{Money(lang, list)}</span>" +
-           $"<span class=\"example__first\">{T(lang, "firstYear")} <span data-price=\"example:{id}:first\">{Money(lang, first)}</span></span>";
+    var tiers = Tiers();
+    long courtsCents = 0;
+    for (var court = 1; court <= courts; court++)
+        courtsCents += tiers.Last(t => t.FromCourt <= court).PerCourtCents;
+    return L(prices["licenseCents"]) + courtsCents + courts * PackagePerCourt(package) + members * L(prices["perMemberCents"]);
+}
+
+string PriceExample(string lang, int courts, int members, string package)
+    => $"<span class=\"example__year\" data-price=\"example:{courts}-{members}-{package}\">{Money(lang, YearCents(courts, members, package))}</span>";
+
+// The court prices as a list: "Courts 1–3 · €59", ..., "From court 10 · €29". The list names its tiers (data-price-tiers), so the live
+// prices of site.js only replace them when the catalog has the same tiers.
+string CourtTiers(string lang)
+{
+    var tiers = Tiers();
+    var b = new StringBuilder();
+    b.AppendLine($"<ul class=\"court-tiers\" data-price-tiers=\"{string.Join(",", tiers.Select(t => t.FromCourt))}\">");
+    for (var i = 0; i < tiers.Count; i++)
+    {
+        var from = tiers[i].FromCourt;
+        var to = i == tiers.Count - 1 ? 0 : tiers[i + 1].FromCourt - 1;
+        var label = to == 0 ? string.Format(T(lang, "tierFrom"), from)
+            : to == from ? string.Format(T(lang, "tierOne"), from)
+            : string.Format(T(lang, "tierRange"), from, to);
+        b.AppendLine($"  <li><span>{label}</span> <strong>{Span("tier:" + from, Money(lang, tiers[i].PerCourtCents))}</strong></li>");
+    }
+
+    b.AppendLine("</ul>");
+    return b.ToString();
 }
 
 string PriceTables(string lang)

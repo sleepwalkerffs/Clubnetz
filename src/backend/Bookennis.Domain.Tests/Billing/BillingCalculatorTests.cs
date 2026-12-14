@@ -6,65 +6,74 @@ using static Bookennis.Domain.Tests.Billing.BillingTestData;
 namespace Bookennis.Domain.Tests.Billing;
 
 /// <summary>
-/// The first price list: basis 49 €/court, 1 €/member, at least 249 €; modules 6 € (standard) or 9 € (premium) per court;
-/// packages Clubleben 15 €, Verwaltung 24 €, Komplett 36 € per court.
+/// The first price list (model B2): license 200 €, courts 1-3 59 €, 4-6 49 €, 7-9 39 €, from 10 29 €, 0.50 €/member; modules 6 €
+/// (standard) or 9 € (premium) per court; packages Clubleben 15 €, Verwaltung 24 €, Komplett 36 € per court.
 /// </summary>
 public class BillingCalculatorTests
 {
     private readonly BillingPriceList _priceList = InitialPriceList();
 
+    /// <summary>The examples of the price sheet of 12 December 2026.</summary>
+    [Theory]
+    [InlineData(2, 140, false, 38_800)]
+    [InlineData(2, 140, true, 46_000)]
+    [InlineData(4, 200, false, 52_600)]
+    [InlineData(4, 200, true, 67_000)]
+    [InlineData(7, 400, false, 76_300)]
+    [InlineData(7, 400, true, 101_500)]
+    [InlineData(10, 600, false, 97_000)]
+    [InlineData(10, 600, true, 133_000)]
+    public void PriceSheetExamples(int courts, int members, bool allModules, long expectedCents)
+        => BillingCalculator.YearPrice(_priceList, courts, members, allModules ? ClubModules.All : []).ListPriceCents.Should().Be(expectedCents);
+
     [Fact]
-    public void FourCourtsAndClubleben_Cost406()
+    public void FourCourtsAndClubleben_Cost561()
     {
         var price = BillingCalculator.YearPrice(_priceList, 4, 150, Clubleben);
 
-        price.RatePerCourtCents.Should().Be(4900 + 1500);
-        price.CourtsCents.Should().Be(25_600);
-        price.MembersCents.Should().Be(15_000);
-        price.MinimumTopUpCents.Should().Be(0);
-        price.ListPriceCents.Should().Be(40_600);
+        price.LicenseCents.Should().Be(20_000);
+        price.CourtsCents.Should().Be(3 * 5900 + 4900);
+        price.ModulesCents.Should().Be(4 * 1500);
+        price.MembersCents.Should().Be(7500);
+        price.ListPriceCents.Should().Be(56_100);
         price.Selection.Packages.Select(p => p.Key).Should().Equal("clubleben");
     }
 
     [Fact]
-    public void SixCourtsAndKomplett_Cost760()
+    public void Courts_AreCharged_TierByTier()
     {
-        var price = BillingCalculator.YearPrice(_priceList, 6, 250, ClubModules.All);
+        var price = BillingCalculator.YearPrice(_priceList, 7, 0, []);
 
-        price.RatePerCourtCents.Should().Be(8500);
-        price.ListPriceCents.Should().Be(76_000);
-        price.Selection.Packages.Select(p => p.Key).Should().Equal("komplett");
+        price.CourtTiers.Should().Equal(new CourtTierShare(1, 3, 5900), new CourtTierShare(4, 3, 4900), new CourtTierShare(7, 1, 3900));
+        price.CourtTiers.Select(t => t.ToCourt).Should().Equal(3, 6, 7);
+        price.CourtsCents.Should().Be(36_300, "3 × 59 € + 3 × 49 € + 1 × 39 €");
     }
 
     [Fact]
-    public void EightCourtsAndKomplett_Cost1280()
+    public void TheLastTier_CoversEveryCourtAfterIt()
     {
-        var price = BillingCalculator.YearPrice(_priceList, 8, 600, ClubModules.All);
+        var price = BillingCalculator.YearPrice(_priceList, 14, 0, []);
 
-        price.CourtsCents.Should().Be(68_000);
-        price.MembersCents.Should().Be(60_000);
-        price.ListPriceCents.Should().Be(128_000);
+        price.CourtTiers[^1].Should().Be(new CourtTierShare(10, 5, 2900));
+        price.CourtsCents.Should().Be(3 * 5900 + 3 * 4900 + 3 * 3900 + 5 * 2900);
     }
 
     [Fact]
-    public void TinyClub_IsToppedUpToTheMinimum()
+    public void NoCourts_CostTheLicenseAndTheMembers()
     {
-        var price = BillingCalculator.YearPrice(_priceList, 2, 30, []);
+        var price = BillingCalculator.YearPrice(_priceList, 0, 10, ClubModules.All);
 
-        price.CourtsCents.Should().Be(9800);
-        price.MembersCents.Should().Be(3000);
-        price.MinimumTopUpCents.Should().Be(24_900 - 12_800);
-        price.ListPriceCents.Should().Be(24_900);
+        price.CourtTiers.Should().BeEmpty();
+        price.ModulesCents.Should().Be(0);
+        price.ListPriceCents.Should().Be(20_000 + 500);
     }
 
     [Fact]
-    public void ClubAboveTheMinimum_HasNoTopUp()
+    public void OneTier_IsAFlatPricePerCourt()
     {
-        // 5 × 49 € = 245 € + 4 € = 249 € exactly
-        var price = BillingCalculator.YearPrice(_priceList, 5, 4, []);
+        var flat = new BillingPriceList(new DateOnly(2027, 1, 1), BillingPriceList.Initial with { LicenseCents = 0, CourtTiers = [new(1, 4900)] });
 
-        price.MinimumTopUpCents.Should().Be(0);
-        price.ListPriceCents.Should().Be(24_900);
+        BillingCalculator.YearPrice(flat, 6, 0, []).CourtsCents.Should().Be(6 * 4900);
     }
 
     [Fact]

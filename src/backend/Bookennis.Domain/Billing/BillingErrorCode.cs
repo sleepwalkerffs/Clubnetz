@@ -92,4 +92,7 @@ public enum BillingErrorCode
 
     /// <summary>The Stripe tax rate (<c>Billing__TaxRateId</c>) is not an active inclusive rate: no invoice is sent until it is replaced.</summary>
     BillingTaxRateNotInclusive = 27,
+
+    /// <summary>The court prices need a first tier from court 1, then tiers that start at later courts. Details: the maximum number of tiers.</summary>
+    BillingInvalidCourtTiers = 28,
 }

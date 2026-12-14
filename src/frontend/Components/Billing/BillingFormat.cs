@@ -46,7 +46,42 @@ public static class BillingFormat
             .Concat(Ordered(modules).Where(m => !covered.Contains(m)).Select(m => ModuleName(modulesLocale, m))));
     }
 
-    /// <summary>A line of an invoice or preview as a sentence, e.g. "6 courts × €64.00 (Basis + Club life)" or "Discount first year −50 %".</summary>
+    /// <summary>
+    /// The court prices of a price list as words: "courts 1–3 €59.00 each, courts 4–6 €49.00 each, from court 10 €29.00 each" (the money
+    /// alone when there is one tier).
+    /// </summary>
+    public static string CourtTiersText(IStringLocalizer<BillingLocale> locale, IReadOnlyList<CourtTierDto> tiers, string currency)
+    {
+        if (tiers.Count == 1)
+            return Money(tiers[0].PerCourtCents, currency);
+
+        return string.Join(", ", tiers.Select((tier, i) =>
+        {
+            var price = Money(tier.PerCourtCents, currency);
+            if (i == tiers.Count - 1)
+                return string.Format(locale["TierFrom"], tier.FromCourt, price);
+            var to = tiers[i + 1].FromCourt - 1;
+            return to == tier.FromCourt
+                ? string.Format(locale["TierOne"], tier.FromCourt, price)
+                : string.Format(locale["TierRange"], tier.FromCourt, to, price);
+        }));
+    }
+
+    /// <summary>"Courts 4–6" or "Court 4": the courts of a tier.</summary>
+    public static string CourtRange(IStringLocalizer<BillingLocale> locale, int fromCourt, int courts)
+        => courts == 1
+            ? string.Format(locale["CourtRangeOne"], fromCourt)
+            : string.Format(locale["CourtRange"], fromCourt, fromCourt + courts - 1);
+
+    /// <summary>"Courts 4–6: 3 courts × €49.00": the courts of one tier in an invoice or quote.</summary>
+    public static string CourtTierLine(IStringLocalizer<BillingLocale> locale, int fromCourt, int courts, long perCourtCents, string currency)
+        => Counted(locale, "Line_Courts", courts, Money(perCourtCents, currency), CourtRange(locale, fromCourt, courts));
+
+    /// <summary>"Club life: 4 courts × €15.00": the modules of all courts in an invoice or quote.</summary>
+    public static string ModulesLine(IStringLocalizer<BillingLocale> locale, string modules, int courts, long perCourtCents, string currency)
+        => Counted(locale, "Line_Modules", courts, Money(perCourtCents, currency), modules);
+
+    /// <summary>A line of an invoice or preview as a sentence, e.g. "Courts 1–3: 3 courts × €59.00" or "Discount −20 %".</summary>
     public static string LineText(IStringLocalizer<BillingLocale> locale, IStringLocalizer<ModulesLocale> modulesLocale, BillingInvoiceLineDto line, PriceListDto? priceList, string currency)
     {
         var unit = Money(line.UnitCents, currency);
@@ -55,11 +90,13 @@ public static class BillingFormat
 
         var text = line.Kind switch
         {
-            BillingLineKind.Courts => Counted(locale, "Line_Courts", line.Quantity, unit, basisAndModules),
+            BillingLineKind.License => locale["Line_License"].Value,
+            BillingLineKind.Courts => line.FromCourt is { } from
+                ? CourtTierLine(locale, from, line.Quantity, line.UnitCents, currency)
+                : Counted(locale, "Line_Courts", line.Quantity, unit, locale["Basis"].Value),
+            BillingLineKind.Modules => ModulesLine(locale, modules, line.Quantity, line.UnitCents, currency),
             BillingLineKind.Members => Counted(locale, "Line_Members", line.Quantity, unit),
-            BillingLineKind.Minimum => locale["Line_Minimum"].Value,
             BillingLineKind.PartOfYear => string.Format(locale["Line_PartOfYear"], line.Months ?? line.Quantity),
-            BillingLineKind.FirstYearDiscount => string.Format(locale["Line_FirstYearDiscount"], line.Percent ?? 0),
             BillingLineKind.ClubDiscount => string.Format(locale["Line_ClubDiscount"], line.Percent ?? 0),
             BillingLineKind.Credit => locale["Line_Credit"].Value,
             BillingLineKind.AddedModules => Counted(locale, "Line_AddedModules", line.Quantity, unit, modules),
