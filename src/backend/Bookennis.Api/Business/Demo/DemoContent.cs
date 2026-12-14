@@ -175,7 +175,7 @@ public static class DemoContent
             new("Sabine", "Huber", Gender.Female, new(1983, 11, 21), [MemberRole.User], DemoPersona.Parent),
             new("Marco", "Gruber", Gender.Male, new(1988, 5, 9), [MemberRole.User, MemberRole.Trainer, MemberRole.YouthSportsDirector], DemoPersona.Trainer),
             new("Thomas", "Wallner", Gender.Male, new(1969, 1, 30), [MemberRole.User, MemberRole.Treasurer], DemoPersona.Treasurer),
-            new("Gerhard", "Moser", Gender.Male, new(1965, 7, 17), [MemberRole.ClubhouseHost], DemoPersona.ClubhouseHost),
+            new("Gerhard", "Moser", Gender.Male, new(1965, 7, 17), [MemberRole.User, MemberRole.ClubhouseHost], DemoPersona.ClubhouseHost),
             new("Julia", "Weber", Gender.Female, new(1994, 4, 26), [MemberRole.User], DemoPersona.TwoClubs),
         ],
         SecondParent = new("Andreas", "Huber", Gender.Male, new(1981, 2, 3), [MemberRole.User]),
@@ -305,7 +305,7 @@ public static class DemoContent
             new("Sarah", "Miller", Gender.Female, new(1984, 7, 23), [MemberRole.User], DemoPersona.Parent),
             new("Carlos", "Rivera", Gender.Male, new(1986, 12, 1), [MemberRole.User, MemberRole.Trainer, MemberRole.YouthSportsDirector], DemoPersona.Trainer),
             new("David", "Thompson", Gender.Male, new(1971, 4, 11), [MemberRole.User, MemberRole.Treasurer], DemoPersona.Treasurer),
-            new("Tony", "Russo", Gender.Male, new(1968, 9, 8), [MemberRole.ClubhouseHost], DemoPersona.ClubhouseHost),
+            new("Tony", "Russo", Gender.Male, new(1968, 9, 8), [MemberRole.User, MemberRole.ClubhouseHost], DemoPersona.ClubhouseHost),
         ],
         SecondParent = new("Brian", "Miller", Gender.Male, new(1982, 1, 15), [MemberRole.User]),
         Children =
