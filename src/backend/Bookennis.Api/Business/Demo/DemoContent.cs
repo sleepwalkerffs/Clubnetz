@@ -63,7 +63,8 @@ public sealed record DemoClubContent
 
     public required string WinterBreakTitle { get; init; }
     public required string KidsTrainingComment { get; init; }
-    public required string TeamTrainingComment { get; init; }
+    /// <summary>The teams of the running season: men, women and a youth team.</summary>
+    public required DemoTeamNames Teams { get; init; }
     public required string PadelMeetupComment { get; init; }
     public required string[] BookingComments { get; init; }
     public required string PlayRequestComment { get; init; }
@@ -93,6 +94,8 @@ public sealed record DemoAccountingEntry(string Text, string Category, int Amoun
 public sealed record DemoCourt(string Name, string Alias, Sport Sport, bool IsIndoor);
 
 public sealed record DemoPlayModeNames(string Singles, string Doubles, string Padel, string Training, string TeamMatch);
+
+public sealed record DemoTeamNames(string Men, string Women, string Youth);
 
 public sealed record DemoPerson(string FirstName, string LastName, Gender Gender, DateOnly Birthday, MemberRole[] Roles, DemoPersona? Persona = null)
 {
@@ -241,7 +244,7 @@ public static class DemoContent
         WalkInGuests = ["Tisch 3", "Gäste vom TC Nachbarort"],
         WinterBreakTitle = "Winterpause Freiplätze",
         KidsTrainingComment = "Kindertraining",
-        TeamTrainingComment = "Mannschaftstraining Herren",
+        Teams = new("Herren 1", "Damen 1", "U12"),
         PadelMeetupComment = "Padel-Schnupperabend",
         BookingComments = ["Revanche!", "Trainingsmatch", "Mit Ballmaschine", "Doppel-Runde"],
         PlayRequestComment = "Wer hat Lust auf ein Doppel nach der Arbeit?",
@@ -366,7 +369,7 @@ public static class DemoContent
         WalkInGuests = ["Table 2"],
         WinterBreakTitle = "Outdoor courts closed for winter",
         KidsTrainingComment = "Junior clinic",
-        TeamTrainingComment = "League team practice",
+        Teams = new("Men's League", "Women's League", "Juniors U12"),
         PadelMeetupComment = "Padel beginners night",
         BookingComments = ["Rematch!", "Practice set", "Ball machine", "Doubles night"],
         PlayRequestComment = "Anybody up for doubles after work?",

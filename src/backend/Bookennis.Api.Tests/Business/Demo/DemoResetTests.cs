@@ -109,8 +109,48 @@ public class DemoResetTests(TestFixture fixture) : TestBase(fixture)
         }
     }
 
+    [Fact]
+    public async Task Seed_GivesTheRunningSeasonTeamsWithPractices_TheMemberCaptainsOne_AndTheParentsChildrenAreTheYouthTeam()
+    {
+        await Seed();
+        await using var context = CreateContext();
+
+        foreach (var content in DemoContent.Clubs)
+        {
+            var club = await context.Clubs.SingleAsync(c => c.Name == content.Name);
+            var today = ClubTimeZone.Today(club.TimeZone, Now);
+            var season = await context.Seasons.SingleAsync(s => s.ClubId == club.Id && s.Period.From <= today && today <= s.Period.To);
+            var teams = await context.Teams.Include(t => t.Members).Include(t => t.PracticeWindows).Where(t => t.ClubId == club.Id).OrderBy(t => t.SortOrder).ToListAsync();
+
+            teams.Select(t => t.Name).Should().Equal(content.Teams.Men, content.Teams.Women, content.Teams.Youth);
+            teams.Should().OnlyContain(t => t.SeasonId == season.Id && t.PracticeWindows.Count == 1 && t.Members.Count > 0);
+            teams.Select(t => t.IsYouth).Should().Equal(false, false, true);
+
+            var memberEmail = content.Personas.Single(p => p.Persona == DemoPersona.Member).Email;
+            var member = await context.ClubMembers.SingleAsync(m => m.ClubId == club.Id && context.Users.Any(u => u.Id == m.UserId && u.Email == memberEmail));
+            teams[0].CaptainMemberId.Should().Be(member.Id);
+
+            var children = await context.Families.Where(f => f.ClubId == club.Id).SelectMany(f => f.Children).Select(c => c.MemberId).ToListAsync();
+            teams[2].Members.Select(m => m.MemberId).Should().BeEquivalentTo(children);
+            teams[2].CaptainMemberId.Should().BeNull();
+
+            foreach (var team in teams)
+            {
+                var practices = await context.Bookings.Include(b => b.Players).Where(b => b.TeamId == team.Id).ToListAsync();
+                var window = team.PracticeWindows[0];
+                practices.Should().Contain(b => b.Interval.From < Now && b.Players.Count > 0, "who took part is filled in for past practices");
+                practices.Should().OnlyContain(b => b.PlayModeId == window.PlayModeId && window.CourtIds.Contains(b.CourtId));
+                practices.Should().OnlyContain(b => b.Players.All(p => team.HasMember(p.MemberId)));
+            }
+
+            // The member's next practice waits for their "I'm in"
+            var nextPractice = await context.Bookings.Include(b => b.Players).Where(b => b.TeamId == teams[0].Id && b.Interval.From > Now).OrderBy(b => b.Interval.From).FirstAsync();
+            nextPractice.Players.Should().NotContain(p => p.MemberId == member.Id);
+        }
+    }
+
     [Theory]
-    [InlineData("2026-11-23T10:00:00Z")] // a Monday: the doubles request lands on the Wednesday of the team training
+    [InlineData("2026-11-23T10:00:00Z")] // a Monday: the doubles request lands on the Wednesday of the team practice
     [InlineData("2026-12-24T16:00:00Z")] // the bookings reach into the next year
     [InlineData("2027-03-27T09:00:00Z")] // daylight saving starts in Europe the next day
     public async Task Seed_NeverPutsTwoBookingsOnACourtAtOnce_NorAPlayerOnTwoCourts(string at)
