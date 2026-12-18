@@ -73,10 +73,10 @@
   <data name="Delete_Title" xml:space="preserve"><value>Delete team</value></data>
   <data name="Delete_Confirm" xml:space="preserve"><value>Delete {0}? The players stay members of the club; the practice already played stays in their statistics.</value></data>
   <data name="Delete_Yes" xml:space="preserve"><value>Delete</value></data>
-  <data name="Delete_ConfirmPractices" xml:space="preserve"><value>{0} has {1} upcoming practices booked. Deleting the team cancels them.</value></data>
-  <data name="Delete_YesPractices" xml:space="preserve"><value>Delete and cancel practices</value></data>
+  <data name="Delete_ConfirmPractices" xml:space="preserve"><value>{0} has {1} upcoming practices and {2} upcoming matches. Deleting the team cancels them.</value></data>
+  <data name="Delete_YesPractices" xml:space="preserve"><value>Delete and cancel them</value></data>
   <data name="Deleted" xml:space="preserve"><value>{0} was deleted.</value></data>
-  <data name="Deleted_Practices" xml:space="preserve"><value>{0} was deleted, {1} practices were cancelled.</value></data>
+  <data name="Deleted_Practices" xml:space="preserve"><value>{0} was deleted, {1} practices and {2} matches were cancelled.</value></data>
   <data name="Copied" xml:space="preserve"><value>{0} teams copied, with their captains and practice time.</value></data>
   <data name="Copied_Skipped" xml:space="preserve"><value>Not enrolled in this season, so left out: {0}</value></data>
   <data name="Practice_Title" xml:space="preserve"><value>Practice time of {0}</value></data>
@@ -147,4 +147,113 @@
   <data name="Book_CourtHours@Table" xml:space="preserve"><value>{0} tables at once count as {1} h</value></data>
   <data name="Practice_HoursHint" xml:space="preserve"><value>Court hours: two courts at the same time count twice.</value></data>
   <data name="Practice_HoursHint@Table" xml:space="preserve"><value>Table hours: two tables at the same time count twice.</value></data>
+  <data name="Match_NoTeams" xml:space="preserve"><value>You don't manage a team in the season of this day.</value></data>
+  <data name="Match_Team" xml:space="preserve"><value>Team</value></data>
+  <data name="Match_Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Match_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Match_Away" xml:space="preserve"><value>Away</value></data>
+  <data name="Match_End" xml:space="preserve"><value>Courts booked until</value></data>
+  <data name="Match_End@Table" xml:space="preserve"><value>Tables booked until</value></data>
+  <data name="Match_EndOptional" xml:space="preserve"><value>End (optional)</value></data>
+  <data name="Match_Courts" xml:space="preserve"><value>Courts</value></data>
+  <data name="Match_Courts@Table" xml:space="preserve"><value>Tables</value></data>
+  <data name="Match_PlayMode" xml:space="preserve"><value>Play mode</value></data>
+  <data name="Match_PlayModeHint" xml:space="preserve"><value>The courts are booked with it for the team.</value></data>
+  <data name="Match_PlayModeHint@Table" xml:space="preserve"><value>The tables are booked with it for the team.</value></data>
+  <data name="Match_Location" xml:space="preserve"><value>Venue</value></data>
+  <data name="Match_LocationHint" xml:space="preserve"><value>Where the match is played, e.g. the address of the other club.</value></data>
+  <data name="Match_LineupSize" xml:space="preserve"><value>Players</value></data>
+  <data name="Match_LineupSizeHint" xml:space="preserve"><value>How many play, e.g. 4 or 6.</value></data>
+  <data name="Match_Round" xml:space="preserve"><value>Round or league</value></data>
+  <data name="Match_RoundHint" xml:space="preserve"><value>Optional, e.g. "Round 3".</value></data>
+  <data name="Match_Comment" xml:space="preserve"><value>Note for the team</value></data>
+  <data name="Match_Checking" xml:space="preserve"><value>Checking the courts…</value></data>
+  <data name="Match_Checking@Table" xml:space="preserve"><value>Checking the tables…</value></data>
+  <data name="Match_CourtsFree" xml:space="preserve"><value>The courts are free.</value></data>
+  <data name="Match_CourtsFree@Table" xml:space="preserve"><value>The tables are free.</value></data>
+  <data name="Match_Conflicts" xml:space="preserve"><value>{0} bookings will be deleted for the match:</value></data>
+  <data name="Match_ConflictsNotify" xml:space="preserve"><value>Their players are told.</value></data>
+  <data name="Match_AwayFreesCourts" xml:space="preserve"><value>An away match books nothing: the courts of this match are freed.</value></data>
+  <data name="Match_AwayFreesCourts@Table" xml:space="preserve"><value>An away match books nothing: the tables of this match are freed.</value></data>
+  <data name="Match_SaveReplacing" xml:space="preserve"><value>Plan and delete {0} bookings</value></data>
+  <data name="Match_Plan" xml:space="preserve"><value>Plan match</value></data>
+  <data name="Match_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Match_Planned" xml:space="preserve"><value>The match is planned. The team was told.</value></data>
+  <data name="Match_Saved" xml:space="preserve"><value>The match was saved.</value></data>
+  <data name="Match_NewTitle" xml:space="preserve"><value>Plan a match for {0}</value></data>
+  <data name="Match_EditTitle" xml:space="preserve"><value>Change the match of {0}</value></data>
+  <data name="Match_Running" xml:space="preserve"><value>Playing now</value></data>
+  <data name="Match_PlayersCount" xml:space="preserve"><value>{0} players</value></data>
+  <data name="Match_Lineup" xml:space="preserve"><value>Lineup:</value></data>
+  <data name="Match_LineupDraft" xml:space="preserve"><value>Lineup (draft, only you see it):</value></data>
+  <data name="Match_Substitutes" xml:space="preserve"><value>Substitutes</value></data>
+  <data name="Match_Answers" xml:space="preserve"><value>Answers of the team</value></data>
+  <data name="Match_Open" xml:space="preserve"><value>{0} open</value></data>
+  <data name="Match_CanYouPlay" xml:space="preserve"><value>Can you play?</value></data>
+  <data name="Match_CanPlay" xml:space="preserve"><value>Can {0} play?</value></data>
+  <data name="Answer_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Answer_Maybe" xml:space="preserve"><value>Maybe</value></data>
+  <data name="Answer_No" xml:space="preserve"><value>No</value></data>
+  <data name="Answer_Open" xml:space="preserve"><value>No answer yet</value></data>
+  <data name="Btn_Lineup" xml:space="preserve"><value>Lineup</value></data>
+  <data name="Btn_EndMatch" xml:space="preserve"><value>We're done</value></data>
+  <data name="Btn_EditMatch" xml:space="preserve"><value>Change match</value></data>
+  <data name="Btn_CancelMatch" xml:space="preserve"><value>Cancel match</value></data>
+  <data name="Btn_PlanMatch" xml:space="preserve"><value>Plan match</value></data>
+  <data name="CancelMatch_Title" xml:space="preserve"><value>Cancel the match?</value></data>
+  <data name="CancelMatch_Confirm" xml:space="preserve"><value>The match against {0} on {1} is cancelled, its courts are freed and the team is told.</value></data>
+  <data name="CancelMatch_Confirm@Table" xml:space="preserve"><value>The match against {0} on {1} is cancelled, its tables are freed and the team is told.</value></data>
+  <data name="CancelMatch_Yes" xml:space="preserve"><value>Cancel match</value></data>
+  <data name="CancelMatch_Done" xml:space="preserve"><value>The match was cancelled.</value></data>
+  <data name="Lineup_Title" xml:space="preserve"><value>Lineup against {0}</value></data>
+  <data name="Lineup_Players" xml:space="preserve"><value>Players ({0} of {1})</value></data>
+  <data name="Lineup_Empty" xml:space="preserve"><value>Nobody yet: add players from the team below. Number 1 is the top position.</value></data>
+  <data name="Lineup_Up" xml:space="preserve"><value>Move up</value></data>
+  <data name="Lineup_Down" xml:space="preserve"><value>Move down</value></data>
+  <data name="Lineup_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Lineup_Substitutes" xml:space="preserve"><value>Substitutes</value></data>
+  <data name="Lineup_Team" xml:space="preserve"><value>Team and answers</value></data>
+  <data name="Lineup_AddPlayer" xml:space="preserve"><value>Plays</value></data>
+  <data name="Lineup_AddSubstitute" xml:space="preserve"><value>Substitute</value></data>
+  <data name="Lineup_Other" xml:space="preserve"><value>Another member steps in</value></data>
+  <data name="Lineup_OtherHint" xml:space="preserve"><value>Only members who are active this season can play.</value></data>
+  <data name="Lineup_NotPublished" xml:space="preserve"><value>Not published yet: the team doesn't see the lineup. Publishing shows it and tells them.</value></data>
+  <data name="Lineup_Published" xml:space="preserve"><value>Published: changes are shown to the team right away, publishing again tells them.</value></data>
+  <data name="Lineup_SaveDraft" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Lineup_Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="Lineup_PublishedDone" xml:space="preserve"><value>The lineup is out. The team was told.</value></data>
+  <data name="Lineup_Saved" xml:space="preserve"><value>The draft was saved.</value></data>
+  <data name="End_Title" xml:space="preserve"><value>We're done</value></data>
+  <data name="End_Hint" xml:space="preserve"><value>The courts are free from {0} on, so other members can play.</value></data>
+  <data name="End_Hint@Table" xml:space="preserve"><value>The tables are free from {0} on, so other members can play.</value></data>
+  <data name="End_Courts" xml:space="preserve"><value>Free {0} courts</value></data>
+  <data name="End_Courts@Table" xml:space="preserve"><value>Free {0} tables</value></data>
+  <data name="End_All" xml:space="preserve"><value>All done</value></data>
+  <data name="End_Done" xml:space="preserve"><value>Done: the courts are free.</value></data>
+  <data name="End_Done@Table" xml:space="preserve"><value>Done: the tables are free.</value></data>
+  <data name="My_Matches" xml:space="preserve"><value>Matches</value></data>
+  <data name="Menu_Matches" xml:space="preserve"><value>Matches</value></data>
+  <data name="Matches_Title" xml:space="preserve"><value>Matches of {0}</value></data>
+  <data name="Matches_Empty" xml:space="preserve"><value>No matches planned. Plan one here, or select courts and time in the planner (home matches).</value></data>
+  <data name="Matches_Empty@Table" xml:space="preserve"><value>No matches planned. Plan one here, or select tables and time in the planner (home matches).</value></data>
+  <data name="Matches_PlannerHint" xml:space="preserve"><value>Tip: in the planner you select the courts and time of a home match with the mouse.</value></data>
+  <data name="Matches_PlannerHint@Table" xml:space="preserve"><value>Tip: in the planner you select the tables and time of a home match with the mouse.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Overview_Title" xml:space="preserve"><value>Matches</value></data>
+  <data name="Overview_Subtitle" xml:space="preserve"><value>The matches of all teams this week, home and away.</value></data>
+  <data name="Overview_PreviousWeek" xml:space="preserve"><value>Previous week</value></data>
+  <data name="Overview_NextWeek" xml:space="preserve"><value>Next week</value></data>
+  <data name="Overview_ThisWeek" xml:space="preserve"><value>This week</value></data>
+  <data name="Overview_Copy" xml:space="preserve"><value>Copy as text</value></data>
+  <data name="Overview_Print" xml:space="preserve"><value>Print</value></data>
+  <data name="Overview_Empty" xml:space="preserve"><value>No matches this week.</value></data>
+  <data name="Overview_Copied" xml:space="preserve"><value>Copied: paste it into your chat group.</value></data>
+  <data name="Overview_CopyFailed" xml:space="preserve"><value>Copying didn't work in this browser.</value></data>
+  <data name="Match_ConflictsOne" xml:space="preserve"><value>1 booking will be deleted for the match:</value></data>
+  <data name="Match_SaveReplacingOne" xml:space="preserve"><value>Plan and delete 1 booking</value></data>
+  <data name="End_CourtsOne" xml:space="preserve"><value>Free 1 court</value></data>
+  <data name="End_CourtsOne@Table" xml:space="preserve"><value>Free 1 table</value></data>
+  <data name="Match_PlayersCountOne" xml:space="preserve"><value>1 player</value></data>
+  <data name="End_Ticked" xml:space="preserve"><value>Free ticked courts</value></data>
+  <data name="End_Ticked@Table" xml:space="preserve"><value>Free ticked tables</value></data>
 </root>

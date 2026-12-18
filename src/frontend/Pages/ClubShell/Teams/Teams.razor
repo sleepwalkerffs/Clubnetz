@@ -287,6 +287,7 @@
                     <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" AriaLabel="@string.Format(L["Team_Menu"], team.Name)" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
                         <MudMenuItem Icon="@Icons.Material.Filled.Edit" OnClick="() => EditTeam(team)">@L["Menu_Edit"]</MudMenuItem>
                         <MudMenuItem Icon="@Icons.Material.Filled.EventRepeat" OnClick="() => EditPractice(team, board)">@L["Menu_Practice"]</MudMenuItem>
+                        <MudMenuItem Icon="@Icons.Material.Filled.EmojiEvents" OnClick="() => OpenMatches(team)">@L["Menu_Matches"]</MudMenuItem>
                         @if (board.CanManageAll && index > 0)
                         {
                             <MudMenuItem Icon="@Icons.Material.Filled.ArrowUpward" OnClick="() => Move(board, team, -1)">@L["Menu_Up"]</MudMenuItem>
@@ -484,10 +485,11 @@
             return;
 
         var result = await Store.Delete(team.Id, false);
-        // Upcoming practice of the team: only cancelled when confirmed on purpose
-        if (result is { Success: false, ErrorCodeResponse: { ErrorCode: "TeamHasUpcomingPractices", ErrorDetail: [var count, ..] } })
+        // Upcoming practice and matches of the team: only cancelled when confirmed on purpose
+        if (result is { Success: false, ErrorCodeResponse: { ErrorCode: "TeamHasUpcomingPractices", ErrorDetail: [var count, .. var rest] } })
         {
-            var cancel = await DialogService.ShowMessageBox(L["Delete_Title"], string.Format(L["Delete_ConfirmPractices"], team.Name, count),
+            var matches = rest.FirstOrDefault() ?? "0";
+            var cancel = await DialogService.ShowMessageBox(L["Delete_Title"], string.Format(L["Delete_ConfirmPractices"], team.Name, count, matches),
                 yesText: L["Delete_YesPractices"], cancelText: L["Cancel"]);
             if (cancel != true)
                 return;
@@ -495,7 +497,16 @@
         }
 
         if (await Show(result))
-            Snackbar.Add(result.Dto is { PracticesCancelled: > 0 } done ? string.Format(L["Deleted_Practices"], team.Name, done.PracticesCancelled) : string.Format(L["Deleted"], team.Name), Severity.Success);
+            Snackbar.Add(result.Dto is { PracticesCancelled: > 0 } or { MatchesCancelled: > 0 }
+                ? string.Format(L["Deleted_Practices"], team.Name, result.Dto.PracticesCancelled, result.Dto.MatchesCancelled)
+                : string.Format(L["Deleted"], team.Name), Severity.Success);
+    }
+
+    private async Task OpenMatches(TeamDto team)
+    {
+        var parameters = new DialogParameters<TeamMatchesDialog> { { d => d.Team, team } };
+        await (await DialogService.ShowAsync<TeamMatchesDialog>(string.Format(L["Matches_Title"], team.Name), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true })).Result;
     }
 
     private async Task SetCaptain(TeamDto team, int? memberId)

@@ -1,0 +1,71 @@
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+
+@* The matches of a team for the sports director: plan, change and cancel them, home and away. *@
+<MudDialog>
+    <DialogContent>
+        <div class="team-matches">
+            @if (matches is null)
+            {
+                <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+            }
+            else
+            {
+                @if (matches.Count == 0)
+                {
+                    <div class="team-matches__empty">@L["Matches_Empty"]</div>
+                }
+                @foreach (var match in matches)
+                {
+                    <TeamMatchCard Match="match" @key="match.Id" OnChanged="Load" />
+                }
+                <div class="team-matches__hint">@L["Matches_PlannerHint"]</div>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Close()">@L["Close"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="Plan">@L["Btn_PlanMatch"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public TeamDto Team { get; set; } = null!;
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private List<TeamMatchDto>? matches;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        var result = await Store.GetMatches(Team.Id);
+        if (!result.Success || result.Dto is null)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        matches = result.Dto;
+        StateHasChanged();
+    }
+
+    private async Task Plan()
+    {
+        var parameters = new DialogParameters<TeamMatchDialog> { { d => d.TeamId, Team.Id } };
+        var dialog = await DialogService.ShowAsync<TeamMatchDialog>(string.Format(L["Match_NewTitle"], Team.Name), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await Load();
+    }
+}

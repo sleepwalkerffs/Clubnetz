@@ -801,4 +801,10 @@
   <data name="JoinClub_Home" xml:space="preserve">
     <value>To the start page</value>
   </data>
+  <data name="Notif_Type_TeamMatch" xml:space="preserve">
+    <value>Team matches</value>
+  </data>
+  <data name="Notif_Hint_TeamMatch" xml:space="preserve">
+    <value>A match of your team was planned, changed or cancelled, the lineup is out, or the captain asks whether you can play. Push only, you also see it under "My teams".</value>
+  </data>
 </root>

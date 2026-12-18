@@ -18,6 +18,9 @@ public record ClubProfileModel
     /// <summary>See <c>GetClubProfileResult.IsInTeam</c>.</summary>
     public bool IsInTeam { get; init; }
 
+    /// <summary>See <c>GetClubProfileResult.HasTeams</c>.</summary>
+    public bool HasTeams { get; init; }
+
     /// <summary>IANA id of the club's time zone: the app runs on it (see <c>ClubRegion</c>).</summary>
     public string TimeZoneId { get; init; } = "Europe/Vienna";
 

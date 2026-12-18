@@ -98,7 +98,7 @@
                         }
                         <div class="planner-block__line">
                             <span class="planner-block__time">@booking.Interval.From.ToString("t", CultureInfo.CurrentCulture)–@booking.Interval.To.ToString("t", CultureInfo.CurrentCulture)</span>
-                            <span class="planner-block__mode">@booking.PlayMode.Name</span>
+                            <span class="planner-block__mode">@booking.Title()</span>
                             @if (booking.RecurringBookingSeriesId is not null)
                             {
                                 <MudIcon Icon="@Icons.Material.Filled.Repeat" Class="planner-block__icon" />
@@ -320,7 +320,7 @@
             var left = X(segment.Day, segment.From);
             var width = Math.Max(X(segment.Day, segment.To) - left, 4);
             var names = string.Join(", ", booking.Players.Select(p => p.IsAtpPlayer ? $"{p.FirstName} {p.LastName} (ATP)" : $"{p.FirstName} {p.LastName}"));
-            var tooltip = $"{booking.Interval.From:t}–{booking.Interval.To:t} · {booking.PlayMode.Name}\n{names}";
+            var tooltip = $"{booking.Interval.From:t}–{booking.Interval.To:t} · {booking.PlayMode.Name}{(booking.TeamName is null ? "" : $" · {booking.Title()}")}\n{names}";
             blocks.Add(new Block(booking, row, segment.Day, left, width, CanEdit(booking), booking.PlayMode.FixedDuration is null,
                 IsMine(booking), booking.Interval.To <= now, tooltip, names));
         }

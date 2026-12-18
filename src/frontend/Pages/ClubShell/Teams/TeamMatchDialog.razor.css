@@ -1,0 +1,62 @@
+.team-match-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.team-match-form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.team-match-form__swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 3px;
+}
+
+.team-match-form__check {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.team-match-form__checking,
+.team-match-form__note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.team-match-form__ok {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--mud-palette-success-darken);
+}
+
+.team-match-form__conflicts {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--mud-palette-warning) 14%, var(--mud-palette-surface));
+    font-size: 0.88rem;
+}
+
+.team-match-form__conflicts-title {
+    font-weight: 800;
+    margin-bottom: 2px;
+}
+
+@media (max-width: 599px) {
+    .team-match-form__row {
+        grid-template-columns: 1fr;
+    }
+}

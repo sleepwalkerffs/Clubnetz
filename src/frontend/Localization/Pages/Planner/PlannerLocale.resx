@@ -234,4 +234,13 @@
   <data name="ReasonInactive@Table" xml:space="preserve">
     <value>Table closed</value>
   </data>
+  <data name="PlanMatch" xml:space="preserve">
+    <value>Plan team match</value>
+  </data>
+  <data name="PlanMatchOneDay" xml:space="preserve">
+    <value>A match is played on one day: select courts of one day.</value>
+  </data>
+  <data name="PlanMatchOneDay@Table" xml:space="preserve">
+    <value>A match is played on one day: select tables of one day.</value>
+  </data>
 </root>

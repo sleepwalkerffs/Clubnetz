@@ -1,0 +1,74 @@
+@using System.Globalization
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+
+@*
+    "We're done": the captain frees the courts of a running home match. The bookings end at the next half hour, so other members can
+    play there. One court is done when its match is over, all of them at the end.
+*@
+<MudDialog>
+    <DialogContent>
+        <div class="end-match">
+            <div class="end-match__hint">@string.Format(L["End_Hint"], NextSlot.ToString("t", CultureInfo.CurrentCulture))</div>
+            @foreach (var court in Match.Courts.Where(c => c.BookingId is not null))
+            {
+                <MudCheckBox T="bool" Value="done.Contains(court.CourtId)" ValueChanged="value => Toggle(court.CourtId, value)" Color="Color.Primary" Label="@court.Name" />
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="@(done.Count == 0 || Store.IsSaving)" OnClick="() => End(done.ToList())">
+            @(done.Count == 0 ? L["End_Ticked"] : L.Count("End_Courts", done.Count))
+        </MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Store.IsSaving" OnClick="() => End([])">@L["End_All"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public TeamMatchDto Match { get; set; } = null!;
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private readonly HashSet<int> done = [];
+
+    /// <summary>The courts are free from the next half hour on (what the server does too).</summary>
+    private static DateTime NextSlot
+    {
+        get
+        {
+            var now = DateTime.Now;
+            var next = now.Date.AddMinutes(Math.Ceiling(now.TimeOfDay.TotalMinutes / 30) * 30);
+            return next;
+        }
+    }
+
+    private void Toggle(int courtId, bool value)
+    {
+        if (value)
+            done.Add(courtId);
+        else
+            done.Remove(courtId);
+    }
+
+    private async Task End(List<int> courtIds)
+    {
+        var result = await Store.EndMatchEarly(Match.TeamId, Match.Id, courtIds);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L["End_Done"], Severity.Success);
+        MudDialog.Close(DialogResult.Ok(true));
+    }
+}

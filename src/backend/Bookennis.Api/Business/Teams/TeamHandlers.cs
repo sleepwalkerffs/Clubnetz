@@ -250,8 +250,8 @@ public record UpdateTeam(int ClubId, int UserId, int TeamId, string Name, Sport 
 }
 
 /// <summary>
-/// Deletes the team. Its upcoming practices are cancelled with it (players are told like for any deleted booking), which the caller confirms
-/// with <c>CancelUpcomingPractices</c>; past practices stay as bookings for the statistics.
+/// Deletes the team. Its upcoming practices and matches are cancelled with it (players are told like for any deleted booking), which the caller
+/// confirms with <c>CancelUpcomingPractices</c>; past practices and matches stay as bookings for the statistics.
 /// </summary>
 public record DeleteTeam(int ClubId, int UserId, int TeamId, bool CancelUpcomingPractices) : ICommand<DeleteTeamResult>
 {
@@ -264,22 +264,29 @@ public record DeleteTeam(int ClubId, int UserId, int TeamId, bool CancelUpcoming
             var now = DateTimeOffset.UtcNow;
             // One practice can use several courts at once (one booking each): it is cancelled as a whole
             var upcoming = (await context.Bookings
-                    .Where(b => b.TeamId == team.Id && b.Interval.From > now)
+                    .Where(b => b.TeamId == team.Id && b.TeamMatchId == null && b.Interval.From > now)
                     .Select(b => new { b.Id, b.Interval.From, b.Interval.To })
                     .ToListAsync(cancellationToken))
                 .GroupBy(b => (b.From, b.To))
                 .Select(g => g.Min(b => b.Id))
                 .ToList();
 
-            if (upcoming.Count > 0 && !request.CancelUpcomingPractices)
-                throw new PreconditionException(TeamErrorCode.TeamHasUpcomingPractices, [upcoming.Count.ToString()], "The team has upcoming practices");
+            var upcomingMatches = await context.TeamMatches
+                .Where(m => m.TeamId == team.Id && m.StartsAt > now)
+                .Select(m => m.Id)
+                .ToListAsync(cancellationToken);
+
+            if (upcoming.Count + upcomingMatches.Count > 0 && !request.CancelUpcomingPractices)
+                throw new PreconditionException(TeamErrorCode.TeamHasUpcomingPractices, [upcoming.Count.ToString(), upcomingMatches.Count.ToString()], "The team has upcoming practices or matches");
 
             foreach (var bookingId in upcoming)
                 await mediator.Send(new CancelTeamPractice(request.ClubId, request.UserId, team.Id, bookingId), cancellationToken);
+            foreach (var matchId in upcomingMatches)
+                await mediator.Send(new CancelTeamMatch(request.ClubId, request.UserId, team.Id, matchId), cancellationToken);
 
             context.Teams.Remove(team);
             await context.SaveChangesAsync(cancellationToken);
-            return new DeleteTeamResult { PracticesCancelled = upcoming.Count };
+            return new DeleteTeamResult { PracticesCancelled = upcoming.Count, MatchesCancelled = upcomingMatches.Count };
         }
     }
 }

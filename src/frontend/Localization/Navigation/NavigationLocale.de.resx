@@ -348,6 +348,9 @@
   <data name="MyTeams" xml:space="preserve">
     <value>Meine Mannschaften</value>
   </data>
+  <data name="Matches" xml:space="preserve">
+    <value>Spiele</value>
+  </data>
   <data name="Teams" xml:space="preserve">
     <value>Mannschaften</value>
   </data>

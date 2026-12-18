@@ -132,6 +132,9 @@ public record DeleteTeamResult
 {
     /// <summary>Upcoming practices that were cancelled with the team.</summary>
     public required int PracticesCancelled { get; init; }
+
+    /// <summary>Upcoming matches that were cancelled with the team (their courts are free again).</summary>
+    public int MatchesCancelled { get; init; }
 }
 
 // ---- Members: my teams and practice ----
@@ -164,6 +167,9 @@ public record MyTeamDto
 
     /// <summary>Practices of the last days whose attendance the captain can still correct.</summary>
     public required List<TeamPracticeDto> RecentPractices { get; init; }
+
+    /// <summary>The team's matches that are not over, home and away.</summary>
+    public List<TeamMatchDto> UpcomingMatches { get; init; } = [];
 }
 
 public record TeamRosterEntryDto(int MemberId, string Name);

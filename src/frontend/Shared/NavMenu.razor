@@ -236,6 +236,9 @@
             // Members who (or whose child) play in a team this season: its practice
             if (isActive && !isSupport && ClubProfileStore.IsInTeam)
                 clubItems.Add(new($"{club}/my-teams", Icons.Material.Filled.Diversity3, Locale["MyTeams"]));
+            // The matches of all teams of the week, for every member (without lineups when not active)
+            if (!isSupport && ClubProfileStore.HasTeams)
+                clubItems.Add(new($"{club}/matches", Icons.Material.Filled.EmojiEvents, Locale["Matches"]));
             yield return new(null, clubItems);
 
             if (!isSupport)

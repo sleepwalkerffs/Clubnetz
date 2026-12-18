@@ -20,4 +20,7 @@ public enum NotificationType
 
     /// <summary>The captain booked practice for a team of the member (push only).</summary>
     TeamPractice = 9,
+
+    /// <summary>A match of a team of the member was planned, changed, cancelled or its lineup published; a reminder to say whether they can play (push only).</summary>
+    TeamMatch = 10,
 }

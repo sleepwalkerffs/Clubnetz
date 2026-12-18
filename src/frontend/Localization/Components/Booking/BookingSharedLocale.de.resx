@@ -408,4 +408,13 @@
   <data name="OpenMyTeams" xml:space="preserve">
     <value>Meine Mannschaften öffnen</value>
   </data>
+  <data name="TeamMatchIndicator" xml:space="preserve">
+    <value>Spiel: {0} – {1}</value>
+  </data>
+  <data name="TeamMatchHint" xml:space="preserve">
+    <value>Dieser Platz ist für ein Meisterschaftsspiel gebucht. Der Sportwart ändert es unter „Mannschaften“, der Mannschaftsführer gibt die Plätze frei, wenn die Mannschaft fertig ist.</value>
+  </data>
+  <data name="TeamMatchHint@Table" xml:space="preserve">
+    <value>Dieser Tisch ist für ein Meisterschaftsspiel gebucht. Der Sportwart ändert es unter „Mannschaften“, der Mannschaftsführer gibt die Tische frei, wenn die Mannschaft fertig ist.</value>
+  </data>
 </root>

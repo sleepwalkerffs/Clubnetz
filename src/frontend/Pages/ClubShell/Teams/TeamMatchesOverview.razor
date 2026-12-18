@@ -1,0 +1,199 @@
+@page "/clubs/{ClubId:int}/matches"
+@using System.Globalization
+@using System.Text
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize]
+
+@*
+    The matches of all teams of the club in a week, home and away: what the sports directors used to send around as a PDF or Excel
+    sheet. Members who are not active this season see the matches without the lineups. Printable and copyable as text (WhatsApp).
+*@
+
+<PageTitle>@L["Overview_Title"]</PageTitle>
+
+<div class="matches-page">
+    <AdminHero Emoji="🏆" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["Overview_Title"]" Subtitle="@L["Overview_Subtitle"]" Class="no-print" />
+
+    <div class="matches-toolbar no-print">
+        <div class="matches-toolbar__nav">
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="() => GoTo(weekStart.AddDays(-7))" aria-label="@L["Overview_PreviousWeek"]" />
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" Disabled="@(weekStart == ThisWeek)" OnClick="() => GoTo(ThisWeek)">
+                @L["Overview_ThisWeek"]
+            </MudButton>
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="() => GoTo(weekStart.AddDays(7))" aria-label="@L["Overview_NextWeek"]" />
+        </div>
+        <div class="matches-toolbar__actions">
+            <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy" Disabled="@(matches is not { Count: > 0 })" OnClick="CopyText">
+                @L["Overview_Copy"]
+            </MudButton>
+            <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Print" Disabled="@(matches is not { Count: > 0 })" OnClick="Print">
+                @L["Overview_Print"]
+            </MudButton>
+        </div>
+    </div>
+
+    <div class="matches-week">
+        <h2 class="matches-week__title">@WeekLabel</h2>
+        @if (matches is null)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+        }
+        else if (matches.Count == 0)
+        {
+            <div class="matches-empty">@L["Overview_Empty"]</div>
+        }
+        else
+        {
+            @foreach (var day in matches.GroupBy(m => DateOnly.FromDateTime(m.StartsAt.ToLocalTime().DateTime)).OrderBy(g => g.Key))
+            {
+                <section class="matches-day" @key="day.Key">
+                    <h3 class="matches-day__title">@DayLabel(day.Key)</h3>
+                    @foreach (var match in day.OrderBy(m => m.StartsAt).ThenBy(m => m.TeamName))
+                    {
+                        var from = match.StartsAt.ToLocalTime();
+                        <div class="matches-row @(match.IsHome ? "matches-row--home" : "matches-row--away")" @key="match.Id">
+                            <div class="matches-row__time">
+                                @from.ToString("t", CultureInfo.CurrentCulture)@(match.EndsAt is { } end ? $"–{end.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)}" : "")
+                            </div>
+                            <div class="matches-row__main">
+                                <div class="matches-row__title">
+                                    <span class="matches-row__badge">@(match.IsHome ? L["Match_Home"] : L["Match_Away"])</span>
+                                    @(match.IsYouth ? "🧒 " : "")@match.TeamName – @match.Opponent
+                                </div>
+                                <div class="matches-row__details">
+                                    @if (match.IsHome && match.Courts.Count > 0)
+                                    {
+                                        <span class="matches-row__courts"><MudIcon Icon="@SportExtensions.ClubIcon" Size="Size.Small" />@string.Join(", ", match.Courts.Select(c => c.Name))</span>
+                                    }
+                                    @if (!match.IsHome && match.Location is not null)
+                                    {
+                                        <span>📍 @match.Location</span>
+                                    }
+                                    @if (match.Round is not null)
+                                    {
+                                        <span>@match.Round</span>
+                                    }
+                                </div>
+                                @if (match.LineupPublishedAt is not null && match.Lineup.Count > 0)
+                                {
+                                    <div class="matches-row__lineup">
+                                        @string.Join(", ", match.Lineup.Where(p => !p.IsSubstitute).Select(p => p.Name))
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </section>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int ClubId { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "Week")]
+    public DateOnly? WeekQuery { get; set; }
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+    [Inject] private NavigationManager NavManager { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private DateOnly weekStart;
+    private List<TeamMatchDto>? matches;
+    private int loadedClubId;
+    private int loadVersion;
+
+    /// <summary>The Monday of a week (club weeks start on Monday, like the practice time).</summary>
+    /// <summary>The first day of the week the club's culture uses (Monday in Europe, Sunday in the US).</summary>
+    private static DateOnly MondayOf(DateOnly day)
+        => day.AddDays(-(((int)day.DayOfWeek - (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7));
+
+    private static DateOnly ThisWeek => MondayOf(DateOnly.FromDateTime(DateTime.Today));
+
+    private string WeekLabel
+        => $"{weekStart.ToString("M", CultureInfo.CurrentCulture)} – {weekStart.AddDays(6).ToString("M", CultureInfo.CurrentCulture)} {weekStart.AddDays(6).Year}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var week = MondayOf(WeekQuery is { } w && w != default ? w : DateOnly.FromDateTime(DateTime.Today));
+        if (loadedClubId == ClubId && week == weekStart)
+            return;
+
+        loadedClubId = ClubId;
+        weekStart = week;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        var version = ++loadVersion;
+        matches = null;
+        var result = await Store.GetClubMatches(weekStart, weekStart.AddDays(6));
+        if (version != loadVersion)
+            return;
+
+        if (!result.Success || result.Dto is null)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            matches = [];
+            return;
+        }
+
+        matches = result.Dto;
+    }
+
+    /// <summary>"Monday, December 21" / "Montag, 21. Dezember": "M" is the culture's month and day.</summary>
+    private static string DayLabel(DateOnly day)
+        => $"{day.ToString("dddd", CultureInfo.CurrentCulture)}, {day.ToString("M", CultureInfo.CurrentCulture)}";
+
+    private void GoTo(DateOnly week)
+        => NavManager.NavigateTo($"clubs/{ClubId}/matches?Week={week.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+
+    /// <summary>The week as plain text, for the club's WhatsApp group.</summary>
+    private string Text()
+    {
+        var text = new StringBuilder();
+        text.AppendLine($"🏆 {L["Overview_Title"]} {WeekLabel}");
+        foreach (var day in matches!.GroupBy(m => DateOnly.FromDateTime(m.StartsAt.ToLocalTime().DateTime)).OrderBy(g => g.Key))
+        {
+            text.AppendLine().AppendLine(DayLabel(day.Key));
+            foreach (var match in day.OrderBy(m => m.StartsAt))
+            {
+                var where = match.IsHome ? string.Join(", ", match.Courts.Select(c => c.Name)) : match.Location;
+                text.Append($"{match.StartsAt.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)} {(match.IsHome ? "🏠" : "🚌")} {match.TeamName} – {match.Opponent}");
+                text.AppendLine(string.IsNullOrEmpty(where) ? "" : $" ({where})");
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private async Task CopyText()
+    {
+        try
+        {
+            await JsRuntime.InvokeVoidAsync("App.copyToClipboard", Text());
+            Snackbar.Add(L["Overview_Copied"], Severity.Success);
+        }
+        catch (JSException)
+        {
+            Snackbar.Add(L["Overview_CopyFailed"], Severity.Warning);
+        }
+    }
+
+    private async Task Print() => await JsRuntime.InvokeVoidAsync("print");
+}

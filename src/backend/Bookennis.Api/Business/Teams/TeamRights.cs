@@ -81,6 +81,13 @@ public static class TeamRights
                && await context.TeamMembers.AnyAsync(m => own.Contains(m.MemberId) && context.Teams.Any(t => t.Id == m.TeamId && t.ClubId == clubId && t.SeasonId == season.Id), cancellationToken);
     }
 
+    /// <summary>Whether the club has teams in the active season (the menu shows the match overview then).</summary>
+    public static async Task<bool> ClubHasTeamsThisSeason(AppDbContext context, int clubId, CancellationToken cancellationToken)
+    {
+        var season = await context.GetActiveSeason(clubId, cancellationToken);
+        return season is not null && await context.Teams.AnyAsync(t => t.ClubId == clubId && t.SeasonId == season.Id, cancellationToken);
+    }
+
     /// <summary>Whether the user may book, cancel and record practice of the team: its captain, or somebody who may manage it.</summary>
     public static async Task<bool> MayBookPractice(AppDbContext context, int clubId, int userId, int teamId, CancellationToken cancellationToken)
     {

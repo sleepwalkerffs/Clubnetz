@@ -21,6 +21,14 @@ public class BookingEntityConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(x => x.TeamId);
         builder.Ignore(x => x.IsTeamPractice);
 
+        // The courts of a team match; a match is only deleted when it has not started (its bookings are removed with it) or with its team
+        builder.HasOne<Bookennis.Domain.Teams.TeamMatch>()
+               .WithMany()
+               .HasForeignKey(x => x.TeamMatchId)
+               .OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(x => x.TeamMatchId);
+        builder.Ignore(x => x.IsTeamMatch);
+
         builder.HasOne<PlayMode>()
                .WithMany()
                .HasForeignKey(n => n.PlayModeId);

@@ -112,6 +112,13 @@
                     <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Default" OnClick="ClearSelection" Disabled="@saving">
                         @Locale["ClearSelection"]
                     </MudButton>
+                    @if (CanPlanMatches)
+                    {
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.EmojiEvents"
+                                   OnClick="OpenPlanMatch" Disabled="@saving">
+                            @Locale["PlanMatch"]
+                        </MudButton>
+                    }
                     <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.EventAvailable"
                                OnClick="OpenBookSelection" Disabled="@(saving || !CanSelect)">
                         @Locale["BookSelection"]
@@ -244,6 +251,12 @@
 
     /// <summary>Creating needs a member to book for, so support mode can only move bookings.</summary>
     private bool CanSelect => !ClubProfileStore.IsSupportMode && MemberId > 0 && AllowedPlayModes.Count > 0;
+
+    /// <summary>Sports directors plan the home matches of their teams on the selected courts and time.</summary>
+    private bool CanPlanMatches
+        => !ClubProfileStore.IsSupportMode
+           && (ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.TeamsManage)
+               || ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.YouthTeamsManage));
 
     private int ZoomIndex => Math.Max(Array.IndexOf(PlannerHelpers.SlotWidths, SlotWidth), 0);
 
@@ -385,8 +398,9 @@
     /// </summary>
     private bool CanEdit(BookingResult booking)
     {
-        // Bought court time is only cancelled on the Court sales page, the API refuses to move it
-        if (booking.IsBought)
+        // Bought court time is only cancelled on the Court sales page, the API refuses to move it; team practice and matches
+        // are changed on the team pages
+        if (booking.IsBought || booking.TeamId is not null)
             return false;
         if (!PlannerHelpers.MayUsePlayMode(booking.PlayMode, ClubProfileStore.Roles, ClubProfileStore.IsSupportMode))
             return false;
@@ -531,6 +545,36 @@
             new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
         var result = await dialog.Result;
         if (result is { Canceled: false })
+        {
+            await ClearSelection();
+            await Reload();
+        }
+    }
+
+    /// <summary>A home match on the selected courts, from the earliest start to the latest end of the selection (one day).</summary>
+    private async Task OpenPlanMatch()
+    {
+        var slots = SelectedSlots;
+        if (slots.Count == 0)
+            return;
+
+        var from = slots.Min(s => s.From);
+        var to = slots.Max(s => s.To);
+        if (DateOnly.FromDateTime(from.ToLocalTime().DateTime) != DateOnly.FromDateTime(to.ToLocalTime().AddTicks(-1).DateTime))
+        {
+            Snackbar.Add(Locale["PlanMatchOneDay"], Severity.Warning);
+            return;
+        }
+
+        var parameters = new DialogParameters<Teams.TeamMatchDialog>
+        {
+            { dialog => dialog.From, from },
+            { dialog => dialog.To, to },
+            { dialog => dialog.CourtIds, slots.Select(s => s.CourtId).Distinct().ToList() },
+        };
+        var dialog = await DialogService.ShowAsync<Teams.TeamMatchDialog>(Locale["PlanMatch"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
         {
             await ClearSelection();
             await Reload();

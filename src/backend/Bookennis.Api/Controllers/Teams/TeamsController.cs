@@ -151,6 +151,80 @@ public class TeamsController(IMediator mediator, IUserAccessor userAccessor, IAu
     public Task LeaveTeamPractice(int clubId, int teamId, int bookingId, int memberId, CancellationToken cancellationToken)
         => mediator.Send(new AnswerTeamPractice(clubId, userAccessor.GetUserId(), teamId, bookingId, memberId, false), cancellationToken);
 
+    // ---- Matches ----
+
+    /// <summary>The teams the caller plans matches for in the season of <c>date</c>, with play modes and courts (the match dialog, also from the planner).</summary>
+    [HttpGet("match-setup")]
+    [Authorize(AuthorizationPolicies.TeamManager)]
+    public Task<TeamMatchSetupDto> GetTeamMatchSetup(int clubId, [FromQuery] DateOnly date, CancellationToken cancellationToken)
+        => mediator.Send(new GetTeamMatchSetup(clubId, userAccessor.GetUserId(), date), cancellationToken);
+
+    [HttpGet("{teamId:int}/matches")]
+    public async Task<List<TeamMatchDto>> GetTeamMatches(int clubId, int teamId, CancellationToken cancellationToken)
+    {
+        await EnsureManages(teamId);
+        return await mediator.Send(new GetTeamMatches(clubId, userAccessor.GetUserId(), teamId), cancellationToken);
+    }
+
+    /// <summary>Plans a match. With <c>dryRun</c> nothing is saved: the result lists the courts that can't be booked and the bookings the match would replace.</summary>
+    [HttpPost("{teamId:int}/matches")]
+    public async Task<SaveTeamMatchResult> CreateTeamMatch(int clubId, int teamId, [FromBody] SaveTeamMatchModel model, CancellationToken cancellationToken)
+    {
+        await EnsureManages(teamId);
+        return await mediator.Send(ToCommand(clubId, teamId, null, model), cancellationToken);
+    }
+
+    [HttpPut("{teamId:int}/matches/{matchId:int}")]
+    public async Task<SaveTeamMatchResult> UpdateTeamMatch(int clubId, int teamId, int matchId, [FromBody] SaveTeamMatchModel model, CancellationToken cancellationToken)
+    {
+        await EnsureManages(teamId);
+        return await mediator.Send(ToCommand(clubId, teamId, matchId, model), cancellationToken);
+    }
+
+    [HttpDelete("{teamId:int}/matches/{matchId:int}")]
+    public async Task CancelTeamMatch(int clubId, int teamId, int matchId, CancellationToken cancellationToken)
+    {
+        await EnsureManages(teamId);
+        await mediator.Send(new CancelTeamMatch(clubId, userAccessor.GetUserId(), teamId, matchId), cancellationToken);
+    }
+
+    /// <summary>"Can you play?" for the caller or a child of their family.</summary>
+    [HttpPut("{teamId:int}/matches/{matchId:int}/answers/{memberId:int}")]
+    public Task AnswerTeamMatch(int clubId, int teamId, int matchId, int memberId, [FromBody] AnswerTeamMatchModel model, CancellationToken cancellationToken)
+        => mediator.Send(new AnswerTeamMatch(clubId, userAccessor.GetUserId(), teamId, matchId, memberId, model.Answer), cancellationToken);
+
+    [HttpGet("{teamId:int}/matches/{matchId:int}/lineup")]
+    public async Task<TeamMatchLineupDto> GetTeamMatchLineup(int clubId, int teamId, int matchId, CancellationToken cancellationToken)
+    {
+        await EnsureBooksPractice(teamId);
+        return await mediator.Send(new GetTeamMatchLineup(clubId, userAccessor.GetUserId(), teamId, matchId), cancellationToken);
+    }
+
+    [HttpPut("{teamId:int}/matches/{matchId:int}/lineup")]
+    public async Task<TeamMatchDto> SetTeamMatchLineup(int clubId, int teamId, int matchId, [FromBody] SetTeamMatchLineupModel model, CancellationToken cancellationToken)
+    {
+        await EnsureBooksPractice(teamId);
+        return await mediator.Send(new SetTeamMatchLineup(clubId, userAccessor.GetUserId(), teamId, matchId, model.Players, model.Substitutes, model.Publish), cancellationToken);
+    }
+
+    /// <summary>"We're done": frees the courts (all, or the ones given) from the next slot.</summary>
+    [HttpPost("{teamId:int}/matches/{matchId:int}/end")]
+    public async Task<TeamMatchDto> EndTeamMatchEarly(int clubId, int teamId, int matchId, [FromBody] EndTeamMatchEarlyModel model, CancellationToken cancellationToken)
+    {
+        await EnsureBooksPractice(teamId);
+        return await mediator.Send(new EndTeamMatchEarly(clubId, userAccessor.GetUserId(), teamId, matchId, model.CourtIds), cancellationToken);
+    }
+
+    private SaveTeamMatch ToCommand(int clubId, int teamId, int? matchId, SaveTeamMatchModel model)
+        => new(
+            clubId,
+            userAccessor.GetUserId(),
+            teamId,
+            matchId,
+            new TeamMatch.MatchData(model.Opponent ?? "", model.IsHome, model.StartsAt, model.EndsAt, model.CourtIds, model.PlayModeId, model.LineupSize, model.Round, model.Location, model.Comment),
+            model.DryRun,
+            model.ConfirmedBookingIdsToRemove);
+
     private Task EnsureManages(int teamId)
         => authorizationService.AuthorizeAsync(User, new TeamAuthorizationModel(teamId), AuthorizationPolicies.ManagesTeam).EnsureSucceeded();
 
