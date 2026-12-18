@@ -4,10 +4,10 @@ Always read and follow [src/.github/copilot-instructions.md](src/.github/copilot
 
 ## Working on GitHub issues
 
-This applies when you run in GitHub Actions (the `Claude agent` workflow), triggered by a new issue or an `@claude` comment. The only person who can trigger you is the owner, `sleepwalkerffs`.
+This applies when you run in GitHub Actions (the `Claude agent` workflow), triggered by an `@claude` comment on an issue or pull request. Opening an issue does not start you. The only person who can trigger you is the owner, `sleepwalkerffs`.
 
 **Plan first, build after approval.**
-- On a new issue, or when asked for a plan: read the issue and the relevant code, then post one comment with the plan. It covers what you understood, the approach, the files you expect to touch, open questions and how you will test it. Change no code in that run.
+- When asked for a plan (for example "@claude plan this"): read the issue and the relevant code, then post one comment with the plan. It covers what you understood, the approach, the files you expect to touch, open questions and how you will test it. Change no code in that run.
 - Implement only after the owner approves in a comment (for example "@claude go", "looks good, build it"), or when a comment clearly asks for a change right away (for example feedback on your pull request). If the request is unclear or a domain decision is open, ask in the comment instead of guessing.
 - Write comments in the language of the issue (usually German or English).
 
