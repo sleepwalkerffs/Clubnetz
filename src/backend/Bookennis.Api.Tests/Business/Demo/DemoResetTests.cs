@@ -101,10 +101,15 @@ public class DemoResetTests(TestFixture fixture) : TestBase(fixture)
             (await context.MemberBadges.CountAsync(b => b.MemberId == member.Id)).Should().BeGreaterThan(4);
             (await context.ClubhouseTabs.CountAsync(t => t.MemberId == member.Id && t.Status == Domain.Clubhouse.ClubhouseTabStatus.Open)).Should().Be(1);
 
+            // Last and current season; in the last two weeks of the year the seed's bookings reach into January, so next year's season is there too
+            var today = ClubTimeZone.Today(club.TimeZone, Now);
+            var reachesNextYear = today.AddDays(14).Year > today.Year;
             var seasons = await context.Seasons.Where(s => s.ClubId == club.Id).OrderBy(s => s.Period.From).ToListAsync();
-            seasons.Should().HaveCount(2);
+            seasons.Should().HaveCount(reachesNextYear ? 3 : 2);
             seasons[0].IsWrappedPublished.Should().BeTrue();
-            seasons[1].IsActiveOn(ClubTimeZone.Today(club.TimeZone, Now)).Should().BeTrue();
+            seasons[1].IsActiveOn(today).Should().BeTrue();
+            if (reachesNextYear)
+                seasons[2].Period.From.Should().Be(new DateOnly(today.Year + 1, 1, 1));
 
             (await context.ClubEvents.CountAsync(e => e.ClubId == club.Id && e.StartDate > ClubTimeZone.Today(club.TimeZone, Now))).Should().BeGreaterThan(3);
             (await context.ClubAnnouncements.CountAsync(a => a.ClubId == club.Id)).Should().Be(content.Announcements.Length);
