@@ -28,7 +28,8 @@ public record SendClubEmail(
     Language Language,
     ClubEmailVariables Variables,
     ClubEmailTemplateContent? TemplateOverride = null,
-    IReadOnlyList<Attachment>? Attachments = null) : ICommand
+    IReadOnlyList<Attachment>? Attachments = null,
+    ClubEmailButton? Button = null) : ICommand
 {
     public class Handler(
         AppDbContext context,
@@ -73,7 +74,7 @@ public record SendClubEmail(
                     request.Recipient.ToLowerInvariant(),
                     request.RecipientDisplayName,
                     request.Language.ToCultureInfo(),
-                    new ClubEmailViewModel(rendered.Subject, rendered.BodyHtml, club.Name, ClubEmailTypeEmoji.For((SharedClubEmailType)request.Type)),
+                    new ClubEmailViewModel(rendered.Subject, rendered.BodyHtml, club.Name, ClubEmailTypeEmoji.For((SharedClubEmailType)request.Type), request.Button),
                     // Fusonic uses the subject key as subject if there is no resource for it, and runs it through string.Format.
                     SubjectKey: rendered.Subject.Replace("{", "{{").Replace("}", "}}"),
                     BccRecipient: appSettings.BccRecipient,

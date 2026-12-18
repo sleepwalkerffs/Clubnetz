@@ -29,7 +29,8 @@ public static class IdentityAndAuthenticationConfiguration
                  })
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddClaimsPrincipalFactory<CustomUserClaimsPrincipalFactory>()
-                .AddDefaultTokenProviders();
+                .AddDefaultTokenProviders()
+                .AddTokenProvider<InvitationTokenProvider>(InvitationTokenProvider.ProviderName);
 
         // The security stamp check rebuilds the principal every 30 minutes: an impersonated session has to stay one (audit log, banner)
         services.Configure<SecurityStampValidatorOptions>(options => options.OnRefreshingPrincipal = context =>

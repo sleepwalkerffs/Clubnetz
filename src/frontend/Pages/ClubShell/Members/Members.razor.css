@@ -25,7 +25,15 @@
     opacity: 0.9;
 }
 
+/* Both actions of the panel are full width, so they line up (and the rare one, import, doesn't look bigger) */
+::deep .copy-panel__menu,
+::deep .copy-panel__menu .mud-menu-activator {
+    display: flex;
+    width: 100%;
+}
+
 ::deep .copy-panel__button {
+    width: 100%;
     background: #FFFFFF;
     color: #065F46;
     font-weight: 700;
@@ -33,6 +41,15 @@
 
 ::deep .copy-panel__button:hover {
     background: #ECFDF5;
+}
+
+::deep .copy-panel__import {
+    display: flex;
+    width: 100%;
+    margin-top: 8px;
+    border-color: rgba(255, 255, 255, 0.7);
+    color: #FFFFFF;
+    font-weight: 700;
 }
 
 /* Results */

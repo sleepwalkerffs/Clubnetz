@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.HttpClients.MemberImport;
 using Bookennis.Client.Services.HttpClients.ClubRegistration;
 using Bookennis.Client.Services.HttpClients.Billing;
 using Bookennis.Client.Services.HttpClients.Demo;
@@ -292,6 +293,7 @@ public static class AddHttpClients
         services.AddClubHttpClient<IClubhouseHttpClient, ClubhouseHttpClient>("Clubhouse");
         services.AddClubHttpClient<IWeatherHttpClient, WeatherHttpClient>("Weather");
         services.AddClubHttpClient<IPermissionsHttpClient, PermissionsHttpClient>("Permissions");
+        services.AddClubHttpClient<IMemberImportHttpClient, MemberImportHttpClient>("MemberImport");
         services.AddClubHttpClient<IAccountingHttpClient, AccountingHttpClient>("Accounting");
         services.AddClubHttpClient<IPaymentAccountHttpClient, PaymentAccountHttpClient>("Payments");
         services.AddClubHttpClient<IBillingHttpClient, BillingHttpClient>("Billing");

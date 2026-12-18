@@ -1,0 +1,534 @@
+@page "/clubs/{ClubId:int}/members/import"
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Shared.Buttons
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Members
+@using Bookennis.Client.Pages.ClubShell.Members.Components
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.MemberImport
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Members
+@using Bookennis.Shared.Controller.Shared
+
+@implements IDisposable
+
+<PageTitle>@L["Import_Title"]</PageTitle>
+
+<div class="import-page">
+    <AdminHero Emoji="📥" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["Import_Title"]" Subtitle="@L["Import_Subtitle"]">
+        <Chips>
+            <span class="hero-chip @(step == Step.Upload ? "hero-chip--ok" : "")">1 · @L["Import_StepUpload"]</span>
+            <span class="hero-chip @(step == Step.Map ? "hero-chip--ok" : "")">2 · @L["Import_StepMap"]</span>
+            <span class="hero-chip @(step == Step.Preview ? "hero-chip--ok" : "")">3 · @L["Import_StepPreview"]</span>
+            <span class="hero-chip @(step == Step.Done ? "hero-chip--ok" : "")">4 · @L["Import_StepDone"]</span>
+        </Chips>
+    </AdminHero>
+
+    @if (!CanImport)
+    {
+        <MudAlert Severity="Severity.Info">@L["Import_NotAllowed"]</MudAlert>
+    }
+    else
+    {
+        @switch (step)
+        {
+            case Step.Upload:
+                <section class="import-card">
+                    <h2 class="import-card__title">@L["Import_UploadTitle"]</h2>
+                    <p class="import-card__text">@L["Import_UploadText"]</p>
+                    <ul class="import-card__list">
+                        <li>@L["Import_UploadHintColumns"]</li>
+                        <li>@L["Import_UploadHintExisting"]</li>
+                        <li>@L["Import_UploadHintChildren"]</li>
+                    </ul>
+                    <MudButton HtmlTag="label" for="member-import-upload" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.UploadFile" Disabled="@busy">
+                        @L["Import_ChooseFile"]
+                    </MudButton>
+                    <InputFile id="member-import-upload" OnChange="Upload" accept=".xlsx,.xlsm,.csv,.txt,.tsv" style="display:none" />
+                    @if (busy)
+                    {
+                        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mt-3" />
+                    }
+                </section>
+                break;
+
+            case Step.Map:
+                <section class="import-card">
+                    <h2 class="import-card__title">@L["Import_MapTitle"]</h2>
+                    <p class="import-card__text">@string.Format(L["Import_MapText"], fileName)</p>
+
+                    <div class="import-grid">
+                        @if (sheets.Count > 1)
+                        {
+                            <MudSelect T="int" Label="@L["Import_Sheet"]" Variant="Variant.Outlined" Dense="true" Value="sheetIndex" ValueChanged="SelectSheet">
+                                @for (var i = 0; i < sheets.Count; i++)
+                                {
+                                    var index = i;
+                                    <MudSelectItem T="int" Value="index">@sheets[index].Name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                        <MudSelect T="int" Label="@L["Import_HeaderRow"]" Variant="Variant.Outlined" Dense="true" Value="headerRow" ValueChanged="SelectHeaderRow">
+                            @for (var i = 0; i < Math.Min(10, SheetRows.Count); i++)
+                            {
+                                var index = i;
+                                <MudSelectItem T="int" Value="index">@string.Format(L["Import_RowLabel"], index + 1, RowPreview(SheetRows[index]))</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </div>
+
+                    <h3 class="import-card__subtitle">@L["Import_Columns"]</h3>
+                    <div class="import-grid">
+                        @foreach (var field in MemberImportColumns.Fields)
+                        {
+                            var current = field;
+                            <MudSelect T="int" Label="@FieldLabel(current)" Variant="Variant.Outlined" Dense="true"
+                                       Value="@mapping.GetValueOrDefault(current, -1)" ValueChanged="@(v => mapping[current] = v)"
+                                       HelperText="@SampleOf(current)">
+                                <MudSelectItem T="int" Value="-1">@L["Import_NotInFile"]</MudSelectItem>
+                                @for (var c = 0; c < Headers.Count; c++)
+                                {
+                                    var column = c;
+                                    <MudSelectItem T="int" Value="column">@ColumnLabel(column)</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
+                    </div>
+
+                    <h3 class="import-card__subtitle">@L["Import_Options"]</h3>
+                    <div class="import-grid">
+                        <MudSelect T="Gender" Label="@L["Import_DefaultGender"]" Variant="Variant.Outlined" Dense="true" @bind-Value="defaultGender"
+                                   HelperText="@L["Import_DefaultGenderHelp"]">
+                            <MudSelectItem T="Gender" Value="Gender.Female">@L["Import_Gender_Female"]</MudSelectItem>
+                            <MudSelectItem T="Gender" Value="Gender.Male">@L["Import_Gender_Male"]</MudSelectItem>
+                            <MudSelectItem T="Gender" Value="Gender.Diverse">@L["Import_Gender_Diverse"]</MudSelectItem>
+                        </MudSelect>
+                    </div>
+
+                    @if (MissingRequired.Count > 0)
+                    {
+                        <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">@string.Format(L["Import_MissingColumns"], string.Join(", ", MissingRequired.Select(FieldLabel)))</MudAlert>
+                    }
+
+                    <div class="import-actions">
+                        <MudButton Variant="Variant.Text" OnClick="Restart">@L["Import_OtherFile"]</MudButton>
+                        <LoadButton FullWidth="false" Variant="Variant.Filled" Color="Color.Primary" Loading="@busy" Disabled="@(busy || MissingRequired.Count > 0)" OnClick="ShowPreview">
+                            @L["Import_ToPreview"]
+                        </LoadButton>
+                    </div>
+                </section>
+                break;
+
+            case Step.Preview when preview is not null:
+                <section class="import-card">
+                    <h2 class="import-card__title">@L["Import_PreviewTitle"]</h2>
+                    <div class="import-counts">
+                        <span class="import-count import-count--ok">🆕 @Count("Import_CountNew", preview.Count(MemberImportRowStatus.New))</span>
+                        <span class="import-count import-count--ok">🧒 @Count("Import_CountChildren", preview.Count(MemberImportRowStatus.NewChild))</span>
+                        <span class="import-count">👥 @Count("Import_CountMembers", preview.Count(MemberImportRowStatus.AlreadyMember))</span>
+                        <span class="import-count import-count--warn">⏭️ @Count("Import_CountSkipped", preview.Count(MemberImportRowStatus.Skipped))</span>
+                    </div>
+                    <p class="import-card__text">@L["Import_PreviewText"]</p>
+
+                    <MudSelect T="RowFilter" Label="@L["Import_Show"]" Variant="Variant.Outlined" Dense="true" @bind-Value="filter" Class="import-filter">
+                        <MudSelectItem T="RowFilter" Value="RowFilter.All">@L["Import_ShowAll"]</MudSelectItem>
+                        <MudSelectItem T="RowFilter" Value="RowFilter.Issues">@L["Import_ShowIssues"]</MudSelectItem>
+                        <MudSelectItem T="RowFilter" Value="RowFilter.Skipped">@L["Import_ShowSkipped"]</MudSelectItem>
+                    </MudSelect>
+
+                    <MudTable Items="@FilteredRows" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" RowsPerPage="50" Elevation="0" Class="import-table">
+                        <HeaderContent>
+                            <MudTh>@L["Import_ColRow"]</MudTh>
+                            <MudTh>@L["Import_ColName"]</MudTh>
+                            <MudTh>@L["Import_ColStatus"]</MudTh>
+                            <MudTh>@L["Import_ColNotes"]</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="@L["Import_ColRow"]">@context.RowNumber</MudTd>
+                            <MudTd DataLabel="@L["Import_ColName"]">
+                                <div class="import-person-cell">
+                                <strong>@context.FirstName @context.LastName</strong>
+                                @if (context.IsChild)
+                                {
+                                    <span class="import-tag">@L["Import_Child"]</span>
+                                }
+                                <div class="import-person">
+                                    @context.Email
+                                    @if (context.Birthday is { } birthday)
+                                    {
+                                        <span>@(context.Email is null ? "" : " · ")@string.Format(L["Import_Born"], birthday.ToString("d", CultureInfo.CurrentCulture))</span>
+                                    }
+                                </div>
+                                </div>
+                            </MudTd>
+                            <MudTd DataLabel="@L["Import_ColStatus"]">
+                                <span class="import-status import-status--@context.Status.ToString().ToLowerInvariant()">@L[$"Import_Status_{context.Status}"]</span>
+                            </MudTd>
+                            <MudTd DataLabel="@L["Import_ColNotes"]">
+                                @if (context.ParentName is not null)
+                                {
+                                    <div>@string.Format(L["Import_ParentIs"], context.ParentName)</div>
+                                }
+                                @foreach (var issue in context.Issues)
+                                {
+                                    <div class="@(IsWarningOnly(issue) ? "import-note" : "import-note import-note--error")">@IssueText(context, issue)</div>
+                                }
+                                @if (context.Issues.Contains(MemberImportIssue.ChildWithoutParent) && ParentChoices.Count > 0)
+                                {
+                                    <MudSelect T="int?" Label="@L["Import_ChooseParent"]" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense" Class="import-parent"
+                                               Value="@parents.GetValueOrDefault(context.RowNumber)" ValueChanged="@(v => ChooseParent(context.RowNumber, v))">
+                                        @foreach (var choice in ParentChoices)
+                                        {
+                                            <MudSelectItem T="int?" Value="@choice.RowNumber">@choice.FirstName @choice.LastName (@choice.RowNumber)</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                }
+                            </MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent>@L["Import_NoRows"]</NoRecordsContent>
+                        <PagerContent>
+                            <MudTablePager HideRowsPerPage="true" />
+                        </PagerContent>
+                    </MudTable>
+
+                    <div class="import-confirm">
+                        @if (preview.ActiveSeason is { } season)
+                        {
+                            <MudCheckBox T="bool" @bind-Value="enroll" Color="Color.Primary" Dense="true">
+                                @string.Format(L["Import_Enroll"], MemberAdminHelpers.SeasonLabel(season.From, season.To))
+                                <div class="import-confirm__help">@L["Import_EnrollHelp"]</div>
+                            </MudCheckBox>
+                        }
+                        <MudCheckBox T="bool" @bind-Value="confirmed" Color="Color.Primary" Dense="true">
+                            @L["Import_Confirm"]
+                        </MudCheckBox>
+                    </div>
+
+                    <div class="import-actions">
+                        <MudButton Variant="Variant.Text" OnClick="@(() => step = Step.Map)" Disabled="@busy">@L["Import_BackToColumns"]</MudButton>
+                        <LoadButton FullWidth="false" Variant="Variant.Filled" Color="Color.Primary" Loading="@busy" Disabled="@(busy || !confirmed || preview.NewMembers == 0)" OnClick="Import">
+                            @Count("Import_Run", preview.NewMembers)
+                        </LoadButton>
+                    </div>
+                </section>
+                break;
+
+            case Step.Done when result is not null:
+                <section class="import-card">
+                    <h2 class="import-card__title">🎉 @L["Import_DoneTitle"]</h2>
+                    <ul class="import-card__list">
+                        <li>@Count("Import_DoneAdults", result.Adults)</li>
+                        <li>@Count("Import_DoneChildren", result.Children)</li>
+                        @if (result.Enrolled)
+                        {
+                            <li>@L["Import_DoneEnrolled"]</li>
+                        }
+                        @if (result.Skipped > 0)
+                        {
+                            <li>@Count("Import_DoneSkipped", result.Skipped)</li>
+                        }
+                    </ul>
+                    <MudAlert Severity="Severity.Info" Dense="true">@L["Import_DoneNext"]</MudAlert>
+                    <div class="import-actions">
+                        <MudButton Variant="Variant.Text" OnClick="Restart">@L["Import_Another"]</MudButton>
+                        <MudButton Href="@($"clubs/{ClubId}/members")" Variant="Variant.Outlined" Color="Color.Primary">@L["Import_ToMembers"]</MudButton>
+                    </div>
+                </section>
+                break;
+        }
+
+        @if (Store.InvitationStatus is { } status && status.NotInvited + status.Invited > 0)
+        {
+            <section class="import-card import-card--invite">
+                <h2 class="import-card__title">✉️ @L["Invite_Title"]</h2>
+                @if (status.NotInvited > 0)
+                {
+                    <p class="import-card__text">@Count("Invite_NotInvited", status.NotInvited)</p>
+                }
+                @if (status.Invited > 0)
+                {
+                    <p class="import-card__text">@Count("Invite_Waiting", status.Invited) @L["Invite_Rule"]</p>
+                }
+                <div class="import-actions import-actions--start">
+                    @if (status.NotInvited > 0)
+                    {
+                        <LoadButton FullWidth="false" Variant="Variant.Filled" Color="Color.Primary" Loading="@inviting" Disabled="@inviting" OnClick="@(() => Invite(false))">
+                            @Count("Invite_Send", status.NotInvited)
+                        </LoadButton>
+                    }
+                    @if (status.ReminderDue > 0)
+                    {
+                        <LoadButton FullWidth="false" Variant="Variant.Outlined" Color="Color.Primary" Loading="@inviting" Disabled="@inviting" OnClick="@(() => Invite(true))">
+                            @Count("Invite_Remind", status.ReminderDue)
+                        </LoadButton>
+                    }
+                </div>
+                @if (status.Invited > 0 && status.ReminderDue == 0)
+                {
+                    <p class="import-card__hint">
+                        @(status.NextReminderAt is { } next
+                            ? string.Format(L["Invite_NextReminder"], next.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+                            : L["Invite_NoRemindersLeft"])
+                    </p>
+                }
+            </section>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int ClubId { get; set; }
+
+    [Inject] private IMemberImportStore Store { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<MembersAdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private enum Step { Upload, Map, Preview, Done }
+    private enum RowFilter { All, Issues, Skipped }
+
+    private const int MaxFileSize = 5 * 1024 * 1024;
+
+    private Step step = Step.Upload;
+    private bool busy;
+    private bool inviting;
+    private string fileName = "";
+    private List<MemberImportSheet> sheets = [];
+    private int sheetIndex;
+    private int headerRow;
+    private Dictionary<MemberImportField, int> mapping = [];
+    private Gender defaultGender = Gender.Female;
+    private MemberImportPreviewResult? preview;
+    private ImportMembersResult? result;
+    private readonly Dictionary<int, int?> parents = [];
+    private RowFilter filter = RowFilter.All;
+    private bool enroll;
+    private bool confirmed;
+
+    /// <summary>Importing is for admins with Member management (the server checks it too).</summary>
+    private bool CanImport => MemberAdminHelpers.CanEdit(ClubProfileStore.Roles)
+                              && ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement);
+
+    private List<List<string>> SheetRows => sheets.Count == 0 ? [] : sheets[sheetIndex].Rows;
+    private List<string> Headers => headerRow < SheetRows.Count ? SheetRows[headerRow] : [];
+    private List<List<string>> DataRows => SheetRows.Skip(headerRow + 1).ToList();
+
+    private List<MemberImportField> MissingRequired => MemberImportColumns.Required.Where(f => mapping.GetValueOrDefault(f, -1) < 0).ToList();
+
+    private IEnumerable<MemberImportPreviewRow> FilteredRows => filter switch
+    {
+        RowFilter.Issues => preview!.Rows.Where(r => r.Issues.Count > 0),
+        RowFilter.Skipped => preview!.Rows.Where(r => r.Status == MemberImportRowStatus.Skipped),
+        _ => preview!.Rows,
+    };
+
+    /// <summary>The adults of the file a child without parent can be put with.</summary>
+    private List<MemberImportPreviewRow> ParentChoices => preview?.Rows.Where(r => r.Status == MemberImportRowStatus.New && !r.IsChild).ToList() ?? [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnInvitationStatusChanged += StateHasChanged;
+        if (CanImport)
+            await Store.LoadInvitationStatus();
+    }
+
+    private async Task Upload(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file.Size > MaxFileSize)
+        {
+            Snackbar.Add(BackendLocale["MemberImportFileTooLarge"], Severity.Warning);
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            await using var stream = file.OpenReadStream(MaxFileSize);
+            var data = new MemoryStream();
+            await stream.CopyToAsync(data);
+            data.Position = 0;
+            var response = await Store.ReadFile(data, file.Name);
+            if (response is not { Success: true, Dto: not null })
+            {
+                Snackbar.ShowErrorDetails(response, BackendLocale);
+                return;
+            }
+
+            var readable = response.Dto.Sheets.Where(s => s.Rows.Count > 1).ToList();
+            if (readable.Count == 0)
+            {
+                Snackbar.Add(L["Import_EmptyFile"], Severity.Warning);
+                return;
+            }
+
+            fileName = file.Name;
+            sheets = readable;
+            SelectSheet(0);
+            step = Step.Map;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void SelectSheet(int index)
+    {
+        sheetIndex = index;
+        SelectHeaderRow(MemberImportColumns.FindHeaderRow(SheetRows));
+    }
+
+    private void SelectHeaderRow(int row)
+    {
+        headerRow = row;
+        mapping = MemberImportColumns.Detect(Headers);
+        parents.Clear();
+    }
+
+    private async Task ShowPreview()
+    {
+        busy = true;
+        try
+        {
+            var response = await Store.Preview(Request());
+            if (response is not { Success: true, Dto: not null })
+            {
+                Snackbar.ShowErrorDetails(response, BackendLocale);
+                return;
+            }
+
+            preview = response.Dto;
+            if (preview.ActiveSeason is null)
+                enroll = false;
+            step = Step.Preview;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ChooseParent(int childRow, int? parentRow)
+    {
+        parents[childRow] = parentRow;
+        await ShowPreview();
+    }
+
+    private async Task Import()
+    {
+        busy = true;
+        try
+        {
+            var response = await Store.Import(Request());
+            if (response is not { Success: true, Dto: not null })
+            {
+                Snackbar.ShowErrorDetails(response, BackendLocale);
+                return;
+            }
+
+            result = response.Dto;
+            step = Step.Done;
+            await Store.LoadInvitationStatus();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Invite(bool reminders)
+    {
+        var confirm = await DialogService.ShowMessageBox(
+            reminders ? L["Invite_ConfirmRemindTitle"] : L["Invite_ConfirmTitle"],
+            reminders ? Count("Invite_ConfirmRemind", Store.InvitationStatus?.ReminderDue ?? 0) : Count("Invite_ConfirmSend", Store.InvitationStatus?.NotInvited ?? 0),
+            yesText: L["Invite_ConfirmYes"], cancelText: L["Import_Cancel"]);
+        if (confirm != true)
+            return;
+
+        inviting = true;
+        try
+        {
+            var response = await Store.SendInvitations(reminders);
+            if (response is not { Success: true, Dto: not null })
+            {
+                Snackbar.ShowErrorDetails(response, BackendLocale);
+                return;
+            }
+
+            Snackbar.Add(Count("Invite_Sent", response.Dto.Sent), response.Dto.Sent > 0 ? Severity.Success : Severity.Info);
+            await Store.LoadInvitationStatus();
+        }
+        finally
+        {
+            inviting = false;
+        }
+    }
+
+    private void Restart()
+    {
+        step = Step.Upload;
+        sheets = [];
+        preview = null;
+        result = null;
+        parents.Clear();
+        confirmed = false;
+        enroll = false;
+    }
+
+    private MemberImportRequest Request()
+    {
+        var rows = DataRows.Select((cells, i) =>
+        {
+            var rowNumber = headerRow + i + 2;
+            string? Cell(MemberImportField field)
+                => mapping.GetValueOrDefault(field, -1) is var column and >= 0 && column < cells.Count && !string.IsNullOrWhiteSpace(cells[column]) ? cells[column].Trim() : null;
+            return new MemberImportRowModel(rowNumber, Cell(MemberImportField.FirstName), Cell(MemberImportField.LastName), Cell(MemberImportField.Email),
+                Cell(MemberImportField.Birthday), Cell(MemberImportField.Gender), Cell(MemberImportField.Street), Cell(MemberImportField.ZipCode),
+                Cell(MemberImportField.City), Cell(MemberImportField.ParentEmail), parents.GetValueOrDefault(rowNumber));
+        }).ToList();
+        return new MemberImportRequest(rows, defaultGender, enroll, confirmed);
+    }
+
+    private string FieldLabel(MemberImportField field)
+        => MemberImportColumns.Required.Contains(field) ? $"{L[$"Import_Field_{field}"]} *" : L[$"Import_Field_{field}"];
+
+    private string ColumnLabel(int column)
+        => string.IsNullOrWhiteSpace(Headers[column]) ? string.Format(L["Import_ColumnNumber"], column + 1) : Headers[column];
+
+    /// <summary>The first values of the column, so the admin sees what is in it.</summary>
+    private string? SampleOf(MemberImportField field)
+    {
+        var column = mapping.GetValueOrDefault(field, -1);
+        if (column < 0)
+            return null;
+
+        var values = DataRows.Select(r => column < r.Count ? r[column] : "").Where(v => !string.IsNullOrWhiteSpace(v)).Take(3).ToList();
+        return values.Count == 0 ? L["Import_ColumnEmpty"] : string.Format(L["Import_ColumnSample"], string.Join(" · ", values));
+    }
+
+    private static string RowPreview(List<string> cells)
+    {
+        var text = string.Join(" | ", cells.Where(c => !string.IsNullOrWhiteSpace(c)).Take(4));
+        return text.Length > 60 ? text[..60] + "…" : text;
+    }
+
+    private static bool IsWarningOnly(MemberImportIssue issue)
+        => issue is MemberImportIssue.GenderDefaulted or MemberImportIssue.ChildEmailIgnored or MemberImportIssue.AccountNameDiffers;
+
+    private string IssueText(MemberImportPreviewRow row, MemberImportIssue issue) => issue switch
+    {
+        MemberImportIssue.EmailUsedByOtherRow or MemberImportIssue.DuplicateRow => string.Format(L[$"Import_Issue_{issue}"], row.OtherRowNumber),
+        MemberImportIssue.AccountNameDiffers => string.Format(L[$"Import_Issue_{issue}"], row.AccountName),
+        MemberImportIssue.GenderDefaulted => string.Format(L[$"Import_Issue_{issue}"], L[$"Import_Gender_{row.Gender}"]),
+        _ => L[$"Import_Issue_{issue}"],
+    };
+
+    /// <summary>The text for one ("…One") or for several.</summary>
+    private string Count(string key, int count) => string.Format(L[count == 1 ? key + "One" : key], count);
+
+    public void Dispose() => Store.OnInvitationStatusChanged -= StateHasChanged;
+}

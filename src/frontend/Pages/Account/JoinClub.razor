@@ -1,0 +1,90 @@
+@page "/join-club/{ClubId:int}"
+@layout NoNavigationLayout
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Shared.Buttons
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Account
+@using Bookennis.Client.Services.Store.Profile
+@using Bookennis.Client.Shared
+
+@* The link of the email ClubJoinInvitation: a club imported somebody who has an account already, and the person joins it here *@
+<PageTitle>@Locale["JoinClub_Title"]</PageTitle>
+
+<AuthorizeView>
+    <NotAuthorized>
+        <AuthShell Emoji="🤝" Title="@Locale["JoinClub_Title"]" Subtitle="@Locale["JoinClub_SignInText"]" ShowFeatures="false">
+            <MudButton Href="@LoginHref" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large">
+                @Locale["JoinClub_SignIn"]
+            </MudButton>
+        </AuthShell>
+    </NotAuthorized>
+    <Authorized>
+        @if (loading)
+        {
+            <div class="d-flex justify-center pa-6"><MudProgressCircular Indeterminate="true" /></div>
+        }
+        else if (ProfileStore.IsClubAssigned(ClubId))
+        {
+            <AuthShell Emoji="🎉" Title="@Locale["JoinClub_MemberTitle"]" Subtitle="@Locale["JoinClub_MemberText"]" ShowFeatures="false">
+                <MudButton OnClick="OpenClub" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large">
+                    @Locale["JoinClub_Open"]
+                </MudButton>
+            </AuthShell>
+        }
+        else if (clubName is null)
+        {
+            <AuthShell Emoji="⚠️" Title="@Locale["JoinClub_Title"]" Subtitle="@Locale["JoinClub_Unavailable"]" ShowFeatures="false">
+                <MudButton Href="/" Variant="Variant.Outlined" Color="Color.Primary" FullWidth="true" Size="Size.Large">@Locale["JoinClub_Home"]</MudButton>
+            </AuthShell>
+        }
+        else
+        {
+            <AuthShell Emoji="🤝" Title="@string.Format(Locale["JoinClub_Invited"], clubName)" Subtitle="@Locale["JoinClub_Text"]" ShowFeatures="false">
+                <LoadButton OnClick="Join" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" Loading="@joining" Disabled="@joining">
+                    @string.Format(Locale["JoinClub_Join"], clubName)
+                </LoadButton>
+            </AuthShell>
+        }
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    [Parameter] public int ClubId { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    [Inject] private IProfileStore ProfileStore { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountLocale> Locale { get; set; } = null!;
+
+    private bool loading = true;
+    private bool joining;
+    private string? clubName;
+
+    private string LoginHref => $"/account/login?returnUrl={Uri.EscapeDataString($"/join-club/{ClubId}")}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var state = await AuthenticationState;
+        if (state.User.Identity?.IsAuthenticated != true)
+            return;
+
+        loading = true;
+        await ProfileStore.LoadProfileAsync();
+        var clubs = await ProfileStore.GetAvailableClubs();
+        clubName = clubs is { Success: true, Dto: not null } ? clubs.Dto.Clubs.FirstOrDefault(c => c.Id == ClubId)?.Name : null;
+        loading = false;
+    }
+
+    private async Task Join()
+    {
+        joining = true;
+        await ProfileStore.BecomeClubMember(ClubId);
+        await ProfileStore.LoadProfileAsync();
+        joining = false;
+        if (ProfileStore.IsClubAssigned(ClubId))
+            OpenClub();
+    }
+
+    private void OpenClub() => NavigationManager.SwitchToClub(ClubId);
+}

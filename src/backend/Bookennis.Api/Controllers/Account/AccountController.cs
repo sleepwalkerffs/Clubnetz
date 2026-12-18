@@ -51,4 +51,11 @@ public class AccountController(IMediator mediator) : ControllerBase
     [EnableRateLimiting(RateLimitingConfiguration.AuthenticationPolicy)]
     [HttpPost("Password/Reset/Confirm")]
     public Task ResetPassword(ResetPasswordModel model, CancellationToken cancellationToken) => mediator.Send(new ResetPassword(model.Email, model.Token, model.NewPassword), cancellationToken);
+
+    /// <summary>A member the club imported sets the first password with the link of the club's invitation.</summary>
+    [EnableRateLimiting(RateLimitingConfiguration.AuthenticationPolicy)]
+    [DisabledInDemo]
+    [HttpPost("Invitation/Accept")]
+    public Task AcceptInvitation(AcceptInvitationModel model, CancellationToken cancellationToken)
+        => mediator.Send(new AcceptInvitation(model.Email, model.Token, model.NewPassword, model.AcceptPrivacyPolicy), cancellationToken);
 }

@@ -32,6 +32,9 @@ public class AccountHttpClient(HttpClient httpClient, JsonSerializerOptions json
     public async Task<HttpResult> ResetPassword(ResetPasswordModel model, CancellationToken cancellationToken)
         => await (await httpClient.PostAsJsonAsync("Password/Reset/Confirm", model, jsonOptions, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
 
+    public async Task<HttpResult> AcceptInvitation(AcceptInvitationModel model, CancellationToken cancellationToken)
+        => await (await httpClient.PostAsJsonAsync("Invitation/Accept", model, jsonOptions, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+
     public async Task<HttpResult<GetAuthenticatedUserResult>> GetAuthenticatedUser(CancellationToken cancellationToken)
         => await (await httpClient.GetAsync("User", cancellationToken)).AsHttpResult<GetAuthenticatedUserResult>(jsonOptions, cancellationToken);
 

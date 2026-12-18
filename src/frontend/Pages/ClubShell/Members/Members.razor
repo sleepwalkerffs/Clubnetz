@@ -59,6 +59,14 @@
                         <MudMenuItem Icon="@Icons.Material.Filled.FormatListBulleted" OnClick="@(() => CopyEmails("\n"))">@L["CopyLines"]</MudMenuItem>
                     </ChildContent>
                 </MudMenu>
+                @* Importing members is for admins, like the server says *@
+                @if (CanEdit)
+                {
+                    <MudButton Href="@($"clubs/{ClubId}/members/import")" Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.UploadFile"
+                               Class="copy-panel__import">
+                        @L["Import_Open"]
+                    </MudButton>
+                }
             }
         </Aside>
     </AdminHero>

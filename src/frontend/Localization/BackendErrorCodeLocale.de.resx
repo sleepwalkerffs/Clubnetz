@@ -1353,4 +1353,22 @@
   <data name="BillingInvalidCourtTiers@Table" xml:space="preserve">
     <value>Die Tischpreise brauchen eine erste Stufe ab Tisch 1, danach Stufen, die bei späteren Tischen beginnen (höchstens Tisch {1}) und nicht mehr kosten als die Stufe davor, höchstens {0} Stufen.</value>
   </data>
+  <data name="MemberImportFileInvalid" xml:space="preserve">
+    <value>Die Datei kann nicht gelesen werden. Lade eine Excel-Datei (.xlsx) oder eine CSV-Datei hoch.</value>
+  </data>
+  <data name="MemberImportFileTooLarge" xml:space="preserve">
+    <value>Die Datei ist zu groß (höchstens 5 MB).</value>
+  </data>
+  <data name="MemberImportTooManyRows" xml:space="preserve">
+    <value>Die Datei hat zu viele Zeilen. Teile sie auf mehrere Dateien auf.</value>
+  </data>
+  <data name="MemberImportNothingToImport" xml:space="preserve">
+    <value>Keine Zeile fügt ein Mitglied hinzu.</value>
+  </data>
+  <data name="MemberImportNoActiveSeason" xml:space="preserve">
+    <value>Der Verein hat keine aktive Saison, in die die Mitglieder eingetragen werden können.</value>
+  </data>
+  <data name="MemberImportProcessingNotConfirmed" xml:space="preserve">
+    <value>Bestätige, dass der Verein die Daten der Mitglieder verarbeiten darf.</value>
+  </data>
 </root>

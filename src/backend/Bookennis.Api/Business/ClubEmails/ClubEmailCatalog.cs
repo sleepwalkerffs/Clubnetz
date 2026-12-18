@@ -118,7 +118,11 @@ public static class ClubEmailCatalog
         new(ClubEmailType.Invoice, typeof(InvoiceEmailVariables),
             (language, culture) => new InvoiceEmailVariables(SampleMember, SampleInvoice(language, 0))),
         new(ClubEmailType.InvoiceReminder, typeof(InvoiceEmailVariables),
-            (language, culture) => new InvoiceEmailVariables(SampleMember, SampleInvoice(language, 1)))
+            (language, culture) => new InvoiceEmailVariables(SampleMember, SampleInvoice(language, 1))),
+        new(ClubEmailType.MemberInvitation, typeof(MemberInvitationEmailVariables),
+            (language, culture) => new MemberInvitationEmailVariables(SampleMember, "max.muster@example.com")),
+        new(ClubEmailType.ClubJoinInvitation, typeof(ClubJoinInvitationEmailVariables),
+            (language, culture) => new ClubJoinInvitationEmailVariables(SampleMember, "max.muster@example.com", "https://www.example.com/join-club/1"))
     ];
 
     private static InvoiceVariables SampleInvoice(Language language, int reminders)

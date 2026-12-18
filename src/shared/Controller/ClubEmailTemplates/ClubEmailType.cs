@@ -26,4 +26,6 @@ public enum ClubEmailType
     ClubhouseTabNeedsAttention = 20,
     Invoice = 21,
     InvoiceReminder = 22,
+    MemberInvitation = 23,
+    ClubJoinInvitation = 24,
 }

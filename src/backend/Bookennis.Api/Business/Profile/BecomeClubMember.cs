@@ -29,6 +29,10 @@ public record BecomeClubMember([Required] int ClubId) : ICommand
 
             var member = new ClubMember(user.Id, request.ClubId, [MemberRole.User]);
             context.Add(member);
+            // The club invited the person with a member import: the invitation is answered
+            context.ClubJoinInvitations.RemoveRange(await context.ClubJoinInvitations.IgnoreQueryFilters()
+                .Where(i => i.ClubId == request.ClubId && i.UserId == user.Id)
+                .ToListAsync(cancellationToken));
             await context.SaveChangesAsync(cancellationToken);
 
             return default;

@@ -8,3 +8,7 @@
 }
 @* Sanitized by ClubEmailRenderer *@
 @Html.Raw(Model.BodyHtml)
+@if (Model.Button is { } button)
+{
+    <p><a class="btn" href="@button.Url">@button.Text</a></p>
+}

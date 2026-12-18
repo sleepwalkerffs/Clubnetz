@@ -144,6 +144,10 @@ namespace Bookennis.Api.Data.Migrations
                 .StartsAt(10L)
                 .IncrementsBy(10);
 
+            modelBuilder.HasSequence<int>("ClubJoinInvitations_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
             modelBuilder.HasSequence<int>("ClubModuleGrants_Id_Sequence")
                 .StartsAt(10L)
                 .IncrementsBy(10);
@@ -3190,6 +3194,37 @@ namespace Bookennis.Api.Data.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("Bookennis.Domain.Members.Import.ClubJoinInvitation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "ClubJoinInvitations_Id_Sequence");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InvitationCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("InvitedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ClubId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClubJoinInvitations_ClubId_UserId");
+
+                    b.ToTable("ClubJoinInvitations");
+                });
+
             modelBuilder.Entity("Bookennis.Domain.Members.Member", b =>
                 {
                     b.Property<int>("Id")
@@ -4520,6 +4555,15 @@ namespace Bookennis.Api.Data.Migrations
             modelBuilder.Entity("Bookennis.Domain.Members.ClubMember", b =>
                 {
                     b.HasBaseType("Bookennis.Domain.Members.Member");
+
+                    b.Property<bool>("Imported")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("InvitationCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("InvitedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasDiscriminator().HasValue(0);
                 });
@@ -7391,6 +7435,52 @@ namespace Bookennis.Api.Data.Migrations
                         });
 
                     b.Navigation("Family");
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Members.Import.ClubJoinInvitation", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.User.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("ClubJoinInvitations");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
 
                     b.Navigation("Metadata")
                         .IsRequired();
