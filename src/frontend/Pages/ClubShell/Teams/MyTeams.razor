@@ -15,8 +15,9 @@
 @implements IDisposable
 
 @*
-    The teams of the member in the active season: who plays in them, the practice coming up with "I'm in" / "I'm out", and for the
-    captain the practice time of the week, booking practice and the attendance of the last days. Reachable from the practice push.
+    The teams of the member in the active season: who plays in them, the matches coming up with "can you play?" and the lineup, the
+    practice coming up with "I'm in" / "I'm out", and for the captain the lineup, "we're done", the practice time of the week, booking
+    practice and the attendance of the last days. Reachable from the practice and match pushes.
 *@
 
 <PageTitle>@L["My_Title"]</PageTitle>
@@ -87,6 +88,16 @@
                             else
                             {
                                 <div class="my-team__note">@L["My_NoPracticeThisWeek"]</div>
+                            }
+                        }
+
+                        @if (team.UpcomingMatches.Count > 0)
+                        {
+                            <div class="my-team__heading">@L["My_Matches"]</div>
+                            @foreach (var match in team.UpcomingMatches)
+                            {
+                                <TeamMatchCard Match="match" @key="@($"match-{match.Id}")" OnChanged="Store.LoadMyTeams"
+                                               NameOf="id => team.Roster.FirstOrDefault(r => r.MemberId == id)?.Name" />
                             }
                         }
 

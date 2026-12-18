@@ -18,6 +18,7 @@ public partial class RecurringJobRegistrationTests
     [Theory]
     [InlineData(typeof(BookingReminderJob))]
     [InlineData(typeof(ClubEventReminderJob))]
+    [InlineData(typeof(Bookennis.Api.Business.Teams.TeamMatchReminderJob))]
     [InlineData(typeof(StripeEventRecoveryJob))]
     [InlineData(typeof(Bookennis.Api.Business.CourtSales.CourtPurchaseHoldReleaseJob))]
     [InlineData(typeof(Bookennis.Api.Business.Weather.WeatherRefreshJob))]

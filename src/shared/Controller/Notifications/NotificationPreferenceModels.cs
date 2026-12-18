@@ -13,6 +13,7 @@ public enum NotificationType
     BadgeAwarded = 7,
     PlayRequest = 8,
     TeamPractice = 9,
+    TeamMatch = 10,
 }
 
 /// <summary>The channels the user is notified on for one type of notification.</summary>

@@ -90,6 +90,9 @@ public static class AuthorizationPolicies
     /// <summary>An active member of the club: sees their own teams and says "I'm in".</summary>
     public const string TeamMember = nameof(TeamMember);
 
+    /// <summary>The club's match overview: every member of the club (also not active, then without names), cookie only.</summary>
+    public const string TeamMatchViewer = nameof(TeamMatchViewer);
+
     //Booking Policies
     public const string OwnsBooking = nameof(OwnsBooking);
     public const string CanEditBooking = nameof(CanEditBooking);

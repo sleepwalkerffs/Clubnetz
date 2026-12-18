@@ -175,6 +175,9 @@ var recurringJobs = app.Services.GetRequiredService<IRecurringJobManager>();
 recurringJobs.AddOrUpdate<BookingReminderJob>(BookingReminderJob.JobId, job => job.Run(), BookingReminderJob.Schedule);
 recurringJobs.AddOrUpdate<ClubEventReminderJob>(ClubEventReminderJob.JobId, job => job.Run(), ClubEventReminderJob.Schedule);
 
+// Team matches: members who have not said whether they can play
+recurringJobs.AddOrUpdate<Bookennis.Api.Business.Teams.TeamMatchReminderJob>(Bookennis.Api.Business.Teams.TeamMatchReminderJob.JobId, job => job.Run(), Bookennis.Api.Business.Teams.TeamMatchReminderJob.Schedule);
+
 // Stripe events the webhook missed, e.g. while the app was down
 recurringJobs.AddOrUpdate<StripeEventRecoveryJob>(StripeEventRecoveryJob.JobId, job => job.Run(), StripeEventRecoveryJob.Schedule);
 

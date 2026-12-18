@@ -105,6 +105,9 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<Team> Teams => Set<Team>();
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
     public DbSet<TeamPracticeWindow> TeamPracticeWindows => Set<TeamPracticeWindow>();
+    public DbSet<TeamMatch> TeamMatches => Set<TeamMatch>();
+    public DbSet<TeamMatchAvailability> TeamMatchAvailabilities => Set<TeamMatchAvailability>();
+    public DbSet<TeamMatchLineupEntry> TeamMatchLineupEntries => Set<TeamMatchLineupEntry>();
     public DbSet<AccountingSettings> AccountingSettings => Set<AccountingSettings>();
     public DbSet<FiscalYear> FiscalYears => Set<FiscalYear>();
     public DbSet<MoneyAccount> MoneyAccounts => Set<MoneyAccount>();

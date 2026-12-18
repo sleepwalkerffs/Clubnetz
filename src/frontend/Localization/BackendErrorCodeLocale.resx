@@ -1294,7 +1294,7 @@
     <value>You can only manage youth teams.</value>
   </data>
   <data name="TeamHasUpcomingPractices" xml:space="preserve">
-    <value>The team has {0} upcoming practices. They will be cancelled with the team.</value>
+    <value>The team has {0} upcoming practices and {1} upcoming matches. They will be cancelled with the team.</value>
   </data>
   <data name="TeamsAlreadyInSeason" xml:space="preserve">
     <value>This season already has teams.</value>
@@ -1336,7 +1336,7 @@
     <value>The season already has a team called "{0}".</value>
   </data>
   <data name="SeasonHasTeamPractices" xml:space="preserve">
-    <value>Teams of this season have upcoming practices. Delete the teams first (this cancels their practices).</value>
+    <value>Teams of this season have upcoming practices or matches. Delete the teams first (this cancels them).</value>
   </data>
   <data name="TeamPracticeOverlaps@Table" xml:space="preserve">
     <value>The team already practices at this table at this time.</value>
@@ -1370,5 +1370,83 @@
   </data>
   <data name="MemberImportProcessingNotConfirmed" xml:space="preserve">
     <value>Confirm that the club may process the members' data.</value>
+  </data>
+  <data name="TeamMatchOpponentRequired" xml:space="preserve">
+    <value>Enter the opponent.</value>
+  </data>
+  <data name="TeamMatchTextTooLong" xml:space="preserve">
+    <value>A text of the match is too long.</value>
+  </data>
+  <data name="TeamMatchTimeInvalid" xml:space="preserve">
+    <value>The match must end after it starts; a home match needs an end.</value>
+  </data>
+  <data name="TeamMatchSpansDays" xml:space="preserve">
+    <value>A match must end on the day it starts.</value>
+  </data>
+  <data name="TeamMatchOutsideSeason" xml:space="preserve">
+    <value>The match must lie in the season of the team.</value>
+  </data>
+  <data name="TeamMatchLineupSizeInvalid" xml:space="preserve">
+    <value>A match has 1 to {0} players.</value>
+  </data>
+  <data name="TeamMatchCourtsRequired" xml:space="preserve">
+    <value>A home match needs at least one court.</value>
+  </data>
+  <data name="TeamMatchCourtsRequired@Table" xml:space="preserve">
+    <value>A home match needs at least one table.</value>
+  </data>
+  <data name="TeamMatchPlayModeRequired" xml:space="preserve">
+    <value>Choose the play mode the courts are booked with.</value>
+  </data>
+  <data name="TeamMatchPlayModeRequired@Table" xml:space="preserve">
+    <value>Choose the play mode the tables are booked with.</value>
+  </data>
+  <data name="TeamMatchTooManyCourts" xml:space="preserve">
+    <value>A match books at most {0} courts.</value>
+  </data>
+  <data name="TeamMatchTooManyCourts@Table" xml:space="preserve">
+    <value>A match books at most {0} tables.</value>
+  </data>
+  <data name="TeamMatchAnswersClosed" xml:space="preserve">
+    <value>The match has started: answers are closed.</value>
+  </data>
+  <data name="TeamMatchLineupTooLarge" xml:space="preserve">
+    <value>The lineup has at most {0} players; put the others on the substitutes.</value>
+  </data>
+  <data name="TeamMatchNotRunning" xml:space="preserve">
+    <value>The match isn't running, so there is nothing to end.</value>
+  </data>
+  <data name="TeamMatchHasConflictingBookings" xml:space="preserve">
+    <value>Somebody booked one of the courts in the meantime ({0} bookings). Check the list again.</value>
+  </data>
+  <data name="TeamMatchHasConflictingBookings@Table" xml:space="preserve">
+    <value>Somebody booked one of the tables in the meantime ({0} bookings). Check the list again.</value>
+  </data>
+  <data name="TeamMatchCourtUnavailable" xml:space="preserve">
+    <value>{0} can't be booked at that time.</value>
+  </data>
+  <data name="TeamMatchStarted" xml:space="preserve">
+    <value>The match has started: it can't be changed or cancelled anymore.</value>
+  </data>
+  <data name="TeamMatchNotInTeam" xml:space="preserve">
+    <value>Only members of the team (or their parents) answer for a match.</value>
+  </data>
+  <data name="TeamMatchPlayerNotActive" xml:space="preserve">
+    <value>Only members who are active this season can play in the lineup.</value>
+  </data>
+  <data name="TeamMatchLineupClosed" xml:space="preserve">
+    <value>The match was more than a week ago: its lineup can't be changed anymore.</value>
+  </data>
+  <data name="TeamMatchCourtHasMatch" xml:space="preserve">
+    <value>{0} has a match here at that time. Talk to their sports director.</value>
+  </data>
+  <data name="TeamMatchCourtOtherSport" xml:space="preserve">
+    <value>This court is for another sport than the team plays.</value>
+  </data>
+  <data name="TeamMatchCourtOtherSport@Table" xml:space="preserve">
+    <value>This table is for another sport than the team plays.</value>
+  </data>
+  <data name="TeamMatchTooManySubstitutes" xml:space="preserve">
+    <value>A match has at most {0} substitutes.</value>
   </data>
 </root>

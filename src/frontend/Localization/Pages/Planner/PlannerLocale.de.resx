@@ -234,4 +234,13 @@
   <data name="ReasonInactive@Table" xml:space="preserve">
     <value>Tisch geschlossen</value>
   </data>
+  <data name="PlanMatch" xml:space="preserve">
+    <value>Mannschaftsspiel planen</value>
+  </data>
+  <data name="PlanMatchOneDay" xml:space="preserve">
+    <value>Ein Spiel findet an einem Tag statt: Wähle Plätze eines Tages aus.</value>
+  </data>
+  <data name="PlanMatchOneDay@Table" xml:space="preserve">
+    <value>Ein Spiel findet an einem Tag statt: Wähle Tische eines Tages aus.</value>
+  </data>
 </root>

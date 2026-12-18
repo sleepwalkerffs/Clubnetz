@@ -1294,7 +1294,7 @@
     <value>Du kannst nur Jugendmannschaften verwalten.</value>
   </data>
   <data name="TeamHasUpcomingPractices" xml:space="preserve">
-    <value>Die Mannschaft hat {0} kommende Trainings. Sie werden mit der Mannschaft abgesagt.</value>
+    <value>Die Mannschaft hat {0} kommende Trainings und {1} kommende Spiele. Sie werden mit der Mannschaft abgesagt.</value>
   </data>
   <data name="TeamsAlreadyInSeason" xml:space="preserve">
     <value>Diese Saison hat schon Mannschaften.</value>
@@ -1336,7 +1336,7 @@
     <value>Die Saison hat schon eine Mannschaft „{0}“.</value>
   </data>
   <data name="SeasonHasTeamPractices" xml:space="preserve">
-    <value>Mannschaften dieser Saison haben noch geplante Trainings. Lösche zuerst die Mannschaften (damit werden ihre Trainings abgesagt).</value>
+    <value>Mannschaften dieser Saison haben noch geplante Trainings oder Spiele. Lösche zuerst die Mannschaften (damit werden sie abgesagt).</value>
   </data>
   <data name="TeamPracticeOverlaps@Table" xml:space="preserve">
     <value>Die Mannschaft trainiert zu dieser Zeit schon an diesem Tisch.</value>
@@ -1370,5 +1370,83 @@
   </data>
   <data name="MemberImportProcessingNotConfirmed" xml:space="preserve">
     <value>Bestätige, dass der Verein die Daten der Mitglieder verarbeiten darf.</value>
+  </data>
+  <data name="TeamMatchOpponentRequired" xml:space="preserve">
+    <value>Gib den Gegner ein.</value>
+  </data>
+  <data name="TeamMatchTextTooLong" xml:space="preserve">
+    <value>Ein Text des Spiels ist zu lang.</value>
+  </data>
+  <data name="TeamMatchTimeInvalid" xml:space="preserve">
+    <value>Das Spiel muss nach dem Beginn enden; ein Heimspiel braucht ein Ende.</value>
+  </data>
+  <data name="TeamMatchSpansDays" xml:space="preserve">
+    <value>Ein Spiel muss am Tag des Beginns enden.</value>
+  </data>
+  <data name="TeamMatchOutsideSeason" xml:space="preserve">
+    <value>Das Spiel muss in der Saison der Mannschaft liegen.</value>
+  </data>
+  <data name="TeamMatchLineupSizeInvalid" xml:space="preserve">
+    <value>Ein Spiel hat 1 bis {0} Spieler.</value>
+  </data>
+  <data name="TeamMatchCourtsRequired" xml:space="preserve">
+    <value>Ein Heimspiel braucht mindestens einen Platz.</value>
+  </data>
+  <data name="TeamMatchCourtsRequired@Table" xml:space="preserve">
+    <value>Ein Heimspiel braucht mindestens einen Tisch.</value>
+  </data>
+  <data name="TeamMatchPlayModeRequired" xml:space="preserve">
+    <value>Wähle den Spielmodus, mit dem die Plätze gebucht werden.</value>
+  </data>
+  <data name="TeamMatchPlayModeRequired@Table" xml:space="preserve">
+    <value>Wähle den Spielmodus, mit dem die Tische gebucht werden.</value>
+  </data>
+  <data name="TeamMatchTooManyCourts" xml:space="preserve">
+    <value>Ein Spiel bucht höchstens {0} Plätze.</value>
+  </data>
+  <data name="TeamMatchTooManyCourts@Table" xml:space="preserve">
+    <value>Ein Spiel bucht höchstens {0} Tische.</value>
+  </data>
+  <data name="TeamMatchAnswersClosed" xml:space="preserve">
+    <value>Das Spiel hat begonnen: Antworten sind nicht mehr möglich.</value>
+  </data>
+  <data name="TeamMatchLineupTooLarge" xml:space="preserve">
+    <value>Die Aufstellung hat höchstens {0} Spieler; setze die anderen auf Ersatz.</value>
+  </data>
+  <data name="TeamMatchNotRunning" xml:space="preserve">
+    <value>Das Spiel läuft gerade nicht, es gibt nichts zu beenden.</value>
+  </data>
+  <data name="TeamMatchHasConflictingBookings" xml:space="preserve">
+    <value>Inzwischen hat jemand einen der Plätze gebucht ({0} Buchungen). Prüfe die Liste noch einmal.</value>
+  </data>
+  <data name="TeamMatchHasConflictingBookings@Table" xml:space="preserve">
+    <value>Inzwischen hat jemand einen der Tische gebucht ({0} Buchungen). Prüfe die Liste noch einmal.</value>
+  </data>
+  <data name="TeamMatchCourtUnavailable" xml:space="preserve">
+    <value>{0} kann zu dieser Zeit nicht gebucht werden.</value>
+  </data>
+  <data name="TeamMatchStarted" xml:space="preserve">
+    <value>Das Spiel hat begonnen: Es kann nicht mehr geändert oder abgesagt werden.</value>
+  </data>
+  <data name="TeamMatchNotInTeam" xml:space="preserve">
+    <value>Für ein Spiel antworten nur Mitglieder der Mannschaft (oder ihre Eltern).</value>
+  </data>
+  <data name="TeamMatchPlayerNotActive" xml:space="preserve">
+    <value>In der Aufstellung können nur Mitglieder spielen, die in dieser Saison aktiv sind.</value>
+  </data>
+  <data name="TeamMatchLineupClosed" xml:space="preserve">
+    <value>Das Spiel ist über eine Woche her: Seine Aufstellung kann nicht mehr geändert werden.</value>
+  </data>
+  <data name="TeamMatchCourtHasMatch" xml:space="preserve">
+    <value>{0} spielt zu dieser Zeit hier. Sprich mit dem zuständigen Sportwart.</value>
+  </data>
+  <data name="TeamMatchCourtOtherSport" xml:space="preserve">
+    <value>Dieser Platz ist für eine andere Sportart als die der Mannschaft.</value>
+  </data>
+  <data name="TeamMatchCourtOtherSport@Table" xml:space="preserve">
+    <value>Dieser Tisch ist für eine andere Sportart als die der Mannschaft.</value>
+  </data>
+  <data name="TeamMatchTooManySubstitutes" xml:space="preserve">
+    <value>Ein Spiel hat höchstens {0} Ersatzspieler.</value>
   </data>
 </root>

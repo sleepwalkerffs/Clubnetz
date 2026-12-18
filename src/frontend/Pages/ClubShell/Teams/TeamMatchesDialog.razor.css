@@ -1,0 +1,18 @@
+.team-matches {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.team-matches__empty {
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--mud-palette-text-secondary);
+    border: 2px dashed var(--mud-palette-lines-inputs);
+}
+
+.team-matches__hint {
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}

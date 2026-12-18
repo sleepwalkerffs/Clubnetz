@@ -33,9 +33,13 @@ public record DeleteSeason(int SeasonId) : ICommand
                 throw new PreconditionException(ErrorCode.SeasonHasPayments, "A season with paid membership fees can't be deleted.");
 
             var now = DateTimeOffset.UtcNow;
+            // Practices and matches (away matches have no bookings)
             var hasPractices = await context.Bookings.AnyAsync(
-                b => b.TeamId != null && b.Interval.To > now && context.Teams.Any(t => t.Id == b.TeamId && t.SeasonId == request.SeasonId),
-                cancellationToken);
+                    b => b.TeamId != null && b.Interval.To > now && context.Teams.Any(t => t.Id == b.TeamId && t.SeasonId == request.SeasonId),
+                    cancellationToken)
+                || await context.TeamMatches.AnyAsync(
+                    m => m.StartsAt > now && context.Teams.Any(t => t.Id == m.TeamId && t.SeasonId == request.SeasonId),
+                    cancellationToken);
 
             if (hasPractices)
                 throw new PreconditionException(ErrorCode.SeasonHasTeamPractices, "A season whose teams have upcoming practices can't be deleted.");

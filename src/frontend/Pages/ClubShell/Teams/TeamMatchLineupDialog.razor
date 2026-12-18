@@ -1,0 +1,195 @@
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Club
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Booking.Shared
+@using Bookennis.Shared.Controller.Teams
+
+@*
+    The captain forms the lineup of a match: the players in order (number 1 plays on the first court) and substitutes, from the team
+    and who said they can play; another active member of the club can step in. Saved as a draft or published: then the team sees it
+    and gets a push.
+*@
+@* The three actions wrap on phones *@
+<MudDialog ActionsClass="flex-wrap gap-2">
+    <DialogContent>
+        @if (lineup is null)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+        }
+        else
+        {
+            <div class="lineup">
+                <div class="lineup__heading">@string.Format(L["Lineup_Players"], players.Count, lineup.Match.LineupSize)</div>
+                @if (players.Count == 0)
+                {
+                    <div class="lineup__empty">@L["Lineup_Empty"]</div>
+                }
+                <ol class="lineup__order">
+                    @for (var i = 0; i < players.Count; i++)
+                    {
+                        var index = i;
+                        var memberId = players[i];
+                        <li class="lineup__picked" @key="memberId">
+                            <span class="lineup__position">@(index + 1)</span>
+                            <span class="lineup__name">@Name(memberId)</span>
+                            <span class="lineup__answer" title="@AnswerText(memberId)">@AnswerEmoji(memberId)</span>
+                            <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="index == 0" aria-label="@L["Lineup_Up"]"
+                                           OnClick="() => Move(index, -1)" />
+                            <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="index == players.Count - 1" aria-label="@L["Lineup_Down"]"
+                                           OnClick="() => Move(index, 1)" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" aria-label="@L["Lineup_Remove"]" OnClick="() => Remove(memberId)" />
+                        </li>
+                    }
+                </ol>
+
+                @if (substitutes.Count > 0)
+                {
+                    <div class="lineup__heading">@L["Lineup_Substitutes"]</div>
+                    <div class="lineup__subs">
+                        @foreach (var memberId in substitutes)
+                        {
+                            <MudChip T="int" Value="memberId" OnClose="() => Remove(memberId)" Size="Size.Small">@AnswerEmoji(memberId) @Name(memberId)</MudChip>
+                        }
+                    </div>
+                }
+
+                <div class="lineup__heading">@L["Lineup_Team"]</div>
+                <div class="lineup__roster">
+                    @foreach (var entry in Roster.Where(r => !players.Contains(r.MemberId) && !substitutes.Contains(r.MemberId)))
+                    {
+                        <div class="lineup__row" @key="entry.MemberId">
+                            <span class="lineup__answer" title="@AnswerText(entry.MemberId)">@AnswerEmoji(entry.MemberId)</span>
+                            <span class="lineup__name">@entry.Name</span>
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" Disabled="players.Count >= lineup.Match.LineupSize"
+                                       OnClick="() => players.Add(entry.MemberId)">@L["Lineup_AddPlayer"]</MudButton>
+                            <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => substitutes.Add(entry.MemberId)">@L["Lineup_AddSubstitute"]</MudButton>
+                        </div>
+                    }
+                </div>
+
+                <MudAutocomplete T="PlayerResult" @ref="otherMember" Value="null" ValueChanged="AddOther" SearchFunc="SearchOthers" ToStringFunc="@(p => p is null ? "" : $"{p.FirstName} {p.LastName}")"
+                                 Variant="Variant.Outlined" Label="@L["Lineup_Other"]" HelperText="@L["Lineup_OtherHint"]" Dense="true" ResetValueOnEmptyText="true" />
+
+                <div class="lineup__note">
+                    @(lineup.Match.LineupPublishedAt is null ? L["Lineup_NotPublished"] : L["Lineup_Published"])
+                </div>
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="@(lineup is null || Store.IsSaving)" OnClick="() => Save(false)">@L["Lineup_SaveDraft"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(lineup is null || Store.IsSaving || players.Count == 0)" OnClick="() => Save(true)">
+            @L["Lineup_Publish"]
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter] public int TeamId { get; set; }
+    [Parameter] public int MatchId { get; set; }
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private IClubStore ClubStore { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private TeamMatchLineupDto? lineup;
+    private List<int> players = [];
+    private List<int> substitutes = [];
+    private readonly List<TeamMatchRosterEntryDto> others = [];
+    private MudAutocomplete<PlayerResult>? otherMember;
+
+    /// <summary>Who can play first, then maybe, then the open answers, "no" last.</summary>
+    private IEnumerable<TeamMatchRosterEntryDto> Roster
+        => (lineup?.Roster ?? []).Concat(others)
+            .OrderBy(r => r.Answer switch { TeamMatchAnswer.Yes => 0, TeamMatchAnswer.Maybe => 1, null => 2, _ => 3 })
+            .ThenBy(r => r.Name);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var loadPlayers = ClubStore.ClubPlayers.Count == 0 ? ClubStore.LoadPlayers() : Task.CompletedTask;
+        var result = await Store.GetLineup(TeamId, MatchId);
+        await loadPlayers;
+        if (!result.Success || result.Dto is null)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            MudDialog.Cancel();
+            return;
+        }
+
+        lineup = result.Dto;
+        players = lineup.Players.ToList();
+        substitutes = lineup.Substitutes.ToList();
+    }
+
+    private TeamMatchRosterEntryDto? Entry(int memberId) => Roster.FirstOrDefault(r => r.MemberId == memberId);
+
+    private string Name(int memberId) => Entry(memberId)?.Name ?? "?";
+
+    private string AnswerEmoji(int memberId) => Entry(memberId)?.Answer switch
+    {
+        TeamMatchAnswer.Yes => "✅",
+        TeamMatchAnswer.Maybe => "❔",
+        TeamMatchAnswer.No => "❌",
+        _ => "·",
+    };
+
+    private string AnswerText(int memberId) => Entry(memberId)?.Answer switch
+    {
+        TeamMatchAnswer.Yes => L["Answer_Yes"],
+        TeamMatchAnswer.Maybe => L["Answer_Maybe"],
+        TeamMatchAnswer.No => L["Answer_No"],
+        _ => L["Answer_Open"],
+    };
+
+    private void Move(int index, int direction)
+    {
+        var target = index + direction;
+        (players[index], players[target]) = (players[target], players[index]);
+    }
+
+    private void Remove(int memberId)
+    {
+        players.Remove(memberId);
+        substitutes.Remove(memberId);
+    }
+
+    private Task<IEnumerable<PlayerResult>> SearchOthers(string? text, CancellationToken cancellationToken)
+    {
+        var terms = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var known = Roster.Select(r => r.MemberId).ToHashSet();
+        return Task.FromResult(ClubStore.ClubPlayers
+            .Where(p => !p.IsGuest && !known.Contains(p.MemberId))
+            .Where(p => terms.All(t => p.FirstName.Contains(t, StringComparison.CurrentCultureIgnoreCase) || p.LastName.Contains(t, StringComparison.CurrentCultureIgnoreCase)))
+            .Take(20));
+    }
+
+    private async Task AddOther(PlayerResult? player)
+    {
+        if (player is null)
+            return;
+
+        others.Add(new TeamMatchRosterEntryDto(player.MemberId, $"{player.FirstName} {player.LastName}", false, null));
+        if (otherMember is not null)
+            await otherMember.ClearAsync();
+    }
+
+    private async Task Save(bool publish)
+    {
+        var result = await Store.SetLineup(TeamId, MatchId, new SetTeamMatchLineupModel { Players = players, Substitutes = substitutes, Publish = publish });
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(publish ? L["Lineup_PublishedDone"] : L["Lineup_Saved"], Severity.Success);
+        MudDialog.Close(DialogResult.Ok(true));
+    }
+}

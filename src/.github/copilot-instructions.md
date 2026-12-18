@@ -204,7 +204,7 @@ A member asks other members to play at a given time instead of writing around in
 
 Several alternative date-times in one request (only alternative courts), a time range ("any time 18-21") where the system picks the slot, asking for substitutes after a decline, reminders before the start.
 
-## Teams (Mannschaften) and team practice
+## Teams (Mannschaften), team practice and matches
 
 ### Overview
 
@@ -227,8 +227,21 @@ A club puts the members of a season into teams (men, women, youth). A member can
 ### API (`TeamsController`, `api/Clubs/{clubId}/Teams`)
 
 - **Cookie only, never an API key.** Base policy `TeamMember` (active member). `TeamManager` for the board (`GET`), `POST`, `copy`, `order`; resource policy `ManagesTeam` for `PUT|DELETE {teamId}`, `members`, `move`, `captain`, `practice-windows`; `BooksTeamPractice` for `practices` (book, cancel, attendance `PUT .../players`). `GET mine`, `GET {teamId}/practice`, `POST|DELETE .../players/{memberId}` (in/out, own member or own child only).
-- Deleting a team with upcoming practices needs a confirmation (`TeamHasUpcomingPractices`) and cancels them.
-- Tests: `TeamTests` (domain), `TeamHandlerTests`, `TeamPracticeHandlerTests`, `TeamSecurityTests` (keys, non-managers, players, not active, other clubs).
+- Deleting a team with upcoming practices or matches needs a confirmation (`TeamHasUpcomingPractices`, details `[practices, matches]`) and cancels them (`DeleteTeamResult.PracticesCancelled`, `MatchesCancelled`).
+- Tests: `TeamTests`, `TeamMatchTests` (domain), `TeamHandlerTests`, `TeamPracticeHandlerTests`, `TeamMatchHandlerTests`, `TeamSecurityTests` (keys, non-managers, players, not active, other clubs).
+
+### Matches (Meisterschaftsspiele)
+
+The sports directors plan the championship matches of their teams; a home match books courts for the team, the captain forms the lineup and frees the courts when the team is done, the members say whether they can play, and every member sees the week's matches of the club (what used to be a PDF or Excel sheet). No import (nuLiga etc.).
+
+- `TeamMatch` (`Bookennis.Domain/Teams`, `TenantDomainEntity`, cascades with the team): `TeamId`, `Opponent` (≤ 100), `IsHome`, `StartsAt`, `EndsAt?` (required for home matches: the courts are booked until then; optional away), `CourtIds` (home only, ≤ 20), `PlayModeId?` (home only, the play mode the courts are booked with), `LineupSize` (1–20), `Round` (≤ 60), `Location` (≤ 150, away only), `Comment` (≤ 500), `Availabilities` (`TeamMatchAvailability`: `MemberId`, `TeamMatchAnswer` Yes/No/Maybe, `AnsweredAt`), `Lineup` (`TeamMatchLineupEntry`: `MemberId`, `Position`, `IsSubstitute`), `LineupPublishedAt?`, `AvailabilityReminderSentAt?`. Must lie on one local day inside the team's season. `Update` moves players beyond a smaller `LineupSize` to the substitutes. Answers close at the start; `EndEarly` only while running and never later.
+- **Bookings**: a home match books one booking per court with `Booking.TeamId` **and** `Booking.TeamMatchId` (`MarkAsTeamMatch`); `IsTeamPractice` is `TeamId != null && TeamMatchId == null`, so practice queries, the practice budget and `GetMyTeams` practices **must filter `TeamMatchId == null`**. `BookingDomainService.Context.IsTeamMatch` skips the player limits like practice and **may overbook any play mode**: `SaveTeamMatch` (`DryRun`) lists the bookings on those courts in that time (`BookingsToRemove`) and court errors (opening hours, blockings, inactive courts: `CourtErrors`); the real save needs exactly those ids in `ConfirmedBookingIdsToRemove` (else `TeamMatchHasConflictingBookings`), then `DeleteIntersectingBookings` deletes them and tells their players. A change of time, courts, play mode or home/away removes the match's bookings and books again (refused once started: `TeamMatchStarted`); a change of texts keeps them and sends no push. Away matches book nothing. Match bookings can't be edited or deleted by players or through the booking endpoints (team bookings, see practice); the planner treats them as not editable.
+- **Who**: plan, change, cancel (`SaveTeamMatch`, `CancelTeamMatch`, `GetTeamMatches`, `GetTeamMatchSetup`): the team managers (`TeamRights`). Lead (`GetTeamMatchLineup`, `SetTeamMatchLineup`, `EndTeamMatchEarly`): the captain and the managers (`TeamRights.MayBookPractice`). Answer (`AnswerTeamMatch`): a member of the team for themself or a parent for a child in the team (`TeamMatchNotInTeam`).
+- **Lineup**: players in order (number 1 = top position) and up to 10 substitutes; new players must be active members (`TeamMatchPlayerNotActive`), so another member can step in; editable until 7 days after the start (`TeamMatchLineupClosed`). Players are placed round-robin on the courts by court sort order and become the players of the bookings (`Booking.SetMatchPlayers`). A draft is only visible to leaders; `Publish` sets `LineupPublishedAt` and pushes to the team.
+- **We're done** (`EndTeamMatchEarly`): the selected courts (empty = all) end at the next half hour in club time (`TeamMatchPlayRules.NextSlot`, `Booking.EndMatchEarly`), `EndsAt` follows the latest booking.
+- **Overview** (`GetClubTeamMatches`, at most 31 days): `TeamMatchesController` `GET api/Clubs/{clubId}/TeamMatches?from=&to=` with policy `TeamMatchViewer` (cookie, any member of the club, **no API key, not only active members**); members who are not active get the matches without names (no lineup). FE page `/clubs/{id}/matches` (week, print, copy as text), in the menu when `GetClubProfileResult.HasTeams` (teams in the active season).
+- **Push** (`ITeamMatchPushNotifier`, `NotificationType.TeamMatch`, push only, to the team incl. parents via `PushRecipients.ForMembers`): planned, changed (bookings changed), cancelled, lineup published (team ∪ lineup), and a reminder 5 days ahead to members without an answer (`SendTeamMatchReminders`, recurring job `team-match-reminders` every 15 min, advisory lock, once per match, not for matches created inside the 5 days).
+- API in `TeamsController`: `GET match-setup?date=` (`TeamManager`), `GET|POST {teamId}/matches`, `PUT|DELETE {teamId}/matches/{matchId}` (`ManagesTeam`), `PUT .../answers/{memberId}` (base policy), `GET|PUT .../lineup`, `POST .../end` (`BooksTeamPractice`). FE: `TeamMatchDialog` (planner "Plan team match" on a one-day selection, Teams page menu "Matches", debounced dry run), `TeamMatchCard` (My teams), `TeamMatchLineupDialog`, `TeamMatchEndDialog`, `TeamMatchesOverview`.
 
 ### FE
 
@@ -1160,6 +1173,7 @@ Members are notified about what happens to them by push notification and by emai
 | `ClubAnnouncement` | `NotifyClubAnnouncementCreatedHandler` | `Announcement` (only when a manager sends it) | club members / the chosen audience |
 | `BadgeAwarded` | `NotifyBadgeAwardedHandler` | `BadgeAwarded` | the member |
 | `PlayRequest` | `IPlayRequestPushNotifier` | none (**push only**) | invitees of a request; the requester when somebody accepts (see Play Requests) |
+| `TeamMatch` | `ITeamMatchPushNotifier` | none (**push only**) | the team (parents for children): match planned, changed, cancelled, lineup out, answer reminder (see Teams) |
 
 `Welcome`, `SeasonActivated`, the four membership emails, the court purchase emails and the two clubhouse payment emails (they are about money) are not notifications: they are always sent and have no preference.
 
