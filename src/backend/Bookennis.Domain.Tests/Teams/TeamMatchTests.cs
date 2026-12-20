@@ -115,11 +115,11 @@ public class TeamMatchTests
     {
         var match = NewMatch();
 
-        Throws(() => match.EndEarly(Start.AddHours(2), Start.AddHours(-1)), TeamMatch.ErrorCode.TeamMatchNotRunning);
+        Throws(() => match.EndEarly([], Start.AddHours(2), Start.AddHours(-1)), TeamMatch.ErrorCode.TeamMatchNotRunning);
 
-        match.EndEarly(Start.AddHours(10), Start.AddHours(1));
+        match.EndEarly([], Start.AddHours(10), Start.AddHours(1));
         match.EndsAt.Should().Be(Start.AddHours(8));
-        match.EndEarly(Start.AddHours(5), Start.AddHours(4.5));
+        match.EndEarly([], Start.AddHours(5), Start.AddHours(4.5));
         match.EndsAt.Should().Be(Start.AddHours(5));
     }
 
@@ -135,5 +135,46 @@ public class TeamMatchTests
         booking.Interval.To.Should().Be(Start.AddHours(5));
         booking.IsTeamPractice.Should().BeFalse();
         booking.IsTeamMatch.Should().BeTrue();
+    }
+
+    [Fact]
+    public void CourtTimes_EachCourtItsOwnTime_TheMatchSpansThem()
+    {
+        // Courts 1 and 2 from 9 to 17 (the match time), court 3 from 11 to 19
+        var data = Home(courts: [1, 2, 3]) with { CourtTimes = [new TeamMatch.CourtTime(3, Start.AddHours(2), Start.AddHours(10))] };
+
+        var match = NewMatch(data);
+
+        match.StartsAt.Should().Be(Start);
+        match.EndsAt.Should().Be(Start.AddHours(10));
+        match.TimeOf(1).Should().Be(new TeamMatch.CourtTime(1, Start, Start.AddHours(8)));
+        match.TimeOf(3).Should().Be(new TeamMatch.CourtTime(3, Start.AddHours(2), Start.AddHours(10)));
+        match.BookingsDifferFrom(data).Should().BeFalse();
+        match.BookingsDifferFrom(data with { CourtTimes = [new TeamMatch.CourtTime(3, Start.AddHours(3), Start.AddHours(10))] }).Should().BeTrue();
+        Throws(() => NewMatch(data with { CourtTimes = [new TeamMatch.CourtTime(3, Start.AddHours(2), Start.AddHours(2))] }), TeamMatch.ErrorCode.TeamMatchTimeInvalid);
+    }
+
+    [Fact]
+    public void EndEarly_OneCourt_TheMatchEndsWithTheLastCourt()
+    {
+        var match = NewMatch(Home(courts: [1, 2]));
+
+        match.EndEarly([1], Start.AddHours(3), Start.AddHours(2.5));
+
+        match.TimeOf(1).To.Should().Be(Start.AddHours(3));
+        match.TimeOf(2).To.Should().Be(Start.AddHours(8));
+        match.EndsAt.Should().Be(Start.AddHours(8));
+    }
+
+    [Fact]
+    public void RemoveCourt_TheMatchGoesOnWithout_ButNotWithoutAnyCourt()
+    {
+        var match = NewMatch(Home(courts: [1, 2]) with { CourtTimes = [new TeamMatch.CourtTime(1, Start.AddHours(-1), Start.AddHours(8))] });
+
+        match.RemoveCourt(1);
+
+        match.CourtIds.Should().Equal(2);
+        match.StartsAt.Should().Be(Start);
+        Throws(() => match.RemoveCourt(2), TeamMatch.ErrorCode.TeamMatchLastCourt);
     }
 }

@@ -47,11 +47,18 @@ public class TeamMatch : TenantDomainEntity, IAggregateRoot
 
         /// <summary>More substitutes than <see cref="MaxSubstitutes"/> (details: the maximum).</summary>
         TeamMatchTooManySubstitutes = 12,
+
+        /// <summary>The last court of a home match can't be deleted on its own: the match is cancelled instead.</summary>
+        TeamMatchLastCourt = 13,
     }
 
     public const int MaxSubstitutes = 10;
 
-    /// <summary>What the sports director enters. <see cref="EndsAt"/>, <see cref="CourtIds"/> and <see cref="PlayModeId"/> are for home matches.</summary>
+    /// <summary>
+    /// What the sports director enters. <see cref="EndsAt"/>, <see cref="CourtIds"/> and <see cref="PlayModeId"/> are for home matches.
+    /// <see cref="CourtTimes"/> gives a court its own time (courts 3 and 6 from 16:00, courts 4 and 5 from 18:00); the other courts are booked
+    /// from <see cref="StartsAt"/> to <see cref="EndsAt"/>.
+    /// </summary>
     public record MatchData(
         string Opponent,
         bool IsHome,
@@ -62,7 +69,43 @@ public class TeamMatch : TenantDomainEntity, IAggregateRoot
         int LineupSize,
         string? Round,
         string? Location,
-        string? Comment);
+        string? Comment,
+        IReadOnlyCollection<CourtTime>? CourtTimes = null)
+    {
+        /// <summary>
+        /// Every court with its time (UTC), ordered by court, and for a home match its start and end spanning all courts. A court listed twice
+        /// gets the first time. Throws when a court ends before it starts.
+        /// </summary>
+        public MatchData Normalized()
+        {
+            var startsAt = Utc(StartsAt);
+            var endsAt = EndsAt is { } end ? Utc(end) : (DateTimeOffset?)null;
+            if (!IsHome)
+                return this with { StartsAt = startsAt, EndsAt = endsAt, CourtTimes = [] };
+
+            var times = CourtIds.Concat(CourtTimes?.Select(c => c.CourtId) ?? []).Distinct().Order()
+                .Select(id => CourtTimes?.FirstOrDefault(c => c.CourtId == id) is { } own
+                    ? new CourtTime(id, Utc(own.From), Utc(own.To))
+                    : new CourtTime(id, startsAt, endsAt ?? startsAt))
+                .ToList();
+            if (times.Any(t => t.To <= t.From))
+                throw new PreconditionException(ErrorCode.TeamMatchTimeInvalid, "A court of the match must end after it starts");
+
+            return times.Count == 0
+                ? this with { StartsAt = startsAt, EndsAt = endsAt, CourtTimes = [] }
+                : this with { StartsAt = times.Min(t => t.From), EndsAt = times.Max(t => t.To), CourtIds = times.ConvertAll(t => t.CourtId), CourtTimes = times };
+        }
+
+        /// <summary>UTC to the microsecond, as the database stores times: the court times (kept as JSON) compare equal to the bookings.</summary>
+        private static DateTimeOffset Utc(DateTimeOffset value)
+        {
+            var utc = value.ToUniversalTime();
+            return new DateTimeOffset(utc.Ticks - utc.Ticks % 10, TimeSpan.Zero);
+        }
+    }
+
+    /// <summary>When a court of a home match is booked (UTC).</summary>
+    public record CourtTime(int CourtId, DateTimeOffset From, DateTimeOffset To);
 
     private readonly List<TeamMatchAvailability> availabilities = new();
     private readonly List<TeamMatchLineupEntry> lineup = new();
@@ -97,6 +140,13 @@ public class TeamMatch : TenantDomainEntity, IAggregateRoot
 
     /// <summary>The courts of a home match, one booking each; empty for an away match.</summary>
     public int[] CourtIds { get; private set; } = [];
+
+    /// <summary>When each court of a home match is booked; <see cref="StartsAt"/> and <see cref="EndsAt"/> span them. Empty for an away match.</summary>
+    public List<CourtTime> CourtTimes { get; private set; } = [];
+
+    /// <summary>When the court is booked: its own time, or the time of the match.</summary>
+    public CourtTime TimeOf(int courtId)
+        => CourtTimes.FirstOrDefault(c => c.CourtId == courtId) ?? new CourtTime(courtId, StartsAt, EndsAt ?? StartsAt);
 
     /// <summary>The play mode the courts of a home match are booked with; <c>null</c> for an away match.</summary>
     public int? PlayModeId { get; private set; }
@@ -173,18 +223,46 @@ public class TeamMatch : TenantDomainEntity, IAggregateRoot
     /// <summary>The match moved to another day: the answers were for the old one, so everybody answers again.</summary>
     public void ClearAnswers() => availabilities.Clear();
 
-    /// <summary>"We're done": the match ends at <paramref name="end"/> instead of the planned end (the courts were shortened to it).</summary>
-    public void EndEarly(DateTimeOffset end, DateTimeOffset now)
+    /// <summary>"We're done" on <paramref name="courtIds"/> (all courts when empty): they end at <paramref name="end"/>, the match with its last court.</summary>
+    public void EndEarly(IReadOnlyCollection<int> courtIds, DateTimeOffset end, DateTimeOffset now)
     {
         if (!IsRunning(now))
             throw new PreconditionException(ErrorCode.TeamMatchNotRunning, "The match is not running");
 
-        if (end < EndsAt)
-            EndsAt = end;
+        if (CourtIds.Length == 0)
+        {
+            if (end < EndsAt)
+                EndsAt = end;
+            return;
+        }
+
+        CourtTimes = CourtIds.Select(TimeOf)
+            .Select(t => (courtIds.Count == 0 || courtIds.Contains(t.CourtId)) && end < t.To ? t with { To = end < t.From ? t.From : end } : t)
+            .ToList();
+        EndsAt = CourtTimes.Max(t => t.To);
     }
 
+    /// <summary>
+    /// A court of the match was given up (the club deleted its booking): the match goes on without it. The last court can't go, the match is
+    /// cancelled instead.
+    /// </summary>
+    public void RemoveCourt(int courtId)
+    {
+        if (!CourtIds.Contains(courtId))
+            return;
+        if (CourtIds.Length == 1)
+            throw new PreconditionException(ErrorCode.TeamMatchLastCourt, "The last court of a match can't be removed, cancel the match instead");
+
+        CourtTimes = CourtIds.Where(id => id != courtId).Select(TimeOf).ToList();
+        CourtIds = CourtTimes.Select(t => t.CourtId).ToArray();
+        StartsAt = CourtTimes.Min(t => t.From);
+        EndsAt = CourtTimes.Max(t => t.To);
+    }
+
+    /// <summary>Changes the match, validated like a new one. <see cref="MatchData.Normalized"/> is applied to <paramref name="data"/>: the local dates are those of its start and end.</summary>
     public void Update(MatchData data, DateOnly localStartDate, DateOnly localEndDate, DateOnly seasonFrom, DateOnly seasonTo)
     {
+        data = data.Normalized();
         var opponent = data.Opponent.CleanNullable()
             ?? throw new PreconditionException(ErrorCode.TeamMatchOpponentRequired, "A match needs an opponent");
 
@@ -228,6 +306,7 @@ public class TeamMatch : TenantDomainEntity, IAggregateRoot
         StartsAt = data.StartsAt.ToUniversalTime();
         EndsAt = data.EndsAt?.ToUniversalTime();
         CourtIds = courtIds;
+        CourtTimes = data.IsHome ? data.CourtTimes!.ToList() : [];
         PlayModeId = data.IsHome ? data.PlayModeId : null;
         LineupSize = data.LineupSize;
         Round = round;
@@ -245,15 +324,19 @@ public class TeamMatch : TenantDomainEntity, IAggregateRoot
 
     /// <summary>Whether the team has to be told: the match is somewhere else or at another time (home or away).</summary>
     public bool ScheduleDiffersFrom(MatchData data)
-        => IsHome != data.IsHome || StartsAt != data.StartsAt.ToUniversalTime() || EndsAt != data.EndsAt?.ToUniversalTime();
+    {
+        data = data.Normalized();
+        return IsHome != data.IsHome || StartsAt != data.StartsAt || EndsAt != data.EndsAt;
+    }
 
     /// <summary>Whether the courts have to be booked again: a home match whose time, courts or play mode changed, or that became or stopped being one.</summary>
     public bool BookingsDifferFrom(MatchData data)
-        => IsHome != data.IsHome
-           || (data.IsHome && (StartsAt != data.StartsAt.ToUniversalTime()
-                               || EndsAt != data.EndsAt?.ToUniversalTime()
-                               || PlayModeId != data.PlayModeId
-                               || !CourtIds.SequenceEqual(data.CourtIds.Distinct().Order())));
+    {
+        data = data.Normalized();
+        return IsHome != data.IsHome
+               || (data.IsHome && (PlayModeId != data.PlayModeId
+                                   || !CourtIds.Select(TimeOf).SequenceEqual(data.CourtTimes!)));
+    }
 }
 
 public enum TeamMatchAnswer

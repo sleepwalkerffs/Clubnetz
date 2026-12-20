@@ -321,7 +321,7 @@
             var width = Math.Max(X(segment.Day, segment.To) - left, 4);
             var names = string.Join(", ", booking.Players.Select(p => p.IsAtpPlayer ? $"{p.FirstName} {p.LastName} (ATP)" : $"{p.FirstName} {p.LastName}"));
             var tooltip = $"{booking.Interval.From:t}–{booking.Interval.To:t} · {booking.PlayMode.Name}{(booking.TeamName is null ? "" : $" · {booking.Title()}")}\n{names}";
-            blocks.Add(new Block(booking, row, segment.Day, left, width, CanEdit(booking), booking.PlayMode.FixedDuration is null,
+            blocks.Add(new Block(booking, row, segment.Day, left, width, CanEdit(booking), booking.PlayMode.FixedDuration is null || booking.TeamMatchId is not null,
                 IsMine(booking), booking.Interval.To <= now, tooltip, names));
         }
     }
@@ -391,7 +391,8 @@
             day = block.Day,
             from = Ms(block.Booking.Interval.From),
             to = Ms(block.Booking.Interval.To),
-            canOverbook = block.Booking.PlayMode.CanOverbook,
+            // A match court may replace bookings (after a confirmation); the app refuses another team's match
+            canOverbook = block.Booking.PlayMode.CanOverbook || block.Booking.TeamMatchId is not null,
             resizable = block.Resizable,
             draggable = block.Editable,
         }).ToList();

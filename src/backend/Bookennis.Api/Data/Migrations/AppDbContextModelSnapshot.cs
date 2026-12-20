@@ -4159,6 +4159,12 @@ namespace Bookennis.Api.Data.Migrations
                         .HasColumnType("integer[]")
                         .HasDefaultValueSql("'{}'::integer[]");
 
+                    b.Property<string>("CourtTimes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<DateTimeOffset?>("EndsAt")
                         .HasColumnType("timestamp with time zone");
 

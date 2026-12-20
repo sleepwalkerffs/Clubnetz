@@ -204,8 +204,7 @@ public record EndTeamMatchEarly(int ClubId, int UserId, int TeamId, int MatchId,
             foreach (var booking in courts.Where(b => request.CourtIds.Count == 0 || request.CourtIds.Contains(b.CourtId)))
                 booking.EndMatchEarly(end);
 
-            if (courts.Count > 0)
-                match.EndEarly(courts.Max(b => b.Interval.To), now);
+            match.EndEarly(request.CourtIds, end, now);
 
             await context.SaveChangesAsync(cancellationToken);
             return (await TeamMatchRules.Read(context, request.ClubId, request.UserId, context.TeamMatches.Where(m => m.Id == match.Id), cancellationToken)).Single();

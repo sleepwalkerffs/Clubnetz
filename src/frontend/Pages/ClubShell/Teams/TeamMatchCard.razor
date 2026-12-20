@@ -37,7 +37,7 @@
             <div class="match-card__details">
                 @if (Match.IsHome && Match.Courts.Count > 0)
                 {
-                    <span>@string.Join(", ", Match.Courts.Select(c => c.Name))</span>
+                    <span>@Match.CourtsText()</span>
                 }
                 @if (!Match.IsHome && Match.Location is not null)
                 {

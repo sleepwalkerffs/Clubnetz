@@ -221,7 +221,8 @@ public class TeamsController(IMediator mediator, IUserAccessor userAccessor, IAu
             userAccessor.GetUserId(),
             teamId,
             matchId,
-            new TeamMatch.MatchData(model.Opponent ?? "", model.IsHome, model.StartsAt, model.EndsAt, model.CourtIds, model.PlayModeId, model.LineupSize, model.Round, model.Location, model.Comment),
+            new TeamMatch.MatchData(model.Opponent ?? "", model.IsHome, model.StartsAt, model.EndsAt, model.CourtIds, model.PlayModeId, model.LineupSize, model.Round, model.Location, model.Comment,
+                model.CourtTimes.ConvertAll(c => new TeamMatch.CourtTime(c.CourtId, c.From, c.To))),
             model.DryRun,
             model.ConfirmedBookingIdsToRemove);
 

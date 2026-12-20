@@ -217,6 +217,41 @@ public class TeamMatchHandlerTests : TestBase
     }
 
     [Fact]
+    public async Task SaveTeamMatch_CourtsWithTheirOwnTime_AreBookedThen_AndTheMatchSpansThem()
+    {
+        var s = await Arrange();
+        var saturday = Saturday(s.Region);
+        var late = At(s.Region, saturday, 11, 17);
+        var data = Home(s, At(s.Region, saturday, 9, 15)) with { CourtTimes = [new TeamMatch.CourtTime(TestDataSeed.Court2Id, late.From, late.To)] };
+
+        var result = await SendAsync(Save(s, data));
+
+        var bookings = await QueryAsync(ctx => ctx.Bookings.Where(b => b.TeamMatchId == result.Match!.Id).OrderBy(b => b.CourtId).ToListAsync());
+        bookings.Select(b => (b.CourtId, b.Interval.From, b.Interval.To)).Should().Equal(
+            (TestDataSeed.Court1Id, At(s.Region, saturday, 9, 15).From, At(s.Region, saturday, 9, 15).To),
+            (TestDataSeed.Court2Id, late.From, late.To));
+        result.Match!.StartsAt.Should().Be(At(s.Region, saturday, 9, 15).From);
+        result.Match.EndsAt.Should().Be(late.To);
+        result.Match.Courts.Single(c => c.CourtId == TestDataSeed.Court2Id).From.Should().Be(late.From);
+    }
+
+    [Fact]
+    public async Task DeleteBooking_ACourtOfAMatch_TheMatchGoesOnWithout_AndTheTeamIsTold()
+    {
+        var s = await Arrange();
+        var created = await SendAsync(Save(s, Home(s, At(s.Region, Saturday(s.Region), 9, 17))));
+        var bookings = await QueryAsync(ctx => ctx.Bookings.Where(b => b.TeamMatchId == created.Match!.Id).OrderBy(b => b.CourtId).Select(b => b.Id).ToListAsync());
+        notifier.ClearReceivedCalls();
+
+        await SendAsync(new Bookennis.Api.Business.Bookings.DeleteBooking(bookings[0]));
+        var last = () => SendAsync(new Bookennis.Api.Business.Bookings.DeleteBooking(bookings[1]));
+
+        (await QueryAsync(ctx => ctx.TeamMatches.SingleAsync())).CourtIds.Should().Equal(TestDataSeed.Court2Id);
+        await notifier.Received(1).MatchChanged(created.Match!.Id, Arg.Any<int>(), Arg.Any<CancellationToken>());
+        (await last.Should().ThrowAsync<PreconditionException>()).Which.ErrorCode.Should().Be(nameof(TeamMatch.ErrorCode.TeamMatchLastCourt));
+    }
+
+    [Fact]
     public async Task SaveTeamMatch_MovingTheMatch_KeepsTheLineupOnTheCourts()
     {
         var s = await Arrange();

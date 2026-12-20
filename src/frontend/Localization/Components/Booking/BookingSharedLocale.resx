@@ -412,9 +412,12 @@
     <value>Match: {0} – {1}</value>
   </data>
   <data name="TeamMatchHint" xml:space="preserve">
-    <value>This court is booked for a championship match. The sports director changes it on the Teams page, the captain frees the courts when the team is done.</value>
+    <value>This court is booked for a championship match. The sports director changes it in the planner or on the Teams page, the captain frees the courts when the team is done.</value>
   </data>
   <data name="TeamMatchHint@Table" xml:space="preserve">
-    <value>This table is booked for a championship match. The sports director changes it on the Teams page, the captain frees the tables when the team is done.</value>
+    <value>This table is booked for a championship match. The sports director changes it in the planner or on the Teams page, the captain frees the tables when the team is done.</value>
+  </data>
+  <data name="BackToPlanner" xml:space="preserve">
+    <value>Back to the planner</value>
   </data>
 </root>

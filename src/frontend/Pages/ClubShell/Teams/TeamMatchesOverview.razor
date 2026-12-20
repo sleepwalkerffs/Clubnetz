@@ -71,7 +71,7 @@
                                 <div class="matches-row__details">
                                     @if (match.IsHome && match.Courts.Count > 0)
                                     {
-                                        <span class="matches-row__courts"><MudIcon Icon="@SportExtensions.ClubIcon" Size="Size.Small" />@string.Join(", ", match.Courts.Select(c => c.Name))</span>
+                                        <span class="matches-row__courts"><MudIcon Icon="@SportExtensions.ClubIcon" Size="Size.Small" />@match.CourtsText()</span>
                                     }
                                     @if (!match.IsHome && match.Location is not null)
                                     {
@@ -173,7 +173,7 @@
             text.AppendLine().AppendLine(DayLabel(day.Key));
             foreach (var match in day.OrderBy(m => m.StartsAt))
             {
-                var where = match.IsHome ? string.Join(", ", match.Courts.Select(c => c.Name)) : match.Location;
+                var where = match.IsHome ? match.CourtsText() : match.Location;
                 text.Append($"{match.StartsAt.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)} {(match.IsHome ? "🏠" : "🚌")} {match.TeamName} – {match.Opponent}");
                 text.AppendLine(string.IsNullOrEmpty(where) ? "" : $" ({where})");
             }

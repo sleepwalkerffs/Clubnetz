@@ -55,7 +55,8 @@ public static class TeamMatchRules
         Courts = match.CourtIds
             .OrderBy(id => courts.TryGetValue(id, out var court) ? court.SortOrder : int.MaxValue)
             .ThenBy(id => id)
-            .Select(id => new TeamMatchCourtDto(id, courts.TryGetValue(id, out var court) ? court.Name : "", bookings.Where(b => b.CourtId == id).Select(b => (int?)b.Id).FirstOrDefault()))
+            .Select(id => new TeamMatchCourtDto(id, courts.TryGetValue(id, out var court) ? court.Name : "", bookings.Where(b => b.CourtId == id).Select(b => (int?)b.Id).FirstOrDefault(),
+                match.TimeOf(id).From, match.TimeOf(id).To))
             .ToList(),
         PlayModeId = match.PlayModeId,
         LineupSize = match.LineupSize,
@@ -245,11 +246,8 @@ public record SaveTeamMatch(
 
             var region = await context.GetClubRegion(request.ClubId, cancellationToken);
             var season = await TeamGuard.LoadSeason(context, request.ClubId, team.SeasonId, cancellationToken);
-            var data = request.Data with
-            {
-                StartsAt = request.Data.StartsAt.ToUniversalTime(),
-                EndsAt = request.Data.EndsAt?.ToUniversalTime(),
-            };
+            // Every court with its time, the match from the first court's start to the last court's end
+            var data = request.Data.Normalized();
             var localStart = region.LocalDate(data.StartsAt);
             // A match may end at midnight: its last moment is still on the day it starts
             var localEnd = data.EndsAt is { } end ? region.LocalDate(end.AddTicks(-1)) : localStart;
@@ -282,9 +280,9 @@ public record SaveTeamMatch(
             var newBookings = new List<Booking>();
             if (rebook && match.IsHome)
             {
-                var interval = new DateTimeOffsetInterval(match.StartsAt, match.EndsAt!.Value);
                 var courtIds = match.CourtIds;
-                var builder = await BookingContextBuilder.Load(context, match.PlayModeId!.Value, courtIds, [], request.UserId, [interval], cancellationToken, userMayBookForPlayers: true);
+                var intervals = courtIds.ToDictionary(id => id, id => new DateTimeOffsetInterval(match.TimeOf(id).From, match.TimeOf(id).To));
+                var builder = await BookingContextBuilder.Load(context, match.PlayModeId!.Value, courtIds, [], request.UserId, intervals.Values.Distinct().ToList(), cancellationToken, userMayBookForPlayers: true);
                 // The courts of the team's sport, when the club has any (a club with tennis and padel courts)
                 var sportCourts = await context.Courts.Where(c => c.ClubId == request.ClubId && c.Sport == team.Sport).Select(c => c.Id).ToListAsync(cancellationToken);
                 foreach (var courtId in courtIds)
@@ -295,6 +293,7 @@ public record SaveTeamMatch(
                         continue;
                     }
 
+                    var interval = intervals[courtId];
                     try
                     {
                         var bookingContext = await builder.BuildContext(courtId, interval, [], cancellationToken) with { IsTeamMatch = true };
@@ -307,7 +306,9 @@ public record SaveTeamMatch(
                     }
                 }
 
-                var found = await Conflicts(match.Id, courtIds, interval, cancellationToken);
+                var found = new List<(int CourtId, TeamMatchConflictDto Conflict, string? OtherMatchTeam)>();
+                foreach (var courtId in courtIds)
+                    found.AddRange(await Conflicts(match.Id, [courtId], intervals[courtId], cancellationToken));
                 // Another team's match is never replaced: the sports directors sort that out between them
                 foreach (var other in found.Where(c => c.OtherMatchTeam is not null).DistinctBy(c => c.Conflict.CourtName))
                     courtErrors.Add(new TeamMatchCourtErrorDto(other.CourtId, other.Conflict.CourtName, TeamMatchErrorCode.TeamMatchCourtHasMatch.ToString(), [other.OtherMatchTeam!]));

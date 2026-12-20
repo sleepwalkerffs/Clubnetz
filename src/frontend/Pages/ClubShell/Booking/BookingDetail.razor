@@ -25,7 +25,7 @@
 {
     if (notFound)
     {
-        <NotFoundState Title="@Locale["BookingNotFound"]" BackHref="@CalendarUrl" BackText="@Locale["BackToCalendar"]" />
+        <NotFoundState Title="@Locale["BookingNotFound"]" BackHref="@BackUrl" BackText="@BackText" />
     }
     else
     {
@@ -41,8 +41,8 @@ else
 
     <div class="booking-detail">
         <div>
-            <MudButton Href="@CalendarUrl" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack">
-                @Locale["BackToCalendar"]
+            <MudButton Href="@BackUrl" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack">
+                @BackText
             </MudButton>
         </div>
 
@@ -492,7 +492,7 @@ else
             if (request.Success)
             {
                 Snackbar.Add(Locale["BookingDeleted"], Severity.Success);
-                NavManager.NavigateTo(CalendarUrl);
+                NavManager.NavigateTo(BackUrl);
                 return;
             }
             Snackbar.ShowErrorDetails(request, BackendLocale);
@@ -523,7 +523,7 @@ else
             if (request.Success)
             {
                 Snackbar.Add(Locale["BookingDeleted"], Severity.Success);
-                NavManager.NavigateTo(CalendarUrl);
+                NavManager.NavigateTo(BackUrl);
                 return;
             }
             Snackbar.ShowErrorDetails(request, BackendLocale);
@@ -563,6 +563,25 @@ else
         booking = BookingStore.Booking?.BookingEntryId == BookingEntryId ? BookingStore.Booking : null;
         notFound = booking is null;
     }
+
+    /// <summary>Opened from the planner ("planner"): back there, at the week it showed.</summary>
+    [SupplyParameterFromQuery(Name = "Back")]
+    public string? BackQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "Start")]
+    public DateOnly? BackStart { get; set; }
+
+    [SupplyParameterFromQuery(Name = "Days")]
+    public int? BackDays { get; set; }
+
+    private bool FromPlanner => BackQuery == "planner";
+
+    private string BackUrl
+        => FromPlanner
+            ? $"/clubs/{ClubId}/planner{(BackStart is { } start ? $"?Start={start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&Days={BackDays}" : "")}"
+            : CalendarUrl;
+
+    private string BackText => FromPlanner ? Locale["BackToPlanner"] : Locale["BackToCalendar"];
 
     private string CalendarUrl
     {

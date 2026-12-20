@@ -58,6 +58,31 @@
                 {
                     <MultiChoiceChips TItem="int" Items="TeamCourts.Select(c => c.Id)" Values="courtIds" ValuesChanged="CourtsChanged"
                                       TextFunc="id => setup.Courts.First(c => c.Id == id).Name" Label="@L["Match_Courts"]" />
+                    @if (showCourtTimes && courtIds.Count > 0 && start is not null && end is not null)
+                    {
+                        @* Courts 3 and 6 from 16:00, courts 4 and 5 from 18:00: every court can have its own time *@
+                        <div class="team-match-form__court-times">
+                            <div class="team-match-form__court-times-title">@L["Match_CourtTimes"]</div>
+                            @foreach (var court in setup.Courts.Where(c => courtIds.Contains(c.Id)))
+                            {
+                                var (from, to) = TimeOf(court.Id);
+                                @* Keyed: a court picked or dropped above must not hand its pickers (and their time) to another court *@
+                                <div class="team-match-form__court-time" @key="court.Id">
+                                    <span class="team-match-form__court-name">@court.Name</span>
+                                    <MudTimePicker AmPm="@RegionalCulture.Current.UsesTwelveHourClock" Time="from" TimeChanged="value => CourtTimeChanged(court.Id, value, to)"
+                                                   Variant="Variant.Outlined" Margin="Margin.Dense" MinuteSelectionStep="30" Label="@L["Book_Start"]" />
+                                    <MudTimePicker AmPm="@RegionalCulture.Current.UsesTwelveHourClock" Time="to" TimeChanged="value => CourtTimeChanged(court.Id, from, value)"
+                                                   Variant="Variant.Outlined" Margin="Margin.Dense" MinuteSelectionStep="30" Label="@L["Match_End"]" />
+                                </div>
+                            }
+                            <div class="team-match-form__note">@L["Match_CourtTimesHint"]</div>
+                        </div>
+                    }
+                    else if (courtIds.Count > 1)
+                    {
+                        <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Schedule" Class="align-self-start"
+                                   OnClick="() => showCourtTimes = true">@L["Match_CourtTimesShow"]</MudButton>
+                    }
                     <MudSelect T="int?" Value="playModeId" ValueChanged="PlayModeChanged" Variant="Variant.Outlined" Label="@L["Match_PlayMode"]"
                                HelperText="@L["Match_PlayModeHint"]" Required="true">
                         @foreach (var mode in setup.PlayModes)
@@ -146,6 +171,9 @@
     [Parameter] public DateTimeOffset? To { get; set; }
     [Parameter] public List<int> CourtIds { get; set; } = [];
 
+    /// <summary>A new match from the planner: the courts the selection gave their own time (they differ from <see cref="From"/>–<see cref="To"/>).</summary>
+    [Parameter] public List<TeamMatchCourtTimeModel> CourtTimes { get; set; } = [];
+
     [Inject] private ITeamsStore Store { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
@@ -162,6 +190,10 @@
     private TimeSpan? start = new(9, 0, 0);
     private TimeSpan? end = new(15, 0, 0);
     private IReadOnlyCollection<int> courtIds = [];
+
+    /// <summary>Courts with their own time (local time of day); the others are booked for the match time.</summary>
+    private readonly Dictionary<int, (TimeSpan From, TimeSpan To)> courtTimes = new();
+    private bool showCourtTimes;
     private int? playModeId;
     private int lineupSize = 6;
     private string? round;
@@ -200,6 +232,8 @@
             start = local.TimeOfDay;
             end = match.EndsAt?.ToLocalTime().TimeOfDay;
             courtIds = match.Courts.Select(c => c.CourtId).ToList();
+            foreach (var court in match.Courts.Where(c => c.From != match.StartsAt || c.To != match.EndsAt))
+                courtTimes[court.CourtId] = (court.From.ToLocalTime().TimeOfDay, court.To.ToLocalTime().TimeOfDay);
             playModeId = match.PlayModeId;
             lineupSize = match.LineupSize;
             round = match.Round;
@@ -216,6 +250,8 @@
                 start = local.TimeOfDay;
                 end = To?.ToLocalTime().TimeOfDay;
                 courtIds = CourtIds;
+                foreach (var court in CourtTimes.Where(c => c.From != from || c.To != To))
+                    courtTimes[court.CourtId] = (court.From.ToLocalTime().TimeOfDay, court.To.ToLocalTime().TimeOfDay);
             }
             else
             {
@@ -223,6 +259,7 @@
             }
         }
 
+        showCourtTimes = courtTimes.Count > 0;
         await LoadSetup();
         // The match itself still shows the courts that were booked when the play mode or season changed
         if (Match is null && teamId is { } id && setup?.Teams.FirstOrDefault(t => t.Id == id) is { } team)
@@ -303,6 +340,25 @@
     private async Task CourtsChanged(IReadOnlyCollection<int> values)
     {
         courtIds = values;
+        foreach (var removed in courtTimes.Keys.Where(id => !values.Contains(id)).ToList())
+            courtTimes.Remove(removed);
+        await ScheduleCheck();
+    }
+
+    /// <summary>When the court is booked: its own time, or the match time.</summary>
+    private (TimeSpan From, TimeSpan To) TimeOf(int courtId)
+        => courtTimes.TryGetValue(courtId, out var own) ? own : (start ?? TimeSpan.Zero, end ?? TimeSpan.Zero);
+
+    private async Task CourtTimeChanged(int courtId, TimeSpan? from, TimeSpan? to)
+    {
+        // A picker may report the value it was given: only a real change counts
+        if (from is null || to is null || (from, to) == TimeOf(courtId))
+            return;
+
+        if (from == start && to == end)
+            courtTimes.Remove(courtId);
+        else
+            courtTimes[courtId] = (from.Value, to.Value);
         await ScheduleCheck();
     }
 
@@ -322,6 +378,11 @@
             StartsAt = startsAt,
             EndsAt = end is { } e && e > start ? new DateTimeOffset(date.Value.Date + e) : null,
             CourtIds = isHome ? courtIds.ToList() : [],
+            CourtTimes = isHome
+                ? courtTimes.Where(c => courtIds.Contains(c.Key))
+                    .Select(c => new TeamMatchCourtTimeModel(c.Key, new DateTimeOffset(date.Value.Date + c.Value.From), new DateTimeOffset(date.Value.Date + c.Value.To)))
+                    .ToList()
+                : [],
             PlayModeId = isHome ? playModeId : null,
             LineupSize = lineupSize,
             Round = round,

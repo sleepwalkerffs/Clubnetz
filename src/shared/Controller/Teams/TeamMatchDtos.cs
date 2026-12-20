@@ -110,7 +110,14 @@ public record EndTeamMatchEarlyModel
 /// <param name="CourtId">The court.</param>
 /// <param name="Name">Its name.</param>
 /// <param name="BookingId">The booking of the court; <c>null</c> when it was deleted (e.g. by the club admin).</param>
-public record TeamMatchCourtDto(int CourtId, string Name, int? BookingId);
+/// <param name="From">When the court is booked from: courts of a match may start at different times.</param>
+/// <param name="To">Until when the court is booked.</param>
+public record TeamMatchCourtDto(int CourtId, string Name, int? BookingId, DateTimeOffset From, DateTimeOffset To);
+
+/// <param name="CourtId">The court.</param>
+/// <param name="From">Its own start.</param>
+/// <param name="To">Its own end.</param>
+public record TeamMatchCourtTimeModel(int CourtId, DateTimeOffset From, DateTimeOffset To);
 
 /// <summary>What the match dialog needs for a day: the teams the caller plans matches for in the season of that day, play modes and courts.</summary>
 public record TeamMatchSetupDto
@@ -141,6 +148,10 @@ public record SaveTeamMatchModel
     public DateTimeOffset? EndsAt { get; init; }
 
     public List<int> CourtIds { get; init; } = [];
+
+    /// <summary>Courts with their own time; the others are booked from <see cref="StartsAt"/> to <see cref="EndsAt"/>. Then the match lasts from the first court's start to the last court's end.</summary>
+    public List<TeamMatchCourtTimeModel> CourtTimes { get; init; } = [];
+
     public int? PlayModeId { get; init; }
     public required int LineupSize { get; init; }
     public string? Round { get; init; }

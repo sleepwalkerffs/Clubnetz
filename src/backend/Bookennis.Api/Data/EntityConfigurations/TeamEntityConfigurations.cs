@@ -96,6 +96,8 @@ public class TeamMatchEntityConfiguration : IEntityTypeConfiguration<TeamMatch>
         builder.Property(x => x.Location).HasMaxLength(TeamMatch.MaxLocationLength);
         builder.Property(x => x.Comment).HasMaxLength(TeamMatch.MaxCommentLength);
         builder.Property(x => x.CourtIds).HasDefaultValueSql("'{}'::integer[]");
+        // Read with the match only, never queried: one jsonb value
+        builder.Property(x => x.CourtTimes).AsJsonList().HasDefaultValueSql("'[]'::jsonb");
 
         builder.HasMany(x => x.Availabilities)
                .WithOne(x => x.TeamMatch)

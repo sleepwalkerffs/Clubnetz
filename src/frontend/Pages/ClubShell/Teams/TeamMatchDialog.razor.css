@@ -60,3 +60,43 @@
         grid-template-columns: 1fr;
     }
 }
+
+.team-match-form__court-times {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--mud-palette-primary) 6%, transparent);
+}
+
+.team-match-form__court-times-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.team-match-form__court-time {
+    display: grid;
+    grid-template-columns: minmax(70px, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+    gap: 8px;
+    align-items: center;
+}
+
+.team-match-form__court-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* On a phone the two times get the full width, the court name sits above them */
+@media (max-width: 599px) {
+    .team-match-form__court-time {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        row-gap: 2px;
+    }
+
+    .team-match-form__court-name {
+        grid-column: 1 / -1;
+    }
+}

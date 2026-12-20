@@ -256,4 +256,22 @@
   <data name="Match_PlayersCountOne" xml:space="preserve"><value>1 player</value></data>
   <data name="End_Ticked" xml:space="preserve"><value>Free ticked courts</value></data>
   <data name="End_Ticked@Table" xml:space="preserve"><value>Free ticked tables</value></data>
+  <data name="Match_CourtTimes" xml:space="preserve">
+    <value>Times per court</value>
+  </data>
+  <data name="Match_CourtTimes@Table" xml:space="preserve">
+    <value>Times per table</value>
+  </data>
+  <data name="Match_CourtTimesShow" xml:space="preserve">
+    <value>Different times per court</value>
+  </data>
+  <data name="Match_CourtTimesShow@Table" xml:space="preserve">
+    <value>Different times per table</value>
+  </data>
+  <data name="Match_CourtTimesHint" xml:space="preserve">
+    <value>The match lasts from the first court's start to the last court's end.</value>
+  </data>
+  <data name="Match_CourtTimesHint@Table" xml:space="preserve">
+    <value>The match lasts from the first table's start to the last table's end.</value>
+  </data>
 </root>
