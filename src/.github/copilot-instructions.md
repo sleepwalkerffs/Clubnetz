@@ -415,6 +415,20 @@ Clubnetz books courts and tables of racket and cue sports, not anything: a new s
 - **The app runs on the club's clock and formats** (`Services/ClubRegion.cs`): when the club profile loads, it sets the `TZ` environment variable of the WebAssembly runtime + `TimeZoneInfo.ClearCachedData()` (so `TimeZoneInfo.Local`, `DateTime.Now`, `ToLocalTime()` and the JSON converter are club time) and `CultureInfo.DefaultThreadCurrentCulture` to `RegionalCulture.For(browser language, country, currency)`; the UI culture (texts) stays the browser's. The last club's region is kept in localStorage (`App.clubRegion` in `theme.js`) and applied in `App.razor` before the first render. Switching clubs reloads the page.
 - **Never hardcode a date, time or currency format** (`"HH:mm"`, `"dd.MM."`, `"€ "`, `{h:00}:00`): use the standard formats (`"t"`, `"d"`) of the current culture or `RegionalCulture.Current` (`Time`, `Date`, `Money`, `HourLabel`/`FullHourLabel`, `DayMonthPattern`, `WeekDays`, `StartOfWeek`, ...) and `DateFormats.Localized` for day/month-name patterns. Every `MudTimePicker` gets `AmPm="@RegionalCulture.Current.UsesTwelveHourClock"`; calendars start on the club's first day of the week. US clubs see the 12-hour clock, M/d/yyyy, Sunday first, $, °F and mph.
 
+### Menu search (`Business/Search/SearchClub.cs`, `Components/Navigation/NavSearch.razor`)
+
+- The search on top of the menu has two parts. **Pages** are found in the app: title, group title and the text `Keywords_<last part of the address>` in `NavigationLocale`. Both files hold the words of both languages (a German member with an English browser types "Rechnung"). **A new page in `NavMenu` needs its keywords there.**
+- **Content** comes from `GET api/Clubs/{clubId}/Search?q=` (policy `ClubSearcher`: cookie only, never API keys, because it reads accounting data). At least 2 characters, every word has to match, 5 hits per kind.
+- **The search must never show more than the pages.** Every kind in `SearchClub` checks the permission, module and active membership of its page. When a page gets other rules, change the search too. Members who are not active find no other members; who has no `MembersView` finds only the players of the active season, and only with the module Statistics (the hit opens the profile).
+- A new kind: `SearchHitKind`, a query in `SearchClub`, the link, icon and `Search_Kind_*` text in `NavSearch`. Invoices and entries open with `/finances?invoice=` / `?entry=`.
+
+### Club logo and "My club"
+
+- `ClubLogo` (one per club, PNG, at most 256 px) is served by `GET api/Profile/ClubLogo/{clubId}` to every signed-in user, because the clubs to join show it too. Always show a club with `ClubAvatar` (logo, or initials without one). Uploading is for club admins and off in the demo.
+- "My club" (`MyClub.razor`): every card is a case in `RenderCard` with its rule in `IsAvailable`. Members pin cards with the pin in the header of `SectionCard` (cascaded `CardPin`); the pinned cards are in `MemberStartPageSettings` and come first, in the order they were pinned. A new card needs a new value in **both** `MyClubCard` enums; the numbers are stored, never reuse one.
+- The hero stays small (one row on desktop, below 190 px on phones): no statistics or chips there.
+- The booking page collapses its header to one row on phones when the court plan is scrolled down (`App.onScrolledDown`, once per gesture; scrolling by code doesn't count).
+
 ### Frontend Store Pattern
 
 - Every store interface extends `ISemaphoreStore` and is implemented by a class extending `SemaphoreStore`.

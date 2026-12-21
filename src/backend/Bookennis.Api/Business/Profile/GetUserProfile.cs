@@ -1,3 +1,4 @@
+using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Members;
 using Bookennis.Shared.Controller.Profile;
@@ -48,7 +49,13 @@ public record GetUserProfile(int UserId) : IQuery<GetUserProfileResult>
                                join club in context.Clubs.IgnoreQueryFilters() on member.ClubId equals club.Id
                                where member.UserId == request.UserId
                                orderby club.Name
-                               select new { club.Id, club.Name, member.UserRoles })
+                               select new
+                               {
+                                   club.Id,
+                                   club.Name,
+                                   member.UserRoles,
+                                   LogoUpdatedAt = context.ClubLogos.Where(l => l.ClubId == club.Id).Select(l => (DateTimeOffset?)l.UpdatedAt).FirstOrDefault(),
+                               })
                               .AsNoTracking()
                               .ToListAsync(cancellationToken);
 
@@ -70,7 +77,8 @@ public record GetUserProfile(int UserId) : IQuery<GetUserProfileResult>
                 {
                     Id = c.Id,
                     Name = c.Name,
-                    Roles = Array.ConvertAll(c.UserRoles, role => (Bookennis.Shared.Controller.Shared.MemberRole)role)
+                    Roles = Array.ConvertAll(c.UserRoles, role => (Bookennis.Shared.Controller.Shared.MemberRole)role),
+                    LogoUrl = ClubLogoUrl.For(c.Id, c.LogoUpdatedAt),
                 }),
                 FavoriteClubId = userProfileResult.AvailableClubs.FirstOrDefault(),
                 ProfilePictureUrl = userProfileResult.HasProfilePicture ? $"/api/Profile/picture/{request.UserId}" : null,

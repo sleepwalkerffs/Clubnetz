@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.HttpClients;
 using Bookennis.Client.Services.HttpClients.ClubProfile;
 using Bookennis.Client.Services.Store.Base;
 using Bookennis.Client.Services.Store.Profile.Models;
@@ -11,6 +12,7 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
 {
     public event Action? OnClubProfileChanged;
     public event Action? OnBookingOptionsChanged;
+    public event Action? OnAppearanceChanged;
     public bool Loaded { get; private set; }
     public bool IsClubProfileLoaded { get; private set; }
     public int SelectedClubId => SelectedClub?.ClubId ?? throw new ArgumentException("No club selected");
@@ -70,6 +72,8 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
                     Modules = memberResponse.Dto.Modules,
                     HasBasis = memberResponse.Dto.HasBasis,
                     IsDeactivated = memberResponse.Dto.IsDeactivated,
+                    LogoUrl = memberResponse.Dto.LogoUrl,
+                    PinnedCards = memberResponse.Dto.PinnedCards,
                 };
 
                 // The whole app runs on the club's clock and formats (see ClubRegion), before anything of the club renders
@@ -96,4 +100,61 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
                 OnBookingOptionsChanged?.Invoke();
             }
         }, nameof(LoadBookingOptions));
+
+    public IReadOnlyList<MyClubCard> PinnedCards => SelectedClub?.PinnedCards ?? [];
+
+    /// <summary>What the server has while cards are saved: a card pinned right after another one must not count as saved when both fail.</summary>
+    private List<MyClubCard>? savedPinnedCards;
+
+    public async Task<HttpResult> TogglePinnedCard(MyClubCard card)
+    {
+        var club = SelectedClub ?? throw new ArgumentException("No club selected");
+        var before = club.PinnedCards;
+        savedPinnedCards ??= before;
+        club.PinnedCards = before.Contains(card) ? before.Where(c => c != card).ToList() : [.. before, card];
+        OnAppearanceChanged?.Invoke();
+
+        try
+        {
+            var result = await RunInSavingContextAsync(cancellationToken =>
+                clubProfileHttpClient.UpdatePinnedCards(new UpdatePinnedCardsModel { Cards = club.PinnedCards }, cancellationToken), nameof(TogglePinnedCard));
+            if (!result.Success)
+            {
+                club.PinnedCards = savedPinnedCards ?? before;
+                OnAppearanceChanged?.Invoke();
+            }
+
+            savedPinnedCards = null;
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            // The next card was pinned while this one was saved: its request carries all pinned cards
+            return HttpResult.OkResult;
+        }
+    }
+
+    public async Task<HttpResult> UploadLogo(Stream imageStream, string fileName, string contentType)
+        => await RunInSavingContextAsync(async cancellationToken =>
+        {
+            var result = await clubProfileHttpClient.UploadLogo(SelectedClubId, imageStream, fileName, contentType, cancellationToken);
+            if (result is { Success: true, Dto: not null })
+                SetLogo(result.Dto.LogoUrl);
+            return result;
+        }, nameof(UploadLogo));
+
+    public async Task<HttpResult> DeleteLogo()
+        => await RunInSavingContextAsync(async cancellationToken =>
+        {
+            var result = await clubProfileHttpClient.DeleteLogo(SelectedClubId, cancellationToken);
+            if (result.Success)
+                SetLogo(null);
+            return result;
+        }, nameof(DeleteLogo));
+
+    private void SetLogo(string? logoUrl)
+    {
+        SelectedClub!.LogoUrl = logoUrl;
+        OnAppearanceChanged?.Invoke();
+    }
 }

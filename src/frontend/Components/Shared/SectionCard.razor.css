@@ -32,6 +32,11 @@
     min-width: 0;
 }
 
+/* The pin takes some room: keep it next to the title on phones too */
+.section-card__heading--pinnable {
+    flex-basis: 130px;
+}
+
 .section-card__title {
     font-size: 1.05rem;
     font-weight: 700;
@@ -50,4 +55,9 @@
     gap: 8px;
     flex-shrink: 0;
     margin-left: auto;
+}
+
+/* The button has room around its icon already */
+::deep .section-card__pin {
+    margin: -4px -6px -4px -4px;
 }

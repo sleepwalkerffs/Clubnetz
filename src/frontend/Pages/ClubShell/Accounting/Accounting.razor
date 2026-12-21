@@ -89,7 +89,13 @@ else
 @code {
     [Parameter] public int ClubId { get; set; }
 
+    /// <summary>Opens an invoice or an entry right away (the search of the menu links here).</summary>
+    [SupplyParameterFromQuery(Name = "invoice")] public int? InvoiceId { get; set; }
+    [SupplyParameterFromQuery(Name = "entry")] public int? EntryId { get; set; }
+
     [Inject] private IAccountingStore Store { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
     [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
@@ -120,6 +126,42 @@ else
         await Store.LoadInbox();
         if (Store.Basics?.IsSetUp == true)
             await Task.WhenAll(Store.LoadProposals(), Store.LoadInvoices(null));
+
+        ready = true;
+        await OpenLinked();
+    }
+
+    // Also when the page is open already and the search leads to the next invoice
+    protected override Task OnParametersSetAsync() => OpenLinked();
+
+    private bool ready;
+    private (int? InvoiceId, int? EntryId) linked;
+
+    private async Task OpenLinked()
+    {
+        if (!ready || Store.Basics is not { IsSetUp: true })
+            return;
+
+        if ((InvoiceId, EntryId) is not (null, null))
+        {
+            linked = (InvoiceId, EntryId);
+            tab = InvoiceId is null ? AccountingTab.Entries : AccountingTab.Invoices;
+            // Without the id in the address, so going back or loading the page again doesn't open the dialog a second time
+            NavigationManager.NavigateTo($"/clubs/{ClubId}/finances", replace: true);
+            return;
+        }
+
+        if (linked is (null, null))
+            return;
+
+        // The page is here again without the id. Every change of the address closes the open dialogs: open it when that is done
+        var (invoiceId, entryId) = linked;
+        linked = default;
+        await Task.Yield();
+        if (invoiceId is not null)
+            await AccountingDialogs.OpenInvoiceDetail(DialogService, L, invoiceId.Value);
+        else
+            await AccountingDialogs.OpenDetail(DialogService, L, entryId!.Value);
     }
 
     private async void OnClubProfileChanged()

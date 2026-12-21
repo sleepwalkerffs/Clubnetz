@@ -196,15 +196,6 @@ namespace Bookennis.Client.Localization.Pages.MyClub {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Season {0} active.
-        /// </summary>
-        public static string EnrolledChip {
-            get {
-                return ResourceManager.GetString("EnrolledChip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Favourite court.
         /// </summary>
         public static string FavouriteCourt {
@@ -385,15 +376,6 @@ namespace Bookennis.Client.Localization.Pages.MyClub {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No match planned yet.
-        /// </summary>
-        public static string NoMatchPlanned {
-            get {
-                return ResourceManager.GetString("NoMatchPlanned", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Not enrolled.
         /// </summary>
         public static string NotEnrolled {
@@ -435,15 +417,6 @@ namespace Bookennis.Client.Localization.Pages.MyClub {
         public static string PercentReached {
             get {
                 return ResourceManager.GetString("PercentReached", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Playing since {0}.
-        /// </summary>
-        public static string PlayingSinceChip {
-            get {
-                return ResourceManager.GetString("PlayingSinceChip", resourceCulture);
             }
         }
         
@@ -498,42 +471,6 @@ namespace Bookennis.Client.Localization.Pages.MyClub {
         public static string ShareOfMatches {
             get {
                 return ResourceManager.GetString("ShareOfMatches", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ready for your next match?.
-        /// </summary>
-        public static string TaglineDefault {
-            get {
-                return ResourceManager.GetString("TaglineDefault", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your last match was {0} days ago – the court misses you!.
-        /// </summary>
-        public static string TaglineMissYou {
-            get {
-                return ResourceManager.GetString("TaglineMissYou", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your next match is already booked. Game on!.
-        /// </summary>
-        public static string TaglineReady {
-            get {
-                return ResourceManager.GetString("TaglineReady", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} weeks in a row on court – keep the streak alive! 🔥.
-        /// </summary>
-        public static string TaglineStreak {
-            get {
-                return ResourceManager.GetString("TaglineStreak", resourceCulture);
             }
         }
         

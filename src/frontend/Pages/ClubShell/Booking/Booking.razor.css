@@ -4,6 +4,18 @@
     gap: 12px;
 }
 
+.booking-header__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* The slim row and the button that collapses the header are for phones */
+.booking-slim,
+.booking-header__collapse {
+    display: none;
+}
+
 ::deep .booking-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -247,6 +259,78 @@
 }
 
 @media (max-width: 599px) {
+    .booking-page {
+        gap: 8px;
+    }
+
+    .booking-header {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.25s ease;
+    }
+
+    .booking-header__inner {
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        transition: visibility 0.25s;
+    }
+
+    .booking-header__collapse {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        align-self: center;
+        width: 72px;
+        height: 24px;
+        margin-top: -4px;
+        border: none;
+        border-radius: 999px;
+        background: var(--mud-palette-background-gray);
+        color: var(--mud-palette-text-secondary);
+        cursor: pointer;
+    }
+
+    .booking-page--collapsed .booking-header {
+        grid-template-rows: 0fr;
+        margin-bottom: -8px;
+    }
+
+    /* Hidden also for the keyboard and screen readers */
+    .booking-page--collapsed .booking-header__inner {
+        visibility: hidden;
+    }
+
+    /* What the header leaves goes to the court plan (Day.razor.css) */
+    .booking-page--collapsed {
+        --day-offset: 8.75rem;
+    }
+
+    .booking-page--collapsed .booking-slim {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 12px;
+        background: var(--mud-palette-surface);
+    }
+
+    .booking-slim__date {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 40px;
+        border: none;
+        background: transparent;
+        color: var(--mud-palette-text-primary);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
     .booking-toolbar__title {
         font-size: 1.3rem;
     }

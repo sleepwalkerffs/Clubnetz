@@ -20,7 +20,36 @@ App.scrollToChild = function (container, child) {
     return;
   }
   const top = child ? Math.max(child.offsetTop - container.clientHeight / 3, 0) : 0;
+  container.scrolledByUser = false;
   container.scrollTo({ top: top, behavior: 'smooth' });
+}
+
+// Tells .NET once per gesture (touch or wheel) that the user scrolled the container down. Scrolling by code (App.scrollToChild) doesn't count.
+App.onScrolledDown = function (container, dotNet, method) {
+  if (!container) {
+    return;
+  }
+  // Measured from where the plan last rested: the browser starts to scroll before it reports the wheel
+  let restingAt = container.scrollTop;
+  let resting;
+  const check = () => {
+    if (container.scrolledByUser && container.scrollTop - restingAt > 24) {
+      container.scrolledByUser = false;
+      // The component may be gone already
+      dotNet.invokeMethodAsync(method).catch(() => { });
+    }
+  };
+  const byUser = () => {
+    container.scrolledByUser = true;
+    check();
+  };
+  container.addEventListener('touchstart', byUser, { passive: true });
+  container.addEventListener('wheel', byUser, { passive: true });
+  container.addEventListener('scroll', () => {
+    check();
+    clearTimeout(resting);
+    resting = setTimeout(() => { restingAt = container.scrollTop; }, 150);
+  }, { passive: true });
 }
 
 // Scrolls the nearest scrollable parent (e.g. a dialog) so that the element is visible

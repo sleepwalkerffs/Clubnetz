@@ -1,0 +1,207 @@
+@using System.Globalization
+@using Bookennis.Client.Localization.Navigation
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.Search
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Permissions
+@using Bookennis.Shared.Controller.Search
+@using Bookennis.Shared.Utils
+@implements IDisposable
+
+@* The search on top of the menu: the pages of the menu as you type, below them what the server finds in the club *@
+<div class="nav-search" role="search" @onkeydown="OnKeyDown">
+    <MudTextField T="string" Value="@Text" ValueChanged="OnTextChanged" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense"
+                  Placeholder="@L["Search_Placeholder"]" aria-label="@L["Search_Placeholder"]" InputType="InputType.Search" autocomplete="off" maxlength="100"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="nav-search__input" />
+    @if (IsActive)
+    {
+        @* Enter on the button clears, it must not open the first result as well *@
+        <span @onkeydown:stopPropagation="true">
+            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Class="nav-search__clear" OnClick="Clear" aria-label="@L["Search_Clear"]" />
+        </span>
+    }
+</div>
+
+@if (IsActive)
+{
+    var pages = MatchingPages;
+    var hits = Hits;
+    <div class="nav-search__results">
+        @if (pages.Count > 0)
+        {
+            <div class="bookennis-nav-section">@L["Search_Pages"]</div>
+            @foreach (var match in pages)
+            {
+                <a class="nav-search__hit" href="@match.Href" @key="match.Href">
+                    <MudIcon Icon="@match.Icon" Size="Size.Small" />
+                    <span class="nav-search__text"><span class="nav-search__title">@match.Title</span></span>
+                </a>
+            }
+        }
+
+        @foreach (var kind in hits.GroupBy(h => h.Kind))
+        {
+            <div class="bookennis-nav-section">@L[$"Search_Kind_{kind.Key}"]</div>
+            @foreach (var hit in kind)
+            {
+                <a class="nav-search__hit" href="@Href(hit)" @key="(hit.Kind, hit.Id)">
+                    <MudIcon Icon="@Icon(hit.Kind)" Size="Size.Small" />
+                    <span class="nav-search__text">
+                        <span class="nav-search__title">@hit.Title</span>
+                        @if (Detail(hit) is { Length: > 0 } detail)
+                        {
+                            <span class="nav-search__detail">@detail</span>
+                        }
+                    </span>
+                </a>
+            }
+        }
+
+        <div aria-live="polite">
+            @if (IsSearching)
+            {
+                <div class="nav-search__status">@L["Search_Searching"]</div>
+            }
+            else if (AsksServer && SearchStore.HasFailed)
+            {
+                <div class="nav-search__status">@L["Search_Failed"]</div>
+            }
+            else if (pages.Count == 0 && hits.Count == 0)
+            {
+                <div class="nav-search__status">@string.Format(L["Search_NoResults"], Text!.Trim())</div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>A page of the menu, with more words it is found by.</summary>
+    public sealed record Page(string Href, string Icon, string Title, string Keywords);
+
+    private static readonly TimeSpan Delay = TimeSpan.FromMilliseconds(300);
+
+    /// <summary>What is typed. While there is text, the menu shows the results instead of its links.</summary>
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public EventCallback<string?> TextChanged { get; set; }
+
+    /// <summary>The pages the user sees in the menu.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Page> Pages { get; set; } = [];
+
+    [Inject] private ISearchStore SearchStore { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private IStringLocalizer<NavigationLocale> L { get; set; } = null!;
+
+    private CancellationTokenSource? delay;
+
+    private bool IsActive => !string.IsNullOrWhiteSpace(Text);
+
+    private bool AsksServer => (Text?.Trim().Length ?? 0) >= ISearchStore.MinLength;
+
+    /// <summary>The hits of the text before stay until the new ones are there, so the list doesn't flicker while typing.</summary>
+    private List<SearchHitDto> Hits => AsksServer ? SearchStore.Hits : [];
+
+    private bool IsSearching => AsksServer && SearchStore.SearchedText != Text!.Trim();
+
+    /// <summary>Pages whose title matches come before those found by another word.</summary>
+    private List<Page> MatchingPages
+    {
+        get
+        {
+            var words = SearchText.Words(Text);
+            return Pages.Where(p => SearchText.Matches(words, p.Title, p.Keywords)).OrderBy(p => SearchText.InTitle(words, p.Title) ? 0 : 1).ToList();
+        }
+    }
+
+    protected override void OnInitialized() => SearchStore.OnSearchChanged += StateHasChanged;
+
+    // Emptied by the menu, because a result was opened: a search that still waits would only fill the store for nothing
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrEmpty(Text))
+            delay?.Cancel();
+    }
+
+    private async Task OnTextChanged(string? value)
+    {
+        await TextChanged.InvokeAsync(value);
+
+        delay?.Cancel();
+        var text = value?.Trim() ?? "";
+        if (text.Length < ISearchStore.MinLength)
+        {
+            SearchStore.Clear();
+            return;
+        }
+
+        var current = delay = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(Delay, current.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await SearchStore.Search(text);
+    }
+
+    private Task Clear() => OnTextChanged(null);
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            await Clear();
+        else if (e.Key == "Enter" && IsActive && FirstHref is { } href)
+            NavigationManager.NavigateTo(href);
+    }
+
+    private string? FirstHref => MatchingPages.FirstOrDefault()?.Href ?? (!IsSearching && Hits.FirstOrDefault() is { } hit ? Href(hit) : null);
+
+    private string Href(SearchHitDto hit)
+    {
+        var club = $"/clubs/{ClubProfileStore.SelectedClubId}";
+        return hit.Kind switch
+        {
+            SearchHitKind.Member => ClubProfileStore.HasPermission(Permission.MembersView) ? $"{club}/members/{hit.Id}" : $"{club}/members/{hit.Id}/profile",
+            SearchHitKind.News => $"{club}/news/{hit.Id}",
+            SearchHitKind.Event => $"{club}/calendar/{hit.Id}",
+            SearchHitKind.Team => $"{club}/teams",
+            SearchHitKind.MyTeam => $"{club}/my-teams",
+            SearchHitKind.TeamMatch => $"{club}/matches?Week={hit.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}",
+            SearchHitKind.CourtBlocking => $"{club}/court-blockings",
+            SearchHitKind.MembershipPlan => $"{club}/membership-plans",
+            SearchHitKind.Invoice => $"{club}/finances?invoice={hit.Id}",
+            SearchHitKind.AccountingEntry => $"{club}/finances?entry={hit.Id}",
+            _ => club,
+        };
+    }
+
+    private static string Icon(SearchHitKind kind) => kind switch
+    {
+        SearchHitKind.Member => Icons.Material.Filled.Person,
+        SearchHitKind.News => Icons.Material.Filled.Campaign,
+        SearchHitKind.Event => Icons.Material.Filled.CalendarMonth,
+        SearchHitKind.Team or SearchHitKind.MyTeam => Icons.Material.Filled.Groups3,
+        SearchHitKind.TeamMatch => Icons.Material.Filled.EmojiEvents,
+        SearchHitKind.CourtBlocking => Icons.Material.Filled.Lock,
+        SearchHitKind.MembershipPlan => Icons.Material.Filled.CardMembership,
+        SearchHitKind.Invoice => Icons.Material.Filled.ReceiptLong,
+        _ => Icons.Material.Filled.AccountBalance,
+    };
+
+    private static string Detail(SearchHitDto hit)
+    {
+        // A plan belongs to a season: its year says more than the day it starts
+        var date = hit.Kind == SearchHitKind.MembershipPlan ? hit.Date?.Year.ToString(CultureInfo.InvariantCulture) : hit.Date?.ToString("d", CultureInfo.CurrentCulture);
+        var amount = hit.AmountCents is { } cents ? RegionalCulture.Current.Money(cents) : null;
+        return string.Join(" · ", new[] { date, amount, hit.Detail }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    }
+
+    public void Dispose()
+    {
+        SearchStore.OnSearchChanged -= StateHasChanged;
+        delay?.Cancel();
+    }
+}

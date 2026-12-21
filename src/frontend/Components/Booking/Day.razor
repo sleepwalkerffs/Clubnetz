@@ -279,6 +279,10 @@
     [Parameter]
     public EventCallback OnBooked { get; set; }
 
+    /// <summary>The user scrolled the plan down (not when the plan scrolls to the current time by itself). The booking page makes room for it on phones.</summary>
+    [Parameter]
+    public EventCallback OnScrolledDown { get; set; }
+
     [Inject]
     private IDialogService DialogService { get; set; } = null!;
     [Inject]
@@ -296,6 +300,7 @@
     private ElementReference nowLine;
     private DateOnly? scrolledForDate;
     private Timer? clockTimer;
+    private DotNetObjectReference<Day>? selfReference;
 
     private DateTimeOffsetInterval bookableRange = null!;
     private List<BookingResult> BookingsOfDay { get; set; } = [];
@@ -372,6 +377,12 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender && OnScrolledDown.HasDelegate)
+        {
+            selfReference = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("App.onScrolledDown", scrollContainer, selfReference, nameof(ScrolledDown));
+        }
+
         if (scrolledForDate == Date)
             return;
 
@@ -379,6 +390,9 @@
         // Jump to the current time on today, otherwise to the start of the day
         await JSRuntime.InvokeVoidAsync("App.scrollToChild", scrollContainer, NowRow is null ? null : nowLine);
     }
+
+    [JSInvokable]
+    public Task ScrolledDown() => OnScrolledDown.InvokeAsync();
 
     private bool IsOwnBooking(BookingResult booking)
         => booking.Players.Any(p => p.MemberId == MemberId || MemberChildren.Any(c => c.MemberId == p.MemberId));
@@ -511,5 +525,9 @@
             OpenDetail(bookingEntryId);
     }
 
-    public void Dispose() => clockTimer?.Dispose();
+    public void Dispose()
+    {
+        clockTimer?.Dispose();
+        selfReference?.Dispose();
+    }
 }

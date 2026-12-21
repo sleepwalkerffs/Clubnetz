@@ -148,6 +148,10 @@ namespace Bookennis.Api.Data.Migrations
                 .StartsAt(10L)
                 .IncrementsBy(10);
 
+            modelBuilder.HasSequence<int>("ClubLogos_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
             modelBuilder.HasSequence<int>("ClubModuleGrants_Id_Sequence")
                 .StartsAt(10L)
                 .IncrementsBy(10);
@@ -2664,6 +2668,38 @@ namespace Bookennis.Api.Data.Migrations
                     b.ToTable("Clubs");
                 });
 
+            modelBuilder.Entity("Bookennis.Domain.Clubs.ClubLogo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "ClubLogos_Id_Sequence");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClubId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ClubLogos_ClubId");
+
+                    b.ToTable("ClubLogos");
+                });
+
             modelBuilder.Entity("Bookennis.Domain.Clubs.EmailTemplates.ClubEmailTemplate", b =>
                 {
                     b.Property<int>("Id")
@@ -3401,6 +3437,20 @@ namespace Bookennis.Api.Data.Migrations
                         .HasDatabaseName("UX_MemberSeasons_MemberId_SeasonId");
 
                     b.ToTable("MemberSeasons");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Members.MemberStartPageSettings", b =>
+                {
+                    b.Property<int>("MemberId")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<int[]>("PinnedCards")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.HasKey("MemberId");
+
+                    b.ToTable("MemberStartPageSettings");
                 });
 
             modelBuilder.Entity("Bookennis.Domain.Memberships.ClubPaymentAccount", b =>
@@ -6868,6 +6918,46 @@ namespace Bookennis.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Bookennis.Domain.Clubs.ClubLogo", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("ClubLogos");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Bookennis.Domain.Clubs.EmailTemplates.ClubEmailTemplate", b =>
                 {
                     b.HasOne("Bookennis.Domain.Clubs.Club", null)
@@ -7856,6 +7946,15 @@ namespace Bookennis.Api.Data.Migrations
                         });
 
                     b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Members.MemberStartPageSettings", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Members.Member", null)
+                        .WithOne()
+                        .HasForeignKey("Bookennis.Domain.Members.MemberStartPageSettings", "MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

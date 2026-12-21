@@ -266,6 +266,14 @@ public static class AuthorizationConfiguration
                           .RequireAssertion(context => !context.User.IsClubApiKey())
                           .AddRequirements(new ClubAssignmentRequirement { LimitToMemberRoles = [MemberRole.User] }))
 
+                // Search of the menu: cookie only, the hits can contain names and the books of the club. The handler decides what the member may find.
+                .AddPolicy(AuthorizationPolicies.ClubSearcher, policy =>
+                    policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.Cookie)
+                          .RequireAuthenticatedUser()
+                          .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
+                          .RequireAssertion(context => !context.User.IsClubApiKey())
+                          .AddRequirements(new ClubAssignmentRequirement { LimitToMemberRoles = [] }))
+
                 // Club User Policy
                 .AddPolicy(AuthorizationPolicies.Member, policy =>
                      policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.CookieOrClubApiKey)

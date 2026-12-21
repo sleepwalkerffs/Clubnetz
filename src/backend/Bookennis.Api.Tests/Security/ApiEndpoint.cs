@@ -68,7 +68,7 @@ public sealed record ApiEndpoint(string Method, RoutePattern Pattern, string Con
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var from = today.AddDays(-60).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var to = today.AddDays(60).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        return $"{path}?dayFrom={from}&dayTo={to}&from={from}&to={to}&seasonId={ids.SeasonId}&includeExpired=true&includePast=true&Page=1&PageSize=100&EnablePaging=false&amount=50&take=50";
+        return $"{path}?dayFrom={from}&dayTo={to}&from={from}&to={to}&seasonId={ids.SeasonId}&includeExpired=true&includePast=true&Page=1&PageSize=100&EnablePaging=false&amount=50&take=50&q={ApiSecurityFixture.SearchText}";
     }
 
     private static string Value(RoutePatternParameterPart parameter, int clubId, SeededClub ids)

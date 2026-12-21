@@ -5,6 +5,7 @@
 @using Bookennis.Client.Components.BookingHistory
 @using Bookennis.Client.Components.Family
 @using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.MyClub
 @using Bookennis.Client.Localization.Pages.Statistics
 @using Bookennis.Client.Pages.ClubShell.MyClub.Components
@@ -19,7 +20,10 @@
 @using Bookennis.Client.Services.Store.Statistics
 @using Bookennis.Client.Services.Store.Memberships
 @using Bookennis.Shared.Controller.Billing
+@using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Club
+@using Bookennis.Shared.Controller.ClubProfile
+@using Bookennis.Shared.Controller.Members
 @using Bookennis.Shared.Controller.Memberships
 @using Bookennis.Shared.Controller.Shared
 @using Bookennis.Shared.Controller.Statistics
@@ -36,7 +40,6 @@ else
 {
     var member = MembersStore.MemberDetail;
     var seasonStatistics = CurrentSeasonStatistics;
-    var seasonData = seasonStatistics?.Data;
     var nextBooking = BookingStore.UpcomingBookings.FirstOrDefault();
 
     <div class="myclub-page">
@@ -52,11 +55,21 @@ else
                             ActiveSeasonYear="@ActiveSeason?.StartDate.Year"
                             IsEnrolled="@(ActiveSeason is not null && member.AllowedSeasonIds.Contains(ActiveSeason.Id))"
                             NextBooking="@nextBooking"
-                            CourtName="@(nextBooking is null ? null : GetCourtName(nextBooking.CourtId))"
-                            PlayingSince="@StatisticsStore.Statistics?.AllTime.FirstBooking"
-                            LastMatch="@StatisticsStore.Statistics?.AllTime.LastBooking"
-                            CurrentWeekStreak="@(StatisticsStore.Statistics?.AllTime.CurrentWeekStreak ?? 0)" />
+                            CourtName="@(nextBooking is null ? null : GetCourtName(nextBooking.CourtId))" />
             </MudItem>
+
+            @* What the member pinned comes first, in the order it was pinned *@
+            @if (PinnedCards is { Count: > 0 } pinned)
+            {
+                <MudItem xs="12">
+                    <div class="myclub-pinned">
+                        @foreach (var card in pinned)
+                        {
+                            <div class="myclub-pinned__item" @key="card">@RenderCard(card, member)</div>
+                        }
+                    </div>
+                </MudItem>
+            }
 
             @if (IsUser)
             {
@@ -82,72 +95,47 @@ else
                 }
             }
 
-            <MudItem xs="12" md="@(ShowSnapshot ? 7 : 12)">
-                <div class="myclub-stack">
-                    <UpcomingMatches Bookings="@BookingStore.UpcomingBookings" IsLoading="@(BookingStore.IsLoading && BookingStore.UpcomingBookings.Count == 0)"
-                                     ClubId="@ClubId" MemberId="@member.MemberId" GetCourtName="@GetCourtName" />
-
-                    <LatestNews ClubId="@ClubId" />
-                    <UpcomingEvents ClubId="@ClubId" />
-
-                    @if (IsUser && HasStatistics)
-                    {
-                        <BadgeProgressCard MemberId="@ClubProfileStore.MemberId" ClubId="@ClubId" />
-                    }
-                </div>
-            </MudItem>
-
-            @if (ShowSnapshot)
-            {
-                <MudItem xs="12" md="5">
-                    <SectionCard Emoji="✨" Title="@Locale["SeasonAtAGlance"]" Subtitle="@SeasonSubtitle">
-                        <Actions>
-                            <MudButton Href="@($"/clubs/{ClubId}/statistics")" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
-                                       EndIcon="@Icons.Material.Filled.ChevronRight">
-                                @Locale["AllStatistics"]
-                            </MudButton>
-                        </Actions>
-                        <ChildContent>
-                            @if (seasonData is { TotalBookings: > 0 })
-                            {
-                                <SeasonSnapshot Data="@seasonData" Comparison="@seasonStatistics!.ClubComparison" />
-                            }
-                            else
-                            {
-                                <div class="myclub-empty">
-                                    <div class="myclub-empty__emoji" aria-hidden="true">🌱</div>
-                                    <div class="myclub-empty__title">@Locale["NoMatchesThisSeasonTitle"]</div>
-                                    <div class="myclub-empty__text">@Locale["NoMatchesThisSeason"]</div>
-                                </div>
-                            }
-                        </ChildContent>
-                    </SectionCard>
-                </MudItem>
+            @{
+                var feed = Unpinned(FeedCards);
+                var showSeason = Unpinned([MyClubCard.Season]).Count > 0;
+                var side = Unpinned(SideCards);
+                var showHistory = Unpinned([MyClubCard.BookingHistory]).Count > 0;
             }
 
-            <MudItem xs="12" md="5">
-                <div class="myclub-stack">
-                    @* Booking limits are the basis: loaded on their own, not with the statistics (the module Statistics) *@
-                    @if (playModeQuotas is { Count: > 0 })
-                    {
-                        <SectionCard Emoji="🎟️" Title="@StatisticsLocale["PlayModeQuotas"]" Subtitle="@SeasonSubtitle">
-                            <PlayModeQuotaRings Quotas="@playModeQuotas" />
-                        </SectionCard>
-                    }
-
-                    <AccountCard Member="@member" Seasons="@ClubStore.Seasons" MembershipPlanName="@MembershipPlanName(member.MemberId)"
-                                 MembershipUrl="@(ClubProfileStore.HasModule(ClubModule.MemberManagement) ? $"/clubs/{ClubId}/membership" : null)" />
-
-                    @if (IsUser)
-                    {
-                        <Family FamilyId="@member.FamilyId" MemberId="@member.MemberId" />
-                    }
-                </div>
-            </MudItem>
-
-            <MudItem xs="12" md="7">
-                <BookingHistory MemberId="@member.MemberId" ClubId="@ClubId" />
-            </MudItem>
+            @if (feed.Count > 0)
+            {
+                <MudItem xs="12" md="@(showSeason ? 7 : 12)">
+                    <div class="myclub-stack">
+                        @foreach (var card in feed)
+                        {
+                            <div class="myclub-stack__item" @key="card">@RenderCard(card, member)</div>
+                        }
+                    </div>
+                </MudItem>
+            }
+            @if (showSeason)
+            {
+                <MudItem xs="12" md="@(feed.Count > 0 ? 5 : 12)">
+                    @RenderCard(MyClubCard.Season, member)
+                </MudItem>
+            }
+            @if (side.Count > 0)
+            {
+                <MudItem xs="12" md="@(showHistory ? 5 : 12)">
+                    <div class="myclub-stack">
+                        @foreach (var card in side)
+                        {
+                            <div class="myclub-stack__item" @key="card">@RenderCard(card, member)</div>
+                        }
+                    </div>
+                </MudItem>
+            }
+            @if (showHistory)
+            {
+                <MudItem xs="12" md="@(side.Count > 0 ? 7 : 12)">
+                    @RenderCard(MyClubCard.BookingHistory, member)
+                </MudItem>
+            }
         </MudGrid>
     </div>
 }
@@ -192,6 +180,12 @@ else
     private NavigationManager NavigationManager { get; set; } = null!;
 
     [Inject]
+    private ISnackbar Snackbar { get; set; } = null!;
+
+    [Inject]
+    private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [Inject]
     private IStringLocalizer<MyClubLocale> Locale { get; set; } = null!;
 
     [Inject]
@@ -212,6 +206,33 @@ else
     private bool HasStatistics => ClubProfileStore.HasModule(ClubModule.Statistics);
 
     private bool ShowSnapshot => IsActive && StatisticsStore.Statistics is not null;
+
+    /// <summary>The cards of the two columns, from top to bottom. The season card and the booking history stand next to them.</summary>
+    private static readonly MyClubCard[] FeedCards = [MyClubCard.UpcomingMatches, MyClubCard.News, MyClubCard.Events, MyClubCard.BadgeProgress];
+    private static readonly MyClubCard[] SideCards = [MyClubCard.BookingLimits, MyClubCard.Account, MyClubCard.Family];
+
+    private List<MyClubCard> PinnedCards => ClubProfileStore.PinnedCards.Where(IsAvailable).ToList();
+
+    private List<MyClubCard> Unpinned(MyClubCard[] cards) => cards.Where(c => IsAvailable(c) && !ClubProfileStore.PinnedCards.Contains(c)).ToList();
+
+    /// <summary>Whether the member sees the card at all (role, module, data). A pinned card that is not available stays pinned and is left out.</summary>
+    private bool IsAvailable(MyClubCard card) => card switch
+    {
+        MyClubCard.BadgeProgress => IsUser && HasStatistics,
+        MyClubCard.Season => ShowSnapshot,
+        // Booking limits are the basis: loaded on their own, not with the statistics (the module Statistics)
+        MyClubCard.BookingLimits => playModeQuotas is { Count: > 0 },
+        MyClubCard.Family => IsUser,
+        MyClubCard.UpcomingMatches or MyClubCard.News or MyClubCard.Events or MyClubCard.Account or MyClubCard.BookingHistory => true,
+        _ => false,
+    };
+
+    private async Task TogglePin(MyClubCard card)
+    {
+        var result = await ClubProfileStore.TogglePinnedCard(card);
+        if (!result.Success)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
 
     private SeasonResult? ActiveSeason => ClubStore.Seasons.FirstOrDefault(s => s.IsActive);
 
@@ -239,6 +260,7 @@ else
         BadgesStore.OnMyDisplayBadgeChanged += StateHasChanged;
         ProfileStore.OnProfileChanged += StateHasChanged;
         MembershipsStore.OnCurrentChanged += StateHasChanged;
+        ClubProfileStore.OnAppearanceChanged += StateHasChanged;
 
         // Seasons and courts are shared with the booking history, load them before the child components render
         var loadMember = !await MembersStore.WaitUntilLoaded() || !MembersStore.LoadedMemberId(ClubProfileStore.MemberId)
@@ -307,6 +329,74 @@ else
         </MudItem>
     };
 
+    /// <summary>A card with its pin, wherever it is shown.</summary>
+    private RenderFragment RenderCard(MyClubCard card, MembersDetailResult member) => __builder =>
+    {
+        <CascadingValue Value="@(new CardPin(ClubProfileStore.PinnedCards.Contains(card), () => TogglePin(card)))">
+            @switch (card)
+            {
+                case MyClubCard.UpcomingMatches:
+                    <UpcomingMatches Bookings="@BookingStore.UpcomingBookings" IsLoading="@(BookingStore.IsLoading && BookingStore.UpcomingBookings.Count == 0)"
+                                     ClubId="@ClubId" MemberId="@member.MemberId" GetCourtName="@GetCourtName" />
+                    break;
+                case MyClubCard.News:
+                    <LatestNews ClubId="@ClubId" />
+                    break;
+                case MyClubCard.Events:
+                    <UpcomingEvents ClubId="@ClubId" />
+                    break;
+                case MyClubCard.BadgeProgress:
+                    <BadgeProgressCard MemberId="@ClubProfileStore.MemberId" ClubId="@ClubId" />
+                    break;
+                case MyClubCard.Season:
+                    @RenderSeason()
+                    break;
+                case MyClubCard.BookingLimits:
+                    <SectionCard Emoji="🎟️" Title="@StatisticsLocale["PlayModeQuotas"]" Subtitle="@SeasonSubtitle">
+                        <PlayModeQuotaRings Quotas="@(playModeQuotas ?? [])" />
+                    </SectionCard>
+                    break;
+                case MyClubCard.Account:
+                    <AccountCard Member="@member" Seasons="@ClubStore.Seasons" MembershipPlanName="@MembershipPlanName(member.MemberId)"
+                                 MembershipUrl="@(ClubProfileStore.HasModule(ClubModule.MemberManagement) ? $"/clubs/{ClubId}/membership" : null)" />
+                    break;
+                case MyClubCard.Family:
+                    <Family FamilyId="@member.FamilyId" MemberId="@member.MemberId" />
+                    break;
+                case MyClubCard.BookingHistory:
+                    <BookingHistory MemberId="@member.MemberId" ClubId="@ClubId" />
+                    break;
+            }
+        </CascadingValue>
+    };
+
+    private RenderFragment RenderSeason() => __builder =>
+    {
+        var season = CurrentSeasonStatistics;
+        <SectionCard Emoji="✨" Title="@Locale["SeasonAtAGlance"]" Subtitle="@SeasonSubtitle">
+            <Actions>
+                <MudButton Href="@($"/clubs/{ClubId}/statistics")" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                           EndIcon="@Icons.Material.Filled.ChevronRight">
+                    @Locale["AllStatistics"]
+                </MudButton>
+            </Actions>
+            <ChildContent>
+                @if (season is { Data: { TotalBookings: > 0 } data })
+                {
+                    <SeasonSnapshot Data="@data" Comparison="@season.ClubComparison" />
+                }
+                else
+                {
+                    <div class="myclub-empty">
+                        <div class="myclub-empty__emoji" aria-hidden="true">🌱</div>
+                        <div class="myclub-empty__title">@Locale["NoMatchesThisSeasonTitle"]</div>
+                        <div class="myclub-empty__text">@Locale["NoMatchesThisSeason"]</div>
+                    </div>
+                }
+            </ChildContent>
+        </SectionCard>
+    };
+
     private string GetCourtName(int courtId)
         => ClubStore.Courts.FirstOrDefault(c => c.CourtId == courtId)?.Name ?? courtId.ToString();
 
@@ -319,5 +409,6 @@ else
         BadgesStore.OnMyDisplayBadgeChanged -= StateHasChanged;
         ProfileStore.OnProfileChanged -= StateHasChanged;
         MembershipsStore.OnCurrentChanged -= StateHasChanged;
+        ClubProfileStore.OnAppearanceChanged -= StateHasChanged;
     }
 }

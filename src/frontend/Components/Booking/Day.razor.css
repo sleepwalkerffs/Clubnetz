@@ -418,7 +418,8 @@
 
 @media (max-width: 599px) {
     .day-scroll-container {
-        max-height: calc(100dvh - 17rem);
+        max-height: calc(100dvh - var(--day-offset, 17rem));
+        transition: max-height 0.25s ease;
         border-radius: 12px;
     }
 

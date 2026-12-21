@@ -1,16 +1,29 @@
+@using Bookennis.Client.Localization
+
 <div class="@($"section-card {Class}")">
     <div class="section-card__header">
         <span class="section-card__emoji" aria-hidden="true">@Emoji</span>
-        <div class="section-card__heading">
+        <div class="section-card__heading @(Pin is null ? null : "section-card__heading--pinnable")">
             <div class="section-card__title">@Title</div>
             @if (Subtitle is not null)
             {
                 <div class="section-card__subtitle">@Subtitle</div>
             }
         </div>
-        @if (Actions is not null)
+        @if (Actions is not null || Pin is not null)
         {
-            <div class="section-card__actions">@Actions</div>
+            <div class="section-card__actions">
+                @Actions
+                @if (Pin is not null)
+                {
+                    var label = SharedLocale[Pin.IsPinned ? "Card_Unpin" : "Card_Pin"];
+                    <MudTooltip Text="@label">
+                        <MudIconButton Icon="@(Pin.IsPinned ? Icons.Material.Filled.PushPin : Icons.Material.Outlined.PushPin)" Size="Size.Small"
+                                       Color="@(Pin.IsPinned ? Color.Primary : Color.Default)" Class="section-card__pin"
+                                       aria-label="@($"{label}: {Title}")" aria-pressed="@(Pin.IsPinned ? "true" : "false")" OnClick="Pin.Toggle" />
+                    </MudTooltip>
+                }
+            </div>
         }
     </div>
     @ChildContent
@@ -26,4 +39,9 @@
     [Parameter] public RenderFragment? Actions { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Set by the page when the user can pin the card ("My club").</summary>
+    [CascadingParameter] private CardPin? Pin { get; set; }
+
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
 }

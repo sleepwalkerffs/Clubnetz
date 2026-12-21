@@ -30,6 +30,9 @@ public class ExportPersonalDataTests(TestFixture fixture) : TestBase(fixture)
             ctx.Add(season);
             await ctx.SaveChangesAsync();
             ctx.Add(new MemberSeason(TestDataSeed.Member1Id, season.Id));
+            var startPage = new MemberStartPageSettings(TestDataSeed.Member1Id);
+            startPage.PinCards([MyClubCard.News]);
+            ctx.Add(startPage);
 
             var tier = new BadgeTier(TestDataSeed.ClubId, season.Id, 1, "Bronze", "First steps", 1, 1);
             ctx.Add(tier);
@@ -62,6 +65,7 @@ public class ExportPersonalDataTests(TestFixture fixture) : TestBase(fixture)
         var membership = export.Memberships.Should().ContainSingle().Which;
         membership.Club.Should().Be("TestClub");
         membership.MemberType.Should().Be(MemberType.ClubMember);
+        membership.PinnedCards.Should().Equal(MyClubCard.News);
         membership.Seasons.Should().ContainSingle().Which.From.Should().Be(new DateOnly(2026, 1, 1));
 
         var booking = export.Bookings.Should().ContainSingle().Which;

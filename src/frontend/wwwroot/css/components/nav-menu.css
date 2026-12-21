@@ -163,7 +163,7 @@
   color: var(--mud-palette-text-secondary) !important;
 }
 
-/* Club initials (ClubAvatar) */
+/* Club initials or logo (ClubAvatar) */
 .club-avatar {
   display: inline-flex;
   align-items: center;
@@ -179,6 +179,20 @@
   letter-spacing: 0.02em;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
   user-select: none;
+}
+
+/* A logo is made for paper: always on white, also in dark mode */
+.club-avatar--logo {
+  overflow: hidden;
+  padding: calc(var(--club-avatar-size) * 0.06);
+  background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.club-avatar--logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* Section labels */
@@ -320,6 +334,105 @@
 
 .mud-drawer .mud-navmenu .mud-nav-link.bookennis-nav-upsell .mud-nav-link-icon {
   color: #34D399 !important;
+}
+
+/* Search on top of the menu (NavSearch) */
+.nav-search {
+  position: relative;
+  margin: 4px 4px 2px;
+}
+
+.nav-search .mud-input-outlined {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-search .mud-input.mud-input-outlined .mud-input-outlined-border {
+  border-color: rgba(110, 231, 183, 0.25);
+  border-radius: 12px;
+}
+
+.nav-search .mud-input.mud-input-outlined:focus-within .mud-input-outlined-border {
+  border-color: #34D399;
+}
+
+.nav-search input {
+  padding-right: 40px !important;
+  color: #FFFFFF !important;
+}
+
+.nav-search input::placeholder {
+  color: rgba(167, 243, 208, 0.75);
+  opacity: 1;
+}
+
+/* The clear button is our own: the browser's is black on dark green */
+.nav-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.nav-search .mud-input-adornment .mud-icon-root,
+.nav-search__clear {
+  color: #6EE7B7 !important;
+}
+
+.nav-search__clear {
+  position: absolute !important;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+}
+
+.nav-search__hit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--mud-palette-drawer-text);
+  text-decoration: none;
+}
+
+.nav-search__hit:hover,
+.nav-search__hit:focus-visible {
+  background-color: rgba(110, 231, 183, 0.1);
+  color: #FFFFFF;
+  outline: none;
+}
+
+.nav-search__hit:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.45);
+}
+
+.nav-search__hit .mud-icon-root {
+  flex-shrink: 0;
+  color: var(--mud-palette-drawer-icon);
+}
+
+.nav-search__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.nav-search__title,
+.nav-search__detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-search__detail {
+  font-size: 0.75rem;
+  color: #A7F3D0;
+}
+
+.nav-search__status {
+  padding: 14px 12px;
+  font-size: 0.85rem;
+  color: #A7F3D0;
 }
 
 /* Club picker (SelectClubDialog) */

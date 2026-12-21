@@ -38,7 +38,14 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                 join club in context.Clubs.IgnoreQueryFilters() on member.ClubId equals club.Id
                 where member.UserId == userId
                 orderby club.Name, member.MemberType
-                select new { member.Id, ClubName = club.Name, member.MemberType, member.UserRoles }
+                select new
+                {
+                    member.Id,
+                    ClubName = club.Name,
+                    member.MemberType,
+                    member.UserRoles,
+                    PinnedCards = context.MemberStartPageSettings.Where(s => s.MemberId == member.Id).Select(s => s.PinnedCards).FirstOrDefault(),
+                }
             ).ToListAsync(cancellationToken);
             var memberIds = members.ConvertAll(m => m.Id);
 
@@ -361,7 +368,8 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                     m.ClubName,
                     m.MemberType,
                     m.UserRoles,
-                    seasons.Where(s => s.MemberId == m.Id).Select(s => new PersonalDataSeason(s.From, s.To, s.LeaderboardOptOut)).ToList())),
+                    seasons.Where(s => s.MemberId == m.Id).Select(s => new PersonalDataSeason(s.From, s.To, s.LeaderboardOptOut)).ToList(),
+                    m.PinnedCards ?? [])),
                 bookings.ConvertAll(b => new PersonalDataBooking(b.From, b.To, b.ClubName, b.CourtName, b.PlayModeName, b.CoPlayers, b.Comment)),
                 registrations.ConvertAll(r => new PersonalDataEventRegistration(r.ClubName, r.Title, r.StartDate, r.HeadCount, r.Comment, r.RegisteredAt, r.Answers)),
                 tierBadges,
@@ -466,7 +474,7 @@ public record PersonalDataAccount(
     bool HasProfilePicture,
     DateTimeOffset? PrivacyPolicyAcceptedAt);
 
-public record PersonalDataMembership(string Club, MemberType MemberType, MemberRole[] Roles, List<PersonalDataSeason> Seasons);
+public record PersonalDataMembership(string Club, MemberType MemberType, MemberRole[] Roles, List<PersonalDataSeason> Seasons, MyClubCard[] PinnedCards);
 
 public record PersonalDataSeason(DateOnly From, DateOnly To, bool LeaderboardOptOut);
 

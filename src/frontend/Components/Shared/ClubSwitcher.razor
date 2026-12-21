@@ -15,7 +15,7 @@
              AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" AriaLabel="@Locale["ClubSwitcher_Switch"]">
         <ActivatorContent>
             <button type="button" class="club-switcher__current" title="@Locale["ClubSwitcher_Switch"]">
-                <ClubAvatar ClubId="@selectedClub.ClubId" Name="@selectedClub.ClubName" SizeInPx="40" />
+                <ClubAvatar ClubId="@selectedClub.ClubId" Name="@selectedClub.ClubName" LogoUrl="@selectedClub.LogoUrl" SizeInPx="40" />
                 <span class="club-switcher__text">
                     <span class="club-switcher__name">@selectedClub.ClubName</span>
                     <span class="club-switcher__meta">@(ClubProfileStore.IsSupportMode ? Locale["SupportMode"] : RoleSummary(ClubProfileStore.Roles))</span>
@@ -30,7 +30,7 @@
                 var isOpen = club.Id == selectedClub.ClubId && !ClubProfileStore.IsSupportMode;
                 <MudMenuItem OnClick="@(() => SwitchTo(club.Id))" Disabled="@isOpen" Class="@($"club-switcher__item{(isOpen ? " club-switcher__item--open" : "")}")">
                     <div class="d-flex align-center gap-3">
-                        <ClubAvatar ClubId="@club.Id" Name="@club.Name" SizeInPx="32" />
+                        <ClubAvatar ClubId="@club.Id" Name="@club.Name" LogoUrl="@club.LogoUrl" SizeInPx="32" />
                         <div class="d-flex flex-column flex-grow-1" style="min-width: 0;">
                             <span class="club-switcher__item-name">@club.Name</span>
                             <span class="club-switcher__item-meta">@RoleSummary(club.Roles)</span>
@@ -72,6 +72,7 @@
     protected override void OnInitialized()
     {
         ClubProfileStore.OnClubProfileChanged += StateHasChanged;
+        ClubProfileStore.OnAppearanceChanged += StateHasChanged;
         ProfileStore.OnProfileChanged += StateHasChanged;
     }
 
@@ -95,6 +96,7 @@
     public void Dispose()
     {
         ClubProfileStore.OnClubProfileChanged -= StateHasChanged;
+        ClubProfileStore.OnAppearanceChanged -= StateHasChanged;
         ProfileStore.OnProfileChanged -= StateHasChanged;
     }
 }

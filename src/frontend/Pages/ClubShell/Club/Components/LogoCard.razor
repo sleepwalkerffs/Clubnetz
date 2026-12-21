@@ -1,0 +1,90 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.ClubSettings
+@using Bookennis.Client.Services.HttpClients
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.Demo
+@using Bookennis.Client.Services.Store.Profile
+@using Bookennis.Client.Utils
+@implements IDisposable
+
+@* The club's own logo, shown instead of its initials (club switcher, club picker) *@
+@if (ClubProfileStore.SelectedClub is { } club)
+{
+    <SectionCard Emoji="🖼️" Title="@L["LogoTitle"]" Subtitle="@L["LogoSubtitle"]">
+        <div class="logo">
+            <ClubAvatar ClubId="@club.ClubId" Name="@club.ClubName" LogoUrl="@club.LogoUrl" SizeInPx="88" />
+            <div class="logo__body">
+                <p class="logo__hint">@L[club.LogoUrl is null ? "LogoNone" : "LogoHint"]</p>
+                @if (DemoStore.IsDemo)
+                {
+                    <p class="logo__hint">ℹ️ @L["LogoDemo"]</p>
+                }
+                <div class="logo__actions">
+                    <InputFile @key="inputKey" id="club-logo-input" OnChange="OnSelected" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none"
+                               disabled="@(ClubProfileStore.IsSaving || DemoStore.IsDemo)" />
+                    <MudButton HtmlTag="label" for="club-logo-input" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload"
+                               Disabled="@(ClubProfileStore.IsSaving || DemoStore.IsDemo)">
+                        @L[club.LogoUrl is null ? "LogoUpload" : "LogoReplace"]
+                    </MudButton>
+                    @if (club.LogoUrl is not null)
+                    {
+                        <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="Remove" Disabled="@(ClubProfileStore.IsSaving || DemoStore.IsDemo)">@L["LogoRemove"]</MudButton>
+                    }
+                </div>
+            </div>
+        </div>
+    </SectionCard>
+}
+
+@code {
+    private const long MaxSize = 5 * 1024 * 1024;
+
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IProfileStore ProfileStore { get; set; } = null!;
+    [Inject] private IDemoStore DemoStore { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<ClubSettingsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    // A new input element lets the admin pick the same file again
+    private int inputKey;
+
+    protected override void OnInitialized() => ClubProfileStore.OnAppearanceChanged += StateHasChanged;
+
+    private async Task OnSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file.Size > MaxSize)
+        {
+            Snackbar.Add(BackendLocale["FileTooLarge"], Severity.Error);
+            return;
+        }
+
+        // Read before the input element is replaced: the browser forgets the file with it
+        using var data = new MemoryStream();
+        await using (var stream = file.OpenReadStream(MaxSize))
+            await stream.CopyToAsync(data);
+        data.Position = 0;
+        inputKey++;
+
+        await Done(await ClubProfileStore.UploadLogo(data, file.Name, file.ContentType), "LogoSaved");
+    }
+
+    private async Task Remove() => await Done(await ClubProfileStore.DeleteLogo(), "LogoRemoved");
+
+    private async Task Done(HttpResult result, string message)
+    {
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L[message], Severity.Success);
+        // The list of the own clubs in the switcher shows the logo too
+        await ProfileStore.LoadProfileAsync();
+    }
+
+    public void Dispose() => ClubProfileStore.OnAppearanceChanged -= StateHasChanged;
+}

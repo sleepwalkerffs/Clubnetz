@@ -73,7 +73,9 @@ public partial class CourtTermTextsTests
         var missing = english.Where(t => !t.Key.Contains('@') && CourtWord().IsMatch(t.Value)
                                          || german.TryGetValue(t.Key, out var de) && !t.Key.Contains('@') && PlatzWord().IsMatch(de))
             .Select(t => t.Key)
-            .Where(key => !english.ContainsKey(key + "@Table") && !NotAboutTheCourts.Contains($"{name}.{key}"))
+            .Where(key => !english.ContainsKey(key + "@Table") && !NotAboutTheCourts.Contains($"{name}.{key}")
+                          // Never shown: the words a page of the menu is found by, with those for courts and tables together
+                          && !(name == "NavigationLocale" && key.StartsWith("Keywords_", StringComparison.Ordinal)))
             .ToList();
         missing.Should().BeEmpty($"texts of {name} that name the courts need a variant for tables (\"Key@Table\" in English and German)");
     }

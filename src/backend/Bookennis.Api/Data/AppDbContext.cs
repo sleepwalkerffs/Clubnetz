@@ -71,6 +71,7 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<BadgeTierImage> BadgeTierImages => Set<BadgeTierImage>();
     public DbSet<MemberBadge> MemberBadges => Set<MemberBadge>();
     public DbSet<MemberBadgeSettings> MemberBadgeSettings => Set<MemberBadgeSettings>();
+    public DbSet<MemberStartPageSettings> MemberStartPageSettings => Set<MemberStartPageSettings>();
     public DbSet<OneTimeBadge> OneTimeBadges => Set<OneTimeBadge>();
     public DbSet<OneTimeBadgeImage> OneTimeBadgeImages => Set<OneTimeBadgeImage>();
     public DbSet<MemberOneTimeBadge> MemberOneTimeBadges => Set<MemberOneTimeBadge>();
@@ -88,6 +89,7 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<MembershipOrder> MembershipOrders => Set<MembershipOrder>();
     public DbSet<MembershipOrderMember> MembershipOrderMembers => Set<MembershipOrderMember>();
     public DbSet<ClubPaymentAccount> ClubPaymentAccounts => Set<ClubPaymentAccount>();
+    public DbSet<ClubLogo> ClubLogos => Set<ClubLogo>();
     public DbSet<StripeWebhookEvent> StripeWebhookEvents => Set<StripeWebhookEvent>();
     public DbSet<CourtSaleSettings> CourtSaleSettings => Set<CourtSaleSettings>();
     public DbSet<CourtPriceRule> CourtPriceRules => Set<CourtPriceRule>();

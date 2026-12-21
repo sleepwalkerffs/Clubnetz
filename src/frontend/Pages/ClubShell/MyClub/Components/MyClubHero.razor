@@ -1,13 +1,12 @@
 @using Bookennis.Shared.Utils
 @using System.Globalization
 @using Bookennis.Client.Components.Shared
-@using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.MyClub
 @using Bookennis.Client.Services
 @using Bookennis.Shared.Controller.Booking.Shared
 @using Bookennis.Shared.Controller.Members
-@using Bookennis.Shared.Controller.Shared
 
+@* Small on purpose: it is on top of the start page, the cards below are what members come for *@
 <div class="myclub-hero">
     <div class="myclub-hero__court myclub-hero__court--@ClubSport.MainSport.CssName()" aria-hidden="true"></div>
 
@@ -18,77 +17,45 @@
 
         <div class="myclub-hero__text">
             <div class="myclub-hero__eyebrow">@ClubName</div>
-            <div class="myclub-hero__greeting">@string.Format(Locale[GreetingKey], Member.FirstName) 👋</div>
-            <div class="myclub-hero__tagline">@Tagline</div>
+            <div class="myclub-hero__greeting">@string.Format(Locale[GreetingKey], Member.FirstName) <span class="myclub-hero__wave" aria-hidden="true">👋</span></div>
 
-            <div class="myclub-hero__chips">
-                @if (ActiveSeasonYear is not null)
+            @if (ActiveSeasonYear is not null && !IsEnrolled)
+            {
+                @if (ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement))
                 {
-                    @if (IsEnrolled)
-                    {
-                        <span class="hero-chip hero-chip--ok">✅ @string.Format(Locale["EnrolledChip"], ActiveSeasonYear)</span>
-                    }
-                    else if (ClubProfileStore.HasModule(Bookennis.Shared.Controller.Billing.ClubModule.MemberManagement))
-                    {
-                        @* Leads to the page where the member chooses a plan and pays (the module Member management) *@
-                        <a class="hero-chip hero-chip--warn hero-chip--link" href="@($"/clubs/{ClubId}/membership")">
-                            ⛔ @string.Format(Locale["NotEnrolledChip"], ActiveSeasonYear) ›
-                        </a>
-                    }
-                    else
-                    {
-                        <span class="hero-chip hero-chip--warn">⛔ @string.Format(Locale["NotEnrolledChip"], ActiveSeasonYear)</span>
-                    }
+                    @* Leads to the page where the member chooses a plan and pays (the module Member management) *@
+                    <a class="hero-chip hero-chip--warn hero-chip--link" href="@($"/clubs/{ClubId}/membership")">
+                        ⛔ @string.Format(Locale["NotEnrolledChip"], ActiveSeasonYear) ›
+                    </a>
                 }
-                @foreach (var role in Member.Roles.Where(r => r is not MemberRole.User and not MemberRole.Guest))
+                else
                 {
-                    <span class="hero-chip">⭐ @SharedLocale[$"Role_{role}"]</span>
+                    <span class="hero-chip hero-chip--warn">⛔ @string.Format(Locale["NotEnrolledChip"], ActiveSeasonYear)</span>
                 }
-                @if (PlayingSince is { } since)
-                {
-                    <span class="hero-chip">@(ClubSport.MainSport.Emoji()) @string.Format(Locale["PlayingSinceChip"], since.ToString("MMMM yyyy", CultureInfo.CurrentCulture))</span>
-                }
-            </div>
+            }
         </div>
     </div>
 
-    <div class="myclub-hero__next @(NextBooking is not null ? "myclub-hero__next--clickable" : null)"
-         @onclick="OpenNextBooking">
-        <div class="next__caption">@Locale["NextMatch"]</div>
-        @if (NextBooking is { } booking)
-        {
-            var otherPlayers = booking.Players.Where(p => p.MemberId != Member.MemberId).ToList();
+    @if (NextBooking is { } booking)
+    {
+        var otherPlayers = booking.Players.Where(p => p.MemberId != Member.MemberId).ToList();
 
-            <div class="next__countdown">@MyClubHelpers.Countdown(Locale, booking.Interval.From)</div>
-            <div class="next__when">
-                @booking.Interval.From.ToString(RegionalCulture.Current.WeekdayDayMonthPattern, CultureInfo.CurrentCulture) · @booking.Interval.From.ToString("t", CultureInfo.CurrentCulture) – @booking.Interval.To.ToString("t", CultureInfo.CurrentCulture)
-            </div>
-            <div class="next__where">📍 @CourtName · @booking.PlayMode.Name</div>
-
-            @if (otherPlayers.Count > 0)
-            {
-                <div class="next__players">
-                    <div class="next__avatars">
-                        @foreach (var player in otherPlayers.Take(4))
-                        {
-                            <UserAvatar FirstName="@player.FirstName" LastName="@player.LastName" ProfilePictureUrl="@player.ProfilePictureUrl"
-                                        Size="Size.Small" Color="Color.Secondary" AvatarClass="next__avatar" />
-                        }
-                    </div>
-                    <span class="next__with">@string.Format(Locale["WithPlayers"], string.Join(", ", otherPlayers.Select(p => p.FirstName)))</span>
-                </div>
-            }
-        }
-        else
-        {
-            <div class="next__empty-emoji" aria-hidden="true">@(ClubSport.MainSport.Emoji())</div>
-            <div class="next__empty">@Locale["NoMatchPlanned"]</div>
-            <MudButton Href="@MyClubHelpers.BookingUrl(ClubId)" Variant="Variant.Filled" Size="Size.Small"
-                       StartIcon="@SportExtensions.ClubIcon" Class="next__book mt-3">
-                @Locale["BookCourt"]
-            </MudButton>
-        }
-    </div>
+        <button type="button" class="myclub-hero__next" @onclick="OpenNextBooking">
+            <span class="next__text">
+                <span class="next__headline">@Locale["NextMatch"]: @MyClubHelpers.Countdown(Locale, booking.Interval.From), @booking.Interval.From.ToString("t", CultureInfo.CurrentCulture)</span>
+                <span class="next__where">
+                    @booking.Interval.From.ToString(RegionalCulture.Current.WeekdayDayMonthPattern, CultureInfo.CurrentCulture) · @CourtName@(otherPlayers.Count > 0 ? " · " + string.Format(Locale["WithPlayers"], string.Join(", ", otherPlayers.Select(p => p.FirstName))) : null)
+                </span>
+            </span>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+        </button>
+    }
+    else
+    {
+        <MudButton Href="@MyClubHelpers.BookingUrl(ClubId)" Variant="Variant.Filled" StartIcon="@SportExtensions.ClubIcon" Class="myclub-hero__book">
+            @Locale["BookCourt"]
+        </MudButton>
+    }
 </div>
 
 @code {
@@ -102,16 +69,10 @@
     [Parameter] public bool IsEnrolled { get; set; }
     [Parameter] public BookingResult? NextBooking { get; set; }
     [Parameter] public string? CourtName { get; set; }
-    [Parameter] public DateOnly? PlayingSince { get; set; }
-    [Parameter] public DateOnly? LastMatch { get; set; }
-    [Parameter] public int CurrentWeekStreak { get; set; }
 
     [Inject] private IStringLocalizer<MyClubLocale> Locale { get; set; } = null!;
-    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
     [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Inject] private Bookennis.Client.Services.Store.ClubProfile.IClubProfileStore ClubProfileStore { get; set; } = null!;
-
-    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
     private static string GreetingKey => DateTime.Now.Hour switch
     {
@@ -119,20 +80,6 @@
         >= 12 and < 18 => "GreetingAfternoon",
         _ => "GreetingEvening",
     };
-
-    private string Tagline
-    {
-        get
-        {
-            if (CurrentWeekStreak >= 2)
-                return string.Format(Locale["TaglineStreak"], CurrentWeekStreak);
-
-            if (NextBooking is null && LastMatch is { } lastMatch && Today.DayNumber - lastMatch.DayNumber >= 14)
-                return string.Format(Locale["TaglineMissYou"], Today.DayNumber - lastMatch.DayNumber);
-
-            return NextBooking is not null ? Locale["TaglineReady"] : Locale["TaglineDefault"];
-        }
-    }
 
     private void OpenNextBooking()
     {

@@ -47,4 +47,10 @@ public record ClubProfileModel
 
     /// <summary>A platform administrator deactivated the club (see <c>IClubProfileStore.IsClubDeactivated</c>).</summary>
     public bool IsDeactivated { get; init; }
+
+    /// <summary>The club's own logo, <c>null</c> when it has none (the initials are shown).</summary>
+    public string? LogoUrl { get; set; }
+
+    /// <summary>The cards pinned on "My club", in the order they are shown.</summary>
+    public List<Bookennis.Shared.Controller.ClubProfile.MyClubCard> PinnedCards { get; set; } = [];
 }
