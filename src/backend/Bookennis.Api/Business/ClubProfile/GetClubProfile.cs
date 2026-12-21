@@ -1,4 +1,5 @@
 using Bookennis.Api.Business.Billing;
+using Bookennis.Api.Business.Clubs;
 using Bookennis.Api.Business.Members;
 using Bookennis.Api.Business.Permissions;
 using Bookennis.Domain.Permissions;
@@ -54,6 +55,8 @@ public record GetClubProfile(int UserId, int? SupportClubId = null) : IQuery<Get
                     AllowedIds = s.AllowedIds,
                     DeniedIds = s.DeniedIds,
                 }).ToList();
+                var pinnedCards = await context.MemberStartPageSettings.Where(s => s.MemberId == result.MemberId).Select(s => s.PinnedCards).FirstOrDefaultAsync(cancellationToken);
+                result.PinnedCards = (pinnedCards ?? []).Select(c => (Bookennis.Shared.Controller.ClubProfile.MyClubCard)c).ToList();
                 await SetAccess(result, clubId, cancellationToken);
                 return result;
             }
@@ -82,13 +85,14 @@ public record GetClubProfile(int UserId, int? SupportClubId = null) : IQuery<Get
             return result ?? throw new Fusonic.Extensions.Common.Entities.EntityNotFoundException();
         }
 
-        /// <summary>The basis (a club without it is locked) and the modules of today.</summary>
+        /// <summary>The basis (a club without it is locked), the modules of today and the logo.</summary>
         private async Task SetAccess(GetClubProfileResult result, int clubId, CancellationToken cancellationToken)
         {
             var access = await context.GetClubAccess(clubId, cancellationToken);
             result.HasBasis = access.HasBasis;
             result.IsDeactivated = access.IsDeactivated;
             result.Modules = access.Modules.Select(m => (Bookennis.Shared.Controller.Billing.ClubModule)m).ToList();
+            result.LogoUrl = await context.GetClubLogoUrl(clubId, cancellationToken);
         }
     }
 }

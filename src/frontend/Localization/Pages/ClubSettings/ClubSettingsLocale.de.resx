@@ -619,4 +619,34 @@
   <data name="FlagRankingHint" xml:space="preserve">
     <value>Zählt für die Rangliste und die Abzeichen</value>
   </data>
+  <data name="LogoTitle" xml:space="preserve">
+    <value>Vereinslogo</value>
+  </data>
+  <data name="LogoSubtitle" xml:space="preserve">
+    <value>Zu sehen in der Vereinsauswahl und überall, wo jemand deinen Verein auswählt</value>
+  </data>
+  <data name="LogoNone" xml:space="preserve">
+    <value>Ohne Logo werden die Initialen des Vereins gezeigt. JPG, PNG, WebP oder GIF, bis 5 MB. Am besten passt ein quadratisches Bild.</value>
+  </data>
+  <data name="LogoHint" xml:space="preserve">
+    <value>JPG, PNG, WebP oder GIF, bis 5 MB. Am besten passt ein quadratisches Bild, ein transparenter Hintergrund bleibt erhalten.</value>
+  </data>
+  <data name="LogoDemo" xml:space="preserve">
+    <value>In der Demo kann das Logo nicht geändert werden.</value>
+  </data>
+  <data name="LogoUpload" xml:space="preserve">
+    <value>Logo hochladen</value>
+  </data>
+  <data name="LogoReplace" xml:space="preserve">
+    <value>Logo ersetzen</value>
+  </data>
+  <data name="LogoRemove" xml:space="preserve">
+    <value>Logo entfernen</value>
+  </data>
+  <data name="LogoSaved" xml:space="preserve">
+    <value>Logo gespeichert</value>
+  </data>
+  <data name="LogoRemoved" xml:space="preserve">
+    <value>Logo entfernt</value>
+  </data>
 </root>

@@ -42,9 +42,31 @@
 
     private bool drawerOpen = true;
 
+    private DotNetObjectReference<AuthorizedLayout>? selfReference;
+
     protected override void OnInitialized() => ClubProfileStore.OnClubProfileChanged += StateHasChanged;
 
-    public void Dispose() => ClubProfileStore.OnClubProfileChanged -= StateHasChanged;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+        selfReference = DotNetObjectReference.Create(this);
+        await JSRuntime.InvokeVoidAsync("App.onSearchShortcut", selfReference, nameof(OpenDrawer));
+    }
+
+    /// <summary>Ctrl+K: the search is in the menu, so the menu has to be open.</summary>
+    [JSInvokable]
+    public void OpenDrawer()
+    {
+        drawerOpen = true;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        ClubProfileStore.OnClubProfileChanged -= StateHasChanged;
+        selfReference?.Dispose();
+    }
 
     void DrawerToggle()
     {

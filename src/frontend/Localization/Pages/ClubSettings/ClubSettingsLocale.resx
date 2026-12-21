@@ -619,4 +619,34 @@
   <data name="FlagRankingHint" xml:space="preserve">
     <value>Counts for the leaderboard and the badges</value>
   </data>
+  <data name="LogoTitle" xml:space="preserve">
+    <value>Club logo</value>
+  </data>
+  <data name="LogoSubtitle" xml:space="preserve">
+    <value>Shown in the club switcher and where people pick your club</value>
+  </data>
+  <data name="LogoNone" xml:space="preserve">
+    <value>Without a logo, the initials of the club are shown. JPG, PNG, WebP or GIF, up to 5 MB. A square picture works best.</value>
+  </data>
+  <data name="LogoHint" xml:space="preserve">
+    <value>JPG, PNG, WebP or GIF, up to 5 MB. A square picture works best, a transparent background is kept.</value>
+  </data>
+  <data name="LogoDemo" xml:space="preserve">
+    <value>The logo can’t be changed in the demo.</value>
+  </data>
+  <data name="LogoUpload" xml:space="preserve">
+    <value>Upload logo</value>
+  </data>
+  <data name="LogoReplace" xml:space="preserve">
+    <value>Replace logo</value>
+  </data>
+  <data name="LogoRemove" xml:space="preserve">
+    <value>Remove logo</value>
+  </data>
+  <data name="LogoSaved" xml:space="preserve">
+    <value>Logo saved</value>
+  </data>
+  <data name="LogoRemoved" xml:space="preserve">
+    <value>Logo removed</value>
+  </data>
 </root>

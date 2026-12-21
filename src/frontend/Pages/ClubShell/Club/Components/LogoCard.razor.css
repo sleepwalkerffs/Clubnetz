@@ -1,0 +1,29 @@
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo__body {
+    min-width: 0;
+}
+
+.logo__hint {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.logo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 599px) {
+    .logo {
+        align-items: flex-start;
+        gap: 14px;
+    }
+}

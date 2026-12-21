@@ -30,6 +30,7 @@ using Bookennis.Client.Services.Store.Wrapped;
 using Bookennis.Client.Services.Store.ClubEvents;
 using Bookennis.Client.Services.Store.CourtBlockings;
 using Bookennis.Client.Services.Store.Memberships;
+using Bookennis.Client.Services.Store.Search;
 using Bookennis.Client.Services.Store.SubscriptionPlans;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
@@ -63,6 +64,7 @@ public static class AddStores
         builder.Services.AddSingleton<ICourtBlockingsStore, CourtBlockingsStore>();
         builder.Services.AddSingleton<IWeatherStore, WeatherStore>();
         builder.Services.AddSingleton<IPermissionsStore, PermissionsStore>();
+        builder.Services.AddSingleton<ISearchStore, SearchStore>();
         builder.Services.AddSingleton<IClubAnnouncementsStore, ClubAnnouncementsStore>();
         builder.Services.AddSingleton<IClubEmailTemplatesStore, ClubEmailTemplatesStore>();
         builder.Services.AddSingleton<IClubApiKeysStore, ClubApiKeysStore>();

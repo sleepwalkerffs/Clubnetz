@@ -423,4 +423,10 @@
   <data name="ShowMatch" xml:space="preserve">
     <value>Show the match</value>
   </data>
+  <data name="ShowHeader" xml:space="preserve">
+    <value>Show date and days</value>
+  </data>
+  <data name="HideHeader" xml:space="preserve">
+    <value>Hide date and days</value>
+  </data>
 </root>

@@ -18,6 +18,8 @@ Clubnetz runs in the browser at **my.clubnetz.app** and can be installed on a ph
 
 ### 1.2 Who sees what
 
+The search on top of the menu (the quiet line with the magnifier, or Ctrl+K, Cmd+K on a Mac) finds pages (also by other words: *invoice* finds the accounting) and content of the club: members, news, events, teams, matches, and for those who may see them also court blockings, membership plans, invoices and accounting entries. It never shows more than your roles allow.
+
 The menu only shows what your roles allow. If you don't see *Club settings*, you are not an admin of this club, or you have another club open. The club switcher at the top of the menu shows the open club and your roles in it.
 
 | Role | Typical person | What the role adds |
@@ -123,6 +125,10 @@ Enter the coordinates of the courts (*Latitude, longitude*, e.g. `39.0438, -77.4
 ### 2.6 Region
 
 *Time zone*, *Country* and *Currency* of the club, read-only. Set by the platform operator ([section 1.1](#11-how-a-club-comes-to-clubnetz)).
+
+### 2.7 Club logo
+
+Upload the logo of the club under *Club logo* (JPG, PNG, WebP or GIF, up to 5 MB). It is shown in the club switcher at the top of the menu and where people pick a club. A square picture works best; without a logo, the initials of the club are shown.
 
 ---
 

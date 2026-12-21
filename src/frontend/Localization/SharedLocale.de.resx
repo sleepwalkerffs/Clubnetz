@@ -516,4 +516,10 @@
   <data name="Sport_Billiards" xml:space="preserve">
     <value>Billard</value>
   </data>
+  <data name="Card_Pin" xml:space="preserve">
+    <value>Oben anheften</value>
+  </data>
+  <data name="Card_Unpin" xml:space="preserve">
+    <value>Nicht mehr anheften</value>
+  </data>
 </root>

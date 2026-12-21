@@ -7,7 +7,9 @@
 @using Bookennis.Client.Services.Store.Profile
 @using Bookennis.Client.Services.Store.Push
 @using Bookennis.Client.Services.UserAccessor
+@using Bookennis.Client.Components.Navigation
 @using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Services.Store.Search
 @using Bookennis.Shared.Controller.Shared
 @using Bookennis.Shared.Controller.Billing
 @using System.Globalization
@@ -34,7 +36,11 @@
     </AuthorizeView>
 
     <div class="pa-2">
-        <MudNavMenu Rounded="true" Color="Color.Primary">
+        @if (CanSearch)
+        {
+            <NavSearch @bind-Text="searchText" Pages="@SearchPages" ShowShortcut="@StaffGroups.Any(g => g.Items.Count > 0)" />
+        }
+        <MudNavMenu Rounded="true" Color="Color.Primary" Class="@(IsSearching ? "d-none" : null)">
             @if (ClubProfileStore.SelectedClub is null)
             {
                 <MudNavLink Match="NavLinkMatch.All" Href="/" Icon="@Icons.Material.Filled.Home">@Locale["Home"]</MudNavLink>
@@ -123,6 +129,8 @@
     [Inject]
     private IBadgesStore BadgesStore { get; set; } = null!;
     [Inject]
+    private ISearchStore SearchStore { get; set; } = null!;
+    [Inject]
     private IPushStore PushStore { get; set; } = null!;
     [Inject]
     private IStringLocalizer<NavigationLocale> Locale { get; set; } = null!;
@@ -174,6 +182,36 @@
             <MudNavLink Href="@item.Href" Icon="@item.Icon">@item.Title</MudNavLink>
         }
     };
+
+    [CascadingParameter] private MudBlazor.Interfaces.INavigationEventReceiver? Drawer { get; set; }
+
+    /// <summary>What is typed into the search on top of the menu. The links are hidden while there is something.</summary>
+    private string? searchText;
+
+    /// <summary>A locked club has only one or two pages left, and the server searches nothing there.</summary>
+    private bool CanSearch => ClubProfileStore.SelectedClub is not null && !ClubProfileStore.IsClubLocked;
+
+    private bool IsSearching => CanSearch && !string.IsNullOrWhiteSpace(searchText);
+
+    /// <summary>
+    /// The links of the menu, found by their title, the title of their group and more words (the text <c>Keywords_</c> plus the last part of the
+    /// address), so "invoice" finds the accounting. A new page needs its own words there.
+    /// </summary>
+    private List<NavSearch.Page> SearchPages
+    {
+        get
+        {
+            NavSearch.Page ToPage(NavItem item, string? group)
+            {
+                var words = Locale[$"Keywords_{item.Href.Split('?')[0].Split('/')[^1]}"];
+                return new(item.Href, item.Icon, item.Title, $"{group} {(words.ResourceNotFound ? null : words.Value)}");
+            }
+
+            return Sections.SelectMany(s => s.Items.Select(i => ToPage(i, null)))
+                .Concat(StaffGroups.SelectMany(g => g.Items.Where(i => !i.Upsell).Select(i => ToPage(i, g.Title))))
+                .ToList();
+        }
+    }
 
     private bool Has(MemberRole role) => ClubProfileStore.Roles.Contains(role);
 
@@ -411,6 +449,15 @@
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         ExpandCurrentGroup();
+        // A result was opened: the menu is back the next time it is needed
+        if (searchText is not null)
+        {
+            searchText = null;
+            SearchStore.Clear();
+            // Closes the drawer on phones, like the links of the menu do
+            if (Drawer is not null)
+                _ = InvokeAsync(Drawer.OnNavigation);
+        }
         StateHasChanged();
     }
 

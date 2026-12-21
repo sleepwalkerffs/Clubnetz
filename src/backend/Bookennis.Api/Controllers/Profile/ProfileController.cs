@@ -97,4 +97,19 @@ public class ProfileController(IMediator mediator, IUserAccessor userAccessor) :
         Response.Headers.CacheControl = "no-cache";
         return File(result.Data, result.ContentType);
     }
+
+    /// <summary>
+    /// The logo of a club, for every signed-in user: the clubs to join show it too. The url changes with the logo
+    /// (<see cref="Business.Clubs.ClubLogoUrl"/>), so browsers may keep it.
+    /// </summary>
+    [HttpGet("ClubLogo/{clubId:int}")]
+    public async Task<IActionResult> GetClubLogo(int clubId, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new Business.Clubs.GetClubLogo(clubId), cancellationToken);
+        if (result is null)
+            return NotFound();
+
+        Response.Headers.CacheControl = "private, max-age=604800";
+        return File(result.Data, result.ContentType);
+    }
 }

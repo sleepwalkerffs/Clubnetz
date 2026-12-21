@@ -6,6 +6,10 @@ public record GetClubProfileResult
 {
     public required string ClubName { get; set; }
     public required int MemberId { get; set; }
+
+    /// <summary>The club's own logo, <c>null</c> when it has none (the app shows the initials).</summary>
+    public string? LogoUrl { get; set; }
+
     public required MemberRole[] Role { get; set; }
 
     /// <summary>
@@ -63,5 +67,8 @@ public record GetClubProfileResult
     /// A permission that is not listed holds for every resource.
     /// </summary>
     public List<Bookennis.Shared.Controller.Permissions.PermissionScopeDto> PermissionScopes { get; set; } = [];
+
+    /// <summary>The cards the member pinned on "My club", in the order they are shown. Empty in support mode.</summary>
+    public List<MyClubCard> PinnedCards { get; set; } = [];
 }
 

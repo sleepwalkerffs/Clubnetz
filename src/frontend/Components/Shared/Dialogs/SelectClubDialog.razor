@@ -34,7 +34,7 @@
                 <button type="button" role="radio" aria-checked="@(isSelected ? "true" : "false")"
                         class="@($"club-picker__option{(isSelected ? " club-picker__option--selected" : "")}")"
                         @onclick="@(() => selectedClubId = club.Id)">
-                    <ClubAvatar ClubId="@club.Id" Name="@club.Name" SizeInPx="36" />
+                    <ClubAvatar ClubId="@club.Id" Name="@club.Name" LogoUrl="@club.LogoUrl" SizeInPx="36" />
                     <span class="club-picker__name">@club.Name</span>
                     <MudIcon Icon="@(isSelected ? Icons.Material.Filled.CheckCircle : Icons.Material.Outlined.Circle)" Size="Size.Small" Class="club-picker__check" />
                 </button>

@@ -108,6 +108,29 @@ public class ActiveMemberSecurityTests(ApiSecurityFixture app)
     }
 
     [Fact]
+    public async Task Search_OnlyActiveMembersFindOthers()
+    {
+        var url = $"{Club}/Search?q={ApiSecurityFixture.ActiveMemberName}";
+
+        (await Get(url, app.EnrolledMemberOfA)).Body.Should().Contain(ApiSecurityFixture.ActiveMemberName);
+
+        var response = await Get(url, app.MemberOfA);
+        response.Status.Should().Be(HttpStatusCode.OK);
+        response.Body.Should().NotContain(ApiSecurityFixture.ActiveMemberName);
+    }
+
+    [Fact]
+    public async Task Search_MembersAndTheTreasurerFindWhatTheirPagesShow()
+    {
+        var url = $"{Club}/Search?q={ApiSecurityFixture.SearchText}";
+
+        var member = await Get(url, app.EnrolledMemberOfA);
+        member.Body.Should().Contain($"News {ApiSecurityFixture.Marker}").And.NotContain($"Entry {ApiSecurityFixture.Marker}").And.NotContain($"Recipient {ApiSecurityFixture.Marker}");
+        (await Get(url, app.TreasurerOfA)).Body.Should().Contain($"Entry {ApiSecurityFixture.Marker}").And.Contain($"Recipient {ApiSecurityFixture.Marker}");
+        (await Get($"/api/Clubs/{app.ClubB.Id}/Search?q={ApiSecurityFixture.SearchText}", app.TreasurerOfA)).Status.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task NotActiveMember_NoAnswerOfTheClubContainsTheNameOrCommentOfAnotherMember()
     {
         var endpoints = ApiEndpoint.All(app.Services)

@@ -8,4 +8,7 @@ public record ProfileClubDto
     public required int Id { get; init; }
     public required string Name { get; init; }
     public required MemberRole[] Roles { get; init; }
+
+    /// <summary>The club's own logo, <c>null</c> when it has none.</summary>
+    public string? LogoUrl { get; init; }
 }

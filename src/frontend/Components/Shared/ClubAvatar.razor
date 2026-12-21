@@ -1,13 +1,27 @@
-@* The club has no logo yet: its initials on a color that stays the same for the club *@
-<div class="club-avatar @Class" style="@($"--club-avatar-color: {Color}; --club-avatar-size: {SizeInPx}px;")" aria-hidden="true">@Initials</div>
+@* The logo of the club, or its initials on a color that stays the same for the club *@
+@if (LogoUrl is not null && LogoUrl != failedUrl)
+{
+    <div class="club-avatar club-avatar--logo @Class" style="@($"--club-avatar-size: {SizeInPx}px;")" aria-hidden="true">
+        <img src="@LogoUrl" alt="" @onerror="() => failedUrl = LogoUrl" />
+    </div>
+}
+else
+{
+    <div class="club-avatar @Class" style="@($"--club-avatar-color: {Color}; --club-avatar-size: {SizeInPx}px;")" aria-hidden="true">@Initials</div>
+}
 
 @code {
     private static readonly string[] Palette = ["#059669", "#2563EB", "#7C3AED", "#DB2777", "#D97706", "#0891B2", "#DC2626", "#4B5563"];
 
     [Parameter, EditorRequired] public int ClubId { get; set; }
     [Parameter, EditorRequired] public string Name { get; set; } = null!;
+
+    /// <summary>The club's own logo; <c>null</c> shows the initials (also when the picture can't be loaded).</summary>
+    [Parameter] public string? LogoUrl { get; set; }
     [Parameter] public int SizeInPx { get; set; } = 40;
     [Parameter] public string? Class { get; set; }
+
+    private string? failedUrl;
 
     private string Color => Palette[Math.Abs(ClubId) % Palette.Length];
 

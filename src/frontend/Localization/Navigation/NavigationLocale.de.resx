@@ -354,4 +354,142 @@
   <data name="Teams" xml:space="preserve">
     <value>Mannschaften</value>
   </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Suche</value>
+  </data>
+  <data name="Search_Clear" xml:space="preserve">
+    <value>Suche leeren</value>
+  </data>
+  <data name="Search_Pages" xml:space="preserve">
+    <value>Seiten</value>
+  </data>
+  <data name="Search_Searching" xml:space="preserve">
+    <value>Suche läuft …</value>
+  </data>
+  <data name="Search_NoResults" xml:space="preserve">
+    <value>Nichts gefunden für „{0}“.</value>
+  </data>
+  <data name="Search_Kind_Member" xml:space="preserve">
+    <value>Mitglieder</value>
+  </data>
+  <data name="Search_Kind_News" xml:space="preserve">
+    <value>News</value>
+  </data>
+  <data name="Search_Kind_Event" xml:space="preserve">
+    <value>Termine</value>
+  </data>
+  <data name="Search_Kind_Team" xml:space="preserve">
+    <value>Mannschaften</value>
+  </data>
+  <data name="Search_Kind_MyTeam" xml:space="preserve">
+    <value>Meine Mannschaften</value>
+  </data>
+  <data name="Search_Kind_TeamMatch" xml:space="preserve">
+    <value>Mannschaftsspiele</value>
+  </data>
+  <data name="Search_Kind_CourtBlocking" xml:space="preserve">
+    <value>Platzsperren</value>
+  </data>
+  <data name="Search_Kind_CourtBlocking@Table" xml:space="preserve">
+    <value>Tischsperren</value>
+  </data>
+  <data name="Search_Kind_MembershipPlan" xml:space="preserve">
+    <value>Mitgliedschaften</value>
+  </data>
+  <data name="Search_Kind_Invoice" xml:space="preserve">
+    <value>Rechnungen</value>
+  </data>
+  <data name="Search_Kind_AccountingEntry" xml:space="preserve">
+    <value>Buchungssätze</value>
+  </data>
+  <data name="Keywords_my-club" xml:space="preserve">
+    <value>Start, Startseite, Übersicht, Dashboard, nächstes Spiel, home, overview, next match</value>
+  </data>
+  <data name="Keywords_booking" xml:space="preserve">
+    <value>Platz, Plätze, Tisch, reservieren, Reservierung, Buchung, Platzplan, Belegung, spielen, court, courts, table, reserve, reservation, booking plan, play</value>
+  </data>
+  <data name="Keywords_news" xml:space="preserve">
+    <value>Neuigkeiten, Ankündigung, Nachricht, Information, Aushang, announcement, message, notice</value>
+  </data>
+  <data name="Keywords_calendar" xml:space="preserve">
+    <value>Termin, Veranstaltung, Event, Turnier, Anmeldung, Feier, Kurs, tournament, date, registration, party, course</value>
+  </data>
+  <data name="Keywords_play-requests" xml:space="preserve">
+    <value>Partner, Mitspieler, Spieler suchen, Gegner, Gruppe, find players, opponent, game, group</value>
+  </data>
+  <data name="Keywords_my-teams" xml:space="preserve">
+    <value>Team, Training, Meisterschaft, Aufstellung, practice, championship, lineup</value>
+  </data>
+  <data name="Keywords_matches" xml:space="preserve">
+    <value>Meisterschaft, Liga, Team, Mannschaft, Gegner, Heimspiel, Auswärts, championship, league, opponent, home, away</value>
+  </data>
+  <data name="Keywords_membership" xml:space="preserve">
+    <value>Beitrag, Mitgliedsbeitrag, bezahlen, Saison, Einschreibung, Tarif, fee, pay, season, enroll, plan</value>
+  </data>
+  <data name="Keywords_statistics" xml:space="preserve">
+    <value>Statistik, Auswertung, Stunden, Partner, Serie, stats, hours, partners, streak</value>
+  </data>
+  <data name="Keywords_wrapped" xml:space="preserve">
+    <value>Rückblick, Jahr, Saison, review, year, season</value>
+  </data>
+  <data name="Keywords_subscription-planner" xml:space="preserve">
+    <value>Fixplatz, Abo, wöchentlich, Runde, Gruppe, fixed slot, recurring, weekly, group</value>
+  </data>
+  <data name="Keywords_leaderboard" xml:space="preserve">
+    <value>Rangliste, Ranking, Beste, Punkte, best, points</value>
+  </data>
+  <data name="Keywords_planner" xml:space="preserve">
+    <value>Buchungen verschieben, Plätze, Belegungsplan, move bookings, courts, drag</value>
+  </data>
+  <data name="Keywords_teams" xml:space="preserve">
+    <value>Team, Training, Kapitän, Meisterschaft, practice, captain, championship</value>
+  </data>
+  <data name="Keywords_court-blockings" xml:space="preserve">
+    <value>Sperre, Platzsperre, sperren, Wartung, Turnier, Regen, lock, close, maintenance, tournament, rain</value>
+  </data>
+  <data name="Keywords_badge-settings" xml:space="preserve">
+    <value>Abzeichen, Auszeichnung, Pokal, Medaille, award, trophy, medal</value>
+  </data>
+  <data name="Keywords_club-statistics" xml:space="preserve">
+    <value>Auswertung, Bericht, Auslastung, report, usage, occupancy, evaluation</value>
+  </data>
+  <data name="Keywords_members" xml:space="preserve">
+    <value>Personen, Spieler, Benutzer, Import, Excel, E-Mail, Rolle, Familie, people, players, user, email, role, family</value>
+  </data>
+  <data name="Keywords_membership-plans" xml:space="preserve">
+    <value>Beitrag, Preis, Tarif, Saison, Stripe, fee, price, tariff, season</value>
+  </data>
+  <data name="Keywords_membership-payments" xml:space="preserve">
+    <value>Beitrag, bezahlt, offen, Rechnung, Mahnung, Export, fee, paid, unpaid, open, invoice, reminder</value>
+  </data>
+  <data name="Keywords_clubhouse" xml:space="preserve">
+    <value>Getränke, Essen, Kantine, Wirt, Deckel, Konsumation, Karte, SumUp, tab, drinks, food, bar, kitchen, host, menu</value>
+  </data>
+  <data name="Keywords_court-sales" xml:space="preserve">
+    <value>Verkauf, Preis, Gast, Gäste, Einzelstunde, Guthaben, sell, price, guest, hour, credit, single</value>
+  </data>
+  <data name="Keywords_finances" xml:space="preserve">
+    <value>Buchhaltung, Rechnung, Beleg, Bank, Kontoauszug, Import, Kassa, Kasse, Kassier, Bericht, Geschäftsjahr, Rechnungsprüfer, Einnahmen, Ausgaben, accounting, invoice, receipt, bank statement, cash, books, report, fiscal year, audit, treasurer, income, expense</value>
+  </data>
+  <data name="Keywords_profile" xml:space="preserve">
+    <value>Einstellungen, Logo, Öffnungszeiten, Hauptzeit, Plätze, Saison, Spielmodus, Wetter, Standort, Region, settings, opening hours, prime time, courts, season, play mode, weather, location</value>
+  </data>
+  <data name="Keywords_email-templates" xml:space="preserve">
+    <value>Mail, Vorlage, Text, Willkommen, Nachricht, welcome, message</value>
+  </data>
+  <data name="Keywords_permissions" xml:space="preserve">
+    <value>Rolle, Rechte, Zugriff, Admin, role, rights, access</value>
+  </data>
+  <data name="Keywords_api-keys" xml:space="preserve">
+    <value>Schnittstelle, Integration, Entwickler, interface, developer</value>
+  </data>
+  <data name="Keywords_billing" xml:space="preserve">
+    <value>Modul, Abo, Tarif, Preis, Rechnung, kündigen, Zahlung, module, plan, subscription, price, upgrade, cancel, payment, invoice</value>
+  </data>
+  <data name="Search_Failed" xml:space="preserve">
+    <value>Die Suche hat nicht funktioniert. Prüfe deine Verbindung und versuche es noch einmal.</value>
+  </data>
+  <data name="Search_Shortcut" xml:space="preserve">
+    <value>Strg K</value>
+  </data>
 </root>

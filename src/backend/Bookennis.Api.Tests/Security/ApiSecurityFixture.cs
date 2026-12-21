@@ -55,6 +55,9 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
     public const string Canary = "ZZCANARYOFCLUBB";
     public const string Marker = "AAMARKEROFCLUBA";
 
+    /// <summary>Part of <see cref="Canary"/> and <see cref="Marker"/>: what the sweeps search for, so a search has hits in both clubs.</summary>
+    public const string SearchText = "OFCLUB";
+
     /// <summary>The name of <see cref="EnrolledMemberOfA"/>: it must never reach a member who is not active (ActiveMemberSecurityTests).</summary>
     public const string ActiveMemberName = "ZZACTIVEMEMBERNAME";
     public const string Password = "Sec-Test-1234!";
@@ -380,6 +383,7 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
             [new Club.PlayModeDto([MemberRole.User], System.Drawing.Color.Brown, 2, true, $"Single {text}", TimeSpan.FromHours(1), false, true)]);
         club.SetIsAtpClub(sharesPlayers);
         context.Add(club);
+        context.Add(new ClubLogo(club.Id, Encoding.UTF8.GetBytes($"logo {text}"), "image/png", DateTimeOffset.UtcNow));
         await context.SaveChangesAsync();
 
         var seeded = new SeededClub { Id = club.Id, PlayModeId = club.PlayModes[0].Id };

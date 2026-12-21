@@ -84,6 +84,7 @@ else
             <a href="@($"/clubs/{ClubId}/profile#courts")">@(ClubSport.MainSport.Emoji()) @L["CourtsTitle"]</a>
             <a href="@($"/clubs/{ClubId}/profile#location")">🌦️ @L["LocationTitle"]</a>
             <a href="@($"/clubs/{ClubId}/profile#playmodes")">🏷️ @L["PlayModesTitle"]</a>
+            <a href="@($"/clubs/{ClubId}/profile#logo")">🖼️ @L["LogoTitle"]</a>
             <a href="@($"/clubs/{ClubId}/profile#region")">🌍 @L["RegionTitle"]</a>
         </nav>
 
@@ -110,6 +111,10 @@ else
 
         <div id="playmodes" class="club-settings__anchor">
             <PlayModesCard />
+        </div>
+
+        <div id="logo" class="club-settings__anchor">
+            <LogoCard />
         </div>
 
         @if (ClubProfileStore.SelectedClub is { } club)

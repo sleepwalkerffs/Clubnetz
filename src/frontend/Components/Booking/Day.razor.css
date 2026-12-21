@@ -13,7 +13,11 @@
     position: relative;
     display: grid;
     grid-template-rows: 48px repeat(var(--slot-count), var(--slot-height)) 12px;
-    grid-template-columns: 56px repeat(var(--court-count), minmax(104px, 1fr));
+    --time-width: 56px;
+    --court-min-width: 104px;
+    grid-template-columns: var(--time-width) repeat(var(--court-count), minmax(var(--court-min-width), 1fr));
+    /* As wide as all courts: the time column only sticks inside the grid, so a grid of one screen width would let it slide out */
+    min-width: calc(var(--time-width) + var(--court-count) * var(--court-min-width));
 }
 
 /* Sticky header row and time column */
@@ -26,6 +30,17 @@
     z-index: 8;
     background: var(--mud-palette-surface);
     border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+/* Behind the times: courts scrolled sideways disappear under the whole column, not only under the labels */
+.day__times {
+    grid-column: 1;
+    grid-row: 2 / -1;
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    background: var(--mud-palette-surface);
+    border-right: 1px solid var(--mud-palette-lines-default);
 }
 
 .day__court {
@@ -388,7 +403,7 @@
 .day__now::before {
     content: "";
     position: absolute;
-    left: 50px;
+    left: calc(var(--time-width) - 6px);
     top: -6px;
     width: 10px;
     height: 10px;
@@ -396,10 +411,14 @@
     background: var(--mud-palette-error);
 }
 
+/* Stays with the time column when the courts are scrolled sideways */
 .day__now-label {
-    position: absolute;
+    position: sticky;
     left: 2px;
-    top: -9px;
+    display: block;
+    width: fit-content;
+    margin-left: 2px;
+    transform: translateY(calc(-50% - 1px));
     padding: 0 4px;
     border-radius: 6px;
     font-size: 0.65rem;
@@ -418,12 +437,25 @@
 
 @media (max-width: 599px) {
     .day-scroll-container {
-        max-height: calc(100dvh - 17rem);
+        max-height: calc(100dvh - var(--day-offset, 17rem));
+        transition: max-height 0.25s ease;
         border-radius: 12px;
     }
 
     .day {
-        grid-template-columns: 48px repeat(var(--court-count), minmax(92px, 1fr));
+        --time-width: 48px;
+        --court-min-width: 92px;
+    }
+
+    /* Number of bookings under the name, so short names like "PA1" and "PA2" are not cut off */
+    .day__court {
+        flex-direction: column;
+        gap: 1px;
+        padding: 0 4px;
+    }
+
+    .day__court-alias {
+        max-width: 100%;
     }
 
     /* The column is narrow on phones: the icon only, the temperature is in the details (tap) */

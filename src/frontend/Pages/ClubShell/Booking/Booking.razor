@@ -39,139 +39,158 @@ else
     var ownBookings = dayBookings.Where(IsOwnBooking).OrderBy(b => b.Interval.From).ToList();
     var dayBlockings = BlockingsOn(SelectedDate);
 
-    <div class="booking-page">
-        <MudSwipeArea OnSwipeEnd="@OnSwiped" Class="booking-toolbar">
-            <div class="booking-toolbar__date">
-                <div class="booking-toolbar__eyebrow">@RelativeDayLabel(SelectedDate)</div>
-                <h1 class="booking-toolbar__title">@SelectedDate.ToString(DateFormats.Localized("dddd, d. MMMM"), CultureInfo.CurrentCulture)</h1>
-                <div class="booking-toolbar__chips">
-                    <span class="toolbar-chip">
-                        @(ClubSport.MainSport.Emoji()) @(dayBookings.Count == 0 ? Locale["NoBookingsOnDay"] : Locale.Count("BookingsCount", dayBookings.Count))
-                    </span>
-                    @if (ownBookings.FirstOrDefault() is { } ownBooking)
-                    {
-                        <span class="toolbar-chip toolbar-chip--mine">★ @string.Format(Locale["YourMatchAt"], ownBooking.Interval.From.ToString("t", CultureInfo.CurrentCulture))</span>
-                    }
-                    @if (SelectedDate == Today && FreeCourtsNow is { } freeCourts)
-                    {
-                        <span class="toolbar-chip toolbar-chip--free">🟢 @string.Format(Locale["CourtsFreeNow"], freeCourts, Courts.Count)</span>
-                    }
-                    @foreach (var blockingTitle in dayBlockings.Select(b => b.Title).Distinct().Take(2))
-                    {
-                        <span class="toolbar-chip toolbar-chip--blocked">🔒 @blockingTitle</span>
-                    }
-                </div>
-            </div>
-
-            <div class="booking-toolbar__actions">
-                <div class="booking-toolbar__nav">
-                    <MudTooltip Text="@Locale["PreviousDay"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="@(() => SelectDate(SelectedDate.AddDays(-1)))" aria-label="@Locale["PreviousDay"]" />
-                    </MudTooltip>
-                    <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" OnClick="@(() => SelectDate(Today))"
-                               Disabled="@(SelectedDate == Today)" Class="booking-toolbar__today">
-                        @Locale["Today"]
-                    </MudButton>
-                    <MudTooltip Text="@Locale["NextDay"]">
-                        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="@(() => SelectDate(SelectedDate.AddDays(1)))" aria-label="@Locale["NextDay"]" />
-                    </MudTooltip>
-                    <MudDatePicker Date="@SelectedDate.ToDateTime(TimeOnly.MinValue)" DateChanged="OnDatePicked"
-                                   PickerVariant="PickerVariant.Dialog" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                   Label="@Locale["GoToDate"]" DateFormat="@RegionalCulture.Current.ShortDateTwoDigitYearPattern" Class="booking-toolbar__picker" />
-                    @if (CanManageBlockings)
-                    {
-                        <MudTooltip Text="@Locale["ManageCourtBlockings"]">
-                            <MudIconButton Icon="@Icons.Material.Filled.Lock" Size="Size.Small" Href="@CourtBlockingHelpers.Url(ClubProfileStore.SelectedClubId)"
-                                           aria-label="@Locale["ManageCourtBlockings"]" />
-                        </MudTooltip>
-                    }
-                </div>
-                <MudHidden Breakpoint="Breakpoint.Xs">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
-                               Disabled="@(!CanBook)" OnClick="@(() => dayView!.OpenBookDialog())">
-                        @Locale["Book"]
-                    </MudButton>
-                </MudHidden>
-            </div>
-        </MudSwipeArea>
-
-        @if (IsBuyerView && CourtSalesStore.Options is { IsEnabled: true } saleOptions)
-        {
-            <CourtSalesPanel ClubId="@ClubProfileStore.SelectedClubId" Options="@saleOptions" PriceRules="@CourtSalesStore.PriceRules" Courts="@Courts" />
-        }
-        else if (IsBuyerView && !CanBook && CourtSalesStore.Options is { IsEnabled: false })
-        {
-            <MudAlert Severity="Severity.Info" Dense="true">
-                @SalesLocale["Panel_NotSelling"]
-                @if (ClubProfileStore.HasModule(ClubModule.MemberManagement))
-                {
-                    <MudLink Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/membership")" Color="Color.Primary">@SalesLocale["Panel_BecomeMember"]</MudLink>
-                }
-            </MudAlert>
-        }
-
-        <div class="day-strip">
-            <MudIconButton Icon="@Icons.Material.Filled.KeyboardDoubleArrowLeft" Size="Size.Small" OnClick="@(() => ShiftRange(-1))"
-                           aria-label="@Locale["PreviousWeek"]" Class="day-strip__shift" />
-            <div class="day-strip__days">
-                @for (var date = Start; date <= End; date = date.AddDays(1))
-                {
-                    var day = date;
-                    var count = BookingsOn(day).Count;
-                    var hasOwn = BookingsOn(day).Any(IsOwnBooking);
-                    var hasBlocking = Blockings.Any(b => b.IsOn(day));
-                    <button type="button"
-                            class="day-pill @(day == SelectedDate ? "day-pill--selected" : null) @(day == Today ? "day-pill--today" : null) @(day < Today ? "day-pill--past" : null)"
-                            aria-pressed="@(day == SelectedDate ? "true" : "false")"
-                            @onclick="() => SelectDate(day)">
-                        <span class="day-pill__weekday">@day.ToString("ddd", CultureInfo.CurrentCulture)</span>
-                        <span class="day-pill__day">@day.Day</span>
-                        <span class="day-pill__dots">
-                            @if (hasOwn)
-                            {
-                                <span class="day-pill__dot day-pill__dot--mine" title="@Locale["YourBooking"]"></span>
-                            }
-                            @if (hasBlocking)
-                            {
-                                <span class="day-pill__dot day-pill__dot--blocked" title="@Locale["CourtBlocking"]"></span>
-                            }
-                            @if (count > 0)
-                            {
-                                <span class="day-pill__count">@count</span>
-                            }
-                        </span>
-                    </button>
-                }
-            </div>
-            <MudIconButton Icon="@Icons.Material.Filled.KeyboardDoubleArrowRight" Size="Size.Small" OnClick="@(() => ShiftRange(1))"
-                           aria-label="@Locale["NextWeek"]" Class="day-strip__shift" />
+    @* On phones the header makes room for the court plan: it collapses to one row when the plan is scrolled down (CSS, below 600px only) *@
+    <div class="booking-page @(headerCollapsed ? "booking-page--collapsed" : null)">
+        <div class="booking-slim">
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="@(() => SelectDate(SelectedDate.AddDays(-1)))" aria-label="@Locale["PreviousDay"]" />
+            <button type="button" class="booking-slim__date" aria-expanded="false" aria-controls="booking-header" title="@Locale["ShowHeader"]" @onclick="() => headerCollapsed = false">
+                <span>@SelectedDate.ToString(DateFormats.Localized("ddd, d. MMMM"), CultureInfo.CurrentCulture)</span>
+                <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" Size="Size.Small" />
+            </button>
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="@(() => SelectDate(SelectedDate.AddDays(1)))" aria-label="@Locale["NextDay"]" />
         </div>
 
-        @if (dayBookings.Count > 0 || dayBlockings.Count > 0 || ClubStore.ClubDetails.PrimeTimeSettings.IsEnabled)
-        {
-            <div class="booking-legend">
-                @foreach (var playMode in dayBookings.Where(b => !b.IsAnonymized).Select(b => b.PlayMode).DistinctBy(p => p.Id).OrderBy(p => p.Name))
+        <div class="booking-header" id="booking-header">
+            <div class="booking-header__inner">
+                <MudSwipeArea OnSwipeEnd="@OnSwiped" Class="booking-toolbar">
+                    <div class="booking-toolbar__date">
+                        <div class="booking-toolbar__eyebrow">@RelativeDayLabel(SelectedDate)</div>
+                        <h1 class="booking-toolbar__title">@SelectedDate.ToString(DateFormats.Localized("dddd, d. MMMM"), CultureInfo.CurrentCulture)</h1>
+                        <div class="booking-toolbar__chips">
+                            <span class="toolbar-chip">
+                                @(ClubSport.MainSport.Emoji()) @(dayBookings.Count == 0 ? Locale["NoBookingsOnDay"] : Locale.Count("BookingsCount", dayBookings.Count))
+                            </span>
+                            @if (ownBookings.FirstOrDefault() is { } ownBooking)
+                            {
+                                <span class="toolbar-chip toolbar-chip--mine">★ @string.Format(Locale["YourMatchAt"], ownBooking.Interval.From.ToString("t", CultureInfo.CurrentCulture))</span>
+                            }
+                            @if (SelectedDate == Today && FreeCourtsNow is { } freeCourts)
+                            {
+                                <span class="toolbar-chip toolbar-chip--free">🟢 @string.Format(Locale["CourtsFreeNow"], freeCourts, Courts.Count)</span>
+                            }
+                            @foreach (var blockingTitle in dayBlockings.Select(b => b.Title).Distinct().Take(2))
+                            {
+                                <span class="toolbar-chip toolbar-chip--blocked">🔒 @blockingTitle</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="booking-toolbar__actions">
+                        <div class="booking-toolbar__nav">
+                            <MudTooltip Text="@Locale["PreviousDay"]">
+                                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="@(() => SelectDate(SelectedDate.AddDays(-1)))" aria-label="@Locale["PreviousDay"]" />
+                            </MudTooltip>
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" OnClick="@(() => SelectDate(Today))"
+                                       Disabled="@(SelectedDate == Today)" Class="booking-toolbar__today">
+                                @Locale["Today"]
+                            </MudButton>
+                            <MudTooltip Text="@Locale["NextDay"]">
+                                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="@(() => SelectDate(SelectedDate.AddDays(1)))" aria-label="@Locale["NextDay"]" />
+                            </MudTooltip>
+                            <MudDatePicker Date="@SelectedDate.ToDateTime(TimeOnly.MinValue)" DateChanged="OnDatePicked"
+                                           PickerVariant="PickerVariant.Dialog" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                           Label="@Locale["GoToDate"]" DateFormat="@RegionalCulture.Current.ShortDateTwoDigitYearPattern" Class="booking-toolbar__picker" />
+                            @if (CanManageBlockings)
+                            {
+                                <MudTooltip Text="@Locale["ManageCourtBlockings"]">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Lock" Size="Size.Small" Href="@CourtBlockingHelpers.Url(ClubProfileStore.SelectedClubId)"
+                                                   aria-label="@Locale["ManageCourtBlockings"]" />
+                                </MudTooltip>
+                            }
+                        </div>
+                        <MudHidden Breakpoint="Breakpoint.Xs">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                                       Disabled="@(!CanBook)" OnClick="@(() => dayView!.OpenBookDialog())">
+                                @Locale["Book"]
+                            </MudButton>
+                        </MudHidden>
+                    </div>
+                </MudSwipeArea>
+
+                @if (IsBuyerView && CourtSalesStore.Options is { IsEnabled: true } saleOptions)
                 {
-                    <span class="booking-legend__item"><span class="booking-legend__swatch" style="background: @BookingColors.ToHex(playMode.Color)"></span>@playMode.Name</span>
+                    <CourtSalesPanel ClubId="@ClubProfileStore.SelectedClubId" Options="@saleOptions" PriceRules="@CourtSalesStore.PriceRules" Courts="@Courts" />
                 }
-                @if (dayBookings.Any(b => b.IsAnonymized))
+                else if (IsBuyerView && !CanBook && CourtSalesStore.Options is { IsEnabled: false })
                 {
-                    <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--anon"></span>@Locale["Booked"]</span>
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        @SalesLocale["Panel_NotSelling"]
+                        @if (ClubProfileStore.HasModule(ClubModule.MemberManagement))
+                        {
+                            <MudLink Href="@($"/clubs/{ClubProfileStore.SelectedClubId}/membership")" Color="Color.Primary">@SalesLocale["Panel_BecomeMember"]</MudLink>
+                        }
+                    </MudAlert>
                 }
-                @if (ownBookings.Count > 0)
+
+                <div class="day-strip">
+                    <MudIconButton Icon="@Icons.Material.Filled.KeyboardDoubleArrowLeft" Size="Size.Small" OnClick="@(() => ShiftRange(-1))"
+                                   aria-label="@Locale["PreviousWeek"]" Class="day-strip__shift" />
+                    <div class="day-strip__days">
+                        @for (var date = Start; date <= End; date = date.AddDays(1))
+                        {
+                            var day = date;
+                            var count = BookingsOn(day).Count;
+                            var hasOwn = BookingsOn(day).Any(IsOwnBooking);
+                            var hasBlocking = Blockings.Any(b => b.IsOn(day));
+                            <button type="button"
+                                    class="day-pill @(day == SelectedDate ? "day-pill--selected" : null) @(day == Today ? "day-pill--today" : null) @(day < Today ? "day-pill--past" : null)"
+                                    aria-pressed="@(day == SelectedDate ? "true" : "false")"
+                                    @onclick="() => SelectDate(day)">
+                                <span class="day-pill__weekday">@day.ToString("ddd", CultureInfo.CurrentCulture)</span>
+                                <span class="day-pill__day">@day.Day</span>
+                                <span class="day-pill__dots">
+                                    @if (hasOwn)
+                                    {
+                                        <span class="day-pill__dot day-pill__dot--mine" title="@Locale["YourBooking"]"></span>
+                                    }
+                                    @if (hasBlocking)
+                                    {
+                                        <span class="day-pill__dot day-pill__dot--blocked" title="@Locale["CourtBlocking"]"></span>
+                                    }
+                                    @if (count > 0)
+                                    {
+                                        <span class="day-pill__count">@count</span>
+                                    }
+                                </span>
+                            </button>
+                        }
+                    </div>
+                    <MudIconButton Icon="@Icons.Material.Filled.KeyboardDoubleArrowRight" Size="Size.Small" OnClick="@(() => ShiftRange(1))"
+                                   aria-label="@Locale["NextWeek"]" Class="day-strip__shift" />
+                </div>
+
+                @if (dayBookings.Count > 0 || dayBlockings.Count > 0 || ClubStore.ClubDetails.PrimeTimeSettings.IsEnabled)
                 {
-                    <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--mine"></span>@Locale["YourBooking"]</span>
+                    <div class="booking-legend">
+                        @foreach (var playMode in dayBookings.Where(b => !b.IsAnonymized).Select(b => b.PlayMode).DistinctBy(p => p.Id).OrderBy(p => p.Name))
+                        {
+                            <span class="booking-legend__item"><span class="booking-legend__swatch" style="background: @BookingColors.ToHex(playMode.Color)"></span>@playMode.Name</span>
+                        }
+                        @if (dayBookings.Any(b => b.IsAnonymized))
+                        {
+                            <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--anon"></span>@Locale["Booked"]</span>
+                        }
+                        @if (ownBookings.Count > 0)
+                        {
+                            <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--mine"></span>@Locale["YourBooking"]</span>
+                        }
+                        @if (ClubStore.ClubDetails.PrimeTimeSettings.IsEnabled && ClubStore.ClubDetails.PrimeTimeSettings.ApplicableWeekdays.Contains(SelectedDate.DayOfWeek))
+                        {
+                            <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--prime"></span>@Locale["PrimeTime"]</span>
+                        }
+                        @if (dayBlockings.Count > 0)
+                        {
+                            <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--blocked"></span>@Locale["CourtBlocking"]</span>
+                        }
+                    </div>
                 }
-                @if (ClubStore.ClubDetails.PrimeTimeSettings.IsEnabled && ClubStore.ClubDetails.PrimeTimeSettings.ApplicableWeekdays.Contains(SelectedDate.DayOfWeek))
-                {
-                    <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--prime"></span>@Locale["PrimeTime"]</span>
-                }
-                @if (dayBlockings.Count > 0)
-                {
-                    <span class="booking-legend__item"><span class="booking-legend__swatch booking-legend__swatch--blocked"></span>@Locale["CourtBlocking"]</span>
-                }
+
+                <button type="button" class="booking-header__collapse" aria-expanded="true" aria-controls="booking-header" aria-label="@Locale["HideHeader"]" title="@Locale["HideHeader"]"
+                        @onclick="() => headerCollapsed = true">
+                    <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowUp" Size="Size.Small" />
+                </button>
             </div>
-        }
+        </div>
 
         <div class="booking-grid">
             @if (BookingStore.IsLoading)
@@ -198,6 +217,7 @@ else
                  MemberChildren="@MemberChildren"
                  PlayModes="@AllowedPlaymodes"
                  Weather="@WeatherStore.Periods"
+                 OnScrolledDown="@(() => headerCollapsed = true)"
                  OnBooked="@(() => ReloadBookings())" />
         </div>
         @if (ShowsWeatherOnSelectedDate)
@@ -212,6 +232,9 @@ else
 }
 
 @code {
+    /// <summary>Only has an effect on phones; other screens always show the whole header.</summary>
+    private bool headerCollapsed;
+
     [Parameter]
     public int ClubId { get; set; }
     [Parameter]

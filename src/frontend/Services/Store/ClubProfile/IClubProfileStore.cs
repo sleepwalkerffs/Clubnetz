@@ -1,3 +1,4 @@
+using Bookennis.Client.Services.HttpClients;
 using Bookennis.Client.Services.Store.Base;
 using Bookennis.Client.Services.Store.Profile.Models;
 using Bookennis.Shared.Controller.ClubProfile;
@@ -9,6 +10,9 @@ public interface IClubProfileStore : ISemaphoreStore
 {
     event Action OnClubProfileChanged;
     event Action OnBookingOptionsChanged;
+
+    /// <summary>The logo or the pinned cards of the open club changed. Nothing has to be loaded again (unlike <see cref="OnClubProfileChanged"/>).</summary>
+    event Action OnAppearanceChanged;
     bool IsClubProfileLoaded { get; }
     int SelectedClubId { get; }
     int MemberId { get; }
@@ -66,4 +70,13 @@ public interface IClubProfileStore : ISemaphoreStore
     GetBookingOptionsResult? BookingOptions { get; }
     Task LoadClubProfile(int clubId);
     Task LoadBookingOptions();
+
+    /// <summary>The cards pinned on "My club", in the order they are shown.</summary>
+    IReadOnlyList<MyClubCard> PinnedCards { get; }
+
+    /// <summary>Pins a card (after the others) or unpins it. Shown at once, and taken back when saving fails.</summary>
+    Task<HttpResult> TogglePinnedCard(MyClubCard card);
+
+    Task<HttpResult> UploadLogo(Stream imageStream, string fileName, string contentType);
+    Task<HttpResult> DeleteLogo();
 }

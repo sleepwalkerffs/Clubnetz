@@ -93,6 +93,9 @@ public static class AuthorizationPolicies
     /// <summary>The club's match overview: every member of the club (also not active, then without names), cookie only.</summary>
     public const string TeamMatchViewer = nameof(TeamMatchViewer);
 
+    /// <summary>Any member of the club, signed in (not with an API key): the search of the menu, which only finds what the member may open.</summary>
+    public const string ClubSearcher = nameof(ClubSearcher);
+
     //Booking Policies
     public const string OwnsBooking = nameof(OwnsBooking);
     public const string CanEditBooking = nameof(CanEditBooking);

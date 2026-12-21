@@ -70,26 +70,8 @@
   <data name="GreetingEvening" xml:space="preserve">
     <value>Guten Abend, {0}!</value>
   </data>
-  <data name="TaglineStreak" xml:space="preserve">
-    <value>{0} Wochen in Folge am Platz – halte die Serie am Leben! 🔥</value>
-  </data>
-  <data name="TaglineMissYou" xml:space="preserve">
-    <value>Dein letztes Spiel ist {0} Tage her – der Platz vermisst dich!</value>
-  </data>
-  <data name="TaglineReady" xml:space="preserve">
-    <value>Dein nächstes Spiel ist schon gebucht. Auf geht's!</value>
-  </data>
-  <data name="TaglineDefault" xml:space="preserve">
-    <value>Bereit für dein nächstes Spiel?</value>
-  </data>
-  <data name="EnrolledChip" xml:space="preserve">
-    <value>Saison {0} aktiv</value>
-  </data>
   <data name="NotEnrolledChip" xml:space="preserve">
     <value>Nicht für Saison {0} freigeschaltet</value>
-  </data>
-  <data name="PlayingSinceChip" xml:space="preserve">
-    <value>Spielt seit {0}</value>
   </data>
   <data name="NextMatch" xml:space="preserve">
     <value>Nächstes Spiel</value>
@@ -105,9 +87,6 @@
   </data>
   <data name="WithPlayers" xml:space="preserve">
     <value>mit {0}</value>
-  </data>
-  <data name="NoMatchPlanned" xml:space="preserve">
-    <value>Noch kein Spiel geplant</value>
   </data>
   <data name="BookCourt" xml:space="preserve">
     <value>Platz buchen</value>
@@ -243,12 +222,6 @@
   </data>
   <data name="Membership" xml:space="preserve">
     <value>Mitgliedschaft</value>
-  </data>
-  <data name="TaglineStreak@Table" xml:space="preserve">
-    <value>{0} Wochen in Folge am Tisch – halte die Serie am Leben! 🔥</value>
-  </data>
-  <data name="TaglineMissYou@Table" xml:space="preserve">
-    <value>Dein letztes Spiel ist {0} Tage her – der Tisch vermisst dich!</value>
   </data>
   <data name="BookCourt@Table" xml:space="preserve">
     <value>Tisch buchen</value>

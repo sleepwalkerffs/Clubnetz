@@ -4,8 +4,29 @@
     gap: 12px;
 }
 
-::deep .myclub-stack > .section-card {
+/* Only there for its @key: a card that shows nothing leaves no gap */
+.myclub-stack__item {
+    display: contents;
+}
+
+::deep .myclub-stack__item > .section-card {
     height: auto;
+}
+
+/* Pinned cards: side by side where there is room, one below the other on phones */
+.myclub-pinned {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 12px;
+}
+
+.myclub-pinned__item {
+    min-width: 0;
+}
+
+/* A card that has nothing to show yet (it loads its data itself) leaves no gap */
+.myclub-pinned__item:empty {
+    display: none;
 }
 
 .myclub-empty {

@@ -25,4 +25,8 @@ public class ClubProfileController(IMediator mediator, IUserAccessor userAccesso
     public Task<GetBookingOptionsResult> GetBookingOptions([FromRoute] int clubId, CancellationToken cancellationToken)
         => mediator.Send(new GetBookingOptions(userAccessor.GetUserId(), clubId), cancellationToken);
 
+    /// <summary>The cards the member pinned on "My club" (all of them, in order). They come back with the club profile.</summary>
+    [HttpPut("PinnedCards")]
+    public Task UpdatePinnedCards([FromRoute] int clubId, UpdatePinnedCardsModel model, CancellationToken cancellationToken)
+        => mediator.Send(new UpdatePinnedCards(clubId, userAccessor.GetUserId(), model.Cards.ConvertAll(c => (Domain.Members.MyClubCard)c)), cancellationToken);
 }
