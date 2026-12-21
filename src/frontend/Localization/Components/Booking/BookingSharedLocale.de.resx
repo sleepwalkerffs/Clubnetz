@@ -420,4 +420,7 @@
   <data name="BackToPlanner" xml:space="preserve">
     <value>Zurück zum Planer</value>
   </data>
+  <data name="ShowMatch" xml:space="preserve">
+    <value>Spiel ansehen</value>
+  </data>
 </root>

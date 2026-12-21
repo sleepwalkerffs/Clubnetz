@@ -244,6 +244,25 @@ public record GetClubTeamMatches(int ClubId, int UserId, DateOnly From, DateOnly
 }
 
 /// <summary>
+/// One match of the club, as the overview shows it (the detail view of the overview and of a match court's booking). <c>null</c> when the club has
+/// no such match. <paramref name="WithNames"/> <c>false</c> for members who are not active.
+/// </summary>
+public record GetClubTeamMatch(int ClubId, int UserId, int MatchId, bool WithNames) : IQuery<TeamMatchDto?>
+{
+    public class Handler(AppDbContext context) : IRequestHandler<GetClubTeamMatch, TeamMatchDto?>
+    {
+        public async Task<TeamMatchDto?> Handle(GetClubTeamMatch request, CancellationToken cancellationToken)
+            => (await TeamMatchRules.Read(
+                context,
+                request.ClubId,
+                request.UserId,
+                context.TeamMatches.Where(m => m.ClubId == request.ClubId && m.Id == request.MatchId),
+                cancellationToken,
+                request.WithNames)).SingleOrDefault();
+    }
+}
+
+/// <summary>
 /// Reminds the members of a team who have not said whether they can play, <see cref="LeadTime"/> before a match. Every match once; not for matches
 /// planned on shorter notice (the team just got the push about it). Runs with the club event reminders.
 /// </summary>

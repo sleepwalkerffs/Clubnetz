@@ -1,131 +1,252 @@
 .match-card {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px;
+    gap: 12px;
+    padding: 14px 16px;
     border-radius: 12px;
     border: 1px solid var(--mud-palette-lines-default);
     border-left: 4px solid var(--mud-palette-primary);
+    background: var(--mud-palette-surface);
 }
 
 .match-card--away {
     border-left-color: var(--mud-palette-secondary);
 }
 
+.match-card--flat {
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+/* When and home/away */
 .match-card__head {
-    display: grid;
-    grid-template-columns: minmax(110px, auto) 1fr;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
     gap: 12px;
 }
 
-.match-card__day,
-.match-card__title {
-    font-weight: 800;
-}
-
-.match-card__title {
+.match-card__when {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
+    align-items: baseline;
+    gap: 2px 10px;
 }
 
-.match-card__badge {
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: var(--mud-palette-background-gray);
-    font-size: 0.72rem;
+.match-card__day {
     font-weight: 800;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+}
+
+.match-card__time {
+    font-weight: 600;
+    color: var(--mud-palette-text-secondary);
 }
 
 .match-card__live {
-    color: var(--mud-palette-success-darken);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--mud-palette-success);
 }
 
-.match-card__time,
-.match-card__details,
-.match-card__comment,
-.match-card__open {
-    font-size: 0.82rem;
+.match-card__live::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.match-card__badge {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--mud-palette-text-secondary);
 }
 
-.match-card__details {
+/* Who against whom */
+.match-card__title {
+    margin-top: -6px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.match-card--flat .match-card__meta {
+    margin-top: -6px;
+}
+
+.match-card__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: 2px 6px;
+    margin-top: -8px;
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.match-card__meta span + span::before {
+    content: "·";
+    margin-right: 6px;
 }
 
 .match-card__comment {
-    font-style: italic;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.85rem;
 }
 
-.match-card__lineup {
+/* Courts and lineup */
+.match-card__section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.match-card__label {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 6px;
-}
-
-.match-card__label,
-.match-card__question {
-    font-size: 0.82rem;
+    align-items: baseline;
+    gap: 2px 8px;
+    font-size: 0.72rem;
     font-weight: 800;
-}
-
-.match-card__player {
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--mud-palette-primary) 12%, var(--mud-palette-surface));
-    font-size: 0.82rem;
-    font-weight: 600;
-}
-
-.match-card__court {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    margin-left: 4px;
-    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--mud-palette-text-secondary);
 }
 
-.match-card__court ::deep .mud-icon-root {
-    font-size: 0.9rem;
+.match-card__draft {
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--mud-palette-warning);
 }
 
-.match-card__player--sub {
-    background: var(--mud-palette-background-gray);
+.match-card__players {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: lineup;
 }
 
-.match-card__counts {
+.match-card__player {
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.88rem;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    counter-increment: lineup;
+}
+
+.match-card__player::before {
+    content: counter(lineup);
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--mud-palette-primary) 16%, transparent);
+    color: var(--mud-palette-primary);
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 22px;
+    text-align: center;
+}
+
+.match-card__subs {
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.match-card__subs-label {
     font-weight: 700;
 }
 
-.match-card__actions {
+/* Answers of the team */
+.match-card__counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.match-card__count {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.match-card__count strong {
+    color: var(--mud-palette-text-primary);
+}
+
+.match-card__count--yes::before,
+.match-card__count--maybe::before,
+.match-card__count--no::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.match-card__count--yes::before {
+    background: var(--mud-palette-success);
+}
+
+.match-card__count--maybe::before {
+    background: var(--mud-palette-warning);
+}
+
+.match-card__count--no::before {
+    background: var(--mud-palette-error);
+}
+
+/* Can you play? and the actions */
+.match-card__foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--mud-palette-lines-default);
 }
 
-.match-card__answer,
-.match-card__buttons {
+.match-card__answer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: 6px 10px;
+}
+
+.match-card__question {
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.match-card__choices {
+    display: inline-flex;
     gap: 6px;
 }
 
 .match-card__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
     margin-left: auto;
 }
 
@@ -135,16 +256,22 @@
 }
 
 @media (max-width: 599px) {
-    .match-card__head {
-        grid-template-columns: 1fr;
-        gap: 4px;
+    .match-card {
+        padding: 12px;
+    }
+
+    .match-card__answer,
+    .match-card__choices {
+        width: 100%;
+    }
+
+    .match-card__choices ::deep .mud-button-root {
+        flex: 1;
+        /* The app gives every button at least 100px: three answers don't fit a phone dialog with it */
+        min-width: 0 !important;
     }
 
     .match-card__buttons {
         margin-left: 0;
-    }
-
-    .match-card__question {
-        flex-basis: 100%;
     }
 }

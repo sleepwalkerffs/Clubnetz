@@ -42,7 +42,7 @@ public static class TeamMatchRules
            ?? throw new EntityNotFoundException(typeof(TeamMatch), matchId);
 
     /// <summary>The match as the pages read it. <paramref name="courts"/> are the club's courts, <paramref name="bookings"/> the bookings of the match.</summary>
-    public static TeamMatchDto ToDto(TeamMatch match, string teamName, bool isYouth, bool canManage, IReadOnlyDictionary<int, (string Name, int SortOrder)> courts, IReadOnlyCollection<(int Id, int CourtId)> bookings) => new()
+    public static TeamMatchDto ToDto(TeamMatch match, string teamName, bool isYouth, bool canManage, IReadOnlyDictionary<int, (string Name, string Alias, int SortOrder)> courts, IReadOnlyCollection<(int Id, int CourtId)> bookings) => new()
     {
         Id = match.Id,
         TeamId = match.TeamId,
@@ -56,7 +56,7 @@ public static class TeamMatchRules
             .OrderBy(id => courts.TryGetValue(id, out var court) ? court.SortOrder : int.MaxValue)
             .ThenBy(id => id)
             .Select(id => new TeamMatchCourtDto(id, courts.TryGetValue(id, out var court) ? court.Name : "", bookings.Where(b => b.CourtId == id).Select(b => (int?)b.Id).FirstOrDefault(),
-                match.TimeOf(id).From, match.TimeOf(id).To))
+                match.TimeOf(id).From, match.TimeOf(id).To, courts.TryGetValue(id, out var named) && named.Alias.Length > 0 ? named.Alias : named.Name ?? ""))
             .ToList(),
         PlayModeId = match.PlayModeId,
         LineupSize = match.LineupSize,
@@ -66,9 +66,9 @@ public static class TeamMatchRules
         CanManage = canManage,
     };
 
-    public static async Task<Dictionary<int, (string Name, int SortOrder)>> Courts(AppDbContext context, int clubId, CancellationToken cancellationToken)
-        => (await context.Courts.Where(c => c.ClubId == clubId).Select(c => new { c.Id, c.Name, c.SortOrder }).ToListAsync(cancellationToken))
-            .ToDictionary(c => c.Id, c => (c.Name, c.SortOrder));
+    public static async Task<Dictionary<int, (string Name, string Alias, int SortOrder)>> Courts(AppDbContext context, int clubId, CancellationToken cancellationToken)
+        => (await context.Courts.Where(c => c.ClubId == clubId).Select(c => new { c.Id, c.Name, c.Alias, c.SortOrder }).ToListAsync(cancellationToken))
+            .ToDictionary(c => c.Id, c => (c.Name, c.Alias, c.SortOrder));
 
     /// <summary>
     /// The matches of the teams as the pages read them, ordered by start: with the courts, the caller's answers, and for the captain and the

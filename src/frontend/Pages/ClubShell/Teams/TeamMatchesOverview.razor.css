@@ -72,6 +72,21 @@
     break-inside: avoid;
 }
 
+.matches-row {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.matches-row:hover,
+.matches-row:focus-visible {
+    background: var(--mud-palette-action-default-hover);
+    outline: none;
+}
+
+.matches-row:focus-visible {
+    box-shadow: 0 0 0 2px var(--mud-palette-primary);
+}
+
 .matches-row--away {
     border-left-color: var(--mud-palette-secondary);
 }
@@ -100,14 +115,9 @@
     color: var(--mud-palette-text-secondary);
 }
 
-.matches-row__courts {
-    display: inline-flex;
+.matches-row__details {
     align-items: center;
-    gap: 3px;
-}
-
-.matches-row__courts ::deep .mud-icon-root {
-    font-size: 0.95rem;
+    margin-top: 4px;
 }
 
 @media (max-width: 599px) {

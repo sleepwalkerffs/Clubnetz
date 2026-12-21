@@ -46,6 +46,7 @@ public interface ITeamsStore : ISemaphoreStore
     Task<HttpResult<TeamMatchDto>> SetLineup(int teamId, int matchId, SetTeamMatchLineupModel model);
     Task<HttpResult<TeamMatchDto>> EndMatchEarly(int teamId, int matchId, List<int> courtIds);
     Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to);
+    Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId);
 }
 
 /// <summary>
@@ -181,6 +182,9 @@ public class TeamsStore(ITeamsHttpClient httpClient) : SemaphoreStore, ITeamsSto
 
     public async Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to)
         => await httpClient.GetClubMatches(from, to);
+
+    public async Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId)
+        => await httpClient.GetClubMatch(matchId);
 
     private async Task<HttpResult<TeamDto>> SaveTeam(Func<CancellationToken, Task<HttpResult<TeamDto>>> save, string name)
     {

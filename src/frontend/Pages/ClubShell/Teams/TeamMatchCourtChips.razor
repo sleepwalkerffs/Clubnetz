@@ -1,0 +1,25 @@
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+
+@*
+    The courts of a home match as chips with their short names, grouped by time when the courts are booked for different times.
+*@
+<div class="court-chips">
+    @foreach (var group in Match.CourtGroups())
+    {
+        <div class="court-chips__group">
+            @foreach (var court in group.Courts)
+            {
+                <span class="court-chips__chip" title="@court.Name">@court.ShortName()</span>
+            }
+            @if (group.Time is not null)
+            {
+                <span class="court-chips__time">@group.Time</span>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TeamMatchDto Match { get; set; } = null!;
+}

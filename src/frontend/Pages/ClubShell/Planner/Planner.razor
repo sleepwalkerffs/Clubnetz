@@ -530,14 +530,13 @@
                 return false;
             }
 
-            if (courtId != booking.CourtId && match.Courts.Any(c => c.CourtId == courtId))
-            {
-                Snackbar.Add(string.Format(Locale["MatchCourtTaken"], CourtName(courtId)), Severity.Warning);
-                return false;
-            }
-
+            // Dropped on another court of the same match: the two courts swap, the other one takes over the time the dragged court had
+            var swapped = courtId != booking.CourtId ? match.Courts.FirstOrDefault(c => c.CourtId == courtId) : null;
+            var own = match.Courts.FirstOrDefault(c => c.CourtId == booking.CourtId);
             var times = match.Courts
-                .Select(c => c.CourtId == booking.CourtId ? new TeamMatchCourtTimeModel(courtId, from, to) : new TeamMatchCourtTimeModel(c.CourtId, c.From, c.To))
+                .Select(c => c.CourtId == booking.CourtId ? new TeamMatchCourtTimeModel(courtId, from, to)
+                    : swapped is not null && own is not null && c.CourtId == swapped.CourtId ? new TeamMatchCourtTimeModel(booking.CourtId, own.From, own.To)
+                    : new TeamMatchCourtTimeModel(c.CourtId, c.From, c.To))
                 .ToList();
             SaveTeamMatchModel Model(bool dryRun, List<int> confirmed) => new()
             {
@@ -587,7 +586,8 @@
                 return false;
             }
 
-            Snackbar.Add(Locale["MatchCourtMoved"], Severity.Success);
+            Snackbar.Add(swapped is null ? Locale["MatchCourtMoved"] : string.Format(Locale["MatchCourtsSwapped"], CourtName(booking.CourtId), CourtName(courtId)),
+                Severity.Success);
             await LoadBookings();
             return true;
         }

@@ -184,8 +184,6 @@
   <data name="Match_EditTitle" xml:space="preserve"><value>Spiel von {0} ändern</value></data>
   <data name="Match_Running" xml:space="preserve"><value>Läuft</value></data>
   <data name="Match_PlayersCount" xml:space="preserve"><value>{0} Spieler</value></data>
-  <data name="Match_Lineup" xml:space="preserve"><value>Aufstellung:</value></data>
-  <data name="Match_LineupDraft" xml:space="preserve"><value>Aufstellung (Entwurf, nur für dich sichtbar):</value></data>
   <data name="Match_Substitutes" xml:space="preserve"><value>Ersatz</value></data>
   <data name="Match_Answers" xml:space="preserve"><value>Antworten der Mannschaft</value></data>
   <data name="Match_Open" xml:space="preserve"><value>{0} offen</value></data>
@@ -274,4 +272,7 @@
   <data name="Match_CourtTimesHint@Table" xml:space="preserve">
     <value>Das Spiel dauert vom Beginn des ersten Tisches bis zum Ende des letzten.</value>
   </data>
+  <data name="Overview_OpenMatch" xml:space="preserve"><value>Spiel {0} – {1} öffnen</value></data>
+  <data name="Card_Lineup" xml:space="preserve"><value>Aufstellung</value></data>
+  <data name="Card_LineupDraft" xml:space="preserve"><value>Entwurf, nur für dich sichtbar</value></data>
 </root>

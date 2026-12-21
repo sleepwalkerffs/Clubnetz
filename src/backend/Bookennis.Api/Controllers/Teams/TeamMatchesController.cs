@@ -20,4 +20,11 @@ public class TeamMatchesController(IMediator mediator, IUserAccessor userAccesso
     [HttpGet]
     public async Task<List<TeamMatchDto>> GetClubTeamMatches(int clubId, [FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken cancellationToken)
         => await mediator.Send(new GetClubTeamMatches(clubId, userAccessor.GetUserId(), from, to, await authorizationService.IsActiveMember(User)), cancellationToken);
+
+    /// <summary>One match, as the overview shows it (its detail view, also from a match court's booking).</summary>
+    [HttpGet("{matchId:int}")]
+    public async Task<ActionResult<TeamMatchDto>> GetClubTeamMatch(int clubId, int matchId, CancellationToken cancellationToken)
+        => await mediator.Send(new GetClubTeamMatch(clubId, userAccessor.GetUserId(), matchId, await authorizationService.IsActiveMember(User)), cancellationToken) is { } match
+            ? match
+            : NotFound();
 }

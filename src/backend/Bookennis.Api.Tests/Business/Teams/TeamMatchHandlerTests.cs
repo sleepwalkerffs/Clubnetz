@@ -563,6 +563,27 @@ public class TeamMatchHandlerTests : TestBase
     }
 
     [Fact]
+    public async Task GetClubTeamMatch_OneMatchAsTheOverviewShowsIt_NothingForAnotherClub()
+    {
+        var s = await Arrange();
+        var saturday = Saturday(s.Region);
+        var created = await SendAsync(Save(s, Home(s, At(s.Region, saturday, 9, 17))));
+        await SendAsync(new SetTeamMatchLineup(TestDataSeed.ClubId, s.CaptainUser, s.Team.Id, created.Match!.Id, [s.Captain], [], true));
+
+        var withNames = await SendAsync(new GetClubTeamMatch(TestDataSeed.ClubId, s.PlayerUser, created.Match.Id, true));
+        var withoutNames = await SendAsync(new GetClubTeamMatch(TestDataSeed.ClubId, s.PlayerUser, created.Match.Id, false));
+        var otherClub = await SendAsync(new GetClubTeamMatch(TestDataSeed.ClubId + 1000, s.PlayerUser, created.Match.Id, true));
+
+        withNames!.Opponent.Should().Be(created.Match.Opponent);
+        withNames.Lineup.Should().ContainSingle();
+        withNames.CanManage.Should().BeFalse();
+        // The short name the planner shows, the name when a court has none
+        withNames.Courts.Should().NotBeEmpty().And.OnlyContain(c => c.Alias.Length > 0);
+        withoutNames!.Lineup.Should().BeEmpty();
+        otherClub.Should().BeNull();
+    }
+
+    [Fact]
     public async Task SendTeamMatchReminders_RemindsOnce_MatchesPlannedEarlier()
     {
         var s = await Arrange();

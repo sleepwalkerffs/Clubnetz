@@ -420,4 +420,7 @@
   <data name="BackToPlanner" xml:space="preserve">
     <value>Back to the planner</value>
   </data>
+  <data name="ShowMatch" xml:space="preserve">
+    <value>Show the match</value>
+  </data>
 </root>

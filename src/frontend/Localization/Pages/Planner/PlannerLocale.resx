@@ -243,12 +243,6 @@
   <data name="PlanMatchOneDay@Table" xml:space="preserve">
     <value>A match is played on one day: select tables of one day.</value>
   </data>
-  <data name="MatchCourtTaken" xml:space="preserve">
-    <value>{0} is already a court of this match.</value>
-  </data>
-  <data name="MatchCourtTaken@Table" xml:space="preserve">
-    <value>{0} is already a table of this match.</value>
-  </data>
   <data name="MatchReplaceText" xml:space="preserve">
     <value>The match of {0} replaces these bookings:</value>
   </data>
@@ -257,5 +251,11 @@
   </data>
   <data name="MatchCourtMoved@Table" xml:space="preserve">
     <value>Match table moved. The team is told.</value>
+  </data>
+  <data name="MatchCourtsSwapped" xml:space="preserve">
+    <value>Courts {0} and {1} of the match swapped. The team is told.</value>
+  </data>
+  <data name="MatchCourtsSwapped@Table" xml:space="preserve">
+    <value>Tables {0} and {1} of the match swapped. The team is told.</value>
   </data>
 </root>

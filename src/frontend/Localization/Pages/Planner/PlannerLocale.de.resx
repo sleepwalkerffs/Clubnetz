@@ -243,12 +243,6 @@
   <data name="PlanMatchOneDay@Table" xml:space="preserve">
     <value>Ein Spiel findet an einem Tag statt: Wähle Tische eines Tages aus.</value>
   </data>
-  <data name="MatchCourtTaken" xml:space="preserve">
-    <value>{0} ist schon ein Platz dieses Spiels.</value>
-  </data>
-  <data name="MatchCourtTaken@Table" xml:space="preserve">
-    <value>{0} ist schon ein Tisch dieses Spiels.</value>
-  </data>
   <data name="MatchReplaceText" xml:space="preserve">
     <value>Das Spiel von {0} ersetzt diese Buchungen:</value>
   </data>
@@ -257,5 +251,11 @@
   </data>
   <data name="MatchCourtMoved@Table" xml:space="preserve">
     <value>Tisch des Spiels verschoben. Die Mannschaft wird benachrichtigt.</value>
+  </data>
+  <data name="MatchCourtsSwapped" xml:space="preserve">
+    <value>Plätze {0} und {1} des Spiels getauscht. Die Mannschaft wird benachrichtigt.</value>
+  </data>
+  <data name="MatchCourtsSwapped@Table" xml:space="preserve">
+    <value>Tische {0} und {1} des Spiels getauscht. Die Mannschaft wird benachrichtigt.</value>
   </data>
 </root>

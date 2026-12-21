@@ -36,6 +36,9 @@ public interface ITeamsHttpClient
 
     /// <summary>The matches of all teams of the club between the local dates (the overview).</summary>
     Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
+
+    /// <summary>One match of the club, as the overview shows it.</summary>
+    Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId, CancellationToken cancellationToken = default);
 }
 
 public class TeamsHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOptions) : ITeamsHttpClient
@@ -127,4 +130,7 @@ public class TeamsHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOp
     // The overview has its own controller next to the teams
     public async Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
         => await (await httpClient.GetAsync($"../TeamMatches?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}", cancellationToken)).AsHttpResult<List<TeamMatchDto>>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId, CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync($"../TeamMatches/{matchId}", cancellationToken)).AsHttpResult<TeamMatchDto>(jsonOptions, cancellationToken);
 }

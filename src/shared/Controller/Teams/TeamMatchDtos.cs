@@ -112,7 +112,8 @@ public record EndTeamMatchEarlyModel
 /// <param name="BookingId">The booking of the court; <c>null</c> when it was deleted (e.g. by the club admin).</param>
 /// <param name="From">When the court is booked from: courts of a match may start at different times.</param>
 /// <param name="To">Until when the court is booked.</param>
-public record TeamMatchCourtDto(int CourtId, string Name, int? BookingId, DateTimeOffset From, DateTimeOffset To);
+/// <param name="Alias">Its short name, as the planner shows it ("C. EK"); the name when the court has none.</param>
+public record TeamMatchCourtDto(int CourtId, string Name, int? BookingId, DateTimeOffset From, DateTimeOffset To, string Alias = "");
 
 /// <param name="CourtId">The court.</param>
 /// <param name="From">Its own start.</param>

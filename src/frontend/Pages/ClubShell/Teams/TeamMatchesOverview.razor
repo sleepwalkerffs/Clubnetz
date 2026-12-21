@@ -59,7 +59,9 @@
                     @foreach (var match in day.OrderBy(m => m.StartsAt).ThenBy(m => m.TeamName))
                     {
                         var from = match.StartsAt.ToLocalTime();
-                        <div class="matches-row @(match.IsHome ? "matches-row--home" : "matches-row--away")" @key="match.Id">
+                        <div class="matches-row @(match.IsHome ? "matches-row--home" : "matches-row--away")" @key="match.Id" role="button" tabindex="0"
+                             aria-label="@string.Format(L["Overview_OpenMatch"], match.TeamName, match.Opponent)"
+                             @onclick="() => Open(match)" @onkeydown="e => OpenByKey(e, match)">
                             <div class="matches-row__time">
                                 @from.ToString("t", CultureInfo.CurrentCulture)@(match.EndsAt is { } end ? $"–{end.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)}" : "")
                             </div>
@@ -71,7 +73,7 @@
                                 <div class="matches-row__details">
                                     @if (match.IsHome && match.Courts.Count > 0)
                                     {
-                                        <span class="matches-row__courts"><MudIcon Icon="@SportExtensions.ClubIcon" Size="Size.Small" />@match.CourtsText()</span>
+                                        <TeamMatchCourtChips Match="match" />
                                     }
                                     @if (!match.IsHome && match.Location is not null)
                                     {
@@ -109,6 +111,7 @@
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
     [Inject] private NavigationManager NavManager { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
     [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
 
@@ -154,6 +157,22 @@
         }
 
         matches = result.Dto;
+    }
+
+    /// <summary>The match in a dialog: its details, and changing it for the sports director. The week loads again after a change.</summary>
+    private async Task Open(TeamMatchDto match)
+    {
+        var parameters = new DialogParameters<TeamMatchDetailDialog> { { d => d.Match, match } };
+        var dialog = await DialogService.ShowAsync<TeamMatchDetailDialog>($"{match.TeamName} – {match.Opponent}", parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await Load();
+    }
+
+    private async Task OpenByKey(KeyboardEventArgs e, TeamMatchDto match)
+    {
+        if (e.Key is "Enter" or " ")
+            await Open(match);
     }
 
     /// <summary>"Monday, December 21" / "Montag, 21. Dezember": "M" is the culture's month and day.</summary>

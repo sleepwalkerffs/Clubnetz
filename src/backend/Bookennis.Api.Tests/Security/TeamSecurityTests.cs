@@ -223,6 +223,7 @@ public class TeamSecurityTests(ApiSecurityFixture app)
             [
                 (HttpMethod.Put, $"{TeamsOf(app.ClubA)}/{teamId}/matches/{matchId}/answers/{app.EnrolledMemberOfA.MemberId}", """{"answer":0}"""),
                 (HttpMethod.Get, $"/api/Clubs/{app.ClubA.Id}/TeamMatches?from={DateTime.UtcNow:yyyy-MM-dd}&to={DateTime.UtcNow.AddDays(20):yyyy-MM-dd}", null),
+                (HttpMethod.Get, $"/api/Clubs/{app.ClubA.Id}/TeamMatches/{matchId}", null),
             ]);
             foreach (var (method, url, body) in actions)
             {
@@ -270,7 +271,7 @@ public class TeamSecurityTests(ApiSecurityFixture app)
     [Fact]
     public async Task MatchOverview_EveryMemberOfTheClubSeesIt_OtherClubsDoNot()
     {
-        await SeedTeamWithMatch();
+        var (_, matchId) = await SeedTeamWithMatch();
         var url = $"/api/Clubs/{app.ClubA.Id}/TeamMatches?from={DateTime.UtcNow:yyyy-MM-dd}&to={DateTime.UtcNow.AddDays(20):yyyy-MM-dd}";
 
         using (new AssertionScope())
@@ -283,6 +284,15 @@ public class TeamSecurityTests(ApiSecurityFixture app)
             (await Send(HttpMethod.Get, url, app.MemberOfA)).Status.Should().Be(HttpStatusCode.OK);
 
             (await Send(HttpMethod.Get, url, app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+
+            // One match, the detail view: the same people
+            var one = $"/api/Clubs/{app.ClubA.Id}/TeamMatches/{matchId}";
+            var detail = await Send(HttpMethod.Get, one, app.EnrolledMemberOfA);
+            detail.Status.Should().Be(HttpStatusCode.OK);
+            detail.Body.Should().Contain($"Match team {ApiSecurityFixture.Marker}");
+            (await Send(HttpMethod.Get, one, app.MemberOfA)).Status.Should().Be(HttpStatusCode.OK);
+            (await Send(HttpMethod.Get, one, app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+            (await Send(HttpMethod.Get, $"/api/Clubs/{app.ClubA.Id}/TeamMatches/{matchId + 100000}", app.EnrolledMemberOfA)).Status.Should().Be(HttpStatusCode.NotFound);
         }
     }
 
