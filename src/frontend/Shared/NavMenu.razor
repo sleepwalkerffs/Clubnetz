@@ -38,7 +38,7 @@
     <div class="pa-2">
         @if (CanSearch)
         {
-            <NavSearch @bind-Text="searchText" Pages="@SearchPages" />
+            <NavSearch @bind-Text="searchText" Pages="@SearchPages" ShowShortcut="@StaffGroups.Any(g => g.Items.Count > 0)" />
         }
         <MudNavMenu Rounded="true" Color="Color.Primary" Class="@(IsSearching ? "d-none" : null)">
             @if (ClubProfileStore.SelectedClub is null)

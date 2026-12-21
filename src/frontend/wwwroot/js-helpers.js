@@ -52,6 +52,35 @@ App.onScrolledDown = function (container, dotNet, method) {
   }, { passive: true });
 }
 
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+document.documentElement.classList.toggle('is-mac', isMac);
+
+// Ctrl+K (Cmd+K on a Mac) opens the menu and puts the cursor into its search. The layout that registered last is the one on the page.
+let searchLayout;
+App.onSearchShortcut = function (dotNet, method) {
+  if (!searchLayout) {
+    document.addEventListener('keydown', async e => {
+      const pressed = e.key.toLowerCase() === 'k' && (isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && !e.shiftKey && !e.altKey;
+      // Without a club there is no search, and an open dialog keeps the keyboard
+      if (!pressed || e.defaultPrevented || !document.querySelector('.nav-search input') || document.querySelector('.mud-dialog')) {
+        return;
+      }
+      e.preventDefault();
+      // The layout may be gone already
+      await searchLayout.dotNet.invokeMethodAsync(searchLayout.method).catch(() => { });
+      const input = document.querySelector('.nav-search input');
+      input?.focus({ preventScroll: true });
+      input?.select();
+    });
+  }
+  searchLayout = { dotNet, method };
+}
+
+// Takes the cursor out of the search of the menu, so it becomes a quiet line again
+App.leaveSearch = function () {
+  document.activeElement?.closest('.nav-search')?.querySelector('input')?.blur();
+}
+
 // Scrolls the nearest scrollable parent (e.g. a dialog) so that the element is visible
 App.scrollIntoView = function (element) {
   if (element) {

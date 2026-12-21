@@ -418,6 +418,7 @@ Clubnetz books courts and tables of racket and cue sports, not anything: a new s
 ### Menu search (`Business/Search/SearchClub.cs`, `Components/Navigation/NavSearch.razor`)
 
 - The search on top of the menu has two parts. **Pages** are found in the app: title, group title and the text `Keywords_<last part of the address>` in `NavigationLocale`. Both files hold the words of both languages (a German member with an English browser types "Rechnung"). **A new page in `NavMenu` needs its keywords there.**
+- Mostly the staff uses it, so while it is empty and not in use it is only a quiet line (CSS in `nav-menu.css`, no second component). Ctrl+K / Cmd+K opens it (`App.onSearchShortcut`, registered by `AuthorizedLayout`, which opens the drawer first).
 - **Content** comes from `GET api/Clubs/{clubId}/Search?q=` (policy `ClubSearcher`: cookie only, never API keys, because it reads accounting data). At least 2 characters, every word has to match, 5 hits per kind.
 - **The search must never show more than the pages.** Every kind in `SearchClub` checks the permission, module and active membership of its page. When a page gets other rules, change the search too. Members who are not active find no other members; who has no `MembersView` finds only the players of the active season, and only with the module Statistics (the hit opens the profile).
 - A new kind: `SearchHitKind`, a query in `SearchClub`, the link, icon and `Search_Kind_*` text in `NavSearch`. Invoices and entries open with `/finances?invoice=` / `?entry=`.

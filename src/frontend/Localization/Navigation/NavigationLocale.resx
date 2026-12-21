@@ -355,7 +355,7 @@
     <value>Teams</value>
   </data>
   <data name="Search_Placeholder" xml:space="preserve">
-    <value>Search …</value>
+    <value>Search</value>
   </data>
   <data name="Search_Clear" xml:space="preserve">
     <value>Clear search</value>
@@ -488,5 +488,8 @@
   </data>
   <data name="Search_Failed" xml:space="preserve">
     <value>The search didn’t work. Check your connection and try again.</value>
+  </data>
+  <data name="Search_Shortcut" xml:space="preserve">
+    <value>Ctrl K</value>
   </data>
 </root>

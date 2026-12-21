@@ -18,7 +18,7 @@ Clubnetz runs in the browser at **my.clubnetz.app** and can be installed on a ph
 
 ### 1.2 Who sees what
 
-The search on top of the menu finds pages (also by other words: *invoice* finds the accounting) and content of the club: members, news, events, teams, matches, and for those who may see them also court blockings, membership plans, invoices and accounting entries. It never shows more than your roles allow.
+The search on top of the menu (the quiet line with the magnifier, or Ctrl+K, Cmd+K on a Mac) finds pages (also by other words: *invoice* finds the accounting) and content of the club: members, news, events, teams, matches, and for those who may see them also court blockings, membership plans, invoices and accounting entries. It never shows more than your roles allow.
 
 The menu only shows what your roles allow. If you don't see *Club settings*, you are not an admin of this club, or you have another club open. The club switcher at the top of the menu shows the open club and your roles in it.
 

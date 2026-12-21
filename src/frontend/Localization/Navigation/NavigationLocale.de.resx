@@ -355,7 +355,7 @@
     <value>Mannschaften</value>
   </data>
   <data name="Search_Placeholder" xml:space="preserve">
-    <value>Suchen …</value>
+    <value>Suche</value>
   </data>
   <data name="Search_Clear" xml:space="preserve">
     <value>Suche leeren</value>
@@ -488,5 +488,8 @@
   </data>
   <data name="Search_Failed" xml:space="preserve">
     <value>Die Suche hat nicht funktioniert. Prüfe deine Verbindung und versuche es noch einmal.</value>
+  </data>
+  <data name="Search_Shortcut" xml:space="preserve">
+    <value>Strg K</value>
   </data>
 </root>

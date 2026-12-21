@@ -363,7 +363,75 @@
 
 .nav-search input::placeholder {
   color: rgba(167, 243, 208, 0.75);
-  opacity: 1;
+  opacity: 1 !important;
+}
+
+/* Empty and not in use: only a quiet line, because mostly the staff of a club needs the search. The height stays, so nothing jumps. */
+.nav-search .mud-input-outlined,
+.nav-search .mud-input-outlined-border {
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-search:not(:focus-within):has(input:placeholder-shown) .mud-input-outlined {
+  background: transparent;
+}
+
+.nav-search:not(:focus-within):has(input:placeholder-shown) .mud-input.mud-input-outlined .mud-input-outlined-border {
+  border-color: transparent !important;
+}
+
+.nav-search:not(:focus-within):has(input:placeholder-shown) input {
+  cursor: pointer;
+}
+
+.nav-search:not(:focus-within):has(input:placeholder-shown) input::placeholder {
+  /* Only the word: iPhones zoom in when a field with small text gets the cursor */
+  font-size: 0.8rem;
+  color: rgba(167, 243, 208, 0.7) !important;
+}
+
+.nav-search:not(:focus-within):has(input:placeholder-shown) .mud-input-adornment .mud-icon-root {
+  font-size: 1.1rem;
+  color: rgba(167, 243, 208, 0.7) !important;
+}
+
+.nav-search:not(:focus-within):hover:has(input:placeholder-shown) input::placeholder,
+.nav-search:not(:focus-within):hover:has(input:placeholder-shown) .mud-input-adornment .mud-icon-root {
+  color: #A7F3D0 !important;
+}
+
+/* The keys that open it, only where there is a keyboard */
+.nav-search__shortcut {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: none;
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-search__shortcut {
+    display: block;
+  }
+}
+
+.nav-search__key {
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.68rem;
+  color: rgba(167, 243, 208, 0.5);
+  background: none;
+}
+
+.nav-search__key--mac,
+.is-mac .nav-search__key {
+  display: none;
+}
+
+.is-mac .nav-search__key--mac {
+  display: inline;
 }
 
 /* The clear button is our own: the browser's is black on dark green */

@@ -8,11 +8,19 @@
 @using Bookennis.Shared.Utils
 @implements IDisposable
 
-@* The search on top of the menu: the pages of the menu as you type, below them what the server finds in the club *@
+@* The search on top of the menu: the pages of the menu as you type, below them what the server finds in the club.
+   While it is empty and not in use it is only a quiet line (nav-menu.css), because mostly the staff of a club needs it. *@
 <div class="nav-search" role="search" @onkeydown="OnKeyDown">
     <MudTextField T="string" Value="@Text" ValueChanged="OnTextChanged" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense"
                   Placeholder="@L["Search_Placeholder"]" aria-label="@L["Search_Placeholder"]" InputType="InputType.Search" autocomplete="off" maxlength="100"
-                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="nav-search__input" />
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="nav-search__input" aria-keyshortcuts="Control+K Meta+K" />
+    @if (ShowShortcut && !IsActive)
+    {
+        <span class="nav-search__shortcut" aria-hidden="true">
+            <kbd class="nav-search__key">@L["Search_Shortcut"]</kbd>
+            <kbd class="nav-search__key nav-search__key--mac">⌘ K</kbd>
+        </span>
+    }
     @if (IsActive)
     {
         @* Enter on the button clears, it must not open the first result as well *@
@@ -87,6 +95,10 @@
     /// <summary>The pages the user sees in the menu.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Page> Pages { get; set; } = [];
 
+    /// <summary>Shows the keys that open the search (Ctrl+K, see <c>AuthorizedLayout</c>). They work for everybody.</summary>
+    [Parameter] public bool ShowShortcut { get; set; }
+
+    [Inject] private IJSRuntime JS { get; set; } = null!;
     [Inject] private ISearchStore SearchStore { get; set; } = null!;
     [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
     [Inject] private NavigationManager NavigationManager { get; set; } = null!;
@@ -152,9 +164,17 @@
     private async Task OnKeyDown(KeyboardEventArgs e)
     {
         if (e.Key == "Escape")
-            await Clear();
+        {
+            if (IsActive)
+                await Clear();
+            else
+                await JS.InvokeVoidAsync("App.leaveSearch");
+        }
         else if (e.Key == "Enter" && IsActive && FirstHref is { } href)
+        {
+            await JS.InvokeVoidAsync("App.leaveSearch");
             NavigationManager.NavigateTo(href);
+        }
     }
 
     private string? FirstHref => MatchingPages.FirstOrDefault()?.Href ?? (!IsSearching && Hits.FirstOrDefault() is { } hit ? Href(hit) : null);
