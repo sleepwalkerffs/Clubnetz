@@ -1,0 +1,228 @@
+@using System.Globalization
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+
+@*
+    One match of a team: when and where, which courts, who plays (in the order the captain set), "can you play?" for the member and their
+    children, and for the captain and the sports directors the answers, the lineup, "we're done", changing and cancelling.
+*@
+@{
+    var from = Match.StartsAt.ToLocalTime();
+    var to = Match.EndsAt?.ToLocalTime();
+    var running = Match.StartsAt <= DateTimeOffset.Now && Match.EndsAt is { } end && end > DateTimeOffset.Now;
+    var started = Match.StartsAt <= DateTimeOffset.Now;
+    var players = Match.Lineup.Where(p => !p.IsSubstitute).ToList();
+    var substitutes = Match.Lineup.Where(p => p.IsSubstitute).ToList();
+}
+<article class="match-card @(Match.IsHome ? "match-card--home" : "match-card--away") @(Flat ? "match-card--flat" : "")">
+    <header class="match-card__head">
+        <div class="match-card__when">
+            <span class="match-card__day">@from.ToString("ddd d. MMM", CultureInfo.CurrentCulture)</span>
+            <span class="match-card__time">@from.ToString("t", CultureInfo.CurrentCulture)@(to is null ? "" : $" – {to.Value.ToString("t", CultureInfo.CurrentCulture)}")</span>
+            @if (running)
+            {
+                <span class="match-card__live">@L["Match_Running"]</span>
+            }
+        </div>
+        <span class="match-card__badge">@(Match.IsHome ? L["Match_Home"] : L["Match_Away"])</span>
+    </header>
+
+    @if (!Flat)
+    {
+        @* In a dialog its title names the match *@
+        <div class="match-card__title">@(ShowTeam ? $"{Match.TeamName} – {Match.Opponent}" : Match.Opponent)</div>
+    }
+
+    <div class="match-card__meta">
+        @if (Match.Round is not null)
+        {
+            <span>@Match.Round</span>
+        }
+        <span>@L.Count("Match_PlayersCount", Match.LineupSize)</span>
+        @if (!Match.IsHome && Match.Location is not null)
+        {
+            <span>@Match.Location</span>
+        }
+    </div>
+
+    @if (Match.IsHome && Match.Courts.Count > 0)
+    {
+        <section class="match-card__section">
+            <div class="match-card__label">@L["Match_Courts"]</div>
+            <TeamMatchCourtChips Match="Match" />
+        </section>
+    }
+
+    @if (Match.Comment is not null)
+    {
+        <div class="match-card__comment">@Match.Comment</div>
+    }
+
+    @if (players.Count > 0 || substitutes.Count > 0)
+    {
+        <section class="match-card__section">
+            <div class="match-card__label">
+                @L["Card_Lineup"]
+                @if (Match.LineupPublishedAt is null)
+                {
+                    <span class="match-card__draft">@L["Card_LineupDraft"]</span>
+                }
+            </div>
+            <ol class="match-card__players">
+                @foreach (var player in players)
+                {
+                    <li class="match-card__player">@player.Name</li>
+                }
+            </ol>
+            @if (substitutes.Count > 0)
+            {
+                <div class="match-card__subs"><span class="match-card__subs-label">@L["Match_Substitutes"]</span> @string.Join(", ", substitutes.Select(p => p.Name))</div>
+            }
+        </section>
+    }
+
+    @if (Match.AnswerCounts is { } counts)
+    {
+        <div class="match-card__counts" aria-label="@L["Match_Answers"]">
+            <span class="match-card__count match-card__count--yes"><strong>@counts.Yes</strong> @L["Answer_Yes"]</span>
+            <span class="match-card__count match-card__count--maybe"><strong>@counts.Maybe</strong> @L["Answer_Maybe"]</span>
+            <span class="match-card__count match-card__count--no"><strong>@counts.No</strong> @L["Answer_No"]</span>
+            <span class="match-card__count">@string.Format(L["Match_Open"], counts.Open)</span>
+        </div>
+    }
+
+    @if ((!started && Match.OwnMemberIds.Count > 0) || Match.CanLead || (Match.CanManage && !started))
+    {
+        <footer class="match-card__foot">
+            @if (!started)
+            {
+                @foreach (var memberId in Match.OwnMemberIds)
+                {
+                    var answer = Match.MyAnswers.FirstOrDefault(a => a.MemberId == memberId)?.Answer;
+                    var who = Match.OwnMemberIds.Count > 1 ? NameOf?.Invoke(memberId) : null;
+                    var question = who is null ? L["Match_CanYouPlay"].Value : string.Format(L["Match_CanPlay"], who);
+                    <div class="match-card__answer" role="group" aria-label="@question">
+                        <span class="match-card__question">@question</span>
+                        <div class="match-card__choices">
+                            @AnswerButton(memberId, answer, TeamMatchAnswer.Yes, L["Answer_Yes"], Color.Success)
+                            @AnswerButton(memberId, answer, TeamMatchAnswer.Maybe, L["Answer_Maybe"], Color.Warning)
+                            @AnswerButton(memberId, answer, TeamMatchAnswer.No, L["Answer_No"], Color.Error)
+                        </div>
+                    </div>
+                }
+            }
+
+            <div class="match-card__buttons">
+                @if (Match.CanLead)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FormatListNumbered" OnClick="OpenLineup">
+                        @L["Btn_Lineup"]
+                    </MudButton>
+                    @if (running && Match.Courts.Any(c => c.BookingId is not null))
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.SportsScore" OnClick="EndEarly">
+                            @L["Btn_EndMatch"]
+                        </MudButton>
+                    }
+                }
+                @if (Match.CanManage && !started)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Edit" OnClick="Edit">@L["Btn_EditMatch"]</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.EventBusy" OnClick="Cancel">@L["Btn_CancelMatch"]</MudButton>
+                }
+            </div>
+        </footer>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public TeamMatchDto Match { get; set; } = null!;
+
+    /// <summary>Show the team's name (lists of several teams).</summary>
+    [Parameter] public bool ShowTeam { get; set; }
+
+    /// <summary>Without its own frame, e.g. inside a dialog.</summary>
+    [Parameter] public bool Flat { get; set; }
+
+    /// <summary>The name of a member of the family, for "can Anna play?".</summary>
+    [Parameter] public Func<int, string?>? NameOf { get; set; }
+
+    /// <summary>Something changed: the page loads the matches again.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private RenderFragment AnswerButton(int memberId, TeamMatchAnswer? current, TeamMatchAnswer answer, string text, Color color) => __builder =>
+    {
+        var selected = current == answer;
+        <MudButton Size="Size.Small" Variant="@(selected ? Variant.Filled : Variant.Outlined)" Color="@(selected ? color : Color.Default)" Disabled="Store.IsSaving"
+                   aria-pressed="@(selected ? "true" : "false")" OnClick="() => Answer(memberId, selected ? null : answer)">
+            @text
+        </MudButton>
+    };
+
+    private async Task Answer(int memberId, TeamMatchAnswer? answer)
+    {
+        var result = await Store.AnswerMatch(Match.TeamId, Match.Id, memberId, answer);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task OpenLineup()
+    {
+        var parameters = new DialogParameters<TeamMatchLineupDialog> { { d => d.TeamId, Match.TeamId }, { d => d.MatchId, Match.Id } };
+        var dialog = await DialogService.ShowAsync<TeamMatchLineupDialog>(string.Format(L["Lineup_Title"], Match.Opponent), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await OnChanged.InvokeAsync();
+    }
+
+    private async Task EndEarly()
+    {
+        var parameters = new DialogParameters<TeamMatchEndDialog> { { d => d.Match, Match } };
+        var dialog = await DialogService.ShowAsync<TeamMatchEndDialog>(L["End_Title"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await OnChanged.InvokeAsync();
+    }
+
+    private async Task Edit()
+    {
+        var parameters = new DialogParameters<TeamMatchDialog> { { d => d.Match, Match } };
+        var dialog = await DialogService.ShowAsync<TeamMatchDialog>(string.Format(L["Match_EditTitle"], Match.TeamName), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
+            await OnChanged.InvokeAsync();
+    }
+
+    private async Task Cancel()
+    {
+        var when = Match.StartsAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+        var confirmed = await DialogService.ShowMessageBox(L["CancelMatch_Title"], string.Format(L["CancelMatch_Confirm"], Match.Opponent, when),
+            yesText: L["CancelMatch_Yes"], cancelText: L["Cancel"]);
+        if (confirmed != true)
+            return;
+
+        var result = await Store.CancelMatch(Match.TeamId, Match.Id);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L["CancelMatch_Done"], Severity.Success);
+        await OnChanged.InvokeAsync();
+    }
+}

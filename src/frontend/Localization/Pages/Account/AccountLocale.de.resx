@@ -801,4 +801,10 @@
   <data name="JoinClub_Home" xml:space="preserve">
     <value>Zur Startseite</value>
   </data>
+  <data name="Notif_Type_TeamMatch" xml:space="preserve">
+    <value>Mannschaftsspiele</value>
+  </data>
+  <data name="Notif_Hint_TeamMatch" xml:space="preserve">
+    <value>Ein Spiel deiner Mannschaft wurde geplant, geändert oder abgesagt, die Aufstellung steht, oder der Mannschaftsführer fragt, ob du spielen kannst. Nur Push, du siehst es auch unter „Meine Mannschaften“.</value>
+  </data>
 </root>

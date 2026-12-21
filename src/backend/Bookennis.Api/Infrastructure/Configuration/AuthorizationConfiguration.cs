@@ -259,6 +259,13 @@ public static class AuthorizationConfiguration
                           .RequireAssertion(context => !context.User.IsClubApiKey())
                           .AddRequirements(new ClubAssignmentRequirement { LimitToMemberRoles = [] }, new ActiveMemberRequirement()))
 
+                .AddPolicy(AuthorizationPolicies.TeamMatchViewer, policy =>
+                    policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.Cookie)
+                          .RequireAuthenticatedUser()
+                          .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
+                          .RequireAssertion(context => !context.User.IsClubApiKey())
+                          .AddRequirements(new ClubAssignmentRequirement { LimitToMemberRoles = [MemberRole.User] }))
+
                 // Club User Policy
                 .AddPolicy(AuthorizationPolicies.Member, policy =>
                      policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.CookieOrClubApiKey)

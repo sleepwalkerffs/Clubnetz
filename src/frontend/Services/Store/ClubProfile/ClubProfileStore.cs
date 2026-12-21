@@ -20,6 +20,7 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
     public bool IsSupportMode => SelectedClub?.IsSupportMode ?? false;
     public bool IsActiveMember => SelectedClub?.IsActiveMember ?? true;
     public bool IsInTeam => SelectedClub?.IsInTeam ?? false;
+    public bool HasTeams => SelectedClub?.HasTeams ?? false;
     public bool HasPermission(Bookennis.Shared.Controller.Permissions.Permission permission) => SelectedClub?.Permissions.Contains(permission) ?? false;
 
     public bool HasPermission(Bookennis.Shared.Controller.Permissions.Permission permission, Bookennis.Shared.Controller.Permissions.PermissionResourceType resourceType, int resourceId)
@@ -59,6 +60,7 @@ public class ClubProfileStore(IClubProfileHttpClient clubProfileHttpClient, IJSR
                     IsSupportMode = memberResponse.Dto.IsSupportMode,
                     IsActiveMember = memberResponse.Dto.IsActiveMember,
                     IsInTeam = memberResponse.Dto.IsInTeam,
+                    HasTeams = memberResponse.Dto.HasTeams,
                     Permissions = memberResponse.Dto.Permissions,
                     PermissionScopes = memberResponse.Dto.PermissionScopes,
                     TimeZoneId = memberResponse.Dto.TimeZoneId,

@@ -12,11 +12,13 @@
 @using Bookennis.Client.Services.Store.CourtBlockings
 @using Bookennis.Client.Services.Store.Family
 @using Bookennis.Client.Services.Store.Members
+@using Bookennis.Client.Services.Store.Teams
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Booking
 @using Bookennis.Shared.Controller.Booking.Shared
 @using Bookennis.Shared.Controller.Club
 @using Bookennis.Shared.Controller.CourtBlockings
+@using Bookennis.Shared.Controller.Teams
 
 @implements IAsyncDisposable
 
@@ -112,6 +114,13 @@
                     <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Default" OnClick="ClearSelection" Disabled="@saving">
                         @Locale["ClearSelection"]
                     </MudButton>
+                    @if (CanPlanMatches)
+                    {
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.EmojiEvents"
+                                   OnClick="OpenPlanMatch" Disabled="@saving">
+                            @Locale["PlanMatch"]
+                        </MudButton>
+                    }
                     <MudButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.EventAvailable"
                                OnClick="OpenBookSelection" Disabled="@(saving || !CanSelect)">
                         @Locale["BookSelection"]
@@ -217,6 +226,8 @@
     private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
     [Inject]
     private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject]
+    private ITeamsStore TeamsStore { get; set; } = null!;
 
     private DateOnly Start { get; set; }
     private int Days { get; set; } = PlannerHelpers.DefaultDays;
@@ -244,6 +255,12 @@
 
     /// <summary>Creating needs a member to book for, so support mode can only move bookings.</summary>
     private bool CanSelect => !ClubProfileStore.IsSupportMode && MemberId > 0 && AllowedPlayModes.Count > 0;
+
+    /// <summary>Sports directors plan the home matches of their teams on the selected courts and time.</summary>
+    private bool CanPlanMatches
+        => !ClubProfileStore.IsSupportMode
+           && (ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.TeamsManage)
+               || ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.YouthTeamsManage));
 
     private int ZoomIndex => Math.Max(Array.IndexOf(PlannerHelpers.SlotWidths, SlotWidth), 0);
 
@@ -388,6 +405,11 @@
         // Bought court time is only cancelled on the Court sales page, the API refuses to move it
         if (booking.IsBought)
             return false;
+        // A court of a team match: the sports director moves it here, that changes the match. Team practice is changed on the team pages
+        if (booking.TeamMatchId is not null)
+            return CanPlanMatches;
+        if (booking.TeamId is not null)
+            return false;
         if (!PlannerHelpers.MayUsePlayMode(booking.PlayMode, ClubProfileStore.Roles, ClubProfileStore.IsSupportMode))
             return false;
         if (HasElevatedRole)
@@ -400,7 +422,8 @@
     private void OpenBooking(int bookingId)
     {
         if (!saving)
-            NavManager.NavigateToBooking(ClubId, bookingId);
+            // Back (and after deleting it) to this week of the planner, not the booking page
+            NavManager.NavigateTo($"/clubs/{ClubId}/booking/{bookingId}?Back=planner&Start={Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&Days={Days}");
     }
 
     private void OnSelectionChanged(List<PlannerRegion> selected) => regions = selected;
@@ -422,6 +445,8 @@
 
         var from = PlannerHelpers.FromUnixMilliseconds(move.From);
         var to = PlannerHelpers.FromUnixMilliseconds(move.To);
+        if (dropped.TeamMatchId is not null)
+            return await MoveMatchCourt(dropped, move.CourtId, from, to);
 
         saving = true;
         StateHasChanged();
@@ -488,6 +513,91 @@
         }
     }
 
+    /// <summary>
+    /// A court of a team match was dragged to another court or time: the match is saved with the court there (a dry run first, the bookings it
+    /// would replace are confirmed like an overbooking). The other courts keep their time; the team is told.
+    /// </summary>
+    private async Task<bool> MoveMatchCourt(BookingResult booking, int courtId, DateTimeOffset from, DateTimeOffset to)
+    {
+        saving = true;
+        StateHasChanged();
+        try
+        {
+            var matches = await TeamsStore.GetMatches(booking.TeamId!.Value);
+            if (!matches.Success || matches.Dto?.FirstOrDefault(m => m.Id == booking.TeamMatchId) is not { } match)
+            {
+                Snackbar.ShowErrorDetails(matches, BackendLocale);
+                return false;
+            }
+
+            // Dropped on another court of the same match: the two courts swap, the other one takes over the time the dragged court had
+            var swapped = courtId != booking.CourtId ? match.Courts.FirstOrDefault(c => c.CourtId == courtId) : null;
+            var own = match.Courts.FirstOrDefault(c => c.CourtId == booking.CourtId);
+            var times = match.Courts
+                .Select(c => c.CourtId == booking.CourtId ? new TeamMatchCourtTimeModel(courtId, from, to)
+                    : swapped is not null && own is not null && c.CourtId == swapped.CourtId ? new TeamMatchCourtTimeModel(booking.CourtId, own.From, own.To)
+                    : new TeamMatchCourtTimeModel(c.CourtId, c.From, c.To))
+                .ToList();
+            SaveTeamMatchModel Model(bool dryRun, List<int> confirmed) => new()
+            {
+                Opponent = match.Opponent,
+                IsHome = true,
+                StartsAt = times.Min(t => t.From),
+                EndsAt = times.Max(t => t.To),
+                CourtIds = times.ConvertAll(t => t.CourtId),
+                CourtTimes = times,
+                PlayModeId = match.PlayModeId,
+                LineupSize = match.LineupSize,
+                Round = match.Round,
+                Comment = match.Comment,
+                DryRun = dryRun,
+                ConfirmedBookingIdsToRemove = confirmed,
+            };
+
+            var check = await TeamsStore.SaveMatch(match.TeamId, match.Id, Model(true, []));
+            if (!check.Success || check.Dto is null)
+            {
+                Snackbar.ShowErrorDetails(check, BackendLocale);
+                return false;
+            }
+
+            if (check.Dto.CourtErrors.FirstOrDefault() is { } error)
+            {
+                Snackbar.Add($"{error.CourtName}: {BackendLocale.LocalizeErrorCode(error.ErrorCode, error.Details.ToArray())}", Severity.Warning);
+                return false;
+            }
+
+            var replaced = check.Dto.BookingsToRemove;
+            if (replaced.Count > 0)
+            {
+                var items = string.Join(string.Empty, replaced.Select(c =>
+                    $"<li><strong>{WebUtility.HtmlEncode(c.CourtName)}</strong> · {c.From.ToLocalTime():t}–{c.To.ToLocalTime():t} · {WebUtility.HtmlEncode(c.Title)}"
+                    + (c.PlayerNames.Count > 0 ? $" · {WebUtility.HtmlEncode(string.Join(", ", c.PlayerNames))}" : "") + "</li>"));
+                var message = new MarkupString($"<p>{WebUtility.HtmlEncode(string.Format(Locale["MatchReplaceText"], match.TeamName))}</p>"
+                    + $"<ul class=\"planner-confirm-list\">{items}</ul><p>{WebUtility.HtmlEncode(Locale["OverbookNotify"])}</p>");
+                if (await DialogService.ShowMessageBox(Locale["OverbookTitle"], message, yesText: Locale["OverbookConfirm"], cancelText: SharedLocale["Cancel"]) != true)
+                    return false;
+            }
+
+            var result = await TeamsStore.SaveMatch(match.TeamId, match.Id, Model(false, replaced.Select(b => b.BookingId).ToList()));
+            if (!result.Success)
+            {
+                Snackbar.ShowErrorDetails(result, BackendLocale);
+                return false;
+            }
+
+            Snackbar.Add(swapped is null ? Locale["MatchCourtMoved"] : string.Format(Locale["MatchCourtsSwapped"], CourtName(booking.CourtId), CourtName(courtId)),
+                Severity.Success);
+            await LoadBookings();
+            return true;
+        }
+        finally
+        {
+            saving = false;
+            StateHasChanged();
+        }
+    }
+
     /// <summary>Why a court can't take a booking at that time (blocked or closed), <c>null</c> when it can.</summary>
     private string? TargetUnavailableReason(int courtId, DateTimeOffset from, DateTimeOffset to)
     {
@@ -531,6 +641,41 @@
             new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
         var result = await dialog.Result;
         if (result is { Canceled: false })
+        {
+            await ClearSelection();
+            await Reload();
+        }
+    }
+
+    /// <summary>A home match on the selected courts, from the earliest start to the latest end of the selection (one day).</summary>
+    private async Task OpenPlanMatch()
+    {
+        var slots = SelectedSlots;
+        if (slots.Count == 0)
+            return;
+
+        var from = slots.Min(s => s.From);
+        var to = slots.Max(s => s.To);
+        if (DateOnly.FromDateTime(from.ToLocalTime().DateTime) != DateOnly.FromDateTime(to.ToLocalTime().AddTicks(-1).DateTime))
+        {
+            Snackbar.Add(Locale["PlanMatchOneDay"], Severity.Warning);
+            return;
+        }
+
+        // Every court as it was selected: its earliest start to its latest end
+        var courtTimes = slots.GroupBy(s => s.CourtId)
+            .Select(g => new TeamMatchCourtTimeModel(g.Key, g.Min(s => s.From), g.Max(s => s.To)))
+            .ToList();
+        var parameters = new DialogParameters<Teams.TeamMatchDialog>
+        {
+            { dialog => dialog.From, from },
+            { dialog => dialog.To, to },
+            { dialog => dialog.CourtIds, courtTimes.ConvertAll(c => c.CourtId) },
+            { dialog => dialog.CourtTimes, courtTimes },
+        };
+        var dialog = await DialogService.ShowAsync<Teams.TeamMatchDialog>(Locale["PlanMatch"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is { Canceled: false })
         {
             await ClearSelection();
             await Reload();

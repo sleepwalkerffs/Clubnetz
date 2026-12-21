@@ -1,0 +1,66 @@
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Shared.Controller.Teams
+
+@*
+    One match of the club's overview: what the team card shows (courts and their times, the published lineup, "can you play?" for members of the
+    team). Sports directors change or cancel it here, the captain picks the lineup. Closes with "changed" when something changed, so the overview
+    loads the week again.
+*@
+<MudDialog>
+    <DialogContent>
+        @if (match is null)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+        }
+        else
+        {
+            <TeamMatchCard Match="match" ShowTeam="true" Flat="true" OnChanged="Reload" />
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="Close">@L["Close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    /// <summary>The match as the overview has it; loaded again after a change.</summary>
+    [Parameter, EditorRequired] public TeamMatchDto Match { get; set; } = null!;
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private TeamMatchDto? match;
+    private bool changed;
+
+    protected override void OnInitialized() => match = Match;
+
+    private async Task Reload()
+    {
+        changed = true;
+        var result = await Store.GetClubMatch(Match.Id);
+        if (result is { Success: true, Dto: not null })
+        {
+            match = result.Dto;
+            return;
+        }
+
+        // Cancelled: nothing left to show
+        if (result.StatusCode != System.Net.HttpStatusCode.NotFound)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+        Close();
+    }
+
+    private void Close()
+    {
+        if (changed)
+            MudDialog.Close(DialogResult.Ok(true));
+        else
+            MudDialog.Cancel();
+    }
+}

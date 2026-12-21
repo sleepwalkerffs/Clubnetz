@@ -1,0 +1,451 @@
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Teams
+@using Bookennis.Shared.Utils
+
+@implements IDisposable
+
+@*
+    A sports director plans or changes a championship match of a team. A home match books its courts for the team (other bookings
+    there are listed and deleted after confirming, their players are told); an away match books nothing. Opened from the planner
+    (team, day, time and courts of the selection), the Teams page and My teams.
+*@
+<MudDialog ActionsClass="flex-wrap gap-2">
+    <DialogContent>
+        <div class="team-match-form">
+            @if (setup is null)
+            {
+                <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+            }
+            else
+            {
+                @if (Match is null && TeamId is null)
+                {
+                    @if (setup.Teams.Count == 0)
+                    {
+                        <MudAlert Severity="Severity.Warning" Dense="true">@L["Match_NoTeams"]</MudAlert>
+                    }
+                    else
+                    {
+                        <MudSelect T="int?" Value="teamId" ValueChanged="TeamChanged" Variant="Variant.Outlined" Label="@L["Match_Team"]" Required="true">
+                            @foreach (var team in setup.Teams)
+                            {
+                                <MudSelectItem T="int?" Value="team.Id">@(team.IsYouth ? "🧒 " : "")@team.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                }
+
+                <MudTextField T="string" Value="opponent" ValueChanged="async value => { opponent = value; await ScheduleCheck(); }" Variant="Variant.Outlined" Label="@L["Match_Opponent"]"
+                              MaxLength="100" Required="true" Immediate="true" />
+
+                <ChoiceChips TItem="bool" Items="HomeAway" Value="isHome" ValueChanged="HomeChanged" TextFunc="@(home => home ? L["Match_Home"] : L["Match_Away"])" />
+
+                <MudDatePicker Date="date" DateChanged="DateChanged" Variant="Variant.Outlined" Label="@L["Book_Date"]" PickerVariant="PickerVariant.Dialog"
+                               MinDate="@(Match is null ? DateTime.Today : null)" TitleDateFormat="@RegionalCulture.Current.DateTimeFormat.ShortDatePattern" />
+                <div class="team-match-form__row">
+                    <MudTimePicker AmPm="@RegionalCulture.Current.UsesTwelveHourClock" Time="start" TimeChanged="StartChanged" Variant="Variant.Outlined"
+                                   Label="@L["Book_Start"]" MinuteSelectionStep="30" />
+                    <MudTimePicker AmPm="@RegionalCulture.Current.UsesTwelveHourClock" Time="end" TimeChanged="EndChanged" Variant="Variant.Outlined"
+                                   Label="@(isHome ? L["Match_End"] : L["Match_EndOptional"])" MinuteSelectionStep="30" Clearable="@(!isHome)" />
+                </div>
+
+                @if (isHome)
+                {
+                    <MultiChoiceChips TItem="int" Items="TeamCourts.Select(c => c.Id)" Values="courtIds" ValuesChanged="CourtsChanged"
+                                      TextFunc="id => setup.Courts.First(c => c.Id == id).Name" Label="@L["Match_Courts"]" />
+                    @if (showCourtTimes && courtIds.Count > 0 && start is not null && end is not null)
+                    {
+                        @* Courts 3 and 6 from 16:00, courts 4 and 5 from 18:00: every court can have its own time *@
+                        <div class="team-match-form__court-times">
+                            <div class="team-match-form__court-times-title">@L["Match_CourtTimes"]</div>
+                            @foreach (var court in setup.Courts.Where(c => courtIds.Contains(c.Id)))
+                            {
+                                var (from, to) = TimeOf(court.Id);
+                                @* Keyed: a court picked or dropped above must not hand its pickers (and their time) to another court *@
+                                <div class="team-match-form__court-time" @key="court.Id">
+                                    <span class="team-match-form__court-name">@court.Name</span>
+                                    <MudTimePicker AmPm="@RegionalCulture.Current.UsesTwelveHourClock" Time="from" TimeChanged="value => CourtTimeChanged(court.Id, value, to)"
+                                                   Variant="Variant.Outlined" Margin="Margin.Dense" MinuteSelectionStep="30" Label="@L["Book_Start"]" />
+                                    <MudTimePicker AmPm="@RegionalCulture.Current.UsesTwelveHourClock" Time="to" TimeChanged="value => CourtTimeChanged(court.Id, from, value)"
+                                                   Variant="Variant.Outlined" Margin="Margin.Dense" MinuteSelectionStep="30" Label="@L["Match_End"]" />
+                                </div>
+                            }
+                            <div class="team-match-form__note">@L["Match_CourtTimesHint"]</div>
+                        </div>
+                    }
+                    else if (courtIds.Count > 1)
+                    {
+                        <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Schedule" Class="align-self-start"
+                                   OnClick="() => showCourtTimes = true">@L["Match_CourtTimesShow"]</MudButton>
+                    }
+                    <MudSelect T="int?" Value="playModeId" ValueChanged="PlayModeChanged" Variant="Variant.Outlined" Label="@L["Match_PlayMode"]"
+                               HelperText="@L["Match_PlayModeHint"]" Required="true">
+                        @foreach (var mode in setup.PlayModes)
+                        {
+                            <MudSelectItem T="int?" Value="mode.Id">
+                                <span class="team-match-form__swatch" style="background: @BookingColors.ToHex(mode.Color)"></span>@mode.Name
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                else
+                {
+                    <MudTextField T="string" @bind-Value="location" Variant="Variant.Outlined" Label="@L["Match_Location"]" MaxLength="150"
+                                  HelperText="@L["Match_LocationHint"]" />
+                }
+
+                <div class="team-match-form__row">
+                    <MudNumericField T="int" @bind-Value="lineupSize" Variant="Variant.Outlined" Label="@L["Match_LineupSize"]" Min="1" Max="20"
+                                     HelperText="@L["Match_LineupSizeHint"]" />
+                    <MudTextField T="string" @bind-Value="round" Variant="Variant.Outlined" Label="@L["Match_Round"]" MaxLength="60"
+                                  HelperText="@L["Match_RoundHint"]" />
+                </div>
+                <MudTextField T="string" @bind-Value="comment" Variant="Variant.Outlined" Label="@L["Match_Comment"]" MaxLength="500" Lines="2" AutoGrow="true" />
+
+                @if (isHome && IsComplete)
+                {
+                    <div class="team-match-form__check" aria-live="polite">
+                        @if (checking)
+                        {
+                            <div class="team-match-form__checking"><MudProgressCircular Size="Size.Small" Indeterminate="true" /> @L["Match_Checking"]</div>
+                        }
+                        else if (check is not null)
+                        {
+                            @if (check.CourtErrors.Count == 0 && check.BookingsToRemove.Count == 0)
+                            {
+                                <div class="team-match-form__ok">✓ @L["Match_CourtsFree"]</div>
+                            }
+                            @foreach (var error in check.CourtErrors)
+                            {
+                                <MudAlert Severity="Severity.Error" Dense="true">@error.CourtName: @BackendLocale.LocalizeErrorCode(error.ErrorCode, error.Details.ToArray())</MudAlert>
+                            }
+                            @if (check.BookingsToRemove.Count > 0)
+                            {
+                                <div class="team-match-form__conflicts">
+                                    <div class="team-match-form__conflicts-title">⚠️ @L.Count("Match_Conflicts", check.BookingsToRemove.Count)</div>
+                                    @foreach (var conflict in check.BookingsToRemove)
+                                    {
+                                        <div class="team-match-form__conflict">
+                                            <strong>@conflict.CourtName</strong> · @conflict.From.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)–@conflict.To.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)
+                                            · @conflict.Title@(conflict.PlayerNames.Count > 0 ? $" · {string.Join(", ", conflict.PlayerNames)}" : "")
+                                        </div>
+                                    }
+                                    <div class="team-match-form__note">@L["Match_ConflictsNotify"]</div>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+                else if (Match is { } existing && existing.Courts.Count > 0 && !isHome)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">@L["Match_AwayFreesCourts"]</MudAlert>
+                }
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="() => MudDialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="@(check is { BookingsToRemove.Count: > 0 } ? Color.Warning : Color.Primary)" OnClick="Save"
+                   Disabled="@(!IsComplete || Store.IsSaving || (isHome && (checking || check is null || check.CourtErrors.Count > 0)))">
+            @SaveText
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+
+    /// <summary>The match to change; <c>null</c> plans a new one.</summary>
+    [Parameter] public TeamMatchDto? Match { get; set; }
+
+    /// <summary>The team of a new match; <c>null</c>: the user picks one (from the planner).</summary>
+    [Parameter] public int? TeamId { get; set; }
+
+    /// <summary>A new match from the planner: the selection's day, time and courts.</summary>
+    [Parameter] public DateTimeOffset? From { get; set; }
+    [Parameter] public DateTimeOffset? To { get; set; }
+    [Parameter] public List<int> CourtIds { get; set; } = [];
+
+    /// <summary>A new match from the planner: the courts the selection gave their own time (they differ from <see cref="From"/>–<see cref="To"/>).</summary>
+    [Parameter] public List<TeamMatchCourtTimeModel> CourtTimes { get; set; } = [];
+
+    [Inject] private ITeamsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<TeamsLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private static readonly bool[] HomeAway = [true, false];
+
+    private TeamMatchSetupDto? setup;
+    private DateOnly? setupDate;
+    private int? teamId;
+    private string? opponent;
+    private bool isHome = true;
+    private DateTime? date;
+    private TimeSpan? start = new(9, 0, 0);
+    private TimeSpan? end = new(15, 0, 0);
+    private IReadOnlyCollection<int> courtIds = [];
+
+    /// <summary>Courts with their own time (local time of day); the others are booked for the match time.</summary>
+    private readonly Dictionary<int, (TimeSpan From, TimeSpan To)> courtTimes = new();
+    private bool showCourtTimes;
+    private int? playModeId;
+    private int lineupSize = 6;
+    private string? round;
+    private string? location;
+    private string? comment;
+
+    private SaveTeamMatchResult? check;
+    private bool checking;
+    private int checkVersion;
+    private CancellationTokenSource? debounce;
+
+    /// <summary>The courts of the team's sport (a club may have tennis and padel courts); all while no team is picked.</summary>
+    private IEnumerable<TeamCourtDto> TeamCourts
+        => setup?.Teams.FirstOrDefault(t => t.Id == teamId) is { } team && setup.Courts.Any(c => c.Sport == team.Sport)
+            ? setup.Courts.Where(c => c.Sport == team.Sport || courtIds.Contains(c.Id))
+            : setup?.Courts ?? [];
+
+    private bool IsComplete
+        => teamId is not null && !string.IsNullOrWhiteSpace(opponent) && date is not null && start is not null && lineupSize is >= 1 and <= 20
+           && (!isHome || (end is not null && end > start && courtIds.Count > 0 && playModeId is not null));
+
+    private string SaveText
+        => check is { BookingsToRemove.Count: > 0 } && isHome
+            ? L.Count("Match_SaveReplacing", check.BookingsToRemove.Count)
+            : Match is null ? L["Match_Plan"] : L["Match_Save"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Match is { } match)
+        {
+            var local = match.StartsAt.ToLocalTime();
+            teamId = match.TeamId;
+            opponent = match.Opponent;
+            isHome = match.IsHome;
+            date = local.Date;
+            start = local.TimeOfDay;
+            end = match.EndsAt?.ToLocalTime().TimeOfDay;
+            courtIds = match.Courts.Select(c => c.CourtId).ToList();
+            foreach (var court in match.Courts.Where(c => c.From != match.StartsAt || c.To != match.EndsAt))
+                courtTimes[court.CourtId] = (court.From.ToLocalTime().TimeOfDay, court.To.ToLocalTime().TimeOfDay);
+            playModeId = match.PlayModeId;
+            lineupSize = match.LineupSize;
+            round = match.Round;
+            location = match.Location;
+            comment = match.Comment;
+        }
+        else
+        {
+            teamId = TeamId;
+            if (From is { } from)
+            {
+                var local = from.ToLocalTime();
+                date = local.Date;
+                start = local.TimeOfDay;
+                end = To?.ToLocalTime().TimeOfDay;
+                courtIds = CourtIds;
+                foreach (var court in CourtTimes.Where(c => c.From != from || c.To != To))
+                    courtTimes[court.CourtId] = (court.From.ToLocalTime().TimeOfDay, court.To.ToLocalTime().TimeOfDay);
+            }
+            else
+            {
+                date = DateTime.Today.AddDays(1);
+            }
+        }
+
+        showCourtTimes = courtTimes.Count > 0;
+        await LoadSetup();
+        // The match itself still shows the courts that were booked when the play mode or season changed
+        if (Match is null && teamId is { } id && setup?.Teams.FirstOrDefault(t => t.Id == id) is { } team)
+            ApplyTeamDefaults(team);
+        await ScheduleCheck();
+    }
+
+    private async Task LoadSetup()
+    {
+        var day = DateOnly.FromDateTime(date ?? DateTime.Today);
+        if (setupDate == day)
+            return;
+
+        var result = await Store.GetMatchSetup(day);
+        if (!result.Success || result.Dto is null)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            MudDialog.Cancel();
+            return;
+        }
+
+        setup = result.Dto;
+        setupDate = day;
+        // A team of another season can't play on that day
+        if (Match is null && TeamId is null && teamId is { } id && setup.Teams.All(t => t.Id != id))
+            teamId = null;
+        if (Match is null && TeamId is null && teamId is null && setup.Teams.Count == 1)
+            TeamChanged(setup.Teams[0].Id);
+    }
+
+    private void TeamChanged(int? value)
+    {
+        teamId = value;
+        if (setup?.Teams.FirstOrDefault(t => t.Id == value) is { } team)
+            ApplyTeamDefaults(team);
+        _ = ScheduleCheck();
+    }
+
+    /// <summary>A team usually plays with the play mode and lineup size of its last match.</summary>
+    private void ApplyTeamDefaults(TeamMatchTeamDto team)
+    {
+        if (team.LastLineupSize is { } size)
+            lineupSize = size;
+        if (team.LastPlayModeId is { } mode && setup!.PlayModes.Any(p => p.Id == mode))
+            playModeId = mode;
+        else if (playModeId is null && setup!.PlayModes.Count == 1)
+            playModeId = setup.PlayModes[0].Id;
+    }
+
+    private async Task HomeChanged(bool value)
+    {
+        isHome = value;
+        await ScheduleCheck();
+    }
+
+    private async Task DateChanged(DateTime? value)
+    {
+        date = value;
+        await LoadSetup();
+        await ScheduleCheck();
+    }
+
+    private async Task StartChanged(TimeSpan? value)
+    {
+        // The end moves along, so the length of the match stays
+        if (start is { } old && end is { } oldEnd && value is { } newStart && oldEnd > old)
+            end = newStart + (oldEnd - old) is var moved && moved < TimeSpan.FromDays(1) ? moved : oldEnd;
+        start = value;
+        await ScheduleCheck();
+    }
+
+    private async Task EndChanged(TimeSpan? value)
+    {
+        end = value;
+        await ScheduleCheck();
+    }
+
+    private async Task CourtsChanged(IReadOnlyCollection<int> values)
+    {
+        courtIds = values;
+        foreach (var removed in courtTimes.Keys.Where(id => !values.Contains(id)).ToList())
+            courtTimes.Remove(removed);
+        await ScheduleCheck();
+    }
+
+    /// <summary>When the court is booked: its own time, or the match time.</summary>
+    private (TimeSpan From, TimeSpan To) TimeOf(int courtId)
+        => courtTimes.TryGetValue(courtId, out var own) ? own : (start ?? TimeSpan.Zero, end ?? TimeSpan.Zero);
+
+    private async Task CourtTimeChanged(int courtId, TimeSpan? from, TimeSpan? to)
+    {
+        // A picker may report the value it was given: only a real change counts
+        if (from is null || to is null || (from, to) == TimeOf(courtId))
+            return;
+
+        if (from == start && to == end)
+            courtTimes.Remove(courtId);
+        else
+            courtTimes[courtId] = (from.Value, to.Value);
+        await ScheduleCheck();
+    }
+
+    private async Task PlayModeChanged(int? value)
+    {
+        playModeId = value;
+        await ScheduleCheck();
+    }
+
+    private SaveTeamMatchModel Model(bool dryRun)
+    {
+        var startsAt = new DateTimeOffset(date!.Value.Date + start!.Value);
+        return new SaveTeamMatchModel
+        {
+            Opponent = opponent?.Trim() ?? "",
+            IsHome = isHome,
+            StartsAt = startsAt,
+            EndsAt = end is { } e && e > start ? new DateTimeOffset(date.Value.Date + e) : null,
+            CourtIds = isHome ? courtIds.ToList() : [],
+            CourtTimes = isHome
+                ? courtTimes.Where(c => courtIds.Contains(c.Key))
+                    .Select(c => new TeamMatchCourtTimeModel(c.Key, new DateTimeOffset(date.Value.Date + c.Value.From), new DateTimeOffset(date.Value.Date + c.Value.To)))
+                    .ToList()
+                : [],
+            PlayModeId = isHome ? playModeId : null,
+            LineupSize = lineupSize,
+            Round = round,
+            Location = isHome ? null : location,
+            Comment = comment,
+            DryRun = dryRun,
+            ConfirmedBookingIdsToRemove = check?.BookingsToRemove.Select(b => b.BookingId).ToList() ?? [],
+        };
+    }
+
+    /// <summary>Checks the courts shortly after the last change, so picking several courts sends one request.</summary>
+    private async Task ScheduleCheck()
+    {
+        debounce?.Cancel();
+        debounce?.Dispose();
+        debounce = new CancellationTokenSource();
+        var token = debounce.Token;
+        var version = ++checkVersion;
+        check = null;
+        checking = isHome && IsComplete;
+        StateHasChanged();
+        if (!checking)
+            return;
+
+        try
+        {
+            await Task.Delay(400, token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        var result = await Store.SaveMatch(teamId!.Value, Match?.Id, Model(dryRun: true));
+        if (version != checkVersion)
+            return;
+
+        checking = false;
+        if (!result.Success || result.Dto is null)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+        else
+            check = result.Dto;
+        StateHasChanged();
+    }
+
+    private async Task Save()
+    {
+        var result = await Store.SaveMatch(teamId!.Value, Match?.Id, Model(dryRun: false));
+        if (!result.Success || result.Dto?.Match is null)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            // Somebody booked in the meantime: show the new list
+            await ScheduleCheck();
+            return;
+        }
+
+        Snackbar.Add(Match is null ? L["Match_Planned"] : L["Match_Saved"], Severity.Success);
+        MudDialog.Close(DialogResult.Ok(result.Dto.Match));
+    }
+
+    public void Dispose()
+    {
+        debounce?.Cancel();
+        debounce?.Dispose();
+    }
+}

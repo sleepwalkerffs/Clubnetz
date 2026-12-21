@@ -45,5 +45,7 @@ public static class BookingAnonymizer
                 IsBought = false,
                 TeamId = null,
                 TeamName = null,
+                TeamMatchId = null,
+                TeamMatchOpponent = null,
             };
 }

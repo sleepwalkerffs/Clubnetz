@@ -408,4 +408,19 @@
   <data name="OpenMyTeams" xml:space="preserve">
     <value>Open My teams</value>
   </data>
+  <data name="TeamMatchIndicator" xml:space="preserve">
+    <value>Match: {0} – {1}</value>
+  </data>
+  <data name="TeamMatchHint" xml:space="preserve">
+    <value>This court is booked for a championship match. The sports director changes it in the planner or on the Teams page, the captain frees the courts when the team is done.</value>
+  </data>
+  <data name="TeamMatchHint@Table" xml:space="preserve">
+    <value>This table is booked for a championship match. The sports director changes it in the planner or on the Teams page, the captain frees the tables when the team is done.</value>
+  </data>
+  <data name="BackToPlanner" xml:space="preserve">
+    <value>Back to the planner</value>
+  </data>
+  <data name="ShowMatch" xml:space="preserve">
+    <value>Show the match</value>
+  </data>
 </root>

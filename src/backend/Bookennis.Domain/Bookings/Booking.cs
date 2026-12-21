@@ -47,9 +47,43 @@ public class Booking : TenantDomainEntity, IAggregateRoot
     /// </summary>
     public int? TeamId { get; private set; }
 
-    public bool IsTeamPractice => TeamId is not null;
+    /// <summary>
+    /// The team match this court is booked for (<c>Teams.TeamMatch</c>, one booking per court). A match is a team booking too (<see cref="TeamId"/>
+    /// is set), but not a practice: it is planned, moved and cancelled with the match only.
+    /// </summary>
+    public int? TeamMatchId { get; private set; }
+
+    public bool IsTeamPractice => TeamId is not null && TeamMatchId is null;
+
+    public bool IsTeamMatch => TeamMatchId is not null;
 
     public void MarkAsTeamPractice(int teamId) => TeamId = teamId;
+
+    public void MarkAsTeamMatch(int teamId, int teamMatchId)
+    {
+        TeamId = teamId;
+        TeamMatchId = teamMatchId;
+    }
+
+    /// <summary>The players of the lineup who play on this court of the match. Raises no event: the court and the time did not change.</summary>
+    public void SetMatchPlayers(IEnumerable<int> memberIds)
+    {
+        if (!IsTeamMatch)
+            throw new InvalidOperationException("Only the courts of a team match get the lineup");
+
+        players.Clear();
+        players.AddRange(memberIds.Distinct().Select(id => new BookingPlayer(this, id)));
+    }
+
+    /// <summary>"We're done": the court of the match is free from <paramref name="end"/>. Raises no event, nothing else changes.</summary>
+    public void EndMatchEarly(DateTimeOffset end)
+    {
+        if (!IsTeamMatch)
+            throw new InvalidOperationException("Only the courts of a team match end early");
+
+        if (end > Interval.From && end < Interval.To)
+            Interval = new DateTimeOffsetInterval(Interval.From, end);
+    }
 
     /// <summary>A member takes part in the practice. Raises no event: nothing about the booked court or time changed.</summary>
     public void JoinPractice(int memberId)

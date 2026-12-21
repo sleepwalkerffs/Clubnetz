@@ -24,6 +24,21 @@ public interface ITeamsHttpClient
     Task<HttpResult> CancelPractice(int teamId, int bookingId, CancellationToken cancellationToken = default);
     Task<HttpResult> SetPracticePlayers(int teamId, int bookingId, SetPracticePlayersModel model, CancellationToken cancellationToken = default);
     Task<HttpResult> AnswerPractice(int teamId, int bookingId, int memberId, bool takesPart, CancellationToken cancellationToken = default);
+
+    Task<HttpResult<TeamMatchSetupDto>> GetMatchSetup(DateOnly date, CancellationToken cancellationToken = default);
+    Task<HttpResult<List<TeamMatchDto>>> GetMatches(int teamId, CancellationToken cancellationToken = default);
+    Task<HttpResult<SaveTeamMatchResult>> SaveMatch(int teamId, int? matchId, SaveTeamMatchModel model, CancellationToken cancellationToken = default);
+    Task<HttpResult> CancelMatch(int teamId, int matchId, CancellationToken cancellationToken = default);
+    Task<HttpResult> AnswerMatch(int teamId, int matchId, int memberId, TeamMatchAnswer? answer, CancellationToken cancellationToken = default);
+    Task<HttpResult<TeamMatchLineupDto>> GetLineup(int teamId, int matchId, CancellationToken cancellationToken = default);
+    Task<HttpResult<TeamMatchDto>> SetLineup(int teamId, int matchId, SetTeamMatchLineupModel model, CancellationToken cancellationToken = default);
+    Task<HttpResult<TeamMatchDto>> EndMatchEarly(int teamId, int matchId, EndTeamMatchEarlyModel model, CancellationToken cancellationToken = default);
+
+    /// <summary>The matches of all teams of the club between the local dates (the overview).</summary>
+    Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
+
+    /// <summary>One match of the club, as the overview shows it.</summary>
+    Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId, CancellationToken cancellationToken = default);
 }
 
 public class TeamsHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOptions) : ITeamsHttpClient
@@ -82,4 +97,40 @@ public class TeamsHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOp
         var response = takesPart ? await httpClient.PostAsync(url, null, cancellationToken) : await httpClient.DeleteAsync(url, cancellationToken);
         return await response.AsHttpResult(jsonOptions, cancellationToken);
     }
+
+    public async Task<HttpResult<TeamMatchSetupDto>> GetMatchSetup(DateOnly date, CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync($"match-setup?date={date:yyyy-MM-dd}", cancellationToken)).AsHttpResult<TeamMatchSetupDto>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<List<TeamMatchDto>>> GetMatches(int teamId, CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync($"{teamId}/matches", cancellationToken)).AsHttpResult<List<TeamMatchDto>>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<SaveTeamMatchResult>> SaveMatch(int teamId, int? matchId, SaveTeamMatchModel model, CancellationToken cancellationToken = default)
+    {
+        var response = matchId is { } id
+            ? await httpClient.PutAsJsonAsync($"{teamId}/matches/{id}", model, jsonOptions, cancellationToken)
+            : await httpClient.PostAsJsonAsync($"{teamId}/matches", model, jsonOptions, cancellationToken);
+        return await response.AsHttpResult<SaveTeamMatchResult>(jsonOptions, cancellationToken);
+    }
+
+    public async Task<HttpResult> CancelMatch(int teamId, int matchId, CancellationToken cancellationToken = default)
+        => await (await httpClient.DeleteAsync($"{teamId}/matches/{matchId}", cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult> AnswerMatch(int teamId, int matchId, int memberId, TeamMatchAnswer? answer, CancellationToken cancellationToken = default)
+        => await (await httpClient.PutAsJsonAsync($"{teamId}/matches/{matchId}/answers/{memberId}", new AnswerTeamMatchModel { Answer = answer }, jsonOptions, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<TeamMatchLineupDto>> GetLineup(int teamId, int matchId, CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync($"{teamId}/matches/{matchId}/lineup", cancellationToken)).AsHttpResult<TeamMatchLineupDto>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<TeamMatchDto>> SetLineup(int teamId, int matchId, SetTeamMatchLineupModel model, CancellationToken cancellationToken = default)
+        => await (await httpClient.PutAsJsonAsync($"{teamId}/matches/{matchId}/lineup", model, jsonOptions, cancellationToken)).AsHttpResult<TeamMatchDto>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<TeamMatchDto>> EndMatchEarly(int teamId, int matchId, EndTeamMatchEarlyModel model, CancellationToken cancellationToken = default)
+        => await (await httpClient.PostAsJsonAsync($"{teamId}/matches/{matchId}/end", model, jsonOptions, cancellationToken)).AsHttpResult<TeamMatchDto>(jsonOptions, cancellationToken);
+
+    // The overview has its own controller next to the teams
+    public async Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync($"../TeamMatches?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}", cancellationToken)).AsHttpResult<List<TeamMatchDto>>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId, CancellationToken cancellationToken = default)
+        => await (await httpClient.GetAsync($"../TeamMatches/{matchId}", cancellationToken)).AsHttpResult<TeamMatchDto>(jsonOptions, cancellationToken);
 }

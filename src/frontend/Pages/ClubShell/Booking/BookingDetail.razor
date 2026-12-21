@@ -14,6 +14,10 @@
 @using Bookennis.Client.Services.Store.ClubProfile
 @using Bookennis.Client.Services.Store.Family
 @using Bookennis.Client.Services.Store.Members
+@using Bookennis.Client.Services.Store.Teams
+@using Bookennis.Client.Localization.Pages.Teams
+@using Bookennis.Client.Pages.ClubShell.Teams
+@using Bookennis.Shared.Controller.Teams
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Booking
 @using Bookennis.Shared.Controller.Booking.Shared
@@ -25,7 +29,7 @@
 {
     if (notFound)
     {
-        <NotFoundState Title="@Locale["BookingNotFound"]" BackHref="@CalendarUrl" BackText="@Locale["BackToCalendar"]" />
+        <NotFoundState Title="@Locale["BookingNotFound"]" BackHref="@BackUrl" BackText="@BackText" />
     }
     else
     {
@@ -41,8 +45,8 @@ else
 
     <div class="booking-detail">
         <div>
-            <MudButton Href="@CalendarUrl" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack">
-                @Locale["BackToCalendar"]
+            <MudButton Href="@BackUrl" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowBack">
+                @BackText
             </MudButton>
         </div>
 
@@ -74,16 +78,27 @@ else
                     {
                         <span class="detail-chip"><MudIcon Icon="@Icons.Material.Filled.PointOfSale" Size="Size.Small" /> @Locale["BoughtIndicator"]</span>
                     }
-                    @if (booking.TeamName is not null)
+                    @if (booking is { TeamName: { } matchTeam, TeamMatchOpponent: { } opponent })
+                    {
+                        <span class="detail-chip">🏆 @string.Format(Locale["TeamMatchIndicator"], matchTeam, opponent)</span>
+                    }
+                    else if (booking.TeamName is not null)
                     {
                         <span class="detail-chip">👥 @string.Format(Locale["TeamPracticeIndicator"], booking.TeamName)</span>
                     }
                 </div>
             </div>
 
-            @if (!isEditing && (userIsAllowedToEdit || userIsAllowedToDelete))
+            @if (!isEditing && (userIsAllowedToEdit || userIsAllowedToDelete || CanChangeMatch))
             {
                 <div class="detail-hero__actions">
+                    @if (CanChangeMatch)
+                    {
+                        <LoadButton Icon="@Icons.Material.Filled.Edit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="false"
+                                    Loading="@processing" OnClick="@ChangeMatch">
+                            @TeamsL["Btn_EditMatch"]
+                        </LoadButton>
+                    }
                     @if (userIsAllowedToEdit)
                     {
                         <LoadButton Icon="@Icons.Material.Filled.Edit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="false"
@@ -122,7 +137,12 @@ else
         {
             @* Team practice belongs to the team: the captain books and cancels it, players say "I'm in" on My teams *@
             <MudAlert Severity="Severity.Info" Class="mb-4">
-                @Locale["TeamPracticeHint"]
+                @Locale[booking.TeamMatchId is null ? "TeamPracticeHint" : "TeamMatchHint"]
+                @if (match is not null)
+                {
+                    <MudLink Class="ml-1" OnClick="ShowMatch">@Locale["ShowMatch"]</MudLink>
+                    <span class="ml-1">·</span>
+                }
                 <MudLink Href="@($"clubs/{ClubId}/my-teams")" Class="ml-1">@Locale["OpenMyTeams"]</MudLink>
             </MudAlert>
         }
@@ -244,6 +264,10 @@ else
     private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
     [Inject]
     private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject]
+    private ITeamsStore TeamsStore { get; set; } = null!;
+    [Inject]
+    private IStringLocalizer<TeamsLocale> TeamsL { get; set; } = null!;
 
     [Parameter]
     public int ClubId { get; set; }
@@ -251,6 +275,9 @@ else
     public int BookingEntryId { get; set; }
 
     private BookingResult? booking;
+
+    /// <summary>The team match this court belongs to (its details, and "Change match" for the sports director).</summary>
+    private TeamMatchDto? match;
     private bool notFound;
     private bool processing;
     private bool isEditing;
@@ -488,7 +515,7 @@ else
             if (request.Success)
             {
                 Snackbar.Add(Locale["BookingDeleted"], Severity.Success);
-                NavManager.NavigateTo(CalendarUrl);
+                NavManager.NavigateTo(BackUrl);
                 return;
             }
             Snackbar.ShowErrorDetails(request, BackendLocale);
@@ -519,7 +546,7 @@ else
             if (request.Success)
             {
                 Snackbar.Add(Locale["BookingDeleted"], Severity.Success);
-                NavManager.NavigateTo(CalendarUrl);
+                NavManager.NavigateTo(BackUrl);
                 return;
             }
             Snackbar.ShowErrorDetails(request, BackendLocale);
@@ -558,7 +585,67 @@ else
         await BookingStore.LoadBooking(BookingEntryId);
         booking = BookingStore.Booking?.BookingEntryId == BookingEntryId ? BookingStore.Booking : null;
         notFound = booking is null;
+
+        match = null;
+        if (booking?.TeamMatchId is { } matchId && !booking.IsAnonymized)
+        {
+            var result = await TeamsStore.GetClubMatch(matchId);
+            // Without the match the page shows the booking as before
+            match = result is { Success: true, Dto: not null } ? result.Dto : null;
+        }
     }
+
+    /// <summary>A sports director changes the whole match here (courts, times), as long as it hasn't started.</summary>
+    private bool CanChangeMatch => match is { CanManage: true } && match.StartsAt > DateTimeOffset.Now;
+
+    /// <summary>
+    /// Opens the match dialog with all its courts. The match books its courts anew when they change, so this booking may be gone afterwards:
+    /// then back to where the user came from.
+    /// </summary>
+    private async Task ChangeMatch()
+    {
+        var parameters = new DialogParameters<TeamMatchDialog> { { d => d.Match, match! } };
+        var dialog = await DialogService.ShowAsync<TeamMatchDialog>(string.Format(TeamsL["Match_EditTitle"], match!.TeamName), parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is not { Canceled: false })
+            return;
+
+        await LoadBooking();
+        if (notFound)
+            NavManager.NavigateTo(BackUrl);
+    }
+
+    private async Task ShowMatch()
+    {
+        var parameters = new DialogParameters<TeamMatchDetailDialog> { { d => d.Match, match! } };
+        var dialog = await DialogService.ShowAsync<TeamMatchDetailDialog>($"{match!.TeamName} – {match.Opponent}", parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true });
+        if (await dialog.Result is not { Canceled: false })
+            return;
+
+        await LoadBooking();
+        if (notFound)
+            NavManager.NavigateTo(BackUrl);
+    }
+
+    /// <summary>Opened from the planner ("planner"): back there, at the week it showed.</summary>
+    [SupplyParameterFromQuery(Name = "Back")]
+    public string? BackQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "Start")]
+    public DateOnly? BackStart { get; set; }
+
+    [SupplyParameterFromQuery(Name = "Days")]
+    public int? BackDays { get; set; }
+
+    private bool FromPlanner => BackQuery == "planner";
+
+    private string BackUrl
+        => FromPlanner
+            ? $"/clubs/{ClubId}/planner{(BackStart is { } start ? $"?Start={start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&Days={BackDays}" : "")}"
+            : CalendarUrl;
+
+    private string BackText => FromPlanner ? Locale["BackToPlanner"] : Locale["BackToCalendar"];
 
     private string CalendarUrl
     {

@@ -59,7 +59,7 @@ public static class TeamPracticeRules
         var to = region.StartOfDay(weekStart.AddDays(7)).ToUniversalTime();
 
         var practices = await context.Bookings
-            .Where(b => b.TeamId == teamId && b.Interval.From >= from && b.Interval.From < to)
+            .Where(b => b.TeamId == teamId && b.TeamMatchId == null && b.Interval.From >= from && b.Interval.From < to)
             .Select(b => new { b.Interval.From, b.Interval.To })
             .ToListAsync(cancellationToken);
 
@@ -82,7 +82,8 @@ public static class TeamPracticeRules
         var booking = await context.Bookings.Include(b => b.Players).FirstOrDefaultAsync(b => b.Id == bookingId, cancellationToken)
             ?? throw new EntityNotFoundException(typeof(Booking), bookingId);
 
-        return booking.TeamId == teamId
+        // The courts of a match are the team's too, but they are planned with the match
+        return booking.TeamId == teamId && booking.TeamMatchId is null
             ? booking
             : throw new PreconditionException(TeamPracticeErrorCode.NotAPracticeOfTeam, "The booking is not a practice of the team");
     }
@@ -98,7 +99,7 @@ public static class TeamPracticeRules
         var to = booking.Interval.To;
         return await context.Bookings
             .Include(b => b.Players)
-            .Where(b => b.TeamId == teamId && b.Interval.From == from && b.Interval.To == to)
+            .Where(b => b.TeamId == teamId && b.TeamMatchId == null && b.Interval.From == from && b.Interval.To == to)
             .OrderBy(b => b.Id)
             .ToListAsync(cancellationToken);
     }
@@ -439,7 +440,7 @@ public record GetMyTeams(int ClubId, int UserId, int? TeamId = null) : IQuery<Li
             var practices = await (
                 from booking in context.Bookings
                 join court in context.Courts on booking.CourtId equals court.Id
-                where booking.TeamId != null && teamIds.Contains(booking.TeamId.Value) && booking.Interval.To > recentFrom
+                where booking.TeamId != null && booking.TeamMatchId == null && teamIds.Contains(booking.TeamId.Value) && booking.Interval.To > recentFrom
                 orderby booking.Interval.From
                 select new PracticeRow(
                     booking.TeamId!.Value,
@@ -459,6 +460,15 @@ public record GetMyTeams(int ClubId, int UserId, int? TeamId = null) : IQuery<Li
                 where memberIds.Contains(member.Id)
                 select new { member.Id, user.FullName, user.LastName, user.FirstName }
             ).ToDictionaryAsync(m => m.Id, cancellationToken);
+
+            // Matches that are not over (an away match without an end until the day after it)
+            var matches = (await TeamMatchRules.Read(
+                    context,
+                    request.ClubId,
+                    request.UserId,
+                    context.TeamMatches.Where(m => teamIds.Contains(m.TeamId) && (m.EndsAt != null ? m.EndsAt > now : m.StartsAt > now.AddDays(-1))),
+                    cancellationToken))
+                .ToLookup(m => m.TeamId);
 
             TeamRosterEntryDto Entry(int memberId) => new(memberId, names.TryGetValue(memberId, out var name) ? name.FullName : "");
 
@@ -509,6 +519,7 @@ public record GetMyTeams(int ClubId, int UserId, int? TeamId = null) : IQuery<Li
                     ThisWeek = thisWeek,
                     UpcomingPractices = ofTeamPractices.Where(p => p[0].To > now).Select(ToDto).ToList(),
                     RecentPractices = canBook ? ofTeamPractices.Where(p => p[0].To <= now).OrderByDescending(p => p[0].From).Select(ToDto).ToList() : [],
+                    UpcomingMatches = matches[team.Id].ToList(),
                 });
             }
 

@@ -117,4 +117,28 @@
   <data name="TeamPracticeSeries_Body" xml:space="preserve">
     <value>{0} am {1} und {2} weitere Termine. Tippe, um zu- oder abzusagen.</value>
   </data>
+  <data name="TeamMatchPlanned_Title" xml:space="preserve">
+    <value>{0}: Spiel geplant</value>
+  </data>
+  <data name="TeamMatchChanged_Title" xml:space="preserve">
+    <value>{0}: Spiel geändert</value>
+  </data>
+  <data name="TeamMatchCancelled_Title" xml:space="preserve">
+    <value>{0}: Spiel abgesagt</value>
+  </data>
+  <data name="TeamMatchHome_Body" xml:space="preserve">
+    <value>Heimspiel gegen {0} am {1}.</value>
+  </data>
+  <data name="TeamMatchAway_Body" xml:space="preserve">
+    <value>Auswärtsspiel bei {0} am {1}.</value>
+  </data>
+  <data name="TeamMatchLineup_Title" xml:space="preserve">
+    <value>{0}: Die Aufstellung steht</value>
+  </data>
+  <data name="TeamMatchLineup_Body" xml:space="preserve">
+    <value>Gegen {0} am {1}: {2}</value>
+  </data>
+  <data name="TeamMatchReminder_Title" xml:space="preserve">
+    <value>{0}: Kannst du spielen?</value>
+  </data>
 </root>

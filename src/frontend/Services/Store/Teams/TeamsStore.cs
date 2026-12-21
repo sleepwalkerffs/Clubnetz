@@ -34,6 +34,19 @@ public interface ITeamsStore : ISemaphoreStore
     Task<HttpResult> CancelPractice(int teamId, int bookingId);
     Task<HttpResult> SetPracticePlayers(int teamId, int bookingId, List<int> memberIds);
     Task<HttpResult> AnswerPractice(int teamId, int bookingId, int memberId, bool takesPart);
+
+    Task<HttpResult<TeamMatchSetupDto>> GetMatchSetup(DateOnly date);
+    Task<HttpResult<List<TeamMatchDto>>> GetMatches(int teamId);
+
+    /// <summary>Plans (<paramref name="matchId"/> <c>null</c>) or changes a match; with <c>DryRun</c> only checks it.</summary>
+    Task<HttpResult<SaveTeamMatchResult>> SaveMatch(int teamId, int? matchId, SaveTeamMatchModel model);
+    Task<HttpResult> CancelMatch(int teamId, int matchId);
+    Task<HttpResult> AnswerMatch(int teamId, int matchId, int memberId, TeamMatchAnswer? answer);
+    Task<HttpResult<TeamMatchLineupDto>> GetLineup(int teamId, int matchId);
+    Task<HttpResult<TeamMatchDto>> SetLineup(int teamId, int matchId, SetTeamMatchLineupModel model);
+    Task<HttpResult<TeamMatchDto>> EndMatchEarly(int teamId, int matchId, List<int> courtIds);
+    Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to);
+    Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId);
 }
 
 /// <summary>
@@ -136,6 +149,42 @@ public class TeamsStore(ITeamsHttpClient httpClient) : SemaphoreStore, ITeamsSto
 
     public Task<HttpResult> AnswerPractice(int teamId, int bookingId, int memberId, bool takesPart)
         => RunInSavingContextAsync(async cancellationToken => await httpClient.AnswerPractice(teamId, bookingId, memberId, takesPart, cancellationToken), nameof(AnswerPractice));
+
+    // Matches: the pages reload what they show after a change (my teams, the team's list, the overview)
+
+    public async Task<HttpResult<TeamMatchSetupDto>> GetMatchSetup(DateOnly date)
+        => await httpClient.GetMatchSetup(date);
+
+    public async Task<HttpResult<List<TeamMatchDto>>> GetMatches(int teamId)
+        => await httpClient.GetMatches(teamId);
+
+    public async Task<HttpResult<SaveTeamMatchResult>> SaveMatch(int teamId, int? matchId, SaveTeamMatchModel model)
+        => model.DryRun
+            // A check runs while the user types: it doesn't block saving
+            ? await httpClient.SaveMatch(teamId, matchId, model)
+            : (HttpResult<SaveTeamMatchResult>)await RunInSavingContextAsync(async cancellationToken => await httpClient.SaveMatch(teamId, matchId, model, cancellationToken), nameof(SaveMatch));
+
+    public Task<HttpResult> CancelMatch(int teamId, int matchId)
+        => RunInSavingContextAsync(async cancellationToken => await httpClient.CancelMatch(teamId, matchId, cancellationToken), nameof(CancelMatch));
+
+    public Task<HttpResult> AnswerMatch(int teamId, int matchId, int memberId, TeamMatchAnswer? answer)
+        => RunInSavingContextAsync(async cancellationToken => await httpClient.AnswerMatch(teamId, matchId, memberId, answer, cancellationToken), nameof(AnswerMatch));
+
+    public async Task<HttpResult<TeamMatchLineupDto>> GetLineup(int teamId, int matchId)
+        => await httpClient.GetLineup(teamId, matchId);
+
+    public async Task<HttpResult<TeamMatchDto>> SetLineup(int teamId, int matchId, SetTeamMatchLineupModel model)
+        => (HttpResult<TeamMatchDto>)await RunInSavingContextAsync(async cancellationToken => await httpClient.SetLineup(teamId, matchId, model, cancellationToken), nameof(SetLineup));
+
+    public async Task<HttpResult<TeamMatchDto>> EndMatchEarly(int teamId, int matchId, List<int> courtIds)
+        => (HttpResult<TeamMatchDto>)await RunInSavingContextAsync(
+            async cancellationToken => await httpClient.EndMatchEarly(teamId, matchId, new EndTeamMatchEarlyModel { CourtIds = courtIds }, cancellationToken), nameof(EndMatchEarly));
+
+    public async Task<HttpResult<List<TeamMatchDto>>> GetClubMatches(DateOnly from, DateOnly to)
+        => await httpClient.GetClubMatches(from, to);
+
+    public async Task<HttpResult<TeamMatchDto>> GetClubMatch(int matchId)
+        => await httpClient.GetClubMatch(matchId);
 
     private async Task<HttpResult<TeamDto>> SaveTeam(Func<CancellationToken, Task<HttpResult<TeamDto>>> save, string name)
     {

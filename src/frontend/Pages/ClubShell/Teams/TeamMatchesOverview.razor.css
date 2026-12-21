@@ -1,0 +1,134 @@
+.matches-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.matches-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.matches-toolbar__nav,
+.matches-toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.matches-toolbar ::deep .mud-button-root {
+    text-transform: none;
+    font-weight: 700;
+}
+
+.matches-week {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.matches-week__title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.matches-empty {
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--mud-palette-text-secondary);
+    border: 2px dashed var(--mud-palette-lines-inputs);
+}
+
+.matches-day {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    break-inside: avoid;
+}
+
+.matches-day__title {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mud-palette-text-secondary);
+}
+
+.matches-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--mud-palette-surface);
+    border: 1px solid var(--mud-palette-lines-default);
+    border-left: 4px solid var(--mud-palette-primary);
+    break-inside: avoid;
+}
+
+.matches-row {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.matches-row:hover,
+.matches-row:focus-visible {
+    background: var(--mud-palette-action-default-hover);
+    outline: none;
+}
+
+.matches-row:focus-visible {
+    box-shadow: 0 0 0 2px var(--mud-palette-primary);
+}
+
+.matches-row--away {
+    border-left-color: var(--mud-palette-secondary);
+}
+
+.matches-row__time,
+.matches-row__title {
+    font-weight: 800;
+}
+
+.matches-row__badge {
+    margin-right: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.matches-row__details,
+.matches-row__lineup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.matches-row__details {
+    align-items: center;
+    margin-top: 4px;
+}
+
+@media (max-width: 599px) {
+    .matches-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+}
+
+@media print {
+    .matches-row {
+        padding: 6px 8px;
+    }
+}

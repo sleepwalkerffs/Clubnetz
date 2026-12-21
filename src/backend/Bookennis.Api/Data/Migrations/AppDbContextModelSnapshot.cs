@@ -324,6 +324,18 @@ namespace Bookennis.Api.Data.Migrations
                 .StartsAt(10L)
                 .IncrementsBy(10);
 
+            modelBuilder.HasSequence<int>("TeamMatchAvailabilities_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
+            modelBuilder.HasSequence<int>("TeamMatches_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
+            modelBuilder.HasSequence<int>("TeamMatchLineupEntries_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
             modelBuilder.HasSequence<int>("TeamMembers_Id_Sequence")
                 .StartsAt(10L)
                 .IncrementsBy(10);
@@ -1775,6 +1787,9 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<int?>("TeamId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("TeamMatchId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TimeZoneInfoId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1790,6 +1805,8 @@ namespace Bookennis.Api.Data.Migrations
                     b.HasIndex("RecurringBookingSeriesId");
 
                     b.HasIndex("TeamId");
+
+                    b.HasIndex("TeamMatchId");
 
                     b.ToTable("Bookings");
                 });
@@ -4118,6 +4135,143 @@ namespace Bookennis.Api.Data.Migrations
                     b.ToTable("Teams");
                 });
 
+            modelBuilder.Entity("Bookennis.Domain.Teams.TeamMatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "TeamMatches_Id_Sequence");
+
+                    b.Property<DateTimeOffset?>("AvailabilityReminderSentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.PrimitiveCollection<int[]>("CourtIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasDefaultValueSql("'{}'::integer[]");
+
+                    b.Property<string>("CourtTimes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<DateTimeOffset?>("EndsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsHome")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LineupPublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LineupSize")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Opponent")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("PlayModeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Round")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayModeId");
+
+                    b.HasIndex("ClubId", "StartsAt");
+
+                    b.HasIndex("TeamId", "StartsAt");
+
+                    b.ToTable("TeamMatches");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Teams.TeamMatchAvailability", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "TeamMatchAvailabilities_Id_Sequence");
+
+                    b.Property<int>("Answer")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeamMatchId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("TeamMatchId", "MemberId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TeamMatchAvailabilities_TeamMatchId_MemberId");
+
+                    b.ToTable("TeamMatchAvailabilities");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Teams.TeamMatchLineupEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "TeamMatchLineupEntries_Id_Sequence");
+
+                    b.Property<bool>("IsSubstitute")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeamMatchId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("TeamMatchId", "MemberId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_TeamMatchLineupEntries_TeamMatchId_MemberId");
+
+                    b.ToTable("TeamMatchLineupEntries");
+                });
+
             modelBuilder.Entity("Bookennis.Domain.Teams.TeamMember", b =>
                 {
                     b.Property<int>("Id")
@@ -5712,6 +5866,11 @@ namespace Bookennis.Api.Data.Migrations
                     b.HasOne("Bookennis.Domain.Teams.Team", null)
                         .WithMany()
                         .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Bookennis.Domain.Teams.TeamMatch", null)
+                        .WithMany()
+                        .HasForeignKey("TeamMatchId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.OwnsOne("Bookennis.Global.Intervals.DateTimeOffsetInterval", "Interval", b1 =>
@@ -8494,6 +8653,153 @@ namespace Bookennis.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Bookennis.Domain.Teams.TeamMatch", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Clubs.PlayMode", null)
+                        .WithMany()
+                        .HasForeignKey("PlayModeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Bookennis.Domain.Teams.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("TeamMatches");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Teams.TeamMatchAvailability", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Teams.TeamMatch", "TeamMatch")
+                        .WithMany("Availabilities")
+                        .HasForeignKey("TeamMatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("TeamMatchAvailabilities");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+
+                    b.Navigation("TeamMatch");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Teams.TeamMatchLineupEntry", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Teams.TeamMatch", "TeamMatch")
+                        .WithMany("Lineup")
+                        .HasForeignKey("TeamMatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("TeamMatchLineupEntries");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+
+                    b.Navigation("TeamMatch");
+                });
+
             modelBuilder.Entity("Bookennis.Domain.Teams.TeamMember", b =>
                 {
                     b.HasOne("Bookennis.Domain.Members.Member", null)
@@ -8902,6 +9208,13 @@ namespace Bookennis.Api.Data.Migrations
                     b.Navigation("Members");
 
                     b.Navigation("PracticeWindows");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Teams.TeamMatch", b =>
+                {
+                    b.Navigation("Availabilities");
+
+                    b.Navigation("Lineup");
                 });
 #pragma warning restore 612, 618
         }

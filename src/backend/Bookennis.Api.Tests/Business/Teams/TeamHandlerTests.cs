@@ -161,7 +161,7 @@ public class TeamHandlerTests(TestFixture fixture) : TestBase(fixture)
         });
 
         var unconfirmed = () => SendAsync(new DeleteTeam(TestDataSeed.ClubId, AdminUser, team.Id, false));
-        (await unconfirmed.Should().ThrowAsync<PreconditionException>()).Which.ErrorDetails.Should().Equal("1");
+        (await unconfirmed.Should().ThrowAsync<PreconditionException>()).Which.ErrorDetails.Should().Equal("1", "0");
 
         var result = await SendAsync(new DeleteTeam(TestDataSeed.ClubId, AdminUser, team.Id, true));
 

@@ -32,7 +32,7 @@ public record GetBooking(int Id, int? AnonymousViewerUserId = null) : IQuery<Boo
 
                // IgnoreQueryFilters (needed for players of other clubs) switches the tenant filter off for the whole query, so the club is checked here
                where bookingEntry.Id == request.Id && bookingEntry.ClubId == currentClub.Id
-               select new { Booking = bookingEntry, Users = users, PlayMode = playMode, IsBought = context.CourtPurchases.Any(p => p.BookingId == bookingEntry.Id), TeamName = context.Teams.Where(t => t.Id == bookingEntry.TeamId).Select(t => t.Name).FirstOrDefault() }
+               select new { Booking = bookingEntry, Users = users, PlayMode = playMode, IsBought = context.CourtPurchases.Any(p => p.BookingId == bookingEntry.Id), TeamName = context.Teams.Where(t => t.Id == bookingEntry.TeamId).Select(t => t.Name).FirstOrDefault(), TeamMatchOpponent = context.TeamMatches.Where(m => m.Id == bookingEntry.TeamMatchId).Select(m => m.Opponent).FirstOrDefault() }
            ).SingleRequiredAsync(cancellationToken);
 
             var allMemberIds = booking.Users.Select(u => u.Id).ToList();
@@ -79,7 +79,9 @@ public record GetBooking(int Id, int? AnonymousViewerUserId = null) : IQuery<Boo
                     booking.Booking.IsExcludedFromSeries,
                             IsBought: booking.IsBought,
                             TeamId: booking.Booking.TeamId,
-                            TeamName: booking.TeamName
+                            TeamName: booking.TeamName,
+                            TeamMatchId: booking.Booking.TeamMatchId,
+                            TeamMatchOpponent: booking.TeamMatchOpponent
                 );
 
             if (request.AnonymousViewerUserId is not { } viewerUserId)

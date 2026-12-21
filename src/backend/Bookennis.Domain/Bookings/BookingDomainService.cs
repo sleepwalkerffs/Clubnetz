@@ -120,16 +120,16 @@ public class BookingDomainService : IBookingDomainService
             if (!context.IsPurchase && !participant.Member.CanParticipate && !participant.IsAtpParticipant && !Sports.Covers(participant.EnrolledSports, context.Court.Sport))
                 throw new PreconditionException(ErrorCode.PlayerNotEnrolledForSport, [participant.FullName, context.Court.Sport.ToString()], $"User {participant.FullName} is not enrolled for {context.Court.Sport}");
 
-            if (!context.IsTeamPractice && participant.ActiveBookingsAtTimeOfReservation > 0 && context.PlayMode.IsChargingBookingSubscription)
+            if (!context.IsTeamBooking && participant.ActiveBookingsAtTimeOfReservation > 0 && context.PlayMode.IsChargingBookingSubscription)
                 throw new PreconditionException(ErrorCode.PlayerHasActiveBookingAtBookedInterval, [participant.FullName], $"User {participant.FullName} has already an booked at that time");
 
-            if (!context.IsTeamPractice && !isSpontaneousBooking && participant.BookingsOnThatDay > 0 && context.PlayMode.IsChargingBookingSubscription)
+            if (!context.IsTeamBooking && !isSpontaneousBooking && participant.BookingsOnThatDay > 0 && context.PlayMode.IsChargingBookingSubscription)
                 throw new PreconditionException(ErrorCode.CannotBookInAdvanceTwice, [participant.FullName], $"User {participant.FullName} cannot book twice in advance on a day");
 
-            if (!context.IsTeamPractice && !isSpontaneousBooking && context.PlayMode.IsChargingBookingSubscription && participant.UpcomingBookingsCount >= BookingsPerWeekLimit(participant.Member, context.ClubBookingsPerWeek))
+            if (!context.IsTeamBooking && !isSpontaneousBooking && context.PlayMode.IsChargingBookingSubscription && participant.UpcomingBookingsCount >= BookingsPerWeekLimit(participant.Member, context.ClubBookingsPerWeek))
                 throw new PreconditionException(ErrorCode.MaximumReservationsReached, [participant.FullName], $"User {participant.FullName} has reached the maximum amount of reservations");
 
-            if (!context.IsTeamPractice && context.PlayMode.MaxBookingsPerSeason is not null && participant.PlayModeBookingsInSeasonCount >= context.PlayMode.MaxBookingsPerSeason.Value)
+            if (!context.IsTeamBooking && context.PlayMode.MaxBookingsPerSeason is not null && participant.PlayModeBookingsInSeasonCount >= context.PlayMode.MaxBookingsPerSeason.Value)
                 throw new PreconditionException(ErrorCode.MaxBookingsPerSeasonReached, [participant.FullName, context.PlayMode.Name], $"User {participant.FullName} has reached the maximum bookings per season for {context.PlayMode.Name}");
         }
 
@@ -139,17 +139,19 @@ public class BookingDomainService : IBookingDomainService
         if (context.CourtBlockingTitles.Count > 0)
             throw new PreconditionException(ErrorCode.CourtBlocked, [string.Join(", ", context.CourtBlockingTitles)], "Court is blocked during booked time");
 
-        if (!context.IsPurchase && !context.IsTeamPractice && context.PlayMode.FixedPlayerCount is not null && context.PlayMode.FixedPlayerCount != context.Participants.Count)
+        if (!context.IsPurchase && !context.IsTeamBooking && context.PlayMode.FixedPlayerCount is not null && context.PlayMode.FixedPlayerCount != context.Participants.Count)
         {
             throw new PreconditionException(ErrorCode.InvalidAmountOfPlayers, [context.PlayMode.Name, context.PlayMode.FixedPlayerCount.Value.ToString()],
                 $"{context.PlayMode.Name} requires {context.PlayMode.FixedPlayerCount} players");
         }
 
         var duration = offsetInterval.To - offsetInterval.From;
-        if (context.PlayMode.FixedDuration is not null && context.PlayMode.FixedDuration != duration)
+        // A team match lasts as long as the sports director planned it, whatever the length of the play mode it books with
+        if (context.PlayMode.FixedDuration is not null && context.PlayMode.FixedDuration != duration && !context.IsTeamMatch)
             throw new PreconditionException(ErrorCode.InvalidTime, [context.PlayMode.Name, duration.TotalHours.ToString()], $"Cannot play {context.PlayMode.Name} for {duration.TotalHours} hours");
 
-        if (context.IntersectingBookings.Count > 0 && !context.PlayMode.CanOverbook)
+        // A team match replaces what is on its courts (the sports director confirmed it, the players are told)
+        if (context.IntersectingBookings.Count > 0 && !context.PlayMode.CanOverbook && !context.IsTeamMatch)
             throw new PreconditionException(ErrorCode.CourtOccupied, "Court is already occupied during booked time");
 
         if (!context.PlayMode.CommentAllowed && comment.CleanNullable() is not null)
@@ -197,6 +199,16 @@ public class BookingDomainService : IBookingDomainService
         /// (bookings per week and day, same time, per season) and a fixed player count don't apply. Court, opening hours and blockings do.
         /// </summary>
         public bool IsTeamPractice { get; init; }
+
+        /// <summary>
+        /// A court of a team match (<c>Booking.TeamMatchId</c>): like a practice the limits of the players and a fixed player count don't apply,
+        /// and it may be booked over other bookings whatever the play mode (the sports director confirmed deleting them). Court, opening hours
+        /// and blockings apply.
+        /// </summary>
+        public bool IsTeamMatch { get; init; }
+
+        /// <summary>A practice or a match of a team: the limits of the players don't apply.</summary>
+        public bool IsTeamBooking => IsTeamPractice || IsTeamMatch;
 
         /// <summary>
         /// Bookings per week of the club (<see cref="Club.ConcurrentAllowedBookings"/>): the limit of members without an own value

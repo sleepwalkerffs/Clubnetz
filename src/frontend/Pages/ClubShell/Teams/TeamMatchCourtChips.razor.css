@@ -1,0 +1,32 @@
+.court-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+.court-chips__group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.court-chips__chip {
+    min-width: 28px;
+    padding: 1px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-background-gray);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.court-chips__time {
+    margin-left: 2px;
+    font-size: 0.8rem;
+    color: var(--mud-palette-text-secondary);
+    white-space: nowrap;
+}
