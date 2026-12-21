@@ -201,6 +201,16 @@ a {
     letter-spacing: -0.02em;
 }
 
+/* The keyword line above the short headline, part of the h1 */
+.hero__kicker {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: #a7f3d0;
+}
+
 .hero__lead {
     margin-top: 18px;
     font-size: 1.15rem;

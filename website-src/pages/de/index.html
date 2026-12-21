@@ -74,12 +74,12 @@ nav: home
         <div class="hero">
             <div class="wrap hero__grid">
                 <div>
-                    <h1>Platzbuchung und Vereinsverwaltung für Tennis- und Padelvereine</h1>
-                    <p class="hero__lead">Eine App für den ganzen Verein, auf jedem Handy. Weniger Zettelwirtschaft für den Vorstand, keine Anrufe und Papierlisten mehr für die Mitglieder.</p>
+                    <h1><span class="hero__kicker">Platzbuchung und Vereinsverwaltung für Tennis- und Padelvereine</span> Euer ganzer Verein in einer App</h1>
+                    <p class="hero__lead">Platzbuchung, Mitgliederverwaltung, Beiträge und Buchhaltung an einem Ort. Dazu Statistiken zur Auslastung eurer Plätze und Abzeichen, die eure Mitglieder motivieren. Läuft auf jedem Handy, ohne App-Download.</p>
                     <ul class="hero__points">
+                        <li>Der Vorstand hat Mitglieder, Kalender, News und Clubheim an einem Ort</li>
+                        <li>Mitgliedsbeiträge werden online bezahlt und landen als Vorschlag in der Buchhaltung</li>
                         <li>Mitglieder buchen einen Platz mit wenigen Klicks und finden Mitspieler ohne WhatsApp-Gruppe</li>
-                        <li>Mitgliedsbeiträge werden online bezahlt, und der Kassier sieht, wer bezahlt hat</li>
-                        <li>Mitglieder, Kalender, News, Clubheim und Buchhaltung an einem Ort</li>
                     </ul>
                     <div class="hero__actions">
                         <a class="btn btn--primary" href="{{demo}}">Demo öffnen <span aria-hidden="true">→</span></a>
@@ -117,11 +117,43 @@ nav: home
 
                 <div class="tabs" data-tabs>
                     <div class="tabs__list" role="tablist" aria-label="Wer Clubnetz nutzt">
-                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true">Mitglieder</button>
-                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Vorstand</button>
+                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="true">Vorstand</button>
                         <button type="button" role="tab" id="tab-treasurer" aria-controls="panel-treasurer" aria-selected="false" tabindex="-1">Kassier</button>
+                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" tabindex="-1">Mitglieder</button>
                         <button type="button" role="tab" id="tab-clubhouse" aria-controls="panel-clubhouse" aria-selected="false" tabindex="-1">Clubheim</button>
                     </div>
+
+                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
+                        <div class="tour__text">
+                            <h3>Mitgliederverwaltung, Plätze und Termine an einem Ort</h3>
+                            <p>Mitglieder und Saisonen, Plätze und Regeln, Rollen und Rechte, Veranstaltungen, News und E-Mails. Platzsperren für Turniere und Instandhaltung, und Statistiken, die zeigen, wie die Plätze wirklich genutzt werden.</p>
+                            <ul class="checks">
+                                <li>Öffnungszeiten, Primetime und Kontingente werden automatisch geprüft</li>
+                                <li>News per E-Mail an alle, die Jugend oder ausgewählte Rollen</li>
+                                <li>Nichtmitglieder kaufen freie Platzzeit zu euren Preisen</li>
+                            </ul>
+                            <p class="tabs__links"><a href="{{url:feature-members}}">Mitglieder und Beiträge</a> · <a href="{{url:feature-events}}">Veranstaltungen und News</a> · <a href="{{demo:Admin}}">Als Vorstand in der Demo ansehen</a></p>
+                        </div>
+                        <figure class="shot">
+                            {{media:board}}
+                        </figure>
+                    </article>
+
+                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
+                        <div class="tour__text">
+                            <h3>Beiträge online kassieren, Buchhaltung automatisch vorbereitet</h3>
+                            <p>Mitglieder wählen ihren Tarif und zahlen mit Karte oder SEPA-Lastschrift. Bezahlte Beiträge, Platzverkäufe und Auszahlungen kommen als Buchungsvorschläge in die Buchhaltung, und importierte Kontoauszüge werden Zeile für Zeile zugeordnet.</p>
+                            <ul class="checks">
+                                <li>Wer bezahlt hat und wer nicht, Überweisungen und Barzahlungen mit einem Klick erfasst</li>
+                                <li>Belege mit der Handykamera, Rechnungen mit Zahlungs-QR-Code</li>
+                                <li>Jahresabschluss zum Ausdrucken und eine Rolle für die Rechnungsprüfer</li>
+                            </ul>
+                            <p class="tabs__links"><a href="{{url:feature-members}}">Mitgliedsbeiträge</a> · <a href="{{url:feature-accounting}}">Buchhaltung</a> · <a href="{{demo:Treasurer}}">Als Kassier in der Demo ansehen</a></p>
+                        </div>
+                        <figure class="shot">
+                            {{media:treasurer}}
+                        </figure>
+                    </article>
 
                     <article class="tabs__panel tour__row" id="panel-members" role="tabpanel" aria-labelledby="tab-members">
                         <div class="tour__text">
@@ -139,41 +171,9 @@ nav: home
                         </figure>
                     </article>
 
-                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
-                        <div class="tour__text">
-                            <h3>Der Verein an einem Ort statt in fünf Listen</h3>
-                            <p>Mitglieder und Saisonen, Plätze und Regeln, Rollen und Rechte, Veranstaltungen, News und E-Mails. Platzsperren für Turniere und Instandhaltung, und Statistiken, die zeigen, wie die Plätze wirklich genutzt werden.</p>
-                            <ul class="checks">
-                                <li>Öffnungszeiten, Primetime und Kontingente werden automatisch geprüft</li>
-                                <li>News per E-Mail an alle, die Jugend oder ausgewählte Rollen</li>
-                                <li>Nichtmitglieder kaufen freie Platzzeit zu euren Preisen</li>
-                            </ul>
-                            <p class="tabs__links"><a href="{{url:feature-members}}">Mitglieder und Beiträge</a> · <a href="{{url:feature-events}}">Veranstaltungen und News</a> · <a href="{{demo:Admin}}">Als Vereins-Admin in der Demo ansehen</a></p>
-                        </div>
-                        <figure class="shot">
-                            {{media:board}}
-                        </figure>
-                    </article>
-
-                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
-                        <div class="tour__text">
-                            <h3>Beiträge und Buchhaltung fast von selbst</h3>
-                            <p>Mitglieder wählen ihren Tarif und zahlen mit Karte oder SEPA-Lastschrift. Bezahlte Beiträge, Platzverkäufe und Auszahlungen kommen als Buchungsvorschläge in die Buchhaltung, und importierte Kontoauszüge werden Zeile für Zeile zugeordnet.</p>
-                            <ul class="checks">
-                                <li>Wer bezahlt hat und wer nicht, Überweisungen und Barzahlungen mit einem Klick erfasst</li>
-                                <li>Belege mit der Handykamera, Rechnungen mit Zahlungs-QR-Code</li>
-                                <li>Jahresabschluss zum Ausdrucken und eine Rolle für die Rechnungsprüfer</li>
-                            </ul>
-                            <p class="tabs__links"><a href="{{url:feature-members}}">Mitgliedsbeiträge</a> · <a href="{{url:feature-accounting}}">Buchhaltung</a> · <a href="{{demo:Treasurer}}">Als Kassier in der Demo ansehen</a></p>
-                        </div>
-                        <figure class="shot">
-                            {{media:treasurer}}
-                        </figure>
-                    </article>
-
                     <article class="tabs__panel tour__row" id="panel-clubhouse" role="tabpanel" aria-labelledby="tab-clubhouse">
                         <div class="tour__text">
-                            <h3>Clubheim-Rechnungen statt Zettel hinter der Theke</h3>
+                            <h3>Getränke und Speisen im Clubheim digital abrechnen</h3>
                             <p>Der Wirt bucht Getränke und Speisen auf die Rechnung eines Mitglieds oder Gasts. Bezahlt wird am Ende bar, mit Karte oder in der App, und das Geld geht an den Wirt.</p>
                             <ul class="checks">
                                 <li>Karte mit Preisen, schnell angetippt</li>
@@ -191,6 +191,32 @@ nav: home
             </div>
         </section>
 
+        <section id="statistik" class="alt">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">Statistik und Abzeichen</p>
+                    <h2>Auswertungen für den Vorstand, Motivation für die Mitglieder</h2>
+                    <p>Aus den Buchungen entstehen Auswertungen für den Vorstand, dazu Abzeichen und Ranglisten für die Mitglieder.</p>
+                </div>
+                <div class="tour__row">
+                    <div class="tour__text">
+                        <h3>Wissen, wie die Plätze genutzt werden</h3>
+                        <p>Auslastung pro Stunde und Platz, der Primetime-Anteil und die vollsten Tage, im Vergleich zur letzten Saison.</p>
+                        <ul class="checks">
+                            <li>Stufen-Abzeichen fürs Spielen und besondere Auszeichnungen vom Vorstand</li>
+                            <li>Ranglisten pro Sportart, getrennt nach Tennis und Padel</li>
+                            <li>Am Saisonende bekommt jeder seine Saison als Story: Stunden am Platz, liebste Partner und Abzeichen</li>
+                        </ul>
+                        <p>Das Modul Statistiken kostet {{price:module:Statistics}} pro Platz und Jahr und ist in den Paketen Clubleben und Komplett enthalten.</p>
+                        <p class="tabs__links"><a href="{{url:feature-statistics}}">Statistiken und Abzeichen</a></p>
+                    </div>
+                    <figure class="shot">
+                        {{media:statistics}}
+                    </figure>
+                </div>
+            </div>
+        </section>
+
         <section id="demo" class="demo-band">
             <div class="wrap">
                 <div class="section-head section-head--light">
@@ -200,7 +226,7 @@ nav: home
                 </div>
                 <div class="demo-cards">
                     <a class="demo-card" href="{{demo:Member}}"><span class="demo-card__emoji" aria-hidden="true">🎾</span><strong>Als Mitglied</strong><span>Platz buchen, Mitspieler finden, Abzeichen ansehen</span></a>
-                    <a class="demo-card" href="{{demo:Admin}}"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>Als Vereins-Admin</strong><span>Mitglieder, Plätze, Regeln, Veranstaltungen und News</span></a>
+                    <a class="demo-card" href="{{demo:Admin}}"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>Als Vorstand</strong><span>Mitglieder, Plätze, Regeln, Veranstaltungen und News</span></a>
                     <a class="demo-card" href="{{demo:Treasurer}}"><span class="demo-card__emoji" aria-hidden="true">📒</span><strong>Als Kassier</strong><span>Mitgliedsbeiträge, Platzverkauf und Buchhaltung</span></a>
                     <a class="demo-card" href="{{demo:ClubhouseHost}}"><span class="demo-card__emoji" aria-hidden="true">🍺</span><strong>Als Wirt</strong><span>Rechnungen für Getränke und Speisen</span></a>
                 </div>
@@ -223,11 +249,12 @@ nav: home
                         <li>Preisgarantie für {{price:guarantee}} Jahre</li>
                         <li>Alle Preise inkl. 20&nbsp;% USt.</li>
                     </ul>
-                    <p style="margin-top: 22px"><a class="btn btn--solid" href="{{url:pricing}}">Preise und Beispiele</a></p>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="{{calculator}}">Preis für euren Verein berechnen</a></p>
+                    <p><a href="{{url:pricing}}">Alle Preise und Beispiele</a></p>
                 </div>
                 <div class="example-box">
-                    <p class="example-box__title">Beispiel: 4 Plätze, 150 Mitglieder, Paket Clubleben</p>
-                    <p class="example">{{example:4:150:clubleben}}</p>
+                    <p class="example-box__title">Beispiel: 4 Plätze, 150 Mitglieder, Paket Verwaltung</p>
+                    <p class="example">{{example:4:150:verwaltung}}</p>
                     <p class="example-box__title">Beispiel: 2 Plätze, 140 Mitglieder, nur die Basis</p>
                     <p class="example">{{example:2:140:}}</p>
                 </div>
@@ -243,7 +270,7 @@ nav: home
                 <ol class="steps">
                     <li>
                         <h3>Demo ausprobieren</h3>
-                        <p>Klickt euch als Mitglied, Vereins-Admin oder Kassier durch. Ohne Anmeldung.</p>
+                        <p>Klickt euch als Mitglied, Vorstand oder Kassier durch. Ohne Anmeldung.</p>
                     </li>
                     <li>
                         <h3>Verein registrieren</h3>
