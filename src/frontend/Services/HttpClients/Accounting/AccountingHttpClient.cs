@@ -160,6 +160,12 @@ public class AccountingHttpClient(HttpClient httpClient, JsonSerializerOptions j
         return await (await httpClient.PostAsync("bank-statements", form, cancellationToken)).AsHttpResult<BankImportResultDto>(jsonOptions, cancellationToken);
     }
 
+    public async Task<HttpResult<BankImportResultDto>> ImportDemoBankStatement(CancellationToken cancellationToken = default)
+        => await (await httpClient.PostAsync("demo-bank-statement/import", null, cancellationToken)).AsHttpResult<BankImportResultDto>(jsonOptions, cancellationToken);
+
+    public async Task<HttpResult<FileDownload>> CreateDemoBankStatement(CancellationToken cancellationToken = default)
+        => await (await httpClient.PostAsync("demo-bank-statement", null, cancellationToken)).AsFileHttpResult(jsonOptions, cancellationToken);
+
     public async Task<HttpResult<List<BankStatementImportDto>>> GetBankStatementImports(int? moneyAccountId, CancellationToken cancellationToken = default)
         => await (await httpClient.GetAsync(moneyAccountId is { } id ? $"bank-statements?moneyAccountId={id.ToString(CultureInfo.InvariantCulture)}" : "bank-statements", cancellationToken))
             .AsHttpResult<List<BankStatementImportDto>>(jsonOptions, cancellationToken);

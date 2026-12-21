@@ -65,6 +65,10 @@ public sealed record DemoClubContent
     public required string KidsTrainingComment { get; init; }
     /// <summary>The teams of the running season: men, women and a youth team.</summary>
     public required DemoTeamNames Teams { get; init; }
+
+    /// <summary>The championship matches of the teams.</summary>
+    public required DemoTeamMatches TeamMatches { get; init; }
+
     public required string PadelMeetupComment { get; init; }
     public required string[] BookingComments { get; init; }
     public required string PlayRequestComment { get; init; }
@@ -82,7 +86,39 @@ public sealed record DemoClubContent
 
     public required string MembershipFeeCategory { get; init; }
     public required DemoAccountingEntry[] AccountingEntries { get; init; }
+
+    /// <summary>What the bank import is tried with: open invoices, rules and the lines of the sample statement (<see cref="DemoBankStatement"/>).</summary>
+    public required DemoBankSample BankSample { get; init; }
 }
+
+/// <summary>
+/// The sample bank statement and what it is matched with. <see cref="FeeNote"/> marks the membership orders whose fee is a suggestion until the
+/// statement comes (<see cref="FeeDaysAgo"/>). The days ago count from the day of the seed.
+/// </summary>
+public sealed record DemoBankSample(
+    string FileName,
+    string? Iban,
+    string? AccountNumber,
+    string? RoutingNumber,
+    int OpeningBankCents,
+    int OpeningCashCents,
+    string InvoiceAddress,
+    string InvoiceTaxNumber,
+    string InvoiceFooter,
+    DemoInvoice[] Invoices,
+    string FeeNote,
+    string FeeText,
+    int[] FeeDaysAgo,
+    DemoBankLine[] Lines);
+
+/// <summary>An issued invoice; <see cref="PaidDaysAgo"/> = the day its money is on the sample statement, <c>null</c> = still unpaid.</summary>
+public sealed record DemoInvoice(string Recipient, string Address, string Subject, string Text, string Category, int AmountCents, int DaysAgo, int? PaidDaysAgo);
+
+/// <summary>
+/// A line of the sample statement without an invoice or suggestion. With <see cref="RuleMatch"/> there is a rule that books it to
+/// <see cref="RuleCategory"/>, without one the visitor books it.
+/// </summary>
+public sealed record DemoBankLine(string? Counterparty, string Reference, int AmountCents, int DaysAgo, string? RuleMatch = null, string? RuleCategory = null, string? RuleText = null);
 
 /// <summary>
 /// An entry of the accounting in the running year: once on <see cref="Month"/>/<see cref="Day"/>, or every month on <see cref="Day"/>
@@ -96,6 +132,15 @@ public sealed record DemoCourt(string Name, string Alias, Sport Sport, bool IsIn
 public sealed record DemoPlayModeNames(string Singles, string Doubles, string Padel, string Training, string TeamMatch);
 
 public sealed record DemoTeamNames(string Men, string Women, string Youth);
+
+/// <summary>
+/// The championship: a league per team, <see cref="Round"/> with <c>{0}</c> = the league and <c>{1}</c> = the round, a comment for the match that
+/// is running and for the next one, and the clubs to play against.
+/// </summary>
+public sealed record DemoTeamMatches(string MenLeague, string WomenLeague, string YouthLeague, string Round, string RunningComment, string NextComment, DemoOpponent[] Opponents);
+
+/// <summary>Another club, with the place its home matches are played.</summary>
+public sealed record DemoOpponent(string Name, string Location);
 
 public sealed record DemoPerson(string FirstName, string LastName, Gender Gender, DateOnly Birthday, MemberRole[] Roles, DemoPersona? Persona = null)
 {
@@ -164,6 +209,8 @@ public static class DemoContent
             new("Platz 4", "P4", Sport.Tennis, false),
             new("Halle 1", "H1", Sport.Tennis, true),
             new("Halle 2", "H2", Sport.Tennis, true),
+            new("Halle 3", "H3", Sport.Tennis, true),
+            new("Halle 4", "H4", Sport.Tennis, true),
             new("Padel 1", "PA1", Sport.Padel, true),
             new("Padel 2", "PA2", Sport.Padel, true),
         ],
@@ -213,7 +260,7 @@ public static class DemoContent
         ],
         Announcements =
         [
-            new("Hallensaison hat begonnen", "Die Freiplätze sind bis Ende März im **Winterschlaf**. Gespielt wird jetzt in **Halle 1 und 2** und auf den beiden Padel-Plätzen.\n\nBitte denkt an saubere Hallenschuhe. Wer noch keine Hallenstunde hat, findet im Buchungsplan freie Zeiten am Vormittag und am Wochenende.", true, 20, null),
+            new("Hallensaison hat begonnen", "Die Freiplätze sind bis Ende März im **Winterschlaf**. Gespielt wird jetzt in **Halle 1 bis 4** und auf den beiden Padel-Plätzen.\n\nBitte denkt an saubere Hallenschuhe. Wer noch keine Hallenstunde hat, findet im Buchungsplan freie Zeiten am Vormittag und am Wochenende.", true, 20, null),
             new("Padel-Schnupperabende", "Jeden Freitag ab 18 Uhr treffen sich Padel-Neulinge auf **Padel 1**. Schläger und Bälle sind vorhanden, einfach vorbeikommen!\n\nAnmeldung über die *Spielersuche* in der App.", false, 9, 60),
             new("Neue Mitgliedsbeiträge für {0}", "Die Jahreshauptversammlung hat die Beiträge für die nächste Saison beschlossen. Die Übersicht findet ihr unter *Mitgliedschaft*. Familien zahlen weiterhin einen Pauschalbetrag.", false, 3, null),
             new("Danke an alle Helferinnen und Helfer!", "Beim Saisonabschluss haben über 20 Mitglieder mitgeholfen. Ein besonderer Dank geht an das Team vom Clubhaus für den Schweinsbraten.", false, 38, 30),
@@ -245,6 +292,17 @@ public static class DemoContent
         WinterBreakTitle = "Winterpause Freiplätze",
         KidsTrainingComment = "Kindertraining",
         Teams = new("Herren 1", "Damen 1", "U12"),
+        TeamMatches = new("Landesliga B Herren", "Landesliga Damen", "Jugendliga U12", "{0}, Runde {1}",
+            "Zuerst die Einzel, anschließend die Doppel. Zuschauer sind herzlich willkommen!",
+            "Treffpunkt eine halbe Stunde vor Beginn. Bitte sagt bald Bescheid, ob ihr spielen könnt.",
+            [
+                new("TC Sonnberg", "Tennisanlage Sonnberg, Waldweg 2"),
+                new("UTC Steinbach", "Sportzentrum Steinbach"),
+                new("TC Mühltal", "Tennisanlage Mühltal, Bachgasse 11"),
+                new("TC Ahornsee", "Tennisanlage Ahornsee, Seestraße 4"),
+                new("TC Tannhof", "Sportpark Tannhof"),
+                new("TC Rosenau", "Tennisanlage Rosenau, Am Sportpark 3"),
+            ]),
         PadelMeetupComment = "Padel-Schnupperabend",
         BookingComments = ["Revanche!", "Trainingsmatch", "Mit Ballmaschine", "Doppel-Runde"],
         PlayRequestComment = "Wer hat Lust auf ein Doppel nach der Arbeit?",
@@ -272,6 +330,32 @@ public static class DemoContent
             new("Saisonabschluss Einnahmen", "4310", 104000, 10, 12, Cash: true),
             new("Reparatur Netzpfosten", "5400", 21500, 11, 4),
         ],
+        BankSample = new(
+            "Kontoauszug-TC-Lindenau.xml",
+            "AT611904300234573201",
+            null,
+            null,
+            1843250,
+            41500,
+            "Sportplatzweg 7\n1234 Lindenau",
+            "123456789",
+            "Vielen Dank für die Unterstützung unseres Vereins!",
+            [
+                new("Autohaus Lindner GmbH", "Hauptstraße 12\n1234 Lindenau", "Bandenwerbung Halle", "Werbebande in der Tennishalle, 2 Stück", "4400", 110000, 27, 16),
+                new("Bäckerei Kornfeld", "Marktplatz 5\n1234 Lindenau", "Inserat Vereinszeitung", "Inserat, halbe Seite", "4400", 24000, 24, null),
+                new("Volksschule Lindenau", "Schulgasse 1\n1234 Lindenau", "Schnuppertennis für Schulklassen", "Tennis-Schnupperstunden, 6 Einheiten", "4110", 48000, 20, 11),
+                new("TC Rosenau", "Am Sportpark 3\n1240 Rosenau", "Hallenmiete Trainingstag", "Hallenmiete, 2 Plätze für 6 Stunden", "4100", 36000, 13, 4),
+            ],
+            "Überweisung angekündigt",
+            "Mitgliedsbeitrag",
+            [9, 5],
+            [
+                new("FunkNet Telekom GmbH", "Internet Clubhaus, Kundennummer 4471120", -3490, 14, "FunkNet", "5700", "Internet Clubhaus"),
+                new("Gemeindewerke Lindenau", "Wasser und Kanal", -21240, 8, "Gemeindewerke", "5300", "Wasser und Kanal"),
+                new(null, "Kontoführung", -1890, 1, "Kontoführung", "5710", "Bankspesen Kontoführung"),
+                new("Familie Pichler", "Spende für die Jugendarbeit", 25000, 3),
+                new("Sporthandel Winter", "Tennisbälle Jugend, Rechnung 88213", -14990, 2),
+            ]),
     };
 
     public static readonly DemoClubContent UnitedStates = new()
@@ -294,6 +378,8 @@ public static class DemoContent
             new("Court 2", "C2", Sport.Tennis, false),
             new("Court 3", "C3", Sport.Tennis, true),
             new("Court 4", "C4", Sport.Tennis, true),
+            new("Court 5", "C5", Sport.Tennis, true),
+            new("Court 6", "C6", Sport.Tennis, true),
             new("Padel A", "PA", Sport.Padel, true),
             new("Padel B", "PB", Sport.Padel, true),
         ],
@@ -341,7 +427,7 @@ public static class DemoContent
         ],
         Announcements =
         [
-            new("Indoor season is on", "Courts 1 and 2 are closed for the winter. Play on **Courts 3 and 4** and on both padel courts.\n\nClean indoor shoes only, please.", true, 18, null),
+            new("Indoor season is on", "Courts 1 and 2 are closed for the winter. Play on **Courts 3 to 6** and on both padel courts.\n\nClean indoor shoes only, please.", true, 18, null),
             new("Padel beginners night", "Every Friday from 6 pm on **Padel A**. Rackets and balls are there, just show up!", false, 8, 60),
             new("{0} membership rates", "The board set the rates for next season. You find them under *Membership*. Family plans stay at a flat rate.", false, 2, null),
         ],
@@ -370,6 +456,17 @@ public static class DemoContent
         WinterBreakTitle = "Outdoor courts closed for winter",
         KidsTrainingComment = "Junior clinic",
         Teams = new("Men's League", "Women's League", "Juniors U12"),
+        TeamMatches = new("Men's Division B", "Women's Division A", "Junior League U12", "{0}, round {1}",
+            "Singles first, doubles right after. Come and cheer for the team!",
+            "We meet half an hour before the start. Please let us know soon whether you can play.",
+            [
+                new("Maple Grove Tennis Club", "Maple Grove, 40 Orchard Road"),
+                new("Riverside Racquet Club", "Riverside Sports Center"),
+                new("Oak Hill Tennis Club", "Oak Hill, 215 Summit Avenue"),
+                new("Northfield Tennis Center", "Northfield Tennis Center"),
+                new("Cedar Park Tennis Club", "Cedar Park, 8 Lakeside Lane"),
+                new("Willow Creek Club", "Willow Creek, 77 Mill Street"),
+            ]),
         PadelMeetupComment = "Padel beginners night",
         BookingComments = ["Rematch!", "Practice set", "Ball machine", "Doubles night"],
         PlayRequestComment = "Anybody up for doubles after work?",
@@ -393,6 +490,32 @@ public static class DemoContent
             new("Fall social food", "5600", 96000, 10, 10),
             new("Net post repair", "5000", 18500, 11, 4),
         ],
+        BankSample = new(
+            "Bank-statement-Lakeview.xml",
+            null,
+            "4400128873",
+            "123456780",
+            3215000,
+            60000,
+            "1200 Shoreline Drive\nLakeview, IL 60657",
+            "12-3456789",
+            "Thank you for supporting our club!",
+            [
+                new("Shoreline Realty LLC", "88 Harbor Street\nLakeview, IL 60657", "Court banner sponsorship", "Banner on the indoor courts, 2 pieces", "4510", 140000, 27, 16),
+                new("Harbor Coffee", "14 Market Square\nLakeview, IL 60657", "Newsletter ad", "Ad, half a page", "4510", 30000, 24, null),
+                new("Lakeview Elementary School", "300 School Road\nLakeview, IL 60657", "Tennis days for school classes", "Tennis lessons, 6 sessions", "4200", 64000, 20, 11),
+                new("Northfield Tennis Center", "9 Northfield Road\nNorthfield, IL 60093", "Court rental training day", "Court rental, 2 courts for 6 hours", "4100", 54000, 13, 4),
+            ],
+            "Transfer announced",
+            "Membership fee",
+            [9, 5],
+            [
+                new("FiberLink Internet", "Clubhouse internet, customer 4471120", -5990, 14, "FiberLink", "5700", "Clubhouse internet"),
+                new("Lakeview Water Utility", "Water and sewer", -18640, 8, "Water Utility", "5100", "Water and sewer"),
+                new(null, "Monthly service fee", -1500, 1, "Monthly service fee", "5710", "Bank service fee"),
+                new("Parker family", "Donation for the juniors", 25000, 3),
+                new("Racquet Supply Co.", "Junior tennis balls, invoice 88213", -13450, 2),
+            ]),
     };
 
     public static readonly IReadOnlyList<DemoClubContent> Clubs = [Europe, UnitedStates];

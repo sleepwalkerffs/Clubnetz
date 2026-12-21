@@ -276,6 +276,21 @@ public class AccountingController(IMediator mediator, IUserAccessor userAccessor
         return await mediator.Send(new ImportBankStatement(clubId, userAccessor.GetUserId(), moneyAccountId, file.FileName, stream.ToArray(), columns, DateTimeOffset.UtcNow), cancellationToken);
     }
 
+    /// <summary>Public demo only (404 elsewhere): puts the sample bank statement back to its start and imports it.</summary>
+    [HttpPost("demo-bank-statement/import")]
+    [Authorize(AuthorizationPolicies.AccountingManager)]
+    public Task<BankImportResultDto> ImportDemoBankStatement(int clubId, CancellationToken cancellationToken)
+        => mediator.Send(new ImportDemoBankStatement(clubId, userAccessor.GetUserId(), DateTimeOffset.UtcNow), cancellationToken);
+
+    /// <summary>Public demo only (404 elsewhere): the same statement as a file. A POST, it puts the sample back to its start too.</summary>
+    [HttpPost("demo-bank-statement")]
+    [Authorize(AuthorizationPolicies.AccountingManager)]
+    public async Task<IActionResult> CreateDemoBankStatement(int clubId, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new CreateDemoBankStatement(clubId), cancellationToken);
+        return File(file.Data, DemoBankStatementFile.ContentType, file.FileName);
+    }
+
     [HttpGet("bank-statements")]
     [Authorize(AuthorizationPolicies.AccountingReader)]
     public Task<List<BankStatementImportDto>> GetBankStatementImports(int clubId, [FromQuery] int? moneyAccountId, CancellationToken cancellationToken)

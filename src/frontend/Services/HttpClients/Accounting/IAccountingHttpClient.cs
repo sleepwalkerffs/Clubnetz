@@ -50,6 +50,13 @@ public interface IAccountingHttpClient
     public Task<HttpResult> DismissProposal(int proposalId, CancellationToken cancellationToken = default);
 
     public Task<HttpResult<BankImportResultDto>> ImportBankStatement(int moneyAccountId, Stream content, string fileName, CsvColumnsDto? layout, CancellationToken cancellationToken = default);
+
+    /// <summary>Public demo only: puts the sample statement back to its start and imports it.</summary>
+    public Task<HttpResult<BankImportResultDto>> ImportDemoBankStatement(CancellationToken cancellationToken = default);
+
+    /// <summary>Public demo only: the same statement as a file (puts the sample back to its start too).</summary>
+    public Task<HttpResult<FileDownload>> CreateDemoBankStatement(CancellationToken cancellationToken = default);
+
     public Task<HttpResult<List<BankStatementImportDto>>> GetBankStatementImports(int? moneyAccountId, CancellationToken cancellationToken = default);
     public Task<HttpResult<GetBankTransactionsResult>> GetBankTransactions(int? moneyAccountId, BankTransactionStatus status, CancellationToken cancellationToken = default);
     public Task<HttpResult> MatchBankTransaction(int bankTransactionId, MatchBankTransactionModel model, CancellationToken cancellationToken = default);

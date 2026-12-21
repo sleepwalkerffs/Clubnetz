@@ -199,6 +199,35 @@
     gap: 8px;
 }
 
+/* Public demo: the sample bank statement */
+.acc-page ::deep .acc-demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--mud-palette-info) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mud-palette-info) 40%, transparent);
+}
+
+.acc-page ::deep .acc-demo__body {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.acc-page ::deep .acc-demo__title {
+    font-weight: 700;
+}
+
+.acc-page ::deep .acc-demo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+
 .acc-page ::deep .acc-sums {
     display: flex;
     flex-wrap: wrap;

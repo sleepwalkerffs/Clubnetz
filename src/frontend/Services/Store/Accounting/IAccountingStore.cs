@@ -92,6 +92,13 @@ public interface IAccountingStore : ISemaphoreStore
     Task LoadBank(int? moneyAccountId, BankTransactionStatus status);
 
     Task<HttpResult<BankImportResultDto>> ImportBankStatement(int moneyAccountId, Stream content, string fileName, CsvColumnsDto? layout);
+
+    /// <summary>Public demo only: puts the sample statement back to its start and imports it.</summary>
+    Task<HttpResult<BankImportResultDto>> ImportDemoBankStatement();
+
+    /// <summary>Public demo only: the same statement as a file (puts the sample back to its start too).</summary>
+    Task<HttpResult<FileDownload>> CreateDemoBankStatement();
+
     Task<HttpResult> MatchBankTransaction(int bankTransactionId, MatchBankTransactionModel model);
     Task<HttpResult<AccountingEntryDetailDto>> BookBankTransaction(int bankTransactionId, SaveAccountingEntryModel model);
     Task<HttpResult<BookBankTransactionsByRulesResult>> BookBankTransactionsByRules();
