@@ -74,12 +74,12 @@ nav: home
         <div class="hero">
             <div class="wrap hero__grid">
                 <div>
-                    <h1>Court booking and club management for tennis and padel clubs</h1>
-                    <p class="hero__lead">One app for the whole club, on every phone. Less paperwork for the board, no more phone calls and paper lists for the members.</p>
+                    <h1><span class="hero__kicker">Court booking and club management for tennis and padel clubs</span> Your whole club in one app</h1>
+                    <p class="hero__lead">Court booking, member management, fees and accounting in one place. Plus statistics on how your courts are used and badges that motivate your members. Runs on every phone, nothing to download.</p>
                     <ul class="hero__points">
+                        <li>The board has members, calendar, news and the clubhouse in one place</li>
+                        <li>Membership fees are paid online and arrive in the books as suggested entries</li>
                         <li>Members book a court in a few taps and find partners without the group chat</li>
-                        <li>Membership fees are paid online, and the treasurer sees who has paid</li>
-                        <li>Members, calendar, news, the clubhouse and the books in one place</li>
                     </ul>
                     <div class="hero__actions">
                         <a class="btn btn--primary" href="{{demo}}">Open the demo <span aria-hidden="true">→</span></a>
@@ -117,11 +117,43 @@ nav: home
 
                 <div class="tabs" data-tabs>
                     <div class="tabs__list" role="tablist" aria-label="Who uses Clubnetz">
-                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true">Members</button>
-                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Board</button>
+                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="true">Board</button>
                         <button type="button" role="tab" id="tab-treasurer" aria-controls="panel-treasurer" aria-selected="false" tabindex="-1">Treasurer</button>
+                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" tabindex="-1">Members</button>
                         <button type="button" role="tab" id="tab-clubhouse" aria-controls="panel-clubhouse" aria-selected="false" tabindex="-1">Clubhouse</button>
                     </div>
+
+                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
+                        <div class="tour__text">
+                            <h3>Member management, courts and events in one place</h3>
+                            <p>Members and seasons, courts and rules, roles and permissions, events, news and emails. Court blockings for tournaments and maintenance, and statistics that show how the courts are really used.</p>
+                            <ul class="checks">
+                                <li>Opening hours, prime time and quotas are checked automatically</li>
+                                <li>News by email to everyone, the youth or selected roles</li>
+                                <li>Non-members buy free court time at your prices</li>
+                            </ul>
+                            <p class="tabs__links"><a href="{{url:feature-members}}">Members and fees</a> · <a href="{{url:feature-events}}">Events and news</a> · <a href="{{demo:Admin}}">See it as a board member in the demo</a></p>
+                        </div>
+                        <figure class="shot">
+                            {{media:board}}
+                        </figure>
+                    </article>
+
+                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
+                        <div class="tour__text">
+                            <h3>Collect fees online, with the accounting prepared for you</h3>
+                            <p>Members choose their plan and pay by card or SEPA direct debit. Paid fees, court sales and payouts arrive in the books as suggested entries, and imported bank statements are matched line by line.</p>
+                            <ul class="checks">
+                                <li>Who has paid, who hasn't, with bank transfers and cash recorded by hand</li>
+                                <li>Receipts from the phone camera, invoices with a payment QR code</li>
+                                <li>An annual report to print and a role for the auditors</li>
+                            </ul>
+                            <p class="tabs__links"><a href="{{url:feature-members}}">Membership fees</a> · <a href="{{url:feature-accounting}}">Accounting</a> · <a href="{{demo:Treasurer}}">See it as the treasurer in the demo</a></p>
+                        </div>
+                        <figure class="shot">
+                            {{media:treasurer}}
+                        </figure>
+                    </article>
 
                     <article class="tabs__panel tour__row" id="panel-members" role="tabpanel" aria-labelledby="tab-members">
                         <div class="tour__text">
@@ -139,41 +171,9 @@ nav: home
                         </figure>
                     </article>
 
-                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
-                        <div class="tour__text">
-                            <h3>The club in one place instead of five lists</h3>
-                            <p>Members and seasons, courts and rules, roles and permissions, events, news and emails. Court blockings for tournaments and maintenance, and statistics that show how the courts are really used.</p>
-                            <ul class="checks">
-                                <li>Opening hours, prime time and quotas are checked automatically</li>
-                                <li>News by email to everyone, the youth or selected roles</li>
-                                <li>Non-members buy free court time at your prices</li>
-                            </ul>
-                            <p class="tabs__links"><a href="{{url:feature-members}}">Members and fees</a> · <a href="{{url:feature-events}}">Events and news</a> · <a href="{{demo:Admin}}">See it as the club admin in the demo</a></p>
-                        </div>
-                        <figure class="shot">
-                            {{media:board}}
-                        </figure>
-                    </article>
-
-                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
-                        <div class="tour__text">
-                            <h3>Fees and the books, almost by themselves</h3>
-                            <p>Members choose their plan and pay by card or SEPA direct debit. Paid fees, court sales and payouts arrive in the books as suggested entries, and imported bank statements are matched line by line.</p>
-                            <ul class="checks">
-                                <li>Who has paid, who hasn't, with bank transfers and cash recorded by hand</li>
-                                <li>Receipts from the phone camera, invoices with a payment QR code</li>
-                                <li>An annual report to print and a role for the auditors</li>
-                            </ul>
-                            <p class="tabs__links"><a href="{{url:feature-members}}">Membership fees</a> · <a href="{{url:feature-accounting}}">Accounting</a> · <a href="{{demo:Treasurer}}">See it as the treasurer in the demo</a></p>
-                        </div>
-                        <figure class="shot">
-                            {{media:treasurer}}
-                        </figure>
-                    </article>
-
                     <article class="tabs__panel tour__row" id="panel-clubhouse" role="tabpanel" aria-labelledby="tab-clubhouse">
                         <div class="tour__text">
-                            <h3>Clubhouse tabs instead of a paper list</h3>
+                            <h3>Digital clubhouse tabs for drinks and food</h3>
                             <p>The clubhouse host books drinks and food onto the tab of a member or a guest. The guest pays at the end in cash, by card or in the app, and the money goes to the host.</p>
                             <ul class="checks">
                                 <li>Menu with prices and favourites for quick booking</li>
@@ -191,6 +191,32 @@ nav: home
             </div>
         </section>
 
+        <section id="statistics" class="alt">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">Statistics and badges</p>
+                    <h2>Insights for the board, motivation for the members</h2>
+                    <p>Bookings turn into statistics for the board, plus badges and leaderboards for the members.</p>
+                </div>
+                <div class="tour__row">
+                    <div class="tour__text">
+                        <h3>Know how your courts are used</h3>
+                        <p>Occupancy per hour and court, the share of prime time and the busiest days, compared with last season.</p>
+                        <ul class="checks">
+                            <li>Tiered badges for playing and special awards from the board</li>
+                            <li>Leaderboards per sport, separate for tennis and padel</li>
+                            <li>At the end of the season everyone gets their season as a story: hours on court, favourite partners and badges</li>
+                        </ul>
+                        <p>The Statistics module costs {{price:module:Statistics}} per court and year and is included in the packages Club life and Complete.</p>
+                        <p class="tabs__links"><a href="{{url:feature-statistics}}">Statistics and badges</a></p>
+                    </div>
+                    <figure class="shot">
+                        {{media:statistics}}
+                    </figure>
+                </div>
+            </div>
+        </section>
+
         <section id="demo" class="demo-band">
             <div class="wrap">
                 <div class="section-head section-head--light">
@@ -200,7 +226,7 @@ nav: home
                 </div>
                 <div class="demo-cards">
                     <a class="demo-card" href="{{demo:Member}}"><span class="demo-card__emoji" aria-hidden="true">🎾</span><strong>As a member</strong><span>Book a court, find players, see your badges</span></a>
-                    <a class="demo-card" href="{{demo:Admin}}"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>As the club admin</strong><span>Members, courts, rules, events and news</span></a>
+                    <a class="demo-card" href="{{demo:Admin}}"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>As a board member</strong><span>Members, courts, rules, events and news</span></a>
                     <a class="demo-card" href="{{demo:Treasurer}}"><span class="demo-card__emoji" aria-hidden="true">📒</span><strong>As the treasurer</strong><span>Membership fees, court sales and the books</span></a>
                     <a class="demo-card" href="{{demo:ClubhouseHost}}"><span class="demo-card__emoji" aria-hidden="true">🍺</span><strong>As the clubhouse host</strong><span>Tabs for drinks and food</span></a>
                 </div>
@@ -223,11 +249,12 @@ nav: home
                         <li>Price guarantee for {{price:guarantee}} years</li>
                         <li>All prices include 20&nbsp;% VAT</li>
                     </ul>
-                    <p style="margin-top: 22px"><a class="btn btn--solid" href="{{url:pricing}}">Prices and examples</a></p>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="{{calculator}}">Calculate the price for your club</a></p>
+                    <p><a href="{{url:pricing}}">All prices and examples</a></p>
                 </div>
                 <div class="example-box">
-                    <p class="example-box__title">Example: 4 courts, 150 members, package Club life</p>
-                    <p class="example">{{example:4:150:clubleben}}</p>
+                    <p class="example-box__title">Example: 4 courts, 150 members, package Administration</p>
+                    <p class="example">{{example:4:150:verwaltung}}</p>
                     <p class="example-box__title">Example: 2 courts, 140 members, only the basis</p>
                     <p class="example">{{example:2:140:}}</p>
                 </div>
@@ -243,7 +270,7 @@ nav: home
                 <ol class="steps">
                     <li>
                         <h3>Try the demo</h3>
-                        <p>Click through as a member, the club admin or the treasurer. No registration.</p>
+                        <p>Click through as a member, a board member or the treasurer. No registration.</p>
                     </li>
                     <li>
                         <h3>Register your club</h3>

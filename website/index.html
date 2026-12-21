@@ -20,7 +20,7 @@
     <meta property="og:image" content="https://clubnetz.app/og/en.jpg" />
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="/styles.css?v=79fcb78a" />
+    <link rel="stylesheet" href="/styles.css?v=129a28d4" />
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -123,12 +123,12 @@
         <div class="hero">
             <div class="wrap hero__grid">
                 <div>
-                    <h1>Court booking and club management for tennis and padel clubs</h1>
-                    <p class="hero__lead">One app for the whole club, on every phone. Less paperwork for the board, no more phone calls and paper lists for the members.</p>
+                    <h1><span class="hero__kicker">Court booking and club management for tennis and padel clubs</span> Your whole club in one app</h1>
+                    <p class="hero__lead">Court booking, member management, fees and accounting in one place. Plus statistics on how your courts are used and badges that motivate your members. Runs on every phone, nothing to download.</p>
                     <ul class="hero__points">
+                        <li>The board has members, calendar, news and the clubhouse in one place</li>
+                        <li>Membership fees are paid online and arrive in the books as suggested entries</li>
                         <li>Members book a court in a few taps and find partners without the group chat</li>
-                        <li>Membership fees are paid online, and the treasurer sees who has paid</li>
-                        <li>Members, calendar, news, the clubhouse and the books in one place</li>
                     </ul>
                     <div class="hero__actions">
                         <a class="btn btn--primary" href="https://demo.clubnetz.app/account/login?club=us">Open the demo <span aria-hidden="true">→</span></a>
@@ -167,11 +167,45 @@
 
                 <div class="tabs" data-tabs>
                     <div class="tabs__list" role="tablist" aria-label="Who uses Clubnetz">
-                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true">Members</button>
-                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">Board</button>
+                        <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="true">Board</button>
                         <button type="button" role="tab" id="tab-treasurer" aria-controls="panel-treasurer" aria-selected="false" tabindex="-1">Treasurer</button>
+                        <button type="button" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="false" tabindex="-1">Members</button>
                         <button type="button" role="tab" id="tab-clubhouse" aria-controls="panel-clubhouse" aria-selected="false" tabindex="-1">Clubhouse</button>
                     </div>
+
+                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
+                        <div class="tour__text">
+                            <h3>Member management, courts and events in one place</h3>
+                            <p>Members and seasons, courts and rules, roles and permissions, events, news and emails. Court blockings for tournaments and maintenance, and statistics that show how the courts are really used.</p>
+                            <ul class="checks">
+                                <li>Opening hours, prime time and quotas are checked automatically</li>
+                                <li>News by email to everyone, the youth or selected roles</li>
+                                <li>Non-members buy free court time at your prices</li>
+                            </ul>
+                            <p class="tabs__links"><a href="/features/members-and-fees/">Members and fees</a> · <a href="/features/events-and-news/">Events and news</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=Admin">See it as a board member in the demo</a></p>
+                        </div>
+                        <figure class="shot">
+                            <video class="shot__desktop shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-board.jpg" aria-label="Video: the member list of a club with quick filters for this season, new members and those not back yet, and copying emails"><source src="/videos/en/loop-board.mp4" type="video/mp4" /></video>
+                    <img class="shot__phone" src="/screenshots/en/phone-news.webp" srcset="/screenshots/en/phone-news-390.webp 390w, /screenshots/en/phone-news.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Club news on a phone: a pinned announcement about paying the membership fee online, court blockings and team news" />
+                        </figure>
+                    </article>
+
+                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
+                        <div class="tour__text">
+                            <h3>Collect fees online, with the accounting prepared for you</h3>
+                            <p>Members choose their plan and pay by card or SEPA direct debit. Paid fees, court sales and payouts arrive in the books as suggested entries, and imported bank statements are matched line by line.</p>
+                            <ul class="checks">
+                                <li>Who has paid, who hasn't, with bank transfers and cash recorded by hand</li>
+                                <li>Receipts from the phone camera, invoices with a payment QR code</li>
+                                <li>An annual report to print and a role for the auditors</li>
+                            </ul>
+                            <p class="tabs__links"><a href="/features/members-and-fees/">Membership fees</a> · <a href="/features/accounting/">Accounting</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=Treasurer">See it as the treasurer in the demo</a></p>
+                        </div>
+                        <figure class="shot">
+                            <video class="shot__desktop shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-treasurer.jpg" aria-label="The treasurer's overview of membership fees: amounts received and open, and who has paid"><source src="/videos/en/loop-treasurer.mp4" type="video/mp4" /></video>
+                    <img class="shot__phone" src="/screenshots/en/phone-accounting.webp" srcset="/screenshots/en/phone-accounting-390.webp 390w, /screenshots/en/phone-accounting.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Suggested entries on the phone: membership fees and court purchases paid online, ready to book" />
+                        </figure>
+                    </article>
 
                     <article class="tabs__panel tour__row" id="panel-members" role="tabpanel" aria-labelledby="tab-members">
                         <div class="tour__text">
@@ -190,43 +224,9 @@
                         </figure>
                     </article>
 
-                    <article class="tabs__panel tour__row" id="panel-board" role="tabpanel" aria-labelledby="tab-board">
-                        <div class="tour__text">
-                            <h3>The club in one place instead of five lists</h3>
-                            <p>Members and seasons, courts and rules, roles and permissions, events, news and emails. Court blockings for tournaments and maintenance, and statistics that show how the courts are really used.</p>
-                            <ul class="checks">
-                                <li>Opening hours, prime time and quotas are checked automatically</li>
-                                <li>News by email to everyone, the youth or selected roles</li>
-                                <li>Non-members buy free court time at your prices</li>
-                            </ul>
-                            <p class="tabs__links"><a href="/features/members-and-fees/">Members and fees</a> · <a href="/features/events-and-news/">Events and news</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=Admin">See it as the club admin in the demo</a></p>
-                        </div>
-                        <figure class="shot">
-                            <video class="shot__desktop shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-board.jpg" aria-label="Video: the member list of a club with quick filters for this season, new members and those not back yet, and copying emails"><source src="/videos/en/loop-board.mp4" type="video/mp4" /></video>
-                    <img class="shot__phone" src="/screenshots/en/phone-news.webp" srcset="/screenshots/en/phone-news-390.webp 390w, /screenshots/en/phone-news.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Club news on a phone: a pinned announcement about paying the membership fee online, court blockings and team news" />
-                        </figure>
-                    </article>
-
-                    <article class="tabs__panel tour__row" id="panel-treasurer" role="tabpanel" aria-labelledby="tab-treasurer">
-                        <div class="tour__text">
-                            <h3>Fees and the books, almost by themselves</h3>
-                            <p>Members choose their plan and pay by card or SEPA direct debit. Paid fees, court sales and payouts arrive in the books as suggested entries, and imported bank statements are matched line by line.</p>
-                            <ul class="checks">
-                                <li>Who has paid, who hasn't, with bank transfers and cash recorded by hand</li>
-                                <li>Receipts from the phone camera, invoices with a payment QR code</li>
-                                <li>An annual report to print and a role for the auditors</li>
-                            </ul>
-                            <p class="tabs__links"><a href="/features/members-and-fees/">Membership fees</a> · <a href="/features/accounting/">Accounting</a> · <a href="https://demo.clubnetz.app/account/login?club=us&amp;as=Treasurer">See it as the treasurer in the demo</a></p>
-                        </div>
-                        <figure class="shot">
-                            <video class="shot__desktop shot__video" autoplay muted loop playsinline preload="metadata" poster="/videos/en/loop-treasurer.jpg" aria-label="The treasurer's overview of membership fees: amounts received and open, and who has paid"><source src="/videos/en/loop-treasurer.mp4" type="video/mp4" /></video>
-                    <img class="shot__phone" src="/screenshots/en/phone-accounting.webp" srcset="/screenshots/en/phone-accounting-390.webp 390w, /screenshots/en/phone-accounting.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="Suggested entries on the phone: membership fees and court purchases paid online, ready to book" />
-                        </figure>
-                    </article>
-
                     <article class="tabs__panel tour__row" id="panel-clubhouse" role="tabpanel" aria-labelledby="tab-clubhouse">
                         <div class="tour__text">
-                            <h3>Clubhouse tabs instead of a paper list</h3>
+                            <h3>Digital clubhouse tabs for drinks and food</h3>
                             <p>The clubhouse host books drinks and food onto the tab of a member or a guest. The guest pays at the end in cash, by card or in the app, and the money goes to the host.</p>
                             <ul class="checks">
                                 <li>Menu with prices and favourites for quick booking</li>
@@ -245,6 +245,33 @@
             </div>
         </section>
 
+        <section id="statistics" class="alt">
+            <div class="wrap">
+                <div class="section-head">
+                    <p class="eyebrow">Statistics and badges</p>
+                    <h2>Insights for the board, motivation for the members</h2>
+                    <p>Bookings turn into statistics for the board, plus badges and leaderboards for the members.</p>
+                </div>
+                <div class="tour__row">
+                    <div class="tour__text">
+                        <h3>Know how your courts are used</h3>
+                        <p>Occupancy per hour and court, the share of prime time and the busiest days, compared with last season.</p>
+                        <ul class="checks">
+                            <li>Tiered badges for playing and special awards from the board</li>
+                            <li>Leaderboards per sport, separate for tennis and padel</li>
+                            <li>At the end of the season everyone gets their season as a story: hours on court, favourite partners and badges</li>
+                        </ul>
+                        <p>The Statistics module costs <span data-price="module:Statistics">€6</span> per court and year and is included in the packages Club life and Complete.</p>
+                        <p class="tabs__links"><a href="/features/statistics/">Statistics and badges</a></p>
+                    </div>
+                    <figure class="shot">
+                        <img class="shot__desktop" src="/screenshots/en/statistics.webp" srcset="/screenshots/en/statistics-1280.webp 1280w, /screenshots/en/statistics.webp 2560w" sizes="(min-width: 1100px) 640px, 92vw" width="2560" height="1600" loading="lazy" alt="Club statistics for the season, filterable by tennis and padel: hours played, bookings, active players and court occupancy per hour" />
+                    <img class="shot__phone" src="/screenshots/en/phone-trophies.webp" srcset="/screenshots/en/phone-trophies-390.webp 390w, /screenshots/en/phone-trophies.webp 780w" sizes="(min-width: 900px) 180px, 34vw" width="780" height="1688" loading="lazy" alt="The trophy case of a member with the top badge" />
+                    </figure>
+                </div>
+            </div>
+        </section>
+
         <section id="demo" class="demo-band">
             <div class="wrap">
                 <div class="section-head section-head--light">
@@ -254,7 +281,7 @@
                 </div>
                 <div class="demo-cards">
                     <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=Member"><span class="demo-card__emoji" aria-hidden="true">🎾</span><strong>As a member</strong><span>Book a court, find players, see your badges</span></a>
-                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=Admin"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>As the club admin</strong><span>Members, courts, rules, events and news</span></a>
+                    <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=Admin"><span class="demo-card__emoji" aria-hidden="true">🗂️</span><strong>As a board member</strong><span>Members, courts, rules, events and news</span></a>
                     <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=Treasurer"><span class="demo-card__emoji" aria-hidden="true">📒</span><strong>As the treasurer</strong><span>Membership fees, court sales and the books</span></a>
                     <a class="demo-card" href="https://demo.clubnetz.app/account/login?club=us&amp;as=ClubhouseHost"><span class="demo-card__emoji" aria-hidden="true">🍺</span><strong>As the clubhouse host</strong><span>Tabs for drinks and food</span></a>
                 </div>
@@ -265,8 +292,8 @@
             <div class="wrap">
                 <div class="section-head">
                     <p class="eyebrow">Tutorials</p>
-                    <h2>See how it works in a few minutes</h2>
-                    <p>Short videos for members and for the people who run the club.</p>
+                    <h2>Clubnetz in 90 seconds</h2>
+                    <p>The quick tour, plus short videos for members and for the people who run the club.</p>
                 </div>
                 <div class="video-grid">
   <a class="video-card" href="/tutorials/overview/">
@@ -313,11 +340,12 @@
                         <li>Price guarantee for <span data-price="guarantee">3</span> years</li>
                         <li>All prices include 20&nbsp;% VAT</li>
                     </ul>
-                    <p style="margin-top: 22px"><a class="btn btn--solid" href="/pricing/">Prices and examples</a></p>
+                    <p style="margin-top: 22px"><a class="btn btn--solid" href="https://my.clubnetz.app/pricing">Calculate the price for your club</a></p>
+                    <p><a href="/pricing/">All prices and examples</a></p>
                 </div>
                 <div class="example-box">
-                    <p class="example-box__title">Example: 4 courts, 150 members, package Club life</p>
-                    <p class="example"><span class="example__year" data-price="example:4-150-clubleben">€561</span></p>
+                    <p class="example-box__title">Example: 4 courts, 150 members, package Administration</p>
+                    <p class="example"><span class="example__year" data-price="example:4-150-verwaltung">€597</span></p>
                     <p class="example-box__title">Example: 2 courts, 140 members, only the basis</p>
                     <p class="example"><span class="example__year" data-price="example:2-140-">€388</span></p>
                 </div>
@@ -333,7 +361,7 @@
                 <ol class="steps">
                     <li>
                         <h3>Try the demo</h3>
-                        <p>Click through as a member, the club admin or the treasurer. No registration.</p>
+                        <p>Click through as a member, a board member or the treasurer. No registration.</p>
                     </li>
                     <li>
                         <h3>Register your club</h3>
@@ -400,6 +428,8 @@
                 <div>
                     <p class="foot__title">Clubnetz</p>
                     <a href="/features/">Features</a>
+                    <a href="/features/members-and-fees/">Member management</a>
+                    <a href="/features/accounting/">Club accounting</a>
                     <a href="/pricing/">Pricing</a>
                     <a href="/demo/">Demo</a>
                     <a href="https://my.clubnetz.app/register-club">Register your club</a>
