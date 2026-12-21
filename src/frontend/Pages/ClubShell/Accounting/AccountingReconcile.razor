@@ -1,4 +1,5 @@
 @using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Services.Store.Demo
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Utils
 @using Bookennis.Shared.Controller.Accounting
@@ -108,6 +109,20 @@
                 </div>
             }
         </div>
+
+        @if (canManage && DemoStore.IsDemo && bankAccounts.Count > 0)
+        {
+            <div class="acc-demo">
+                <div class="acc-demo__body">
+                    <div class="acc-demo__title">🎁 @L["Bank_DemoTitle"]</div>
+                    <div class="acc-note">@L["Bank_DemoHint"]</div>
+                </div>
+                <div class="acc-demo__actions">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="ImportSample" Disabled="@Store.IsSaving">@L["Bank_DemoImport"]</MudButton>
+                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Download" OnClick="DownloadSample" Disabled="@Store.IsSaving">@L["Bank_DemoDownload"]</MudButton>
+                </div>
+            </div>
+        }
 
         @if (uploading)
         {
@@ -245,6 +260,8 @@
 @code {
     [Inject] private IDialogService DialogService { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IDemoStore DemoStore { get; set; } = null!;
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
     [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
 
@@ -402,6 +419,30 @@
         }
 
         Snackbar.Add(string.Format(L["Bank_Imported"], result.Dto.Imported, result.Dto.Skipped), result.Dto.Imported > 0 ? Severity.Success : Severity.Info);
+    }
+
+    /// <summary>Public demo: a made-up statement of this club with one click.</summary>
+    private async Task ImportSample()
+    {
+        var result = await Store.ImportDemoBankStatement();
+        if (result is { Success: true, Dto: not null })
+            Snackbar.Add(string.Format(L["Bank_DemoImported"], result.Dto.Imported), Severity.Success);
+        else
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+
+    /// <summary>The same statement as a file, to try the upload.</summary>
+    private async Task DownloadSample()
+    {
+        var result = await Store.CreateDemoBankStatement();
+        if (result is not { Success: true, Dto: not null })
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        using var streamReference = new DotNetStreamReference(new MemoryStream(result.Dto.Data));
+        await JsRuntime.InvokeVoidAsync("App.downloadFileFromStream", result.Dto.FileName, streamReference);
     }
 
     private async Task Match(BankTransactionDto line, BankMatchDto match)

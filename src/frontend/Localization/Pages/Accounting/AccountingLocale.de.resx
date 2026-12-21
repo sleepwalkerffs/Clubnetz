@@ -759,6 +759,21 @@
   <data name="Bank_EmptyHint" xml:space="preserve">
     <value>Exportier den Auszug des Monats aus dem Onlinebanking (am besten camt.053, sonst MT940 oder CSV) und importier ihn hier.</value>
   </data>
+  <data name="Bank_DemoTitle" xml:space="preserve">
+    <value>Gerade keinen Kontoauszug zur Hand?</value>
+  </data>
+  <data name="Bank_DemoHint" xml:space="preserve">
+    <value>Nimm einen erfundenen dieses Vereins: Clubnetz erkennt die bezahlten Rechnungen, die Mitgliedsbeiträge und die laufenden Kosten. Jeder Start setzt das Beispiel auf den Anfang zurück.</value>
+  </data>
+  <data name="Bank_DemoImport" xml:space="preserve">
+    <value>Mit Beispielauszug ausprobieren</value>
+  </data>
+  <data name="Bank_DemoDownload" xml:space="preserve">
+    <value>Datei herunterladen</value>
+  </data>
+  <data name="Bank_DemoImported" xml:space="preserve">
+    <value>{0} Zeilen importiert. Ein Klick auf einen grünen Vorschlag bucht die Zeile.</value>
+  </data>
   <data name="Bank_Imported" xml:space="preserve">
     <value>{0} Zeilen importiert, {1} waren schon da</value>
   </data>

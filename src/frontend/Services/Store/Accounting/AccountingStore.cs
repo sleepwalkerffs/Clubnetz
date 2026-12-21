@@ -313,6 +313,29 @@ public class AccountingStore(IAccountingHttpClient httpClient) : SemaphoreStore,
             return result;
         }, nameof(ImportBankStatement));
 
+    public async Task<HttpResult<BankImportResultDto>> ImportDemoBankStatement()
+        => (HttpResult<BankImportResultDto>)await Save(async cancellationToken =>
+        {
+            var result = await httpClient.ImportDemoBankStatement(cancellationToken);
+            if (result.Success)
+            {
+                BankStatus = BankTransactionStatus.Open;
+                await AfterReconciled();
+            }
+
+            return result;
+        }, nameof(ImportDemoBankStatement));
+
+    public async Task<HttpResult<FileDownload>> CreateDemoBankStatement()
+        => (HttpResult<FileDownload>)await Save(async cancellationToken =>
+        {
+            var result = await httpClient.CreateDemoBankStatement(cancellationToken);
+            if (result.Success)
+                await AfterReconciled();
+
+            return result;
+        }, nameof(CreateDemoBankStatement));
+
     public Task<HttpResult> MatchBankTransaction(int bankTransactionId, MatchBankTransactionModel model)
         => Save(async cancellationToken =>
         {

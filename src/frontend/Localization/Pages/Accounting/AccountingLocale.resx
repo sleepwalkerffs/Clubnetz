@@ -759,6 +759,21 @@
   <data name="Bank_EmptyHint" xml:space="preserve">
     <value>Export the statement of the month from your online banking (camt.053 if you can, else MT940 or CSV) and import it here.</value>
   </data>
+  <data name="Bank_DemoTitle" xml:space="preserve">
+    <value>No bank statement at hand?</value>
+  </data>
+  <data name="Bank_DemoHint" xml:space="preserve">
+    <value>Take a made-up one of this club: Clubnetz recognizes the paid invoices, the membership fees and the regular costs. Every start puts the example back to the beginning.</value>
+  </data>
+  <data name="Bank_DemoImport" xml:space="preserve">
+    <value>Try it with a sample statement</value>
+  </data>
+  <data name="Bank_DemoDownload" xml:space="preserve">
+    <value>Download the file</value>
+  </data>
+  <data name="Bank_DemoImported" xml:space="preserve">
+    <value>{0} lines imported. A click on a green suggestion books the line.</value>
+  </data>
   <data name="Bank_Imported" xml:space="preserve">
     <value>{0} lines imported, {1} were there already</value>
   </data>

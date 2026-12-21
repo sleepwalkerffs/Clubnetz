@@ -72,6 +72,8 @@ public class AccountingSecurityTests(ApiSecurityFixture app)
         (HttpMethod.Post, $"proposals/{club.AccountingProposalId}/book", "{}"),
         (HttpMethod.Post, $"proposals/{club.AccountingProposalId}/dismiss", null),
         (HttpMethod.Post, "bank-statements", null),
+        (HttpMethod.Post, "demo-bank-statement", null),
+        (HttpMethod.Post, "demo-bank-statement/import", null),
         (HttpMethod.Post, $"bank-transactions/{club.BankTransactionId}/match", $$"""{"entryId":{{club.AccountingEntryId}}}"""),
         (HttpMethod.Post, $"bank-transactions/{club.BankTransactionId}/book", $$"""{"date":"{{DateTime.UtcNow:yyyy-MM-dd}}","text":"Stolen","kind":"Booking","moneyAccountId":{{club.MoneyAccountId}},"lines":[{"categoryId":{{club.AccountingCategoryId}},"amountCents":4200}]}"""),
         (HttpMethod.Post, $"bank-transactions/book-by-rules?moneyAccountId={club.MoneyAccountId}", null),
@@ -172,6 +174,21 @@ public class AccountingSecurityTests(ApiSecurityFixture app)
         members.Status.Should().Be(HttpStatusCode.OK);
         members.Body.Should().Contain($"First{ApiSecurityFixture.Marker}").And.NotContain("@security.test").And.NotContain("1990").And.NotContain(ApiSecurityFixture.Canary);
         audit.Status.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    /// <summary>The sample statement of the demo deletes entries: it must not exist for a real club.</summary>
+    [Fact]
+    public async Task DemoBankStatement_OutsideTheDemo_IsNotFoundAndChangesNothing()
+    {
+        var before = await app.Fingerprint(app.ClubA);
+
+        using (new AssertionScope())
+        {
+            foreach (var path in new[] { "demo-bank-statement", "demo-bank-statement/import" })
+                (await Send(HttpMethod.Post, $"{AccountingOf(app.ClubA)}/{path}", app.TreasurerOfA)).Status.Should().Be(HttpStatusCode.NotFound, path);
+        }
+
+        (await app.Fingerprint(app.ClubA)).Should().Be(before);
     }
 
     [Fact]

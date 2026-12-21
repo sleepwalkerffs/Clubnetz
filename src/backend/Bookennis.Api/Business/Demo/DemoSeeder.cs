@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Drawing;
 using Bookennis.Api.Business.Badges;
+using Bookennis.Api.Business.Teams;
 using Bookennis.Api.Data;
 using Bookennis.Domain.Accounting;
 using Bookennis.Domain.Billing;
@@ -97,6 +98,15 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
         private PlayMode teamMatch = null!;
         private DateOnly today;
 
+        /// <summary>
+        /// The day visitors see until the next reset: today, or tomorrow when it is evening in the club already. The nightly reset runs at
+        /// 04:00 in Vienna, that is the evening before in the US club.
+        /// </summary>
+        private DateOnly visitorDay;
+
+        /// <summary>The days a team plays a match: no practice then.</summary>
+        private readonly HashSet<(int Team, DateOnly Day)> matchDays = [];
+
         /// <summary>The last day with bookings: two weeks ahead, like a member books.</summary>
         private DateOnly LastDay => today.AddDays(14);
 
@@ -107,6 +117,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
         public async Task Seed(CancellationToken cancellationToken)
         {
             today = ClubTimeZone.Today(timeZone, now);
+            visitorDay = now < At(today, 18) ? today : today.AddDays(1);
 
             CreateClub();
             await context.SaveChangesAsync(cancellationToken);
@@ -120,8 +131,8 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
 
             CreateFamily();
             CreateCourtBlockings();
-            CreateRecurringSeries();
             CreateTeams();
+            CreateRecurringSeries();
             CreatePlayRequests();
             CreateHighlightBookings();
             CreateBookings();
@@ -375,7 +386,8 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
         /// <summary>
         /// Three teams of the running season with practice time for the whole season and a practice every week: the member captains the men's
         /// team, the women practice on two courts at once, and the parent's children are the youth team (the youth sports director's).
-        /// Who took part is filled in for past practices; the coming ones wait for the personas' "I'm in".
+        /// Who took part is filled in for past practices; the coming ones wait for the personas' "I'm in". The matches come first, everything
+        /// else is planned around them.
         /// </summary>
         private void CreateTeams()
         {
@@ -386,18 +398,128 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             var women = adults.Where(m => m.User.Gender == Gender.Female).Take(8).ToList();
             var children = members.Where(m => m.IsChild).ToList();
 
-            var menTeam = AddTeam(content.Teams.Men, isYouth: false, 0, men, member);
-            var womenTeam = AddTeam(content.Teams.Women, isYouth: false, 1, women, women[0]);
-            var youthTeam = AddTeam(content.Teams.Youth, isYouth: true, 2, children, null);
+            var menTeam = AddTeam(currentSeason, content.Teams.Men, isYouth: false, 0, men, member);
+            var womenTeam = AddTeam(currentSeason, content.Teams.Women, isYouth: false, 1, women, women[0]);
+            var youthTeam = AddTeam(currentSeason, content.Teams.Youth, isYouth: true, 2, children, null);
+
+            // The championship goes on in January: the same teams again
+            var nextMen = nextSeason is null ? null : AddTeam(nextSeason, content.Teams.Men, isYouth: false, 0, men, member);
+            var nextWomen = nextSeason is null ? null : AddTeam(nextSeason, content.Teams.Women, isYouth: false, 1, women, women[0]);
+            var nextYouth = nextSeason is null ? null : AddTeam(nextSeason, content.Teams.Youth, isYouth: true, 2, children, null);
+
+            // Men and youth have a home match on the day visitors see, planned until the evening: "We're done" frees the courts
+            var leagues = content.TeamMatches;
+            CreateMatches(menTeam, nextMen, men, leagues.MenLeague, 0, new MatchPlan(DayOfWeek.Saturday, 9, 6, Courts: 2, LineupSize: 6, RunningFrom: 9, RunningTo: 20), [member], nextLineup: false);
+            CreateMatches(womenTeam, nextWomen, women, leagues.WomenLeague, 2, new MatchPlan(DayOfWeek.Saturday, 14, 5, Courts: 2, LineupSize: 4), [], nextLineup: true);
+            CreateMatches(youthTeam, nextYouth, children, leagues.YouthLeague, 4, new MatchPlan(DayOfWeek.Sunday, 13, 3, Courts: 1, LineupSize: 2, RunningFrom: 13, RunningTo: 19), children, nextLineup: false);
 
             CreatePractices(menTeam, men, [indoorTennis[^1]], DayOfWeek.Wednesday, new(19, 0), new(21, 0), [member]);
-            CreatePractices(womenTeam, women, indoorTennis, DayOfWeek.Sunday, new(10, 0), new(11, 30), []);
+            CreatePractices(womenTeam, women, indoorTennis.Take(2).ToList(), DayOfWeek.Sunday, new(10, 0), new(11, 30), []);
             CreatePractices(youthTeam, children, [indoorTennis[0]], DayOfWeek.Friday, new(15, 0), new(16, 0), children);
         }
 
-        private Team AddTeam(string name, bool isYouth, int sortOrder, List<SeedMember> players, SeedMember? captain)
+        /// <summary>
+        /// The matches of a team: every week on <see cref="Day"/> for the planned hours. With <see cref="RunningFrom"/> there is one more, at home on the
+        /// day visitors see.
+        /// </summary>
+        private sealed record MatchPlan(DayOfWeek Day, int FromHour, int Hours, int Courts, int LineupSize, int? RunningFrom = null, int RunningTo = 0);
+
+        /// <summary>
+        /// The championship of a team around today: up to five matches that were played, the one of <see cref="visitorDay"/> and the next five, home and
+        /// away in turn. Matches outside the seasons of the club are left out. The played and the running ones have a lineup; for the next one the team
+        /// has answered except <paramref name="waitingForAnswer"/>, so the persona can say whether they play (and the captain can pick the lineup).
+        /// </summary>
+        private void CreateMatches(Team team, Team? nextTeam, List<SeedMember> players, string league, int firstOpponent, MatchPlan plan, IReadOnlyCollection<SeedMember> waitingForAnswer, bool nextLineup)
         {
-            var team = new Team(club.Id, currentSeason.Id, name, Sport.Tennis, isYouth, sortOrder);
+            // Two days after the visitors' day stay free: the personas have a booking and open play requests there
+            var next = visitorDay.AddDays(3);
+            while (next.DayOfWeek != plan.Day)
+                next = next.AddDays(1);
+
+            var days = Enumerable.Range(1, 6).Select(week => next.AddDays(-7 * week)).Where(day => day < today).Take(5).Reverse().ToList();
+            if (plan.RunningFrom is not null)
+                days.Add(visitorDay);
+            var firstHome = plan.RunningFrom is not null ? days.Count - 1 : days.Count;
+            days.AddRange(Enumerable.Range(0, 5).Select(week => next.AddDays(7 * week)));
+
+            var rounds = new Dictionary<int, int>();
+            for (var i = 0; i < days.Count; i++)
+            {
+                var day = days[i];
+                var season = currentSeason.IsActiveOn(day) ? currentSeason : nextSeason?.IsActiveOn(day) == true ? nextSeason : null;
+                var playing = season == currentSeason ? team : nextTeam;
+                if (season is null || playing is null)
+                    continue;
+
+                var running = day == visitorDay;
+                var fromHour = running ? plan.RunningFrom!.Value : plan.FromHour;
+                var hours = running ? plan.RunningTo - fromHour : plan.Hours;
+                var matchCourts = (i - firstHome) % 2 != 0
+                    ? []
+                    : courts.Where(c => c.Sport == Sport.Tennis && IsFree(c, day, fromHour, hours)).OrderBy(c => c.IsIndoor).ThenBy(c => c.SortOrder).Take(plan.Courts).ToList();
+                var isHome = matchCourts.Count > 0;
+
+                var opponent = content.TeamMatches.Opponents[(firstOpponent + i) % content.TeamMatches.Opponents.Length];
+                var round = rounds[playing.Id] = rounds.GetValueOrDefault(playing.Id) + 1;
+                var comment = running ? content.TeamMatches.RunningComment : day == next ? content.TeamMatches.NextComment : null;
+                var match = new TeamMatch(playing, new TeamMatch.MatchData(
+                    opponent.Name,
+                    isHome,
+                    At(day, fromHour),
+                    At(day, fromHour + hours),
+                    matchCourts.ConvertAll(c => c.Id),
+                    isHome ? teamMatch.Id : null,
+                    plan.LineupSize,
+                    string.Format(CultureInfo.InvariantCulture, content.TeamMatches.Round, league, round),
+                    opponent.Location,
+                    comment), day, day, season.Period.From, season.Period.To);
+                context.TeamMatches.Add(match);
+                matchDays.Add((playing.Id, day));
+
+                var lineup = AnswerAndLineUp(match, day <= visitorDay, day == next, nextLineup, players, waitingForAnswer);
+                KeepFree(lineup, day, fromHour, hours);
+                var bookings = matchCourts.ConvertAll(c => Book(c, teamMatch, day, new(fromHour, 0), new(fromHour + hours, 0), []));
+                bookings.ForEach(b => b.MarkAsTeamMatch(playing.Id, match.Id));
+                TeamMatchPlayRules.PlaceLineup(match, bookings, courts.ToDictionary(c => c.Id, c => c.SortOrder));
+                if (isHome && match.StartsAt > now)
+                    lineup.ForEach(p => p.Upcoming++);
+            }
+        }
+
+        /// <summary>The answers of the team and the published lineup of a match; returns who plays.</summary>
+        private List<SeedMember> AnswerAndLineUp(TeamMatch match, bool playedOrRunning, bool isNext, bool nextLineup, List<SeedMember> players, IReadOnlyCollection<SeedMember> waitingForAnswer)
+        {
+            if (!playedOrRunning && !isNext)
+                return [];
+
+            var answeredAt = match.StartsAt.AddDays(-5);
+            if (answeredAt > now)
+                answeredAt = now;
+
+            // Enough players for the lineup always say yes, the personas among them (they come first in their team)
+            var yes = new List<SeedMember>();
+            foreach (var player in players)
+            {
+                if (isNext && waitingForAnswer.Contains(player))
+                    continue;
+
+                var answer = yes.Count < match.LineupSize || random.Next(100) < 40 ? TeamMatchAnswer.Yes : random.Next(100) < 70 ? TeamMatchAnswer.No : TeamMatchAnswer.Maybe;
+                match.Answer(player.Id, answer, answeredAt);
+                if (answer == TeamMatchAnswer.Yes)
+                    yes.Add(player);
+            }
+
+            if (!playedOrRunning && !nextLineup)
+                return [];
+
+            var lineup = yes.Take(match.LineupSize).ToList();
+            match.SetLineup(lineup.ConvertAll(p => p.Id), yes.Skip(match.LineupSize).Select(p => p.Id).ToList(), publish: true, answeredAt);
+            return lineup;
+        }
+
+        private Team AddTeam(Season season, string name, bool isYouth, int sortOrder, List<SeedMember> players, SeedMember? captain)
+        {
+            var team = new Team(club.Id, season.Id, name, Sport.Tennis, isYouth, sortOrder);
             context.Teams.Add(team);
             team.AddMembers(players.Select(p => p.Id));
             team.SetCaptain(captain?.Id);
@@ -424,7 +546,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
 
             for (var day = start; day <= currentSeason.Period.To; day = day.AddDays(7))
             {
-                if (practiceCourts.Any(c => !IsFree(c, day, from.Hour, hours)))
+                if (matchDays.Contains((team.Id, day)) || practiceCourts.Any(c => !IsFree(c, day, from.Hour, hours)))
                     continue;
 
                 // Past practices: most of the team was there. The next one: a few said "I'm in" already. Later ones: nobody yet.
@@ -452,9 +574,10 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             var series = new RecurringBookingSeries(club.Id, court.Id, playMode.Id, dayOfWeek, from, to, content.TimeZoneId, 1, start, currentSeason.Period.To, comment, players.Select(p => p.Id).ToList());
             context.RecurringBookingSeries.Add(series);
 
+            var hours = (int)Math.Ceiling((to - from).TotalHours);
             for (var day = start; day <= currentSeason.Period.To; day = day.AddDays(7))
             {
-                if (IsFree(court, day, from.Hour, (int)Math.Ceiling((to - from).TotalHours)))
+                if (IsFree(court, day, from.Hour, hours) && players.All(p => IsAvailable(p, day, from.Hour, hours)))
                     Book(court, playMode, day, from, to, players, comment, series.Id);
             }
         }
@@ -467,7 +590,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             var others = members.Where(m => m.Persona is null && !m.IsChild && m.CurrentSeason && m.Plays(Sport.Tennis)).ToList();
 
             // The member asks for a doubles: one yes, one no, the rest still open
-            var doublesDay = today.AddDays(2);
+            var doublesDay = visitorDay.AddDays(2);
             var doublesInvitees = others.Where(m => IsAvailable(m, doublesDay, 19, 2)).Take(6).ToList();
             var doublesCourts = indoor.Where(c => IsFree(c, doublesDay, 19, 2)).ToList();
             foreach (var court in doublesCourts)
@@ -488,7 +611,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             context.PlayRequests.Add(doublesRequest);
 
             // Somebody else asks the member for a singles tomorrow: the member's "yes" books the court
-            var singlesDay = today.AddDays(1);
+            var singlesDay = visitorDay.AddDays(1);
             var singlesPlayers = others.Where(m => IsAvailable(m, singlesDay, 19, 1) && !doublesInvitees.Contains(m)).ToList();
             var requester = singlesPlayers[^1];
             var singlesCourts = indoor.Where(c => IsFree(c, singlesDay, 19, 1)).ToList();
@@ -522,17 +645,18 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
         private void CreateHighlightBookings()
         {
             var member = Persona(DemoPersona.Member);
-            var indoor = CourtsOf(Sport.Tennis, indoor: true).First();
+            var indoor = CourtsOf(Sport.Tennis, indoor: true).ToList();
             var partner = members.First(m => m.Persona is null && !m.IsChild && m.CurrentSeason && m.Plays(Sport.Tennis));
-            Book(indoor, singles, today.AddDays(1), new(18, 0), new(19, 0), [member, partner]);
+            Book(indoor[0], singles, visitorDay.AddDays(1), new(18, 0), new(19, 0), [member, partner]);
 
-            var saturday = today.AddDays(1);
+            var saturday = visitorDay.AddDays(1);
             while (saturday.DayOfWeek != DayOfWeek.Saturday)
                 saturday = saturday.AddDays(1);
 
+            // Next to the men's match, on a court it leaves free
             var parent = Persona(DemoPersona.Parent);
             var child = members.First(m => m.IsChild);
-            Book(indoor, singles, saturday, new(10, 0), new(11, 0), [parent, child]);
+            Book(indoor.First(c => IsFree(c, saturday, 10, 1)), singles, saturday, new(10, 0), new(11, 0), [parent, child]);
         }
 
         private double Demand(Court court, DateOnly day, int hour)
@@ -768,6 +892,20 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
                     Pay(new MembershipOrder(padelOnly, member.Id, [member.Id]), paidAt.AddDays(random.Next(0, 60)), [member]);
             }
 
+            // Two couples announced their transfer: the books suggest the fees until they are on the sample bank statement. Nobody else has
+            // their plan, a bank line of this amount fits nothing but the two suggestions (in January the other fees lie on the same days).
+            var couple = plans.First(p => p.Data.MaxAdults == 2 && !p.Data.IncludesChildren).Plan;
+            var couples = members.Where(m => m.Persona is null && !m.IsChild && m.CurrentSeason && m.Sports is null).Skip(adults.Count).Chunk(2).Where(c => c.Length == 2);
+            foreach (var (pair, daysAgo) in couples.Zip(content.BankSample.FeeDaysAgo))
+            {
+                var day = DemoBankStatement.DayOf(today, daysAgo, new DateOnly(today.Year, 1, 1));
+                var order = new MembershipOrder(couple, pair[0].Id, [pair[0].Id, pair[1].Id]);
+                order.MarkPaid(MembershipPaymentMethod.BankTransfer, At(day, 10) <= now ? At(day, 10) : now, treasurer.Id);
+                order.SetNote(content.BankSample.FeeNote);
+                context.MembershipOrders.Add(order);
+                announcedFees.Add((order, pair[0], day));
+            }
+
             // Members of last season who have not paid yet, and a newcomer waiting for the treasurer
             var notYetEnrolled = members.Where(m => !m.IsChild && m.Persona is null && !m.CurrentSeason).ToList();
             foreach (var member in notYetEnrolled.Take(2))
@@ -789,6 +927,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
         }
 
         private readonly List<(MembershipOrder Order, SeedMember Payer, DateOnly Day)> paidMemberships = [];
+        private readonly List<(MembershipOrder Order, SeedMember Payer, DateOnly Day)> announcedFees = [];
 
         private void CreateClubhouse()
         {
@@ -871,8 +1010,12 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
 
             var bank = accounts.First(a => a.Kind == MoneyAccountKind.Bank);
             var cash = accounts.First(a => a.Kind == MoneyAccountKind.Cash);
+            var sample = content.BankSample;
+            bank.Update(new MoneyAccount.AccountData(bank.Name, bank.Kind, sample.Iban, bank.SortOrder, sample.AccountNumber, sample.RoutingNumber));
+            year.SetOpeningBalance(bank.Id, sample.OpeningBankCents);
+            year.SetOpeningBalance(cash.Id, sample.OpeningCashCents);
             var treasurer = Persona(DemoPersona.Treasurer);
-            var entries = new List<(DateOnly Day, AccountingEntry.EntryData Data)>();
+            var entries = new List<(DateOnly Day, AccountingEntry.EntryData Data, AccountingProposal? Proposal)>();
 
             foreach (var entry in content.AccountingEntries)
             {
@@ -885,7 +1028,7 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
                         continue;
 
                     entries.Add((day, new AccountingEntry.EntryData(day, entry.Text, AccountingEntryKind.Booking, (entry.Cash ? cash : bank).Id, null, null,
-                        [new AccountingEntry.LineData(category.Id, null, entry.AmountCents)], null, entry.Counterparty)));
+                        [new AccountingEntry.LineData(category.Id, null, entry.AmountCents)], null, entry.Counterparty), null));
                 }
             }
 
@@ -893,11 +1036,55 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             foreach (var (order, payer, day) in paidMemberships)
             {
                 entries.Add((day, new AccountingEntry.EntryData(day, string.Format(content.MembershipFeeText, order.PlanName, payer.User.FullName), AccountingEntryKind.Booking, bank.Id, null, null,
-                    [new AccountingEntry.LineData(fees.Id, null, order.AmountCents)], payer.Id, null)));
+                    [new AccountingEntry.LineData(fees.Id, null, order.AmountCents)], payer.Id, null), FeeProposal(order, payer, day)));
             }
 
-            foreach (var (day, data) in entries.OrderBy(e => e.Day))
-                context.Add(new AccountingEntry(year, data, [], treasurer.Id, At(day, 18)));
+            foreach (var (day, data, proposal) in entries.OrderBy(e => e.Day))
+            {
+                var entry = new AccountingEntry(year, data, [], treasurer.Id, At(day, 18));
+                context.Add(entry);
+                if (proposal is null)
+                    continue;
+
+                proposal.Booked(entry);
+                context.Add(proposal);
+            }
+
+            // The fees come into the books as suggestions; every paid order has one, so the hourly job adds none again
+            settings.SetAutomationAccounts(null, bank.Id, cash.Id, null, german);
+            var source = new AccountingSourceSetting(club.Id, AccountingSource.MembershipFees);
+            source.Change(AccountingAutomationMode.Review, year.StartDate, fees.Id);
+            context.Add(source);
+            foreach (var (order, payer, day) in announcedFees)
+                context.Add(FeeProposal(order, payer, day));
+
+            CreateInvoicesAndBankRules(bank, categories, german);
+
+            AccountingProposal FeeProposal(MembershipOrder order, SeedMember payer, DateOnly day)
+                => new(club.Id, AccountingSource.MembershipFees, AccountingProposal.Key("membership-order", order.Id), new AccountingProposal.ProposalData(
+                    day, $"{sample.FeeText} {order.PlanName}", AccountingEntryKind.Booking, bank.Id, null, fees.Id, order.AmountCents, payer.Id, payer.User.FullName), now);
+        }
+
+        /// <summary>What the lines of the sample bank statement are matched with, next to the entries and the suggested fees.</summary>
+        private void CreateInvoicesAndBankRules(MoneyAccount bank, List<AccountingCategory> categories, bool german)
+        {
+            var sample = content.BankSample;
+            var invoiceSettings = new InvoiceSettings(club.Id, new InvoiceSettings.SettingsData(
+                sample.InvoiceAddress, sample.InvoiceTaxNumber, Persona(DemoPersona.Treasurer).User.Email, bank.Id, null, german ? "RE" : "INV", 14, sample.InvoiceFooter));
+            context.Add(invoiceSettings);
+
+            var sequence = 0;
+            foreach (var data in sample.Invoices.OrderByDescending(i => i.DaysAgo))
+            {
+                var date = today.AddDays(-data.DaysAgo);
+                var invoice = new Invoice(club.Id, new Invoice.InvoiceData(null, data.Recipient, data.Address, null, data.Subject, null, null, date, date.AddDays(14),
+                    [new Invoice.LineData(data.Text, 1, data.AmountCents, categories.First(c => c.Number == data.Category).Id, null)]), german);
+                invoice.Issue(invoiceSettings, ++sequence, At(date, 10));
+                context.Add(invoice);
+            }
+
+            foreach (var line in sample.Lines.Where(l => l.RuleMatch is not null))
+                context.Add(DemoBankStatement.RuleFor(club.Id, line, categories.First(c => c.Number == line.RuleCategory).Id));
         }
 
         private T Pick<T>(IReadOnlyList<T> values) => values[random.Next(values.Count)];

@@ -130,7 +130,7 @@ public class DemoResetTests(TestFixture fixture) : TestBase(fixture)
             var club = await context.Clubs.SingleAsync(c => c.Name == content.Name);
             var today = ClubTimeZone.Today(club.TimeZone, Now);
             var season = await context.Seasons.SingleAsync(s => s.ClubId == club.Id && s.Period.From <= today && today <= s.Period.To);
-            var teams = await context.Teams.Include(t => t.Members).Include(t => t.PracticeWindows).Where(t => t.ClubId == club.Id).OrderBy(t => t.SortOrder).ToListAsync();
+            var teams = await context.Teams.Include(t => t.Members).Include(t => t.PracticeWindows).Where(t => t.ClubId == club.Id && t.SeasonId == season.Id).OrderBy(t => t.SortOrder).ToListAsync();
 
             teams.Select(t => t.Name).Should().Equal(content.Teams.Men, content.Teams.Women, content.Teams.Youth);
             teams.Should().OnlyContain(t => t.SeasonId == season.Id && t.PracticeWindows.Count == 1 && t.Members.Count > 0);
@@ -146,7 +146,7 @@ public class DemoResetTests(TestFixture fixture) : TestBase(fixture)
 
             foreach (var team in teams)
             {
-                var practices = await context.Bookings.Include(b => b.Players).Where(b => b.TeamId == team.Id).ToListAsync();
+                var practices = await context.Bookings.Include(b => b.Players).Where(b => b.TeamId == team.Id && b.TeamMatchId == null).ToListAsync();
                 var window = team.PracticeWindows[0];
                 practices.Should().Contain(b => b.Interval.From < Now && b.Players.Count > 0, "who took part is filled in for past practices");
                 practices.Should().OnlyContain(b => b.PlayModeId == window.PlayModeId && window.CourtIds.Contains(b.CourtId));
@@ -154,12 +154,79 @@ public class DemoResetTests(TestFixture fixture) : TestBase(fixture)
             }
 
             // The member's next practice waits for their "I'm in"
-            var nextPractice = await context.Bookings.Include(b => b.Players).Where(b => b.TeamId == teams[0].Id && b.Interval.From > Now).OrderBy(b => b.Interval.From).FirstAsync();
+            var nextPractice = await context.Bookings.Include(b => b.Players).Where(b => b.TeamId == teams[0].Id && b.TeamMatchId == null && b.Interval.From > Now).OrderBy(b => b.Interval.From).FirstAsync();
             nextPractice.Players.Should().NotContain(p => p.MemberId == member.Id);
         }
     }
 
     [Theory]
+    [InlineData("2026-11-23T03:00:00Z", "2026-11-23")] // the nightly reset: evening before in the US club, its visitors come on the 23rd too
+    [InlineData("2026-12-21T03:00:00Z", "2026-12-21")] // the championship goes on in the next season
+    [InlineData("2026-12-31T03:00:00Z", "2026-12-31")]
+    [InlineData("2027-01-04T03:00:00Z", "2027-01-04")]
+    [InlineData("2027-06-12T02:00:00Z", "2027-06-12")] // summer, a Saturday: outdoor courts
+    public async Task Seed_GivesEveryTeamMatches_AndTheCaptainOneThatRunsWhenVisitorsCome(string at, string visitorDay)
+    {
+        var now = DateTimeOffset.Parse(at, System.Globalization.CultureInfo.InvariantCulture);
+        var day = DateOnly.Parse(visitorDay, System.Globalization.CultureInfo.InvariantCulture);
+        await using (var seedContext = CreateContext())
+            await new DemoSeeder(seedContext, now).Seed(CancellationToken.None);
+        await using var context = CreateContext();
+
+        foreach (var content in DemoContent.Clubs)
+        {
+            var club = await context.Clubs.SingleAsync(c => c.Name == content.Name);
+            var seasons = await context.Seasons.Where(s => s.ClubId == club.Id).ToDictionaryAsync(s => s.Id);
+            var teams = await context.Teams.Include(t => t.Members).Where(t => t.ClubId == club.Id).ToListAsync();
+            var matches = await context.TeamMatches.Include(m => m.Availabilities).Include(m => m.Lineup).Where(m => m.ClubId == club.Id).ToListAsync();
+            var bookings = await context.Bookings.Include(b => b.Players).Where(b => b.ClubId == club.Id && b.TeamMatchId != null).ToListAsync();
+            var visitorSeason = seasons.Values.Single(s => s.IsActiveOn(day));
+            var menTeam = teams.Single(t => t.Name == content.Teams.Men && t.SeasonId == visitorSeason.Id);
+            var youthTeam = teams.Single(t => t.Name == content.Teams.Youth && t.SeasonId == visitorSeason.Id);
+            var captain = menTeam.CaptainMemberId!.Value;
+
+            foreach (var match in matches)
+            {
+                var team = teams.Single(t => t.Id == match.TeamId);
+                seasons[team.SeasonId].IsActiveOn(DateOnly.FromDateTime(ClubTimeZone.ToLocal(match.StartsAt, club.TimeZone))).Should().BeTrue();
+                match.Lineup.Should().OnlyContain(l => team.HasMember(l.MemberId));
+
+                // One booking per court of a home match with the players of the lineup, nothing for an away match
+                var booked = bookings.Where(b => b.TeamMatchId == match.Id).ToList();
+                booked.Select(b => b.CourtId).Should().BeEquivalentTo(match.CourtIds);
+                booked.Should().OnlyContain(b => b.TeamId == team.Id && b.Interval.From == match.StartsAt && b.Interval.To == match.EndsAt);
+                if (match.IsHome)
+                    booked.SelectMany(b => b.Players.Select(p => p.MemberId)).Should().BeEquivalentTo(match.LineupPlayers());
+                else
+                    match.Location.Should().NotBeNullOrEmpty();
+            }
+
+            matches.Should().Contain(m => m.IsHome).And.Contain(m => !m.IsHome);
+            var coming = matches.Where(m => m.StartsAt > ClubTimeZone.At(day.AddDays(1), TimeOnly.MinValue, club.TimeZone)).ToList();
+            foreach (var name in new[] { content.Teams.Men, content.Teams.Women, content.Teams.Youth })
+                coming.Should().Contain(m => teams.Any(t => t.Id == m.TeamId && t.Name == name), "{0} plays again", name);
+
+            // At noon and in the late afternoon of the visitors' day: the men's captain and the youth sports director can say "We're done"
+            var men = matches.Single(m => m.TeamId == menTeam.Id && m.IsRunning(ClubTimeZone.At(day, new TimeOnly(12, 0), club.TimeZone)));
+            men.IsRunning(ClubTimeZone.At(day, new TimeOnly(18, 30), club.TimeZone)).Should().BeTrue();
+            men.CourtIds.Should().HaveCount(2);
+            men.LineupPlayers().Should().HaveCount(6).And.Contain(captain);
+            men.LineupPublishedAt.Should().NotBeNull();
+            matches.Should().Contain(m => m.TeamId == youthTeam.Id && m.IsRunning(ClubTimeZone.At(day, new TimeOnly(15, 0), club.TimeZone)));
+
+            // The captain's next match: the others answered, the captain has not and picks the lineup
+            var next = coming.Where(m => teams.Any(t => t.Id == m.TeamId && t.Name == content.Teams.Men)).MinBy(m => m.StartsAt)!;
+            next.Availabilities.Should().HaveCount(7).And.NotContain(a => a.MemberId == captain);
+            next.Lineup.Should().BeEmpty();
+        }
+    }
+
+    [Theory]
+    [InlineData("2026-12-21T03:00:00Z")] // a running match on a Monday, evening before in the US club
+    [InlineData("2026-12-22T03:00:00Z")] // the youth match lies on the day of the kids' training
+    [InlineData("2026-12-23T03:00:00Z")] // the men's match lies on the day of their practice
+    [InlineData("2026-12-26T03:00:00Z")] // a Saturday
+    [InlineData("2027-06-13T19:00:00Z")] // seeded in the evening (a deployment), in summer
     [InlineData("2026-11-23T10:00:00Z")] // a Monday: the doubles request lands on the Wednesday of the team practice
     [InlineData("2026-12-24T16:00:00Z")] // the bookings reach into the next year
     [InlineData("2027-03-27T09:00:00Z")] // daylight saving starts in Europe the next day
