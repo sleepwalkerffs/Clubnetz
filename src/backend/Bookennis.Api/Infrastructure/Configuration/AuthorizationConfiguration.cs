@@ -218,6 +218,19 @@ public static class AuthorizationConfiguration
                           .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
                           .RequireAssertion(context => !context.User.IsClubApiKey())
                           .AddRequirements(new PermissionRequirement(Permission.AccountingAudit)))
+                .AddPolicy(AuthorizationPolicies.ExpenseClaimMember, policy =>
+                    policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.Cookie)
+                          .RequireAuthenticatedUser()
+                          .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
+                          .RequireAssertion(context => !context.User.IsClubApiKey())
+                          .AddRequirements(new PermissionRequirement(Permission.ReceiptsSubmit)))
+                // Not the policy ActiveMember: it would let API keys in, too
+                .AddPolicy(AuthorizationPolicies.ExpenseClaimSender, policy =>
+                    policy.AddAuthenticationSchemes(CustomAuthenticationSchemes.Cookie)
+                          .RequireAuthenticatedUser()
+                          .RequireRole([nameof(UserRoles.User), nameof(UserRoles.Administrator)])
+                          .RequireAssertion(context => !context.User.IsClubApiKey())
+                          .AddRequirements(new PermissionRequirement(Permission.ReceiptsSubmit), new ActiveMemberRequirement()))
 
                 // Play request policies: cookie only. Requests are personal (who plays with whom), so they are no business of API keys
                 .AddPolicy(AuthorizationPolicies.PlayRequestMember, policy =>

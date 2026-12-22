@@ -1,0 +1,50 @@
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Accounting
+@using Bookennis.Client.Services.Store.Accounting
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@* Asks the member something about a receipt, or says why it is rejected. The member gets a push. *@
+
+<BaseDialog SubmitFunc="Submit" SubmitCaption="@L[$"Claims_{Decision}"]" CancelFunc="Cancel" CancelCaption="@SharedLocale["Cancel"]"
+            SubmitColor="@(Decision == "reject" ? Color.Error : Color.Primary)" CanSubmit="@(!string.IsNullOrWhiteSpace(note))" Loading="@Store.IsSaving" Title="@L[$"Claims_{Decision}"]">
+    <div class="mb-3"><b>@Claim.Purpose</b> · @AccountingHelpers.Amount(Claim.AmountCents) · @Claim.MemberName</div>
+    <MudTextField T="string" @bind-Value="note" Label="@L[$"Claims_{Decision}Note"]" HelperText="@L["Claims_NoteHint"]" Lines="3" AutoGrow="true" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="500" Immediate="true" AutoFocus="true" />
+</BaseDialog>
+
+@code {
+    [Parameter, EditorRequired] public ExpenseClaimDto Claim { get; set; } = null!;
+
+    /// <summary>"ask" or "reject".</summary>
+    [Parameter, EditorRequired] public string Decision { get; set; } = null!;
+
+    [Inject] private IAccountingStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private string? note;
+
+    private async Task<DialogResult?> Submit()
+    {
+        var result = await Store.DecideExpenseClaim(Claim, Decision, note);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return null;
+        }
+
+        Snackbar.Add(L["Claims_Answered"], Severity.Success);
+        return DialogResult.Ok(true);
+    }
+
+    private Task<DialogResult?> Cancel()
+    {
+        MudDialog.Cancel();
+        return Task.FromResult<DialogResult?>(null);
+    }
+}

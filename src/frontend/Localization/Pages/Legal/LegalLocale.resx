@@ -107,7 +107,8 @@
 - Subscription planner: the plans you create, including the names of the participants you enter.
 - Push notifications (only if you switch them on): the address of your device at the push service of your browser and the keys used to encrypt notifications for it. Switching them off or signing out removes this data.
 - Technical data: the IP address and time of requests in the server logs, and failed login attempts to protect your account.
-- Membership fees: the plan you chose or that was recorded for you, the season, the amount, the members it covers, the state of the payment, how and when it was paid. Card and bank details are never stored in Clubnetz: you enter them on the page of the payment provider.</value>
+- Membership fees: the plan you chose or that was recorded for you, the season, the amount, the members it covers, the state of the payment, how and when it was paid. Card and bank details are never stored in Clubnetz: you enter them on the page of the payment provider.
+- Receipts you send to the treasurer: the photo or PDF, what it was for, the amount, the date, your name and, if you enter it, the bank account you want the money on.</value>
   </data>
   <data name="Privacy_Purpose_Title" xml:space="preserve">
     <value>3. Purposes and legal basis</value>
@@ -126,7 +127,8 @@
 - Service providers that process data on our behalf under a data processing agreement: hosting of the app and the database ({0}) and delivery of emails ({1}).
 - Push notifications, if you switch them on, are delivered through the push service of your browser or device vendor (Apple, Google, Mozilla or Microsoft). Their content is encrypted for your device, the push service cannot read it.
 - We do not pass on your data to anyone else unless we are legally obliged to do so.
-- Online payment of membership fees (only if your club offers it and you pay online): the payment is made to your club and handled by Stripe (Stripe Payments Europe, Limited, Ireland), which your club uses as its payment provider. For the payment we pass your email address, the amount, the name of the plan with the season and the names of the members it covers to Stripe. You enter your payment details on the page of Stripe, which processes them under its own privacy policy (stripe.com/privacy). The treasurers of your club see your name, your plan and the state of your payment.</value>
+- Online payment of membership fees (only if your club offers it and you pay online): the payment is made to your club and handled by Stripe (Stripe Payments Europe, Limited, Ireland), which your club uses as its payment provider. For the payment we pass your email address, the amount, the name of the plan with the season and the names of the members it covers to Stripe. You enter your payment details on the page of Stripe, which processes them under its own privacy policy (stripe.com/privacy). The treasurers of your club see your name, your plan and the state of your payment.
+- Reading receipts automatically (only if your club switches it on): the treasurer can have a receipt read by a language model of Anthropic that runs on Amazon Bedrock (Amazon Web Services) in a data center in the EU. The file and the names of the club’s categories are sent, no member data. The treasurer checks every result.</value>
   </data>
   <data name="Privacy_Children_Title" xml:space="preserve">
     <value>5. Children</value>
@@ -144,7 +146,7 @@
     <value>7. How long we keep your data</value>
   </data>
   <data name="Privacy_Retention_Body" xml:space="preserve">
-    <value>We keep your data as long as you have an account. When you leave a club, your membership in that club is deleted. When you delete your account, all your personal data is deleted immediately; it disappears from backups when they are rotated out. Server logs are only kept for a short time. The record of a membership fee that was paid (plan, amount, date) stays with the club without your name, because the club has to keep its accounts.</value>
+    <value>We keep your data as long as you have an account. When you leave a club, your membership in that club is deleted. When you delete your account, all your personal data is deleted immediately; it disappears from backups when they are rotated out. Server logs are only kept for a short time. The record of a membership fee that was paid (plan, amount, date) stays with the club without your name, because the club has to keep its accounts. A receipt you sent that was approved or booked stays with the club with your name for the same reason, but without your bank account once it is paid; the others are deleted with your membership.</value>
   </data>
   <data name="Privacy_Rights_Title" xml:space="preserve">
     <value>8. Your rights</value>

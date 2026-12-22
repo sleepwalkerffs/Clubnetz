@@ -492,4 +492,6 @@
   <data name="Search_Shortcut" xml:space="preserve">
     <value>Ctrl K</value>
   </data>
+  <data name="MyReceipts" xml:space="preserve"><value>Send receipts</value></data>
+  <data name="Keywords_my-receipts" xml:space="preserve"><value>receipt invoice expenses refund money back bought photo treasurer</value></data>
 </root>

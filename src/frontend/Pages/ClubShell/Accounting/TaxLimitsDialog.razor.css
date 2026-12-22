@@ -1,0 +1,38 @@
+.acc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.acc-form__hint {
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.acc-form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.limit-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.limit-edit__head,
+.limit-edit__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.limit-edit__missing {
+    color: var(--mud-palette-warning-darken);
+}

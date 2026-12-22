@@ -12,8 +12,8 @@ namespace Bookennis.Client.Pages.ClubShell.Accounting;
 /// <summary>Opens the dialogs of the accounting the same way from every part of the page.</summary>
 public static class AccountingDialogs
 {
-    private static readonly DialogOptions Wide = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true };
-    private static readonly DialogOptions Narrow = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true };
+    public static readonly DialogOptions Wide = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true };
+    public static readonly DialogOptions Narrow = new() { MaxWidth = MaxWidth.Small, FullWidth = true, CloseOnEscapeKey = true };
 
     /// <summary>Adds an entry (<paramref name="entry"/> = null) or changes one; <paramref name="receiptIds"/> are attached to a new entry.</summary>
     public static async Task OpenEntry(IDialogService dialogService, IStringLocalizer<AccountingLocale> locale, AccountingEntryDetailDto? entry, List<int> receiptIds)
@@ -26,14 +26,18 @@ public static class AccountingDialogs
         await dialogService.ShowAsync<AccountingEntryDialog>(locale[entry is null ? "Entry_AddTitle" : "Entry_EditTitle"], parameters, Wide);
     }
 
-    /// <summary>A new entry filled in with <paramref name="draft"/>, saved with <paramref name="save"/> (a suggestion or bank line is booked with it).</summary>
+    /// <summary>
+    /// A new entry filled in with <paramref name="draft"/>, saved with <paramref name="save"/> (a suggestion, a bank line or the receipt of a
+    /// member is booked with it). <paramref name="fixedReceipts"/> are attached by the server and only shown.
+    /// </summary>
     public static async Task<bool> OpenDraft(IDialogService dialogService, IStringLocalizer<AccountingLocale> locale, SaveAccountingEntryModel draft,
-        Func<SaveAccountingEntryModel, Task<Bookennis.Client.Services.HttpClients.HttpResult<AccountingEntryDetailDto>>> save)
+        Func<SaveAccountingEntryModel, Task<Bookennis.Client.Services.HttpClients.HttpResult<AccountingEntryDetailDto>>> save, List<AccountingReceiptDto>? fixedReceipts = null)
     {
         var parameters = new DialogParameters<AccountingEntryDialog>
         {
             { d => d.Draft, draft },
             { d => d.SaveFunc, save },
+            { d => d.FixedReceipts, fixedReceipts ?? [] },
         };
         var dialog = await dialogService.ShowAsync<AccountingEntryDialog>(locale["Entry_AddTitle"], parameters, Wide);
         var result = await dialog.Result;
@@ -58,11 +62,20 @@ public static class AccountingDialogs
         where TDialog : Microsoft.AspNetCore.Components.ComponentBase
         => dialogService.ShowAsync<TDialog>(title, parameters, Narrow);
 
+    public static Task OpenWide<TDialog>(IDialogService dialogService, string title, DialogParameters<TDialog> parameters)
+        where TDialog : Microsoft.AspNetCore.Components.ComponentBase
+        => dialogService.ShowAsync<TDialog>(title, parameters, Wide);
+
     /// <summary>Shows a photo of a receipt in a dialog; a PDF is downloaded (the browser opens it with its own viewer).</summary>
-    public static async Task ShowReceipt(IAccountingStore store, IDialogService dialogService, IJSRuntime jsRuntime, ISnackbar snackbar,
+    public static Task ShowReceipt(IAccountingStore store, IDialogService dialogService, IJSRuntime jsRuntime, ISnackbar snackbar,
         IStringLocalizer<BackendErrorCodeLocale> backendLocale, AccountingReceiptDto receipt)
+        => ShowReceipt(() => store.GetReceiptFile(receipt.Id), dialogService, jsRuntime, snackbar, backendLocale, receipt);
+
+    /// <summary>The same with a file from elsewhere (members load the files of their own receipts from another address).</summary>
+    public static async Task ShowReceipt(Func<Task<Bookennis.Client.Services.HttpClients.HttpResult<Bookennis.Client.Services.HttpClients.FileDownload>>> load, IDialogService dialogService,
+        IJSRuntime jsRuntime, ISnackbar snackbar, IStringLocalizer<BackendErrorCodeLocale> backendLocale, AccountingReceiptDto receipt)
     {
-        var result = await store.GetReceiptFile(receipt.Id);
+        var result = await load();
         if (result is not { Success: true, Dto: not null })
         {
             snackbar.ShowErrorDetails(result, backendLocale);

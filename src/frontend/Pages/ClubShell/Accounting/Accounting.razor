@@ -75,7 +75,7 @@ else
                     <AccountingReconcile />
                     break;
                 case AccountingTab.Reports:
-                    <AccountingReports />
+                    <AccountingReports ClubId="@ClubId" />
                     break;
                 default:
                     <AccountingSettings />
@@ -92,6 +92,9 @@ else
     /// <summary>Opens an invoice or an entry right away (the search of the menu links here).</summary>
     [SupplyParameterFromQuery(Name = "invoice")] public int? InvoiceId { get; set; }
     [SupplyParameterFromQuery(Name = "entry")] public int? EntryId { get; set; }
+
+    /// <summary>Opens a tab, e.g. "receipts" (the push about a receipt of a member links here).</summary>
+    [SupplyParameterFromQuery(Name = "tab")] public string? LinkedTab { get; set; }
 
     [Inject] private IAccountingStore Store { get; set; } = null!;
     [Inject] private IDialogService DialogService { get; set; } = null!;
@@ -125,14 +128,25 @@ else
         await Store.LoadSummary();
         await Store.LoadInbox();
         if (Store.Basics?.IsSetUp == true)
-            await Task.WhenAll(Store.LoadProposals(), Store.LoadInvoices(null));
+            await Task.WhenAll(Store.LoadProposals(), Store.LoadInvoices(null), Store.Basics.CanManage ? Store.LoadExpenseClaims(false) : Task.CompletedTask);
 
         ready = true;
         await OpenLinked();
     }
 
     // Also when the page is open already and the search leads to the next invoice
-    protected override Task OnParametersSetAsync() => OpenLinked();
+    protected override Task OnParametersSetAsync()
+    {
+        if (Enum.TryParse<AccountingTab>(LinkedTab, ignoreCase: true, out var value) && Enum.IsDefined(value))
+        {
+            tab = value;
+            // Without the tab in the address: rendering again must not jump back to it
+            NavigationManager.NavigateTo($"/clubs/{ClubId}/finances", replace: true);
+            return Task.CompletedTask;
+        }
+
+        return OpenLinked();
+    }
 
     private bool ready;
     private (int? InvoiceId, int? EntryId) linked;
@@ -192,11 +206,13 @@ else
         </MudSelect>
     };
 
+    private int OpenClaims => Store.Basics?.CanManage == true ? Store.Summary?.OpenExpenseClaims ?? 0 : 0;
+
     private string TabText(AccountingTab value) => value switch
     {
-        AccountingTab.Receipts when Store.Inbox.Count > 0 => $"{L["Tab_Receipts"]} ({Store.Inbox.Count})",
+        AccountingTab.Receipts when Store.Inbox.Count + OpenClaims is > 0 and var receipts => $"{L["Tab_Receipts"]} ({receipts})",
         AccountingTab.Invoices when Store.Invoices?.OverdueCount is > 0 and var overdue => $"{L["Tab_Invoices"]} ({overdue} ⏰)",
-        AccountingTab.Reconcile when Store.Proposals.Count + (Store.BankTransactions?.OpenCount ?? 0) is > 0 and var open => $"{L["Tab_Reconcile"]} ({open})",
+        AccountingTab.Reconcile when Store.Proposals.Count + (Store.Summary?.OpenBankLinesTotal ?? 0) is > 0 and var open => $"{L["Tab_Reconcile"]} ({open})",
         _ => L[$"Tab_{value}"],
     };
 

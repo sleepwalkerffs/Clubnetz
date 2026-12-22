@@ -1,0 +1,21 @@
+@using Bookennis.Client.Localization.Pages.Accounting
+
+@* The VAT rate of a line or category: the usual rates of the country, and one that was used before. *@
+
+<MudSelect T="int?" Value="@Value" ValueChanged="ValueChanged" Label="@L["Vat_Rate"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true"
+           ToStringFunc="@(v => v is { } rate ? AccountingHelpers.VatRate(rate) : "")" HelperText="@Hint">
+    @foreach (var rate in Rates)
+    {
+        <MudSelectItem T="int?" Value="@rate">@AccountingHelpers.VatRate(rate)</MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+    [Parameter] public string? Hint { get; set; }
+
+    [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
+
+    private IEnumerable<int> Rates => Value is { } value && !AccountingHelpers.VatRates.Contains(value) ? AccountingHelpers.VatRates.Append(value) : AccountingHelpers.VatRates;
+}

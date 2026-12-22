@@ -148,6 +148,10 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
             CreateClubhouse();
             CreateCourtSales();
             CreateAccounting();
+            var receipt = CreateExpenseClaim(out var claim);
+            // The file points to the claim by its id
+            await context.SaveChangesAsync(cancellationToken);
+            receipt.BelongTo(claim);
             (await context.Seasons.SingleAsync(s => s.Id == lastSeason.Id, cancellationToken)).PublishWrapped(now, today);
             await context.SaveChangesAsync(cancellationToken);
             context.ChangeTracker.Clear();
@@ -1060,9 +1064,30 @@ public sealed class DemoSeeder(AppDbContext context, DateTimeOffset now)
 
             CreateInvoicesAndBankRules(bank, categories, german);
 
+            // The budget: what the year usually brings and costs, in round numbers
+            foreach (var group in content.AccountingEntries.GroupBy(e => e.Category))
+            {
+                var planned = group.Sum(e => e.Month is null ? 12 * e.AmountCents : e.AmountCents);
+                context.Add(new BudgetLine(year, categories.First(c => c.Number == group.Key).Id, null, (int)Math.Ceiling(planned / 100_00m) * 100_00));
+            }
+
             AccountingProposal FeeProposal(MembershipOrder order, SeedMember payer, DateOnly day)
                 => new(club.Id, AccountingSource.MembershipFees, AccountingProposal.Key("membership-order", order.Id), new AccountingProposal.ProposalData(
                     day, $"{sample.FeeText} {order.PlanName}", AccountingEntryKind.Booking, bank.Id, null, fees.Id, order.AmountCents, payer.Id, payer.User.FullName), now);
+        }
+
+        /// <summary>A member bought something for the club: the treasurer finds it under the receipts.</summary>
+        private AccountingReceipt CreateExpenseClaim(out ExpenseClaim claim)
+        {
+            var sample = content.ExpenseClaim;
+            var member = Persona(DemoPersona.Member);
+            var day = today.AddDays(-2);
+            claim = new ExpenseClaim(club.Id, member.Id, member.User.FullName,
+                new ExpenseClaim.ClaimData(sample.Purpose, sample.AmountCents, day, ExpensePaidBy.Member, content.BankSample.Iban), now.AddDays(-1));
+            var receipt = new AccountingReceipt(club.Id, sample.FileName, Accounting.DemoReceiptPdf.Render(sample, day), member.Id, now.AddDays(-1));
+            context.Add(claim);
+            context.Add(receipt);
+            return receipt;
         }
 
         /// <summary>What the lines of the sample bank statement are matched with, next to the entries and the suggested fees.</summary>

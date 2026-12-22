@@ -37,13 +37,13 @@
             @foreach (var line in lines)
             {
                 var current = line;
-                <div class="invoice-line">
+                <div class="invoice-line @(ShowsVat(current) ? "invoice-line--vat" : null)">
                     <MudTextField T="string" @bind-Value="current.Text" Label="@L["Invoice_LineText"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="200" Immediate="true" Class="invoice-line__text" />
                     <MudNumericField T="decimal" @bind-Value="current.Quantity" Label="@L["Invoice_Quantity"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0.01m" Format="0.##" HideSpinButtons="true" Class="invoice-line__qty" />
                     <MudNumericField T="decimal" @bind-Value="current.UnitPrice" Label="@L["Invoice_UnitPrice"]" Variant="Variant.Outlined" Margin="Margin.Dense" Format="N2"
                                      Adornment="Adornment.Start" AdornmentText="@AccountingHelpers.CurrencySymbol" HideSpinButtons="true" Class="invoice-line__price" />
                     <div class="invoice-line__category">
-                        <MudSelect T="int?" @bind-Value="current.CategoryId" Label="@L["Category"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        <MudSelect T="int?" Value="@current.CategoryId" ValueChanged="id => OnCategoryChanged(current, id)" Label="@L["Category"]" Variant="Variant.Outlined" Margin="Margin.Dense">
                             @foreach (var category in Categories(current.CategoryId))
                             {
                                 <MudSelectItem T="int?" Value="@category.Id">@AccountingHelpers.CategoryName(category)</MudSelectItem>
@@ -61,6 +61,10 @@
                             </MudSelect>
                         </div>
                     }
+                    @if (ShowsVat(current))
+                    {
+                        <div class="invoice-line__vat"><VatRateSelect @bind-Value="current.VatRateBp" /></div>
+                    }
                     <span class="invoice-line__total">@AccountingHelpers.Amount(LineCents(current))</span>
                     @if (lines.Count > 1)
                     {
@@ -73,7 +77,13 @@
                 {
                     <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="AddLine">@L["Invoice_AddLine"]</MudButton>
                 }
-                <span class="invoice-lines__total">@L["Entry_Total"] <b>@AccountingHelpers.Amount(TotalCents)</b></span>
+                <span class="invoice-lines__total">
+                    @L["Entry_Total"] <b>@AccountingHelpers.Amount(TotalCents)</b>
+                    @if (VatCents > 0)
+                    {
+                        <span class="invoice-form__hint">@string.Format(L["Vat_Included"], AccountingHelpers.Amount(VatCents))</span>
+                    }
+                </span>
             </div>
         </div>
     </div>
@@ -87,6 +97,7 @@
         public decimal UnitPrice { get; set; }
         public int? CategoryId { get; set; }
         public int? CostCenterId { get; set; }
+        public int? VatRateBp { get; set; }
     }
 
     [Parameter] public InvoiceDetailDto? Invoice { get; set; }
@@ -112,6 +123,14 @@
 
     /// <summary>As the server: the unit price in cents times the quantity, rounded.</summary>
     private static long LineCents(LineInput line) => (long)Math.Round(line.Quantity * AccountingHelpers.ToCents(line.UnitPrice), MidpointRounding.AwayFromZero);
+
+    private bool ChargesVat => Store.Basics?.Options.ChargesVat == true;
+
+    /// <summary>Also when the club no longer charges VAT, but a draft has a rate from before: it would be printed.</summary>
+    private bool ShowsVat(LineInput line) => ChargesVat || line.VatRateBp is not null;
+
+    /// <summary>By rate, like the invoice shows it.</summary>
+    private long VatCents => lines.GroupBy(l => l.VatRateBp).Sum(g => AccountingHelpers.VatIncluded(g.Sum(LineCents), g.Key));
 
     private long TotalCents => lines.Sum(LineCents);
 
@@ -140,14 +159,23 @@
                 UnitPrice = AccountingHelpers.ToEuros(l.UnitPriceCents),
                 CategoryId = l.CategoryId,
                 CostCenterId = l.CostCenterId,
+                VatRateBp = l.VatRateBp,
             }).ToList();
         }
         else
         {
             dueDate = DateTime.Today.AddDays(term);
             // Sponsoring: 4400 in the Austrian chart, 4510 in the US one
-            lines[0].CategoryId = Categories(null).FirstOrDefault(c => c.Number == (AccountingHelpers.IsUnitedStates ? "4510" : "4400"))?.Id;
+            OnCategoryChanged(lines[0], Categories(null).FirstOrDefault(c => c.Number == (AccountingHelpers.IsUnitedStates ? "4510" : "4400"))?.Id);
         }
+    }
+
+    /// <summary>The rate follows the category.</summary>
+    private void OnCategoryChanged(LineInput line, int? categoryId)
+    {
+        line.CategoryId = categoryId;
+        if (ShowsVat(line))
+            line.VatRateBp = !ChargesVat ? null : Store.Basics?.Categories.FirstOrDefault(c => c.Id == categoryId)?.VatRateBp;
     }
 
     /// <summary>Income categories only: an invoice brings money in.</summary>
@@ -162,7 +190,7 @@
         invoiceDate = value;
     }
 
-    private void AddLine() => lines.Add(new LineInput { CategoryId = lines.LastOrDefault()?.CategoryId, CostCenterId = lines.LastOrDefault()?.CostCenterId });
+    private void AddLine() => lines.Add(new LineInput { CategoryId = lines.LastOrDefault()?.CategoryId, CostCenterId = lines.LastOrDefault()?.CostCenterId, VatRateBp = lines.LastOrDefault()?.VatRateBp });
 
     private async Task<IEnumerable<AccountingMemberDto>> SearchMembers(string? search, CancellationToken cancellationToken)
     {
@@ -200,6 +228,7 @@
                 UnitPriceCents = AccountingHelpers.ToCents(l.UnitPrice),
                 CategoryId = l.CategoryId!.Value,
                 CostCenterId = l.CostCenterId,
+                VatRateBp = l.VatRateBp,
             }).ToList(),
         });
         if (result is not { Success: true, Dto: not null })

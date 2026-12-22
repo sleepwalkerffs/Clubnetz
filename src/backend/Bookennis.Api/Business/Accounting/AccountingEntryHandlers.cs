@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using AccountingCategoryKind = Bookennis.Domain.Accounting.AccountingCategoryKind;
 using AccountingEntryKind = Bookennis.Domain.Accounting.AccountingEntryKind;
 using AccountingEntryStatus = Bookennis.Domain.Accounting.AccountingEntryStatus;
+using ExpenseClaimStatus = Bookennis.Domain.Accounting.ExpenseClaimStatus;
 
 namespace Bookennis.Api.Business.Accounting;
 
@@ -109,6 +110,7 @@ public record UpdateAccountingEntry(int ClubId, int UserId, int EntryId, SaveAcc
 
             var memberId = await context.GetClubMemberId(request.UserId, request.ClubId, cancellationToken);
             var data = await AccountingEntryInput.Check(context, request.ClubId, request.Model, entry, cancellationToken);
+            await Donation.EnsureCertificateStillTrue(context, entry, data, cancellationToken);
             var receipts = await AccountingEntryInput.Receipts(context, request.ClubId, request.Model.ReceiptIds ?? [], entry.Id, cancellationToken);
 
             var detached = await context.AccountingReceipts.Where(r => r.ClubId == request.ClubId && r.EntryId == entry.Id).ToListAsync(cancellationToken);
@@ -141,7 +143,9 @@ public record CancelAccountingEntry(int ClubId, int UserId, int EntryId, string?
             var year = await context.GetFiscalYear(request.ClubId, entry.FiscalYearId, cancellationToken);
             var memberId = await context.GetClubMemberId(request.UserId, request.ClubId, cancellationToken);
 
+            await Donation.EnsureNotCertified(context, entry.Id, cancellationToken);
             entry.Cancel(year, request.Reason, memberId, request.Now);
+            await ExpenseClaimBooking.EntryCancelled(context, entry, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await BankMapper.ReopenLinesNoLongerBooked(context, entry, cancellationToken);
             await AccountingBalances.CarryForward(context, year, cancellationToken);
@@ -227,13 +231,17 @@ internal static class AccountingEntryInput
             model.MoneyAccountId,
             model.ToMoneyAccountId,
             model.TransferAmountCents,
-            (model.Lines ?? []).Select(l => new AccountingEntry.LineData(l.CategoryId, l.CostCenterId, l.AmountCents)).ToList(),
+            (model.Lines ?? []).Select(l => new AccountingEntry.LineData(l.CategoryId, l.CostCenterId, l.AmountCents, l.VatRateBp)).ToList(),
             model.CounterpartyMemberId,
             counterpartyName);
     }
 
-    /// <summary>The receipts to attach: of the club, in the inbox or already on this entry.</summary>
-    public static async Task<List<AccountingReceipt>> Receipts(AppDbContext context, int clubId, IReadOnlyCollection<int> receiptIds, int? entryId, CancellationToken cancellationToken)
+    /// <summary>
+    /// The receipts to attach: of the club, in the inbox or already on this entry. The files a member sent only go with the booking of
+    /// their claim (<paramref name="expenseClaimId"/>), so nothing is paid back twice.
+    /// </summary>
+    public static async Task<List<AccountingReceipt>> Receipts(AppDbContext context, int clubId, IReadOnlyCollection<int> receiptIds, int? entryId, CancellationToken cancellationToken,
+        int? expenseClaimId = null)
     {
         var ids = receiptIds.Distinct().ToList();
         if (ids.Count > AccountingReceipt.MaxPerEntry)
@@ -249,6 +257,10 @@ internal static class AccountingEntryInput
             var number = await context.AccountingEntries.Where(e => e.Id == taken.EntryId).Select(e => e.Number).FirstAsync(cancellationToken);
             throw new PreconditionException(AccountingErrorCode.AccountingReceiptAlreadyBooked, [number.ToString(CultureInfo.InvariantCulture)], "The receipt belongs to another entry.");
         }
+
+        var foreignClaims = receipts.Where(r => r.EntryId is null && r.ExpenseClaimId is not null && r.ExpenseClaimId != expenseClaimId).Select(r => r.ExpenseClaimId!.Value).ToList();
+        if (foreignClaims.Count > 0 && await context.ExpenseClaims.AnyAsync(c => foreignClaims.Contains(c.Id) && c.Status != ExpenseClaimStatus.Booked, cancellationToken))
+            throw new PreconditionException(AccountingErrorCode.AccountingReceiptOfExpenseClaim, "A member sent the receipt: book it there.");
 
         return ids.Select(id => receipts.Single(r => r.Id == id)).ToList();
     }
@@ -307,7 +319,7 @@ internal static class AccountingEntryDetails
             ToMoneyAccountId = snapshot.ToMoneyAccountId,
             TransferAmountCents = snapshot.TransferAmountCents,
             CounterpartyName = snapshot.CounterpartyName,
-            Lines = snapshot.Lines.Select(l => new AccountingEntryLineDto { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, AmountCents = l.AmountCents }).ToList(),
+            Lines = snapshot.Lines.Select(l => new AccountingEntryLineDto { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, AmountCents = l.AmountCents, VatRateBp = l.VatRateBp }).ToList(),
             CancelReason = snapshot.CancelReason,
             ReceiptIds = snapshot.ReceiptIds?.ToList() ?? [],
         };
@@ -322,13 +334,13 @@ internal static class AccountingEntryCreation
 {
     // allowArchivedLines: archived categories and cost centers are taken (the payment of an invoice written before they were archived)
     public static async Task<AccountingEntry> Create(AppDbContext context, int clubId, int? memberId, SaveAccountingEntryModel model, DateTimeOffset now, CancellationToken cancellationToken,
-        bool allowArchivedLines = false)
+        bool allowArchivedLines = false, int? expenseClaimId = null)
     {
         var date = model.Date;
         var year = await context.FiscalYears.Include(y => y.OpeningBalances).SingleOrDefaultAsync(y => y.ClubId == clubId && y.StartDate <= date && y.EndDate >= date, cancellationToken)
                    ?? throw new PreconditionException(AccountingErrorCode.AccountingFiscalYearMissing, [date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)], "No fiscal year contains the date.");
         var data = await AccountingEntryInput.Check(context, clubId, model, null, cancellationToken, allowArchivedLines);
-        var receipts = await AccountingEntryInput.Receipts(context, clubId, model.ReceiptIds ?? [], null, cancellationToken);
+        var receipts = await AccountingEntryInput.Receipts(context, clubId, model.ReceiptIds ?? [], null, cancellationToken, expenseClaimId);
 
         var entry = new AccountingEntry(year, data, receipts.Select(r => r.Id).ToList(), memberId, now);
         context.Add(entry);
@@ -351,7 +363,7 @@ internal static class AccountingEntryCreation
         MoneyAccountId = data.MoneyAccountId,
         ToMoneyAccountId = data.ToMoneyAccountId,
         TransferAmountCents = data.TransferAmountCents,
-        Lines = data.Lines.Select(l => new SaveAccountingEntryLineModel { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, AmountCents = l.AmountCents }).ToList(),
+        Lines = data.Lines.Select(l => new SaveAccountingEntryLineModel { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, AmountCents = l.AmountCents, VatRateBp = l.VatRateBp }).ToList(),
         CounterpartyMemberId = data.CounterpartyMemberId,
         CounterpartyName = data.CounterpartyName,
     };

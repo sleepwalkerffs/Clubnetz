@@ -1,0 +1,168 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@inherits AccountingComponentBase
+
+@* The VAT of a month, a quarter or the year, to copy into the return. Nothing is sent to the tax office. *@
+
+<SectionCard Emoji="🧮" Title="@L["VatReport_Title"]" Subtitle="@L["VatReport_Subtitle"]">
+    <div class="acc-toolbar">
+        <ChoiceChips TItem="PeriodKind" Items="@Kinds" Value="@kind" ValueChanged="OnKindChanged" TextFunc="@(k => L[$"VatReport_{k}"])" />
+        @if (kind != PeriodKind.Year)
+        {
+            <div class="acc-toolbar__filter">
+                <MudSelect T="DateOnly" Value="@from" ValueChanged="OnFromChanged" Label="@L["VatReport_Period"]" Variant="Variant.Outlined" Margin="Margin.Dense" ToStringFunc="PeriodText">
+                    @foreach (var start in Starts)
+                    {
+                        <MudSelectItem T="DateOnly" Value="@start">@PeriodText(start)</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+        }
+    </div>
+
+    @if (report is null)
+    {
+        @if (loading)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+        }
+    }
+    else
+    {
+        <div class="acc-note mt-2">@AccountingHelpers.Date(report.From) – @AccountingHelpers.Date(report.To)</div>
+        <table class="acc-table">
+            <thead>
+                <tr>
+                    <th>@L["Vat_Rate"]</th>
+                    <th class="acc-table__num">@L["Vat_Net"]</th>
+                    <th class="acc-table__num">@L["Vat"]</th>
+                    <th class="acc-table__num acc-table__wide">@L["Vat_Gross"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var group in report.Rows.GroupBy(r => r.Kind))
+                {
+                    <tr class="acc-table__group"><td colspan="4">@L[$"CategoryKind_{group.Key}"]</td></tr>
+                    @foreach (var row in group)
+                    {
+                        <tr>
+                            <td>@(row.RateBp is { } rate ? AccountingHelpers.VatRate(rate) : L["Vat_NoRate"])</td>
+                            <td class="acc-table__num">@AccountingHelpers.Amount(row.NetCents)</td>
+                            <td class="acc-table__num">@AccountingHelpers.Amount(row.VatCents)</td>
+                            <td class="acc-table__num acc-table__wide">@AccountingHelpers.Amount(row.GrossCents)</td>
+                        </tr>
+                    }
+                }
+                @if (report.Rows.Count == 0)
+                {
+                    <tr><td colspan="4">@L["Report_Empty"]</td></tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="2">@L["Vat_Output"]</td><td class="acc-table__num">@AccountingHelpers.Amount(report.OutputVatCents)</td><td class="acc-table__wide"></td></tr>
+                <tr><td colspan="2">@L["Vat_Input"]</td><td class="acc-table__num">@AccountingHelpers.Amount(report.InputVatCents)</td><td class="acc-table__wide"></td></tr>
+                <tr class="acc-table__result"><td colspan="2">@L[report.PayableCents >= 0 ? "Vat_Payable" : "Vat_Refund"]</td><td class="acc-table__num">@AccountingHelpers.Amount(Math.Abs(report.PayableCents))</td><td class="acc-table__wide"></td></tr>
+            </tfoot>
+        </table>
+        @if (report.LinesWithoutRate > 0)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">@string.Format(L[report.LinesWithoutRate == 1 ? "VatReport_WithoutRateOne" : "VatReport_WithoutRate"], report.LinesWithoutRate)</MudAlert>
+        }
+        <div class="acc-note mt-3">@L["VatReport_Note"]</div>
+    }
+</SectionCard>
+
+@code {
+    private enum PeriodKind
+    {
+        Month,
+        Quarter,
+        Year,
+    }
+
+    private static readonly PeriodKind[] Kinds = Enum.GetValues<PeriodKind>();
+
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private PeriodKind kind = PeriodKind.Quarter;
+    private DateOnly from;
+    private VatReportDto? report;
+    private bool loading;
+
+    /// <summary>The months or (calendar) quarters the fiscal year touches: returns follow the calendar, not the fiscal year.</summary>
+    private List<DateOnly> Starts
+    {
+        get
+        {
+            if (Store.SelectedYear is not { } year)
+                return [];
+
+            var step = kind == PeriodKind.Month ? 1 : 3;
+            var start = new DateOnly(year.StartDate.Year, (year.StartDate.Month - 1) / step * step + 1, 1);
+            var starts = new List<DateOnly>();
+            for (var date = start; date <= year.EndDate; date = date.AddMonths(step))
+                starts.Add(date);
+            return starts;
+        }
+    }
+
+    protected override Task OnYearChangedAsync()
+    {
+        from = Current();
+        return LoadReport();
+    }
+
+    /// <summary>The period of today, or the last one of an older year.</summary>
+    private DateOnly Current()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return kind == PeriodKind.Year ? Store.SelectedYear?.StartDate ?? today : Starts.LastOrDefault(s => s <= today, Starts.FirstOrDefault());
+    }
+
+    private DateOnly To => kind switch
+    {
+        PeriodKind.Month => from.AddMonths(1).AddDays(-1),
+        PeriodKind.Quarter => from.AddMonths(3).AddDays(-1),
+        _ => Store.SelectedYear?.EndDate ?? from,
+    };
+
+    private string PeriodText(DateOnly start) => kind == PeriodKind.Quarter
+        ? string.Format(L["VatReport_QuarterName"], (start.Month + 2) / 3, start.Year)
+        : start.ToString("MMMM yyyy", AccountingHelpers.Culture);
+
+    private Task OnKindChanged(PeriodKind value)
+    {
+        kind = value;
+        from = Current();
+        return LoadReport();
+    }
+
+    private Task OnFromChanged(DateOnly value)
+    {
+        from = value;
+        return LoadReport();
+    }
+
+    private async Task LoadReport()
+    {
+        if (Store.SelectedYear is null)
+            return;
+
+        loading = true;
+        report = null;
+        var (start, end) = (from, To);
+        var result = await Store.GetVatReport(start, end);
+        // Another period was picked meanwhile
+        if ((start, end) != (from, To))
+            return;
+
+        loading = false;
+        report = result.Dto;
+        if (!result.Success)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+}

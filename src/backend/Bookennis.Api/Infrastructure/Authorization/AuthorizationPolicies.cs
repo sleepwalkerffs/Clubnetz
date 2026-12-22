@@ -73,6 +73,10 @@ public static class AuthorizationPolicies
     public const string AccountingManager = nameof(AccountingManager);
     /// <summary>Auditor (Rechnungsprüfer), signed in (not with an API key): records the audit of a fiscal year.</summary>
     public const string AccountingAuditor = nameof(AccountingAuditor);
+    /// <summary>A member who may send receipts to the treasurer, signed in (not with an API key): only their own ones.</summary>
+    public const string ExpenseClaimMember = nameof(ExpenseClaimMember);
+    /// <summary>The same for an active member: they send new ones.</summary>
+    public const string ExpenseClaimSender = nameof(ExpenseClaimSender);
 
     // Play requests ("Spielersuche"): signed in with a cookie, never with an API key
     /// <summary>An active member of the club, signed in (not with an API key): makes play requests, answers them and keeps groups.</summary>

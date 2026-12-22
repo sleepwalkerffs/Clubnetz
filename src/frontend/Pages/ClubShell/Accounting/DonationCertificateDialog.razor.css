@@ -1,0 +1,16 @@
+.acc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.acc-form__hint {
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.acc-form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}

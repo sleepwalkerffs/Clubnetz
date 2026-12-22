@@ -1455,4 +1455,25 @@
   <data name="TeamMatchLastCourt@Table" xml:space="preserve">
     <value>Das ist der letzte Tisch des Spiels. Sag das Spiel stattdessen auf der Mannschaftsseite ab.</value>
   </data>
+  <data name="AccountingOnlineAccountNotPaymentProvider" xml:space="preserve"><value>Für online bezahltes Geld braucht es ein Konto der Art „Zahlungsanbieter“.</value></data>
+  <data name="AccountingVatRateInvalid" xml:space="preserve"><value>Der Umsatzsteuersatz muss zwischen 0 und {0} Prozent liegen.</value></data>
+  <data name="AccountingTaxLimitInvalid" xml:space="preserve"><value>Bitte prüfe die Grenze: Sie braucht einen Betrag, eine Warnschwelle von 1 bis 100 Prozent und die Kategorien, die zählen. Eigene Grenzen brauchen auch einen Namen (höchstens {0} Zeichen).</value></data>
+  <data name="AccountingExpenseClaimNotOpen" xml:space="preserve"><value>Über diesen Beleg wurde schon entschieden. Bitte lade die Seite neu.</value></data>
+  <data name="AccountingExpenseClaimFilesInvalid" xml:space="preserve"><value>Bitte füge mindestens ein Foto oder PDF hinzu, höchstens {0}.</value></data>
+  <data name="AccountingExpenseClaimNoteInvalid" xml:space="preserve"><value>Bitte schreibe dem Mitglied einen kurzen Text (höchstens {0} Zeichen).</value></data>
+  <data name="AccountingReceiptOfExpenseClaim" xml:space="preserve"><value>Diesen Beleg hat ein Mitglied geschickt. Bitte verbuche ihn unter „Von Mitgliedern“ oder lehne ihn dort ab.</value></data>
+  <data name="AccountingBudgetInvalid" xml:space="preserve"><value>Eine Kategorie steht mit derselben Kostenstelle zweimal im Voranschlag.</value></data>
+  <data name="AccountingReceiptReadingOff" xml:space="preserve"><value>Das Auslesen von Belegen ist ausgeschaltet.</value></data>
+  <data name="AccountingReceiptNotReadable" xml:space="preserve"><value>Aus diesem Beleg konnte nichts gelesen werden. Bitte trage die Daten von Hand ein.</value></data>
+  <data name="AccountingLedgerNumberInvalid" xml:space="preserve"><value>Die Kontonummer für den Steuerberater darf nur aus Ziffern bestehen (höchstens {0}).</value></data>
+  <data name="AccountingDatevNumbersInvalid" xml:space="preserve"><value>Bitte trage zuerst in den Einstellungen die Nummern deines Steuerberaters ein: Beraternummer (1001 bis 9999999) und Mandantennummer (1 bis 99999).</value></data>
+  <data name="AccountingDatevAccountsInvalid" xml:space="preserve"><value>DATEV braucht Nummern mit 4 bis 8 Ziffern, alle gleich lang. Bitte prüfe: {0}</value></data>
+  <data name="AccountingDonationSettingsInvalid" xml:space="preserve"><value>Bitte fülle zuerst in den Einstellungen alle Angaben für die Zuwendungsbestätigungen aus.</value></data>
+  <data name="AccountingDonationNoticeExpired" xml:space="preserve"><value>Mit dem Bescheid des Finanzamts sind Bestätigungen nur bis {0} erlaubt. Bitte trage den neuen Bescheid in den Einstellungen ein.</value></data>
+  <data name="AccountingDonorInvalid" xml:space="preserve"><value>Die spendende Person braucht einen Namen und eine Adresse.</value></data>
+  <data name="AccountingNotADonation" xml:space="preserve"><value>Diese Buchung hat keinen Betrag in einer Spendenkategorie.</value></data>
+  <data name="AccountingDonationCertified" xml:space="preserve"><value>Für diese Spende gibt es eine Bestätigung. Bitte nimm sie zuerst zurück.</value></data>
+  <data name="AccountingExpenseClaimTooMany" xml:space="preserve"><value>Du hast schon {0} Belege, die auf den Kassier warten.</value></data>
+  <data name="AccountingExpenseClaimChanged" xml:space="preserve"><value>Das Mitglied hat diesen Beleg inzwischen geändert. Sieh dir zuerst die neue Fassung an.</value></data>
+  <data name="AccountingExpenseClaimStorageFull" xml:space="preserve"><value>Deine offenen und abgelehnten Belege brauchen mehr als {0} MB. Zieh zuerst welche zurück oder lösche sie.</value></data>
 </root>

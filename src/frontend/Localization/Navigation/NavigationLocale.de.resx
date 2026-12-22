@@ -492,4 +492,6 @@
   <data name="Search_Shortcut" xml:space="preserve">
     <value>Strg K</value>
   </data>
+  <data name="MyReceipts" xml:space="preserve"><value>Belege schicken</value></data>
+  <data name="Keywords_my-receipts" xml:space="preserve"><value>Beleg Rechnung Auslagen Rückerstattung Geld zurück gekauft Foto Kassier Quittung</value></data>
 </root>

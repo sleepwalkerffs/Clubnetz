@@ -126,6 +126,10 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<BankCsvLayout> BankCsvLayouts => Set<BankCsvLayout>();
     public DbSet<InvoiceSettings> InvoiceSettings => Set<InvoiceSettings>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<ExpenseClaim> ExpenseClaims => Set<ExpenseClaim>();
+    public DbSet<BudgetLine> BudgetLines => Set<BudgetLine>();
+    public DbSet<DonationSettings> DonationSettings => Set<DonationSettings>();
+    public DbSet<DonationCertificate> DonationCertificates => Set<DonationCertificate>();
     public DbSet<WeatherForecast> WeatherForecasts => Set<WeatherForecast>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();

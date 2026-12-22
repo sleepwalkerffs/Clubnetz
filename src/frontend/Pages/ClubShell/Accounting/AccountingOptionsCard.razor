@@ -1,0 +1,75 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@inherits AccountingComponentBase
+
+@* What the club switches on: VAT, reading receipts, the numbers for DATEV. Every change is saved at once, the numbers with a button. *@
+
+@if (Store.Basics is { CanManage: true, Options: var options } && (!AccountingHelpers.IsUnitedStates || options.CanReadReceipts))
+{
+    <SectionCard Emoji="🎛️" Title="@L["Options_Title"]" Subtitle="@L["Options_Subtitle"]">
+        <div class="acc-options">
+            @if (!AccountingHelpers.IsUnitedStates)
+            {
+                <div>
+                    <MudSwitch T="bool" Value="options.ChargesVat" ValueChanged="v => SaveOptions(options with { ChargesVat = v })" @key="@($"vat{refused}")" Color="Color.Primary" Label="@L["Options_Vat"]" Disabled="@Store.IsSaving" />
+                    <div class="acc-note">@L["Options_VatHint"]</div>
+                </div>
+            }
+            @if (options.CanReadReceipts)
+            {
+                <div>
+                    <MudSwitch T="bool" Value="options.ReadsReceipts" ValueChanged="v => SaveOptions(options with { ReadsReceipts = v })" @key="@($"read{refused}")" Color="Color.Primary" Label="@L["Options_Reads"]" Disabled="@Store.IsSaving" />
+                    <div class="acc-note">@L["Options_ReadsHint"]</div>
+                </div>
+            }
+            @if (AccountingHelpers.IsGermany || AccountingHelpers.IsAustria)
+            {
+                <div>
+                    <div class="acc-options__title">DATEV</div>
+                    <div class="acc-note">@L["Options_DatevHint"]</div>
+                    <div class="acc-options__fields">
+                        <MudNumericField T="int?" @bind-Value="consultant" Label="@L["Options_DatevConsultant"]" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Format="0" Placeholder="29098" />
+                        <MudNumericField T="int?" @bind-Value="client" Label="@L["Options_DatevClient"]" Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Format="0" Placeholder="55003" />
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="() => SaveOptions(options with { DatevConsultantNumber = consultant, DatevClientNumber = client })"
+                                   Disabled="@(Store.IsSaving || (consultant == options.DatevConsultantNumber && client == options.DatevClientNumber))">@SharedLocale["Save"]</MudButton>
+                    </div>
+                </div>
+            }
+        </div>
+    </SectionCard>
+}
+
+@code {
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private int? consultant;
+    private int? client;
+
+    protected override Task OnYearChangedAsync()
+    {
+        consultant = Store.Basics?.Options.DatevConsultantNumber;
+        client = Store.Basics?.Options.DatevClientNumber;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Draws the switches again after a refused change: they would keep showing it.</summary>
+    private int refused;
+
+    private async Task SaveOptions(AccountingOptionsDto options)
+    {
+        var result = await Store.SaveOptions(new SaveAccountingOptionsModel { ChargesVat = options.ChargesVat, ReadsReceipts = options.ReadsReceipts, DatevConsultantNumber = options.DatevConsultantNumber, DatevClientNumber = options.DatevClientNumber });
+        if (result.Success)
+        {
+            Snackbar.Add(L["Saved"], Severity.Success);
+            return;
+        }
+
+        refused++;
+        Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+}

@@ -23,6 +23,12 @@ public static class RateLimitingConfiguration
     /// <summary>Messages of a signed-in user to the support of the platform: per user, so they never use up the email limit of an address.</summary>
     public const string SupportPolicy = "Support";
 
+    /// <summary>Reading receipts with an AI model costs money: per user, enough for a year's receipts in an afternoon.</summary>
+    public const string ReceiptReadingPolicy = "ReceiptReading";
+
+    /// <summary>Members sending receipts: up to 50 MB per request.</summary>
+    public const string ExpenseClaimPolicy = "ExpenseClaim";
+
     public const string TooManyRequestsErrorCode = "TooManyRequests";
 
     /// <summary>How many requests a single club API key may send per minute.</summary>
@@ -57,6 +63,13 @@ public static class RateLimitingConfiguration
             options.AddPolicy(SupportPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.User.TryGetId(out var userId) ? $"support-user:{userId}" : $"support-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
+            options.AddPolicy(ReceiptReadingPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.TryGetId(out var userId) ? $"receipts-user:{userId}" : $"receipts-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
+
+            options.AddPolicy(ExpenseClaimPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.TryGetId(out var userId) ? $"claims-user:{userId}" : $"claims-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
 
             options.OnRejected = async (context, cancellationToken) =>
             {

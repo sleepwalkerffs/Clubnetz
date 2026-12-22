@@ -84,6 +84,10 @@ namespace Bookennis.Api.Data.Migrations
                 .StartsAt(10L)
                 .IncrementsBy(10);
 
+            modelBuilder.HasSequence<int>("BudgetLines_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
             modelBuilder.HasSequence<int>("ClubAnnouncementAttachments_Id_Sequence")
                 .StartsAt(10L)
                 .IncrementsBy(10);
@@ -201,6 +205,18 @@ namespace Bookennis.Api.Data.Migrations
                 .IncrementsBy(10);
 
             modelBuilder.HasSequence<int>("CourtSaleSettings_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
+            modelBuilder.HasSequence<int>("DonationCertificates_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
+            modelBuilder.HasSequence<int>("DonationSettings_Id_Sequence")
+                .StartsAt(10L)
+                .IncrementsBy(10);
+
+            modelBuilder.HasSequence<int>("ExpenseClaims_Id_Sequence")
                 .StartsAt(10L)
                 .IncrementsBy(10);
 
@@ -501,6 +517,9 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsDonation")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
@@ -514,6 +533,9 @@ namespace Bookennis.Api.Data.Migrations
                         .HasColumnType("character varying(10)");
 
                     b.Property<int>("TaxSphere")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("VatRateBp")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -657,6 +679,9 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<int>("Position")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("VatRateBp")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AccountingEntryId");
@@ -770,6 +795,9 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<int?>("EntryId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ExpenseClaimId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -787,6 +815,8 @@ namespace Bookennis.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EntryId");
+
+                    b.HasIndex("ExpenseClaimId");
 
                     b.HasIndex("UploadedByMemberId");
 
@@ -820,13 +850,25 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<int?>("BankMoneyAccountId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("CanteenHintDismissed")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("CardMoneyAccountId")
                         .HasColumnType("integer");
 
                     b.Property<int?>("CashMoneyAccountId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("ChargesVat")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DatevClientNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DatevConsultantNumber")
                         .HasColumnType("integer");
 
                     b.Property<int>("FiscalYearStartMonth")
@@ -837,6 +879,18 @@ namespace Bookennis.Api.Data.Migrations
 
                     b.Property<int?>("OnlineMoneyAccountId")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("ReadsReceipts")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TaxLimitValues")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<string>("TaxLimits")
+                        .HasColumnType("jsonb");
 
                     b.HasKey("Id");
 
@@ -1098,6 +1152,46 @@ namespace Bookennis.Api.Data.Migrations
                     b.ToTable("BankTransactions");
                 });
 
+            modelBuilder.Entity("Bookennis.Domain.Accounting.BudgetLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "BudgetLines_Id_Sequence");
+
+                    b.Property<int>("AmountCents")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CostCenterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FiscalYearId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("ClubId");
+
+                    b.HasIndex("CostCenterId");
+
+                    b.HasIndex("FiscalYearId", "CategoryId", "CostCenterId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BudgetLines_FiscalYearId_CategoryId_CostCenterId");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("FiscalYearId", "CategoryId", "CostCenterId"), false);
+
+                    b.ToTable("BudgetLines");
+                });
+
             modelBuilder.Entity("Bookennis.Domain.Accounting.CostCenter", b =>
                 {
                     b.Property<int>("Id")
@@ -1124,6 +1218,219 @@ namespace Bookennis.Api.Data.Migrations
                         .HasDatabaseName("UX_CostCenters_ClubId_Name");
 
                     b.ToTable("CostCenters");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.DonationCertificate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "DonationCertificates_Id_Sequence");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("DonationDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("DonorAddress")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("DonorMemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DonorName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("EntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("IssuedByMemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("WaivedExpenses")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DonorMemberId");
+
+                    b.HasIndex("EntryId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DonationCertificates_EntryId")
+                        .HasFilter("\"CancelledAt\" IS NULL");
+
+                    b.HasIndex("IssuedByMemberId");
+
+                    b.HasIndex("ClubId", "Year", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DonationCertificates_ClubId_Year_Sequence");
+
+                    b.ToTable("DonationCertificates");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.DonationCertificateContent", b =>
+                {
+                    b.Property<int>("DonationCertificateId")
+                        .HasColumnType("integer");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("DonationCertificateId");
+
+                    b.ToTable("DonationCertificateContents", (string)null);
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.DonationSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "DonationSettings_Id_Sequence");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("AssessmentPeriod")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("FeesDeductible")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly>("NoticeDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("NoticeKind")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Purposes")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("TaxNumber")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("TaxOffice")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClubId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_DonationSettings_ClubId");
+
+                    b.ToTable("DonationSettings");
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.ExpenseClaim", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseHiLo(b.Property<int>("Id"), "ExpenseClaims_Id_Sequence");
+
+                    b.Property<int>("AmountCents")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DecidedByMemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("EntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Iban")
+                        .HasMaxLength(34)
+                        .HasColumnType("character varying(34)");
+
+                    b.Property<int?>("MemberId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MemberName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("PaidBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateOnly>("ReceiptDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedByMemberId");
+
+                    b.HasIndex("EntryId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExpenseClaims_EntryId")
+                        .HasFilter("\"EntryId\" IS NOT NULL");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("ClubId", "Status");
+
+                    b.ToTable("ExpenseClaims");
                 });
 
             modelBuilder.Entity("Bookennis.Domain.Accounting.FiscalYear", b =>
@@ -1362,6 +1669,9 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<int>("UnitPriceCents")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("VatRateBp")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
@@ -1412,6 +1722,10 @@ namespace Bookennis.Api.Data.Migrations
                     b.Property<int>("PaymentTermDays")
                         .HasColumnType("integer");
 
+                    b.Property<string>("VatNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("ZvrNumber")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -1451,6 +1765,10 @@ namespace Bookennis.Api.Data.Migrations
 
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
+
+                    b.Property<string>("LedgerNumber")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -4999,6 +5317,11 @@ namespace Bookennis.Api.Data.Migrations
                         .HasForeignKey("EntryId")
                         .OnDelete(DeleteBehavior.NoAction);
 
+                    b.HasOne("Bookennis.Domain.Accounting.ExpenseClaim", null)
+                        .WithMany()
+                        .HasForeignKey("ExpenseClaimId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Bookennis.Domain.Members.Member", null)
                         .WithMany()
                         .HasForeignKey("UploadedByMemberId")
@@ -5360,6 +5683,63 @@ namespace Bookennis.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Bookennis.Domain.Accounting.BudgetLine", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Accounting.AccountingCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Accounting.CostCenter", null)
+                        .WithMany()
+                        .HasForeignKey("CostCenterId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bookennis.Domain.Accounting.FiscalYear", null)
+                        .WithMany()
+                        .HasForeignKey("FiscalYearId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("BudgetLines");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Bookennis.Domain.Accounting.CostCenter", b =>
                 {
                     b.HasOne("Bookennis.Domain.Clubs.Club", null)
@@ -5391,6 +5771,166 @@ namespace Bookennis.Api.Data.Migrations
                             b1.HasKey("EntityId");
 
                             b1.ToTable("CostCenters");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.DonationCertificate", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("DonorMemberId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Bookennis.Domain.Accounting.AccountingEntry", null)
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("IssuedByMemberId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("DonationCertificates");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.DonationCertificateContent", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Accounting.DonationCertificate", null)
+                        .WithOne("Content")
+                        .HasForeignKey("Bookennis.Domain.Accounting.DonationCertificateContent", "DonationCertificateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.DonationSettings", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("DonationSettings");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EntityId");
+                        });
+
+                    b.Navigation("Metadata")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.ExpenseClaim", b =>
+                {
+                    b.HasOne("Bookennis.Domain.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookennis.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedByMemberId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Bookennis.Domain.Accounting.AccountingEntry", null)
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bookennis.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.OwnsOne("Bookennis.Domain.Base.EntityMetadata", "Metadata", b1 =>
+                        {
+                            b1.Property<int>("EntityId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("Created")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("timestamp with time zone")
+                                .HasDefaultValueSql("NOW()");
+
+                            b1.Property<int?>("CreationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("ModificationUserId")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("Modified")
+                                .IsConcurrencyToken()
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("EntityId");
+
+                            b1.ToTable("ExpenseClaims");
 
                             b1.WithOwner()
                                 .HasForeignKey("EntityId");
@@ -9199,6 +9739,12 @@ namespace Bookennis.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("Bookennis.Domain.Accounting.AccountingReceipt", b =>
+                {
+                    b.Navigation("Content")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bookennis.Domain.Accounting.DonationCertificate", b =>
                 {
                     b.Navigation("Content")
                         .IsRequired();

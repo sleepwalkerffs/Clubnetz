@@ -322,6 +322,8 @@ public class AccountingMasterDataTests
 
         german.Should().Contain(c => c.Name == "Mitgliedsbeiträge" && c.Kind == AccountingCategoryKind.Income && c.TaxSphere == TaxSphere.NonProfit);
         german.Should().Contain(c => c.Kind == AccountingCategoryKind.Expense && c.TaxSphere == TaxSphere.AuxiliaryOperation);
+        german.Where(c => c.Number is "4300" or "5600").Should().OnlyContain(c => c.TaxSphere == TaxSphere.CommercialOperation, "the canteen is a business");
+        german.Where(c => c.IsDonation).Select(c => c.Name).Should().Equal("Spenden");
         english.Select(c => c.Number).Should().Equal(german.Select(c => c.Number));
         german.Select(c => (c.Kind, c.Name)).Should().OnlyHaveUniqueItems();
         AccountingTemplate.CreateMoneyAccounts(7, german: true).Select(a => a.Kind).Should().Equal(MoneyAccountKind.Bank, MoneyAccountKind.Cash);

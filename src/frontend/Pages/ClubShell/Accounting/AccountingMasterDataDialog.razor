@@ -38,6 +38,10 @@
                         <MudTextField T="string" @bind-Value="iban" Label="IBAN" Placeholder="@(AccountingHelpers.IsUnitedStates ? null : "AT61 1904 3002 3457 3201")" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="42" />
                     }
                 }
+                @if (!AccountingHelpers.IsUnitedStates)
+                {
+                    <MudTextField T="string" @bind-Value="ledgerNumber" Label="@L["Accounts_LedgerNumber"]" HelperText="@L["Accounts_LedgerNumberHint"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="9" InputMode="InputMode.numeric" />
+                }
                 <MudNumericField T="int" @bind-Value="sortOrder" Label="@L["SortOrder"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Max="99" />
                 break;
 
@@ -62,6 +66,15 @@
                             <MudSelectItem T="TaxSphere" Value="@value">@L[$"Sphere_{value}"]</MudSelectItem>
                         }
                     </MudSelect>
+                }
+                @if (Store.Basics?.Options.ChargesVat == true)
+                {
+                    <VatRateSelect @bind-Value="vatRate" Hint="@L["Categories_VatHint"]" />
+                }
+                @if (categoryKind == AccountingCategoryKind.Income)
+                {
+                    <MudSwitch T="bool" @bind-Value="isDonation" Color="Color.Primary" Label="@L["Categories_Donation"]" />
+                    <div class="master-form__hint">@L["Categories_DonationHint"]</div>
                 }
                 break;
 
@@ -115,6 +128,9 @@
     private AccountingCategoryKind categoryKind;
     private string? number;
     private TaxSphere sphere;
+    private int? vatRate;
+    private bool isDonation;
+    private string? ledgerNumber;
 
     private int? Id => Kind switch
     {
@@ -144,6 +160,7 @@
             accountNumber = account.AccountNumber;
             routingNumber = account.RoutingNumber;
             sortOrder = account.SortOrder;
+            ledgerNumber = account.LedgerNumber;
         }
         else if (Kind == DataKind.MoneyAccount)
         {
@@ -157,6 +174,8 @@
             categoryKind = category.Kind;
             number = category.Number;
             sphere = category.TaxSphere;
+            vatRate = category.VatRateBp;
+            isDonation = category.IsDonation;
         }
 
         if (CostCenter is { } costCenter)
@@ -172,9 +191,12 @@
         {
             DataKind.MoneyAccount => await Store.SaveMoneyAccount(Account?.Id, new SaveMoneyAccountModel
             {
-                Name = name, Kind = accountKind, Iban = iban, AccountNumber = accountNumber, RoutingNumber = routingNumber, SortOrder = sortOrder, IsArchived = archived,
+                Name = name, Kind = accountKind, Iban = iban, AccountNumber = accountNumber, RoutingNumber = routingNumber, SortOrder = sortOrder, IsArchived = archived, LedgerNumber = ledgerNumber,
             }),
-            DataKind.Category => await Store.SaveCategory(Category?.Id, new SaveAccountingCategoryModel { Kind = categoryKind, Number = number, Name = name, TaxSphere = sphere, IsArchived = archived }),
+            DataKind.Category => await Store.SaveCategory(Category?.Id, new SaveAccountingCategoryModel
+            {
+                Kind = categoryKind, Number = number, Name = name, TaxSphere = sphere, IsArchived = archived, VatRateBp = vatRate, IsDonation = categoryKind == AccountingCategoryKind.Income && isDonation,
+            }),
             _ => await Store.SaveCostCenter(CostCenter?.Id, new SaveCostCenterModel { Name = name, IsArchived = archived }),
         };
 

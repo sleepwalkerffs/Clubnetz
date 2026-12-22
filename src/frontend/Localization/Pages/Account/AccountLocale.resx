@@ -807,4 +807,6 @@
   <data name="Notif_Hint_TeamMatch" xml:space="preserve">
     <value>A match of your team was planned, changed or cancelled, the lineup is out, or the captain asks whether you can play. Push only, you also see it under "My teams".</value>
   </data>
+  <data name="Notif_Type_ExpenseClaim" xml:space="preserve"><value>Receipts for the treasurer</value></data>
+  <data name="Notif_Hint_ExpenseClaim" xml:space="preserve"><value>The treasurer answered a receipt you sent. Treasurers: a member sent a receipt. Push only.</value></data>
 </root>

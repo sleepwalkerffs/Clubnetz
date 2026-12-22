@@ -87,6 +87,9 @@ public sealed record DemoClubContent
     public required string MembershipFeeCategory { get; init; }
     public required DemoAccountingEntry[] AccountingEntries { get; init; }
 
+    /// <summary>What a member bought for the club and sent to the treasurer: supplier, article (= the purpose) and price.</summary>
+    public required DemoExpenseClaim ExpenseClaim { get; init; }
+
     /// <summary>What the bank import is tried with: open invoices, rules and the lines of the sample statement (<see cref="DemoBankStatement"/>).</summary>
     public required DemoBankSample BankSample { get; init; }
 }
@@ -126,6 +129,8 @@ public sealed record DemoBankLine(string? Counterparty, string Reference, int Am
 /// <c>AccountingTemplate</c>.
 /// </summary>
 public sealed record DemoAccountingEntry(string Text, string Category, int AmountCents, int? Month, int Day, bool Cash = false, string? Counterparty = null);
+
+public sealed record DemoExpenseClaim(string FileName, string Supplier, string Purpose, string TotalLabel, int AmountCents);
 
 public sealed record DemoCourt(string Name, string Alias, Sport Sport, bool IsIndoor);
 
@@ -330,6 +335,7 @@ public static class DemoContent
             new("Saisonabschluss Einnahmen", "4310", 104000, 10, 12, Cash: true),
             new("Reparatur Netzpfosten", "5400", 21500, 11, 4),
         ],
+        ExpenseClaim = new("Rechnung-Baelle.pdf", "Sporthandel Lindenau", "Bälle für das Jugendtraining", "Summe EUR", 4790),
         BankSample = new(
             "Kontoauszug-TC-Lindenau.xml",
             "AT611904300234573201",
@@ -490,6 +496,7 @@ public static class DemoContent
             new("Fall social food", "5600", 96000, 10, 10),
             new("Net post repair", "5000", 18500, 11, 4),
         ],
+        ExpenseClaim = new("Receipt-balls.pdf", "Lakeview Pro Shop", "Balls for the junior clinic", "Total USD", 4790),
         BankSample = new(
             "Bank-statement-Lakeview.xml",
             null,

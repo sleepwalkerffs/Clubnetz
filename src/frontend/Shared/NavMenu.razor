@@ -284,6 +284,9 @@
                 var me = new List<NavItem>();
                 if (Module(ClubModule.MemberManagement))
                     me.Add(new($"{club}/membership", Icons.Material.Filled.CardMembership, Locale["Membership"]));
+                // Receipts for club purchases go to the treasurer
+                if (isActive && Module(ClubModule.Accounting) && Can(Bookennis.Shared.Controller.Permissions.Permission.ReceiptsSubmit))
+                    me.Add(new($"{club}/my-receipts", Icons.Material.Filled.ReceiptLong, Locale["MyReceipts"]));
                 if (isActive)
                 {
                     if (hasStatistics)

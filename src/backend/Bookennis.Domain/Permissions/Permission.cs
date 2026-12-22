@@ -28,6 +28,9 @@ public enum Permission
 
     /// <summary>The same for youth teams only (<c>Team.IsYouth</c>).</summary>
     YouthTeamsManage = 14,
+
+    /// <summary>Send receipts for purchases for the club to the treasurer (and see the own ones).</summary>
+    ReceiptsSubmit = 15,
 }
 
 public enum PermissionResourceType

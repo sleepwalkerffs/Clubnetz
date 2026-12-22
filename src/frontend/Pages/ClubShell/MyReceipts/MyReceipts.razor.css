@@ -1,0 +1,83 @@
+.my-receipts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 760px;
+}
+
+.my-receipts ::deep .my-receipts__send {
+    align-self: flex-start;
+}
+
+.my-receipt {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-surface);
+}
+
+.my-receipt--question {
+    border-color: var(--mud-palette-warning);
+}
+
+.my-receipt__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.my-receipt__purpose {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.my-receipt__amount {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.my-receipt__meta {
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.my-receipt__status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-background-gray);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.my-receipt__status--question { border-color: var(--mud-palette-warning); }
+.my-receipt__status--approved,
+.my-receipt__status--booked { border-color: var(--mud-palette-success); }
+.my-receipt__status--rejected { border-color: var(--mud-palette-error); }
+
+.my-receipt__note {
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.my-receipt__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    .my-receipts ::deep .my-receipts__send {
+        align-self: stretch;
+    }
+}

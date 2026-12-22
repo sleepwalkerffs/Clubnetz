@@ -1,0 +1,104 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Accounting
+@using Bookennis.Client.Services.Store.Accounting
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@* What a German donation certificate says about the club: its tax office and the notice that makes it non-profit. *@
+
+<BaseDialog SubmitFunc="Submit" SubmitCaption="@SharedLocale["Save"]" CancelFunc="Cancel" CancelCaption="@SharedLocale["Cancel"]"
+            CanSubmit="@CanSubmit" Loading="@Store.IsSaving" Title="@L["Donations_Settings"]">
+    <div class="acc-form">
+        <div class="acc-form__hint">@L["DonationSettings_Hint"]</div>
+        <MudTextField T="string" @bind-Value="address" Label="@L["InvoiceSettings_Address"]" Lines="2" AutoGrow="true" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="300" Immediate="true" Required="true" />
+        <div class="acc-form__row">
+            <MudTextField T="string" @bind-Value="place" Label="@L["DonationSettings_Place"]" HelperText="@L["DonationSettings_PlaceHint"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="80" Immediate="true" Required="true" />
+            <MudTextField T="string" @bind-Value="purposes" Label="@L["DonationSettings_Purposes"]" HelperText="@L["DonationSettings_PurposesHint"]" Placeholder="des Sports" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="200" Immediate="true" Required="true" />
+        </div>
+        <div class="acc-form__row">
+            <MudTextField T="string" @bind-Value="taxOffice" Label="@L["DonationSettings_TaxOffice"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="80" Immediate="true" Required="true" />
+            <MudTextField T="string" @bind-Value="taxNumber" Label="@L["DonationSettings_TaxNumber"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="40" Immediate="true" Required="true" />
+        </div>
+        <MudSelect T="DonationNoticeKind" @bind-Value="kind" Label="@L["DonationSettings_Notice"]" HelperText="@L[$"DonationNoticeHint_{kind}"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+            @foreach (var value in Enum.GetValues<DonationNoticeKind>())
+            {
+                <MudSelectItem T="DonationNoticeKind" Value="@value">@L[$"DonationNotice_{value}"]</MudSelectItem>
+            }
+        </MudSelect>
+        <div class="acc-form__row">
+            <MudDatePicker Date="@date" DateChanged="d => date = d" Label="@L["DonationSettings_NoticeDate"]" MaxDate="@DateTime.Today" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" />
+            @if (kind == DonationNoticeKind.Exemption)
+            {
+                <MudTextField T="string" @bind-Value="period" Label="@L["DonationSettings_Period"]" Placeholder="2022 bis 2024" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="40" Immediate="true" Required="true" />
+            }
+        </div>
+        <MudSwitch T="bool" @bind-Value="feesDeductible" Color="Color.Primary" Label="@L["DonationSettings_Fees"]" />
+        <div class="acc-form__hint">@L["DonationSettings_FeesHint"]</div>
+    </div>
+</BaseDialog>
+
+@code {
+    [Parameter] public DonationSettingsDto? Settings { get; set; }
+
+    [Inject] private IAccountingStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private string? address;
+    private string? place;
+    private string? taxOffice;
+    private string? taxNumber;
+    private DonationNoticeKind kind;
+    private DateTime? date;
+    private string? period;
+    private string? purposes;
+    private bool feesDeductible;
+
+    private bool CanSubmit => date is not null && new[] { address, place, taxOffice, taxNumber, purposes }.All(t => !string.IsNullOrWhiteSpace(t))
+                              && (kind == DonationNoticeKind.Statutes || !string.IsNullOrWhiteSpace(period));
+
+    protected override void OnInitialized()
+    {
+        address = Settings?.Address ?? Store.InvoiceSettings?.Address;
+        place = Settings?.Place;
+        taxOffice = Settings?.TaxOffice;
+        taxNumber = Settings?.TaxNumber;
+        kind = Settings?.NoticeKind ?? DonationNoticeKind.Exemption;
+        date = Settings?.NoticeDate?.ToDateTime(TimeOnly.MinValue);
+        period = Settings?.AssessmentPeriod;
+        purposes = Settings?.Purposes;
+        feesDeductible = Settings?.FeesDeductible ?? false;
+    }
+
+    private async Task<DialogResult?> Submit()
+    {
+        if (!CanSubmit || date is not { } noticeDate)
+            return null;
+
+        var result = await Store.SaveDonationSettings(new SaveDonationSettingsModel
+        {
+            Address = address, Place = place, TaxOffice = taxOffice, TaxNumber = taxNumber, NoticeKind = kind, NoticeDate = DateOnly.FromDateTime(noticeDate),
+            AssessmentPeriod = kind == DonationNoticeKind.Exemption ? period : null, Purposes = purposes, FeesDeductible = feesDeductible,
+        });
+        if (result is not { Success: true, Dto: not null })
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return null;
+        }
+
+        Snackbar.Add(L["Saved"], Severity.Success);
+        return DialogResult.Ok(result.Dto);
+    }
+
+    private Task<DialogResult?> Cancel()
+    {
+        MudDialog.Cancel();
+        return Task.FromResult<DialogResult?>(null);
+    }
+}

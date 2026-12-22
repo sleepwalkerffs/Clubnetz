@@ -38,11 +38,14 @@ public record GetAccountingSummary(int ClubId, int FiscalYearId) : IQuery<Accoun
                 EntryCount = await entries.CountAsync(e => e.Status == AccountingEntryStatus.Active, cancellationToken),
                 CancelledCount = await entries.CountAsync(e => e.Status == AccountingEntryStatus.Cancelled, cancellationToken),
                 EntriesWithoutReceipt = await entries.CountAsync(e => e.Status == AccountingEntryStatus.Active && e.Kind == AccountingEntryKind.Booking && !withReceipt.Contains(e.Id), cancellationToken),
-                ReceiptsInInbox = await context.AccountingReceipts.CountAsync(r => r.ClubId == request.ClubId && r.EntryId == null, cancellationToken),
+                ReceiptsInInbox = await context.AccountingReceipts.Where(r => r.ClubId == request.ClubId).InInbox(context).CountAsync(cancellationToken),
+                OpenExpenseClaims = await context.ExpenseClaims.CountAsync(c => c.ClubId == request.ClubId
+                    && (c.Status == Domain.Accounting.ExpenseClaimStatus.Submitted || c.Status == Domain.Accounting.ExpenseClaimStatus.Approved), cancellationToken),
                 OpenProposals = await context.AccountingProposals.CountAsync(p => p.ClubId == request.ClubId && p.Status == AccountingProposalStatus.Open
                                                                                   && p.Date >= year.StartDate && p.Date <= year.EndDate, cancellationToken),
                 OpenBankLines = await context.BankTransactions.CountAsync(t => t.ClubId == request.ClubId && t.Status == BankTransactionStatus.Open
                                                                                && t.BookingDate >= year.StartDate && t.BookingDate <= year.EndDate, cancellationToken),
+                OpenBankLinesTotal = await context.BankTransactions.CountAsync(t => t.ClubId == request.ClubId && t.Status == BankTransactionStatus.Open, cancellationToken),
             };
         }
     }

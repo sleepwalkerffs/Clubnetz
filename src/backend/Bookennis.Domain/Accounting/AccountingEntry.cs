@@ -83,8 +83,8 @@ public class AccountingEntry : TenantDomainEntity, IAggregateRoot
         int? CounterpartyMemberId,
         string? CounterpartyName);
 
-    /// <summary>A line of an income/expense. <c>AmountCents</c> is in the direction of the category: an income adds it to the money account, an expense takes it away. Negative for a refund.</summary>
-    public record LineData(int CategoryId, int? CostCenterId, int AmountCents);
+    /// <summary>A line of an income/expense. <c>AmountCents</c> is in the direction of the category: an income adds it to the money account, an expense takes it away. Negative for a refund. <c>VatRateBp</c>: the VAT in it (<see cref="Vat"/>).</summary>
+    public record LineData(int CategoryId, int? CostCenterId, int AmountCents, int? VatRateBp = null);
 
     public int FiscalYearId { get; private set; }
 
@@ -217,7 +217,7 @@ public class AccountingEntry : TenantDomainEntity, IAggregateRoot
         CounterpartyName = counterparty;
 
         lines.Clear();
-        lines.AddRange(data.Lines.Select((l, i) => new AccountingEntryLine(i, l.CategoryId, l.CostCenterId, l.AmountCents)));
+        lines.AddRange(data.Lines.Select((l, i) => new AccountingEntryLine(i, l.CategoryId, l.CostCenterId, l.AmountCents, Vat.CheckedRate(l.VatRateBp))));
     }
 
     private static void EnsureAmount(int amountCents)
@@ -229,7 +229,7 @@ public class AccountingEntry : TenantDomainEntity, IAggregateRoot
     private void Log(AccountingEntryChangeKind kind, int? byMemberId, DateTimeOffset now, IReadOnlyList<int>? receiptIds)
     {
         var snapshot = new EntrySnapshot(Date, Text, Kind, MoneyAccountId, ToMoneyAccountId, TransferAmountCents, CounterpartyMemberId, CounterpartyName,
-            lines.Select(l => new LineData(l.CategoryId, l.CostCenterId, l.AmountCents)).ToList(), CancelReason, receiptIds);
+            lines.Select(l => new LineData(l.CategoryId, l.CostCenterId, l.AmountCents, l.VatRateBp)).ToList(), CancelReason, receiptIds);
         changes.Add(new AccountingEntryChange(kind, byMemberId, now, JsonSerializer.Serialize(snapshot, SnapshotOptions)));
     }
 
@@ -256,12 +256,13 @@ public class AccountingEntryLine
 {
     private AccountingEntryLine() { }
 
-    internal AccountingEntryLine(int position, int categoryId, int? costCenterId, int amountCents)
+    internal AccountingEntryLine(int position, int categoryId, int? costCenterId, int amountCents, int? vatRateBp)
     {
         Position = position;
         CategoryId = categoryId;
         CostCenterId = costCenterId;
         AmountCents = amountCents;
+        VatRateBp = vatRateBp;
     }
 
     public int Id { get; private set; }
@@ -273,6 +274,9 @@ public class AccountingEntryLine
     public int CategoryId { get; private set; }
     public int? CostCenterId { get; private set; }
     public int AmountCents { get; private set; }
+
+    /// <summary>The VAT rate in the (gross) amount in basis points; <c>null</c> = none.</summary>
+    public int? VatRateBp { get; private set; }
 }
 
 /// <summary>One version in the history of an entry: who changed it when, and what it looked like afterwards.</summary>

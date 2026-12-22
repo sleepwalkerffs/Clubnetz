@@ -1,0 +1,59 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Accounting
+@using Bookennis.Client.Services.Store.Accounting
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@* Issues the certificate for one donation (Germany): name and address of the donor, then the PDF to print and sign. *@
+
+<BaseDialog SubmitFunc="Submit" SubmitCaption="@L["Donations_Issue"]" CancelFunc="Cancel" CancelCaption="@SharedLocale["Cancel"]"
+            CanSubmit="@(!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(address))" Loading="@Store.IsSaving" Title="@L["Donations_Issue"]">
+    <div class="acc-form">
+        <div><b>@AccountingHelpers.Amount(Donation.AmountCents)</b> · @AccountingHelpers.Date(Donation.Date) · #@Donation.EntryNumber</div>
+        <MudTextField T="string" @bind-Value="name" Label="@L["Donor_Name"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="120" Immediate="true" Required="true" />
+        <MudTextField T="string" @bind-Value="address" Label="@L["Donor_Address"]" Lines="2" AutoGrow="true" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="300" Immediate="true" Required="true" />
+        <MudSwitch T="bool" @bind-Value="waived" Color="Color.Primary" Label="@L["Donor_Waived"]" />
+        <div class="acc-form__hint">@L["Donor_WaivedHint"]</div>
+        <MudAlert Severity="Severity.Info" Dense="true">@L["Donations_IssueHint"]</MudAlert>
+    </div>
+</BaseDialog>
+
+@code {
+    [Parameter, EditorRequired] public DonationDto Donation { get; set; } = null!;
+
+    [Inject] private IAccountingStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private string? name;
+    private string? address;
+    private bool waived;
+
+    protected override void OnInitialized()
+    {
+        name = Donation.DonorName;
+        address = Donation.DonorAddress;
+    }
+
+    private async Task<DialogResult?> Submit()
+    {
+        var result = await Store.IssueDonationCertificate(new IssueDonationCertificateModel { EntryId = Donation.EntryId, DonorName = name, DonorAddress = address, WaivedExpenses = waived });
+        if (result is { Success: true, Dto: not null })
+            return DialogResult.Ok(result.Dto);
+
+        Snackbar.ShowErrorDetails(result, BackendLocale);
+        return null;
+    }
+
+    private Task<DialogResult?> Cancel()
+    {
+        MudDialog.Cancel();
+        return Task.FromResult<DialogResult?>(null);
+    }
+}

@@ -72,6 +72,7 @@ public abstract class AccountingMasterData : TenantDomainEntity, IAggregateRoot
 public class MoneyAccount : AccountingMasterData
 {
     public const int MaxNameLength = 60;
+    public const int MaxLedgerNumberLength = 9;
 
     private MoneyAccount() { }
 
@@ -85,7 +86,7 @@ public class MoneyAccount : AccountingMasterData
     /// A bank account has an <c>Iban</c> (Europe) or an <c>AccountNumber</c> with its ABA <c>RoutingNumber</c> (United States), or
     /// neither; the other kinds have no bank details.
     /// </summary>
-    public record AccountData(string? Name, MoneyAccountKind Kind, string? Iban, int SortOrder, string? AccountNumber = null, string? RoutingNumber = null);
+    public record AccountData(string? Name, MoneyAccountKind Kind, string? Iban, int SortOrder, string? AccountNumber = null, string? RoutingNumber = null, string? LedgerNumber = null);
 
     public MoneyAccountKind Kind { get; private set; }
 
@@ -99,6 +100,9 @@ public class MoneyAccount : AccountingMasterData
     public string? RoutingNumber { get; private set; }
 
     public int SortOrder { get; private set; }
+
+    /// <summary>The number of the account in the books of the tax adviser ("1200"), for the exports.</summary>
+    public string? LedgerNumber { get; private set; }
 
     /// <summary>Somebody can pay to it: an IBAN, or a US account number with its routing number.</summary>
     public bool HasBankDetails => Iban is not null || AccountNumber is not null;
@@ -120,6 +124,11 @@ public class MoneyAccount : AccountingMasterData
         AccountNumber = accountNumber;
         RoutingNumber = routingNumber;
         SortOrder = data.SortOrder;
+
+        var ledger = string.IsNullOrWhiteSpace(data.LedgerNumber) ? null : data.LedgerNumber.Trim();
+        if (ledger is not null && (ledger.Length > MaxLedgerNumberLength || !ledger.All(char.IsAsciiDigit)))
+            throw new PreconditionException(AccountingErrorCode.AccountingLedgerNumberInvalid, [MaxLedgerNumberLength.ToString(CultureInfo.InvariantCulture)], "Invalid ledger number.");
+        LedgerNumber = ledger;
     }
 }
 
@@ -137,7 +146,7 @@ public class AccountingCategory : AccountingMasterData
         Update(data, isUsed: false);
     }
 
-    public record CategoryData(AccountingCategoryKind Kind, string? Number, string? Name, TaxSphere TaxSphere);
+    public record CategoryData(AccountingCategoryKind Kind, string? Number, string? Name, TaxSphere TaxSphere, int? VatRateBp = null, bool IsDonation = false);
 
     public AccountingCategoryKind Kind { get; private set; }
 
@@ -145,6 +154,12 @@ public class AccountingCategory : AccountingMasterData
     public string? Number { get; private set; }
 
     public TaxSphere TaxSphere { get; private set; }
+
+    /// <summary>The VAT rate new lines of the category start with (see <see cref="Vat"/>), for clubs that charge VAT.</summary>
+    public int? VatRateBp { get; private set; }
+
+    /// <summary>An income category for donations: its entries can be certified or reported.</summary>
+    public bool IsDonation { get; private set; }
 
     /// <summary>
     /// Changes the category. When <paramref name="isUsed"/> (an entry uses it) it can't change from income to expense: that would turn
@@ -172,6 +187,8 @@ public class AccountingCategory : AccountingMasterData
         Number = number;
         Name = name;
         TaxSphere = data.TaxSphere;
+        VatRateBp = Vat.CheckedRate(data.VatRateBp);
+        IsDonation = data.IsDonation && data.Kind == AccountingCategoryKind.Income;
     }
 }
 

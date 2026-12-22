@@ -29,6 +29,8 @@ public class AppSettings
 
     public WeatherSettings Weather { get; set; } = new();
 
+    public ReceiptReadingSettings ReceiptReading { get; set; } = new();
+
     public DemoSettings Demo { get; set; } = new();
 
     public PlatformSettings Platform { get; set; } = new();

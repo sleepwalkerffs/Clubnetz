@@ -17,6 +17,10 @@
             <MudTextField T="string" @bind-Value="zvr" Label="@L[AccountingHelpers.Regional("InvoiceSettings_Zvr")]" HelperText="@L[AccountingHelpers.Regional("InvoiceSettings_ZvrHint")]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="20" />
             <MudTextField T="string" @bind-Value="contact" Label="@L["InvoiceSettings_Contact"]" Placeholder="@L[AccountingHelpers.Regional("InvoiceSettings_ContactPlaceholder")]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="200" />
         </div>
+        @if (Store.Basics?.Options.ChargesVat == true || vatNumber is not null)
+        {
+            <MudTextField T="string" @bind-Value="vatNumber" Label="@L["InvoiceSettings_VatNumber"]" HelperText="@L["InvoiceSettings_VatNumberHint"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="30" />
+        }
         <div class="invoice-form__row">
             <AccountSelect Label="@L["InvoiceSettings_Account"]" Hint="@L[AccountingHelpers.Regional("InvoiceSettings_AccountHint")]" Accounts="@Accounts" @bind-Value="moneyAccountId" Required="true" />
             @* The BIC goes with an IBAN: a US account has its routing number instead *@
@@ -44,6 +48,7 @@
 
     private string? address;
     private string? zvr;
+    private string? vatNumber;
     private string? contact;
     private int? moneyAccountId;
     private string? bic;
@@ -64,6 +69,7 @@
         {
             address = settings.Address;
             zvr = settings.ZvrNumber;
+            vatNumber = settings.VatNumber;
             contact = settings.Contact;
             moneyAccountId = settings.MoneyAccountId;
             bic = settings.Bic;
@@ -88,6 +94,7 @@
         {
             Address = address,
             ZvrNumber = zvr,
+            VatNumber = vatNumber,
             Contact = contact,
             MoneyAccountId = accountId,
             Bic = bic,

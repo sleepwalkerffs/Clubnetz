@@ -17,7 +17,7 @@ namespace Bookennis.Api.Controllers.Accounting;
 /// Signed-in users only, never with an API key.
 /// </summary>
 [RequiresModule(ClubModule.Accounting)]
-public class AccountingController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
+public partial class AccountingController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     // ---------- basics ----------
 

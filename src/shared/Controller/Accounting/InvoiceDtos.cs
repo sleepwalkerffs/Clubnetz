@@ -26,6 +26,9 @@ public record InvoiceSettingsDto
     public string NumberPrefix { get; init; } = "RE";
     public int PaymentTermDays { get; init; } = 14;
     public string? Footer { get; init; }
+
+    /// <summary>The VAT or tax number of the club, printed on every invoice.</summary>
+    public string? VatNumber { get; init; }
 }
 
 /// <summary>Body of <c>PUT Accounting/invoice-settings</c>.</summary>
@@ -39,6 +42,7 @@ public record SaveInvoiceSettingsModel
     public string? NumberPrefix { get; init; }
     public int PaymentTermDays { get; init; } = 14;
     public string? Footer { get; init; }
+    public string? VatNumber { get; init; }
 }
 
 public record InvoiceDto
@@ -88,6 +92,9 @@ public record InvoiceLineDto
     public required int TotalCents { get; init; }
     public required int CategoryId { get; init; }
     public int? CostCenterId { get; init; }
+
+    /// <summary>VAT in the (gross) price in basis points; <c>null</c> = none.</summary>
+    public int? VatRateBp { get; init; }
 }
 
 public record GetInvoicesResult
@@ -123,6 +130,7 @@ public record SaveInvoiceLineModel
     public int UnitPriceCents { get; init; }
     public int CategoryId { get; init; }
     public int? CostCenterId { get; init; }
+    public int? VatRateBp { get; init; }
 }
 
 /// <summary>Body of <c>POST Accounting/invoices/{id}/pay</c>: the money came in on this account on this day.</summary>

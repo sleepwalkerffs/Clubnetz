@@ -11,6 +11,13 @@ public record PermissionInfo(Permission Permission, PermissionArea Area, bool Is
 /// </summary>
 public static class PermissionCatalog
 {
+    /// <summary>Every role a member of the club can have (a member with a role does not always have <see cref="MemberRole.User"/> too).</summary>
+    private static readonly MemberRole[] EveryMember =
+    [
+        MemberRole.User, MemberRole.Maintainer, MemberRole.SportsDirector, MemberRole.YouthSportsDirector, MemberRole.Trainer,
+        MemberRole.Treasurer, MemberRole.ClubhouseHost, MemberRole.Auditor,
+    ];
+
     public static readonly IReadOnlyList<PermissionInfo> All =
     [
         new(Permission.MembersView, PermissionArea.Members, false, null, [MemberRole.Maintainer]),
@@ -27,6 +34,7 @@ public static class PermissionCatalog
         new(Permission.ClubhouseHost, PermissionArea.Money, true, null, [MemberRole.ClubhouseHost]),
         new(Permission.AccountingRead, PermissionArea.Money, true, null, [MemberRole.Treasurer, MemberRole.Auditor]),
         new(Permission.AccountingManage, PermissionArea.Money, true, null, [MemberRole.Treasurer]),
+        new(Permission.ReceiptsSubmit, PermissionArea.Money, true, null, EveryMember),
         new(Permission.AccountingAudit, PermissionArea.Money, true, null, [MemberRole.Auditor]),
     ];
 

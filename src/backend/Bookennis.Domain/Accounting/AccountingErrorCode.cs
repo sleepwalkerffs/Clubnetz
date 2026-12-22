@@ -170,4 +170,67 @@ public enum AccountingErrorCode
 
     /// <summary>The money account of the invoices of a US club needs its account and routing number (or an IBAN).</summary>
     AccountingInvoiceAccountWithoutBankDetails = 55,
+
+    /// <summary>Money paid online goes to an account of the kind "payment provider".</summary>
+    AccountingOnlineAccountNotPaymentProvider = 56,
+
+    /// <summary>A VAT rate is 0 to 30 percent. Argument: the highest rate.</summary>
+    AccountingVatRateInvalid = 57,
+
+    /// <summary>A tax limit needs a name (its own ones), an amount, a warning level of 1-100 % and categories that count. Argument: the longest name.</summary>
+    AccountingTaxLimitInvalid = 58,
+
+    /// <summary>The receipt a member sent was decided, booked or taken back already.</summary>
+    AccountingExpenseClaimNotOpen = 59,
+
+    /// <summary>A member sends 1 to 5 files. Argument: the maximum.</summary>
+    AccountingExpenseClaimFilesInvalid = 60,
+
+    /// <summary>A question or a rejection needs a text. Argument: the maximum length.</summary>
+    AccountingExpenseClaimNoteInvalid = 61,
+
+    /// <summary>The file belongs to a receipt a member sent that is still open: book that one.</summary>
+    AccountingReceiptOfExpenseClaim = 62,
+
+    /// <summary>A category (with its cost center) is in the budget once.</summary>
+    AccountingBudgetInvalid = 63,
+
+    /// <summary>Reading receipts is off for the club or not available on this server.</summary>
+    AccountingReceiptReadingOff = 64,
+
+    /// <summary>Nothing could be read from the receipt.</summary>
+    AccountingReceiptNotReadable = 65,
+
+    /// <summary>The ledger number of a money account is digits only. Argument: the most digits.</summary>
+    AccountingLedgerNumberInvalid = 66,
+
+    /// <summary>The DATEV consultant number is 1001-9999999, the client number 1-99999.</summary>
+    AccountingDatevNumbersInvalid = 67,
+
+    /// <summary>DATEV needs a number of the same length (4-8 digits) on every account and category that was used. Argument: the names without one.</summary>
+    AccountingDatevAccountsInvalid = 68,
+
+    /// <summary>Something is missing for the donation certificates.</summary>
+    AccountingDonationSettingsInvalid = 69,
+
+    /// <summary>The notice of the tax office is too old to certify donations. Argument: the day it was valid until.</summary>
+    AccountingDonationNoticeExpired = 70,
+
+    /// <summary>The donor needs a name and an address.</summary>
+    AccountingDonorInvalid = 71,
+
+    /// <summary>The entry has no (positive) amount in a donation category.</summary>
+    AccountingNotADonation = 72,
+
+    /// <summary>There is a valid certificate for the donation already: take it back first.</summary>
+    AccountingDonationCertified = 73,
+
+    /// <summary>The member has too many receipts waiting. Argument: the maximum.</summary>
+    AccountingExpenseClaimTooMany = 74,
+
+    /// <summary>The member sent the receipt again after the treasurer opened it: look at the new version first.</summary>
+    AccountingExpenseClaimChanged = 75,
+
+    /// <summary>The files of the member's receipts that are not booked take too much space. Argument: the maximum in MB.</summary>
+    AccountingExpenseClaimStorageFull = 76,
 }

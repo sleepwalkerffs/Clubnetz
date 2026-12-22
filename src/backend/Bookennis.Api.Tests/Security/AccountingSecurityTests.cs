@@ -43,6 +43,12 @@ public class AccountingSecurityTests(ApiSecurityFixture app)
         "invoices",
         $"invoices/{club.InvoiceId}",
         $"invoices/{club.InvoiceId}/pdf",
+        $"fiscal-years/{club.FiscalYearId}/tax-limits",
+        $"fiscal-years/{club.FiscalYearId}/budget",
+        $"fiscal-years/{club.FiscalYearId}/budget/pdf",
+        "vat-report?from=2026-01-01&to=2030-12-31",
+        $"fiscal-years/{club.FiscalYearId}/export/journal",
+        $"fiscal-years/{club.FiscalYearId}/export/receipts",
     ];
 
     /// <summary>Everything that changes the books, only for treasurers and admins.</summary>
@@ -91,10 +97,32 @@ public class AccountingSecurityTests(ApiSecurityFixture app)
         (HttpMethod.Post, $"invoices/{club.InvoiceId}/remind", """{"email":"thief@example.test"}"""),
         (HttpMethod.Post, $"invoices/{club.InvoiceId}/pay", $$"""{"moneyAccountId":{{club.MoneyAccountId}},"date":"{{DateTime.UtcNow:yyyy-MM-dd}}"}"""),
         (HttpMethod.Post, $"invoices/{club.InvoiceId}/cancel", """{"reason":"Stolen"}"""),
+        (HttpMethod.Put, "options", """{"chargesVat":true}"""),
+        (HttpMethod.Put, "tax-limits", "{}"),
+        (HttpMethod.Put, "tax-limits/value", """{"key":"AustriaCanteenDays","year":2026,"value":1}"""),
+        (HttpMethod.Post, "canteen-hint/dismiss", null),
+        (HttpMethod.Put, $"fiscal-years/{club.FiscalYearId}/budget", """{"lines":[]}"""),
+        (HttpMethod.Post, $"receipts/{club.AccountingReceiptId}/read", null),
+        // IBANs, addresses and birth dates of members: not for the auditors
+        (HttpMethod.Get, "expense-claims", null),
+        (HttpMethod.Post, $"expense-claims/{club.ExpenseClaimId}/approve", "{}"),
+        (HttpMethod.Post, $"expense-claims/{club.ExpenseClaimId}/ask", """{"note":"Stolen"}"""),
+        (HttpMethod.Post, $"expense-claims/{club.ExpenseClaimId}/reject", """{"note":"Stolen"}"""),
+        (HttpMethod.Post, $"expense-claims/{club.ExpenseClaimId}/book", $$"""{"date":"{{DateTime.UtcNow:yyyy-MM-dd}}","text":"Stolen","kind":"Booking","moneyAccountId":{{club.MoneyAccountId}},"lines":[{"categoryId":{{club.AccountingCategoryId}},"amountCents":1}]}"""),
+        (HttpMethod.Get, "donations?year=2026", null),
+        (HttpMethod.Get, "donations/donors?year=2026", null),
+        (HttpMethod.Get, "donation-settings", null),
+        (HttpMethod.Put, "donation-settings", """{"address":"Stolen"}"""),
+        (HttpMethod.Post, "donation-certificates", $$"""{"entryId":{{club.AccountingEntryId}},"donorName":"Stolen","donorAddress":"Stolen"}"""),
+        (HttpMethod.Get, $"donation-certificates/{club.DonationCertificateId}/pdf", null),
+        (HttpMethod.Post, $"donation-certificates/{club.DonationCertificateId}/cancel", null),
     ];
 
     private static string InvoiceBody(SeededClub club)
         => $$"""{"recipientName":"Stolen","invoiceDate":"{{DateTime.UtcNow:yyyy-MM-dd}}","dueDate":"{{DateTime.UtcNow:yyyy-MM-dd}}","lines":[{"text":"X","quantity":1,"unitPriceCents":100,"categoryId":{{club.AccountingCategoryId}}}]}""";
+
+    /// <summary>The path names something of the club (a year in the query does not).</summary>
+    private static bool HasId(string path) => path.Split('?')[0].Any(char.IsDigit) || path.Contains("Id=", StringComparison.Ordinal);
 
     private static string AuditBody => """{"status":"Audited","comment":"Fine"}""";
 
@@ -176,6 +204,47 @@ public class AccountingSecurityTests(ApiSecurityFixture app)
         audit.Status.Should().Be(HttpStatusCode.Forbidden);
     }
 
+    // ---------- receipts members send ----------
+
+    private static string ClaimsOf(SeededClub club) => $"/api/Clubs/{club.Id}/ExpenseClaims";
+
+    [Fact]
+    public async Task ExpenseClaims_AreOnlyForTheMemberWhoSentThem()
+    {
+        var before = await app.Fingerprint(app.ClubA);
+        var file = $"{ClaimsOf(app.ClubA)}/{app.ClubA.ExpenseClaimId}/files/{app.ClubA.ExpenseClaimFileId}";
+        var claim = $"{ClaimsOf(app.ClubA)}/{app.ClubA.ExpenseClaimId}";
+
+        using (new AssertionScope())
+        {
+            var own = await Send(HttpMethod.Get, ClaimsOf(app.ClubA), app.ClubA.Member);
+            own.Status.Should().Be(HttpStatusCode.OK);
+            own.Body.Should().Contain($"Claim {ApiSecurityFixture.Marker}").And.NotContain(ApiSecurityFixture.Canary);
+            (await Send(HttpMethod.Get, file, app.ClubA.Member)).Status.Should().Be(HttpStatusCode.OK);
+
+            // Other members, and the treasurer on the page of the members: nothing of the claim
+            foreach (var user in new[] { app.EnrolledMemberOfA, app.TreasurerOfA })
+            {
+                var others = await Send(HttpMethod.Get, ClaimsOf(app.ClubA), user);
+                others.Status.Should().Be(HttpStatusCode.OK, user.Email);
+                others.Body.Should().NotContain($"Claim {ApiSecurityFixture.Marker}", user.Email);
+                (await Send(HttpMethod.Get, file, user)).Status.Should().Be(HttpStatusCode.NotFound, user.Email);
+                (await Send(HttpMethod.Delete, claim, user)).Status.Should().Be(HttpStatusCode.NotFound, user.Email);
+            }
+
+            // Another club: neither through club A nor with the ids of club A through its own
+            (await Send(HttpMethod.Get, ClaimsOf(app.ClubA), app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+            (await Send(HttpMethod.Get, file, app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.Forbidden);
+            (await Send(HttpMethod.Get, $"{ClaimsOf(app.ClubB)}/{app.ClubA.ExpenseClaimId}/files/{app.ClubA.ExpenseClaimFileId}", app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.NotFound);
+            (await Send(HttpMethod.Delete, $"{ClaimsOf(app.ClubB)}/{app.ClubA.ExpenseClaimId}", app.ClubB.Admin)).Status.Should().Be(HttpStatusCode.NotFound);
+
+            var key = await app.NewKey(app.ClubA);
+            (await app.Send(HttpMethod.Get, ClaimsOf(app.ClubA), key.Bearer)).Status.Should().Be(HttpStatusCode.Unauthorized);
+        }
+
+        (await app.Fingerprint(app.ClubA)).Should().Be(before);
+    }
+
     /// <summary>The sample statement of the demo deletes entries: it must not exist for a real club.</summary>
     [Fact]
     public async Task DemoBankStatement_OutsideTheDemo_IsNotFoundAndChangesNothing()
@@ -207,9 +276,9 @@ public class AccountingSecurityTests(ApiSecurityFixture app)
                 (await Send(method, $"{AccountingOf(app.ClubA)}/{path}", attacker, body)).Status.Should().Be(HttpStatusCode.Forbidden, $"{method} {path}");
 
             // Through the routes of club B with ids of club A: not found
-            foreach (var path in Reads(app.ClubA).Where(p => p.Any(char.IsDigit)))
+            foreach (var path in Reads(app.ClubA).Where(HasId))
                 (await Send(HttpMethod.Get, $"{AccountingOf(app.ClubB)}/{path}", attacker)).Status.Should().Be(HttpStatusCode.NotFound, path);
-            foreach (var (method, path, body) in Writes(app.ClubA).Where(w => w.Path.Any(char.IsDigit)))
+            foreach (var (method, path, body) in Writes(app.ClubA).Where(w => HasId(w.Path)))
                 (await Send(method, $"{AccountingOf(app.ClubB)}/{path}", attacker, body)).Status.Should().Be(HttpStatusCode.NotFound, $"{method} {path}");
 
             // An entry of club B onto the bank account and the category of club A, with a receipt and a payer of club A

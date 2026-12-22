@@ -75,7 +75,7 @@
                 @foreach (var line in invoice.Lines)
                 {
                     <div class="invoice-detail__line">
-                        <span>@line.Text</span>
+                        <span>@line.Text @if (line.VatRateBp is { } rate) { <span class="acc-note">(@AccountingHelpers.VatRate(rate))</span> }</span>
                         <span class="invoice-detail__qty">@line.Quantity.ToString("0.##") × @AccountingHelpers.Amount(line.UnitPriceCents)</span>
                         <span class="invoice-detail__amount">@AccountingHelpers.Amount(line.TotalCents)</span>
                     </div>
@@ -195,7 +195,13 @@
         Snackbar.Add(message, Severity.Success);
     }
 
-    private Task Issue() => Apply(Store.InvoiceAction(InvoiceId, "issue", null), L["Invoice_Issued"]);
+    /// <summary>An issued invoice has its number for good and can only be cancelled, so ask first.</summary>
+    private async Task Issue()
+    {
+        var confirmed = await DialogService.ShowMessageBox(L["Invoice_IssueConfirmTitle"], L["Invoice_IssueConfirm"], yesText: L["Invoice_Issue"], cancelText: SharedLocale["Cancel"]);
+        if (confirmed == true)
+            await Apply(Store.InvoiceAction(InvoiceId, "issue", null), L["Invoice_Issued"]);
+    }
 
     private Task Send() => Apply(Store.InvoiceAction(InvoiceId, mode == Mode.Send ? "send" : "remind", new SendInvoiceModel { Email = sendTo }), string.Format(L["Invoice_SentNow"], sendTo));
 

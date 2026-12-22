@@ -118,6 +118,8 @@ public class TestFixture : SimpleInjectorTestFixture
                 // Team practice handlers only call it
                 container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Teams.ITeamPracticePushNotifier>());
                 container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Teams.ITeamMatchPushNotifier>());
+                container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Accounting.IExpenseClaimPushNotifier>());
+                container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.Accounting.IReceiptReader>());
                 // SendEmail has no handler in tests, the emails of deleted bookings are tested with the notifier itself
                 container.RegisterSingleton(() => Substitute.For<IBookingEmailNotifier>());
                 container.Register<IClubEventNotifier, ClubEventNotifier>();

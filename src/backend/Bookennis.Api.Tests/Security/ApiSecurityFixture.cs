@@ -581,6 +581,22 @@ public sealed class ApiSecurityFixture : IAsyncLifetime
         await context.SaveChangesAsync();
         seeded.InvoiceId = invoice.Id;
 
+        // A receipt of the plain member for the treasurer (with the IBAN and the file), the budget, and a donation certificate
+        var claim = new ExpenseClaim(club.Id, seeded.Member.MemberId, $"Sender {text}", new ExpenseClaim.ClaimData($"Claim {text}", 2_450, today, ExpensePaidBy.Member, "DE89370400440532013000"), now);
+        var donationSettings = new DonationSettings(club.Id, new DonationSettings.SettingsData($"Street {text}", $"Town {text}", "Office", "1/2/3", DonationNoticeKind.Exemption, today.AddDays(-5), "2024", "des Sports", false));
+        var certificate = new DonationCertificate(club.Id, today.Year, 1,
+            new DonationCertificate.CertificateData(entry.Id, null, $"Donor {text}", $"Donor street {text}", 100, today, false), seeded.Admin.MemberId, now);
+        certificate.SetPdf(Encoding.UTF8.GetBytes($"%PDF-1.7 certificate {text}"));
+        context.AddRange(claim, donationSettings, certificate, new BudgetLine(fiscalYear, category.Id, costCenter.Id, 7_000));
+        await context.SaveChangesAsync();
+        var claimFile = new AccountingReceipt(club.Id, $"claim-{text}.pdf", Encoding.UTF8.GetBytes($"%PDF-1.7 claim {text}"), seeded.Member.MemberId, now);
+        claimFile.BelongTo(claim);
+        context.Add(claimFile);
+        await context.SaveChangesAsync();
+        seeded.ExpenseClaimId = claim.Id;
+        seeded.ExpenseClaimFileId = claimFile.Id;
+        seeded.DonationCertificateId = certificate.Id;
+
         seeded.AccountingProposalId = proposal.Id;
         seeded.BankTransactionId = bankLine.Id;
         seeded.BankRuleId = bankRule.Id;
@@ -787,6 +803,14 @@ public sealed class SeededClub
 
     /// <summary>An issued invoice <c>Invoice {text}</c> to <see cref="Member"/>.</summary>
     public int InvoiceId { get; set; }
+
+    /// <summary>An open receipt <c>Claim {text}</c> that <see cref="Member"/> sent to the treasurer, with <see cref="ExpenseClaimFileId"/>.</summary>
+    public int ExpenseClaimId { get; set; }
+
+    public int ExpenseClaimFileId { get; set; }
+
+    /// <summary>A certificate for <c>Donor {text}</c>.</summary>
+    public int DonationCertificateId { get; set; }
 
     /// <summary>A family of a parent of its own (<c>parent-…</c>) with a child (<c>Kid{text}</c>).</summary>
     public int FamilyId { get; set; }

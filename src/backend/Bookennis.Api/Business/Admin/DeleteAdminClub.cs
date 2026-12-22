@@ -24,7 +24,11 @@ public record DeleteAdminClub(int ClubId) : ICommand
             await context.AccountingProposals.IgnoreQueryFilters().Where(p => p.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
             await context.AccountingSourceSettings.IgnoreQueryFilters().Where(s => s.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
             await context.AccountingSettings.IgnoreQueryFilters().Where(s => s.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
+            await context.DonationCertificates.IgnoreQueryFilters().Where(c => c.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
+            await context.DonationSettings.IgnoreQueryFilters().Where(s => s.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
+            await context.BudgetLines.IgnoreQueryFilters().Where(b => b.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
             await context.AccountingReceipts.IgnoreQueryFilters().Where(r => r.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
+            await context.ExpenseClaims.IgnoreQueryFilters().Where(c => c.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
             await context.AccountingEntries.IgnoreQueryFilters().Where(e => e.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
             await context.FiscalYears.IgnoreQueryFilters().Where(y => y.ClubId == request.ClubId).ExecuteDeleteAsync(cancellationToken);
 

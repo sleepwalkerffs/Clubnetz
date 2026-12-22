@@ -16,7 +16,7 @@ public record GetAccountingReceiptInbox(int ClubId) : IQuery<List<AccountingRece
         public async Task<List<AccountingReceiptDto>> Handle(GetAccountingReceiptInbox request, CancellationToken cancellationToken)
         {
             var receipts = await context.AccountingReceipts.AsNoTracking()
-                .Where(r => r.ClubId == request.ClubId && r.EntryId == null)
+                .Where(r => r.ClubId == request.ClubId).InInbox(context)
                 .OrderByDescending(r => r.UploadedAt).ThenByDescending(r => r.Id)
                 .ToListAsync(cancellationToken);
             var names = await context.MemberNames(request.ClubId, receipts.Select(r => r.UploadedByMemberId), cancellationToken);
@@ -67,6 +67,9 @@ public record DeleteAccountingReceipt(int ClubId, int ReceiptId) : ICommand
                 throw new PreconditionException(AccountingErrorCode.AccountingReceiptAlreadyBooked, [number.ToString(System.Globalization.CultureInfo.InvariantCulture)], "The receipt belongs to an entry.");
             }
 
+            if (!await context.AccountingReceipts.Where(r => r.Id == receipt.Id).InInbox(context).AnyAsync(cancellationToken))
+                throw new PreconditionException(AccountingErrorCode.AccountingReceiptOfExpenseClaim, "A member sent the receipt: decide about it there.");
+
             context.AccountingReceipts.Remove(receipt);
             await context.SaveChangesAsync(cancellationToken);
             return default;
@@ -86,6 +89,14 @@ public record GetAccountingReceiptFile(int ClubId, int ReceiptId) : IQuery<Accou
             return new AccountingReceiptFile(receipt.Content.Data, receipt.ContentType, receipt.FileName);
         }
     }
+}
+
+internal static class AccountingReceiptQueries
+{
+    /// <summary>Without an entry, and not of a receipt a member sent that is still open (those wait with their claim).</summary>
+    public static IQueryable<AccountingReceipt> InInbox(this IQueryable<AccountingReceipt> receipts, AppDbContext context)
+        => receipts.Where(r => r.EntryId == null
+                               && (r.ExpenseClaimId == null || context.ExpenseClaims.Any(c => c.Id == r.ExpenseClaimId && c.Status == Domain.Accounting.ExpenseClaimStatus.Booked)));
 }
 
 public record AccountingReceiptFile(byte[] Data, string ContentType, string FileName);

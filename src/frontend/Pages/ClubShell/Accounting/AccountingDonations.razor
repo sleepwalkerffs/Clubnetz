@@ -1,0 +1,212 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+@using Microsoft.JSInterop
+
+@inherits AccountingComponentBase
+
+@* The donations of a calendar year: certificates in Germany, the list of donors for the tax office in Austria. *@
+
+@if (donations is null)
+{
+    @if (loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+}
+else
+{
+    <SectionCard Emoji="💝" Title="@string.Format(L["Donations_Title"], donations.Year)" Subtitle="@string.Format(L["Donations_Subtitle"], AccountingHelpers.Amount(donations.TotalCents))">
+        <Actions>
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => LoadYear(donations.Year - 1)" aria-label="@((donations.Year - 1).ToString(AccountingHelpers.Culture))" />
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => LoadYear(donations.Year + 1)" Disabled="@(donations.Year >= DateTime.Today.Year)" aria-label="@((donations.Year + 1).ToString(AccountingHelpers.Culture))" />
+            @if (donations.CanCertify)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Settings" OnClick="OpenSettings" Disabled="@(settings is null)">@L["Donations_Settings"]</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            @if (donations.CanCertify)
+            {
+                @if (settings is { IsSetUp: false })
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@L["Donations_SetUpFirst"]</MudAlert>
+                }
+                else if (settings?.ValidUntil is { } validUntil && validUntil < DateOnly.FromDateTime(DateTime.Today))
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">@string.Format(L["Donations_NoticeExpired"], AccountingHelpers.Date(validUntil))</MudAlert>
+                }
+            }
+            @if (donations.Donations.Count == 0)
+            {
+                <div class="acc-empty">
+                    <div class="acc-empty__emoji" aria-hidden="true">💝</div>
+                    <div class="acc-empty__title">@L["Donations_Empty"]</div>
+                    <div class="acc-empty__text">@L["Donations_EmptyHint"]</div>
+                </div>
+            }
+            else
+            {
+                <div class="acc-entries">
+                    @foreach (var donation in donations.Donations)
+                    {
+                        var current = donation;
+                        var active = donation.Certificates.FirstOrDefault(c => c.CancelledAt is null);
+                        <div class="acc-donation" @key="donation.EntryId">
+                            <button type="button" class="acc-donation__main" @onclick="() => AccountingDialogs.OpenDetail(DialogService, L, current.EntryId)">
+                                <span class="acc-entry__text">@(donation.DonorName ?? L["Donations_NoName"])</span>
+                                <span class="acc-note">@AccountingHelpers.Date(donation.Date) · #@donation.EntryNumber · @donation.Text</span>
+                            </button>
+                            <b class="acc-amount">@AccountingHelpers.Amount(donation.AmountCents)</b>
+                            @if (donations.CanCertify)
+                            {
+                                <div class="acc-donation__actions">
+                                    @foreach (var cancelled in donation.Certificates.Where(c => c.CancelledAt is not null))
+                                    {
+                                        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.PictureAsPdf" OnClick="() => Download(cancelled)" Disabled="@Store.IsSaving">@string.Format(L["Donations_CertificateCancelled"], cancelled.Number)</MudButton>
+                                    }
+                                    @if (active is not null)
+                                    {
+                                        <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.PictureAsPdf" OnClick="() => Download(active)" Disabled="@Store.IsSaving">@string.Format(L["Donations_Certificate"], active.Number)</MudButton>
+                                        <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" OnClick="() => CancelCertificate(active)" Disabled="@Store.IsSaving">@L["Donations_CancelCertificate"]</MudButton>
+                                    }
+                                    else if (settings?.IsSetUp == true && donation.AmountCents > 0)
+                                    {
+                                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.WorkspacePremium" OnClick="() => Issue(current)">@L["Donations_Issue"]</MudButton>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </ChildContent>
+    </SectionCard>
+
+    @if (donations.ReportsDonors && donations.Donors.Count > 0)
+    {
+        <SectionCard Emoji="📮" Title="@L["Donors_Title"]" Subtitle="@L["Donors_Subtitle"]">
+            <Actions>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.TableView" OnClick="ExportDonors" Disabled="@Store.IsSaving">CSV</MudButton>
+            </Actions>
+            <ChildContent>
+                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@L["Donors_Hint"]</MudAlert>
+                <table class="acc-table">
+                    <thead><tr><th>@L["Name"]</th><th>@SharedLocale["Birthday"]</th><th class="acc-table__num">@L["Amount"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var donor in donations.Donors)
+                        {
+                            <tr>
+                                <td>
+                                    @(donor.Name.Length == 0 ? L["Donations_NoName"] : donor.Name)
+                                    @if (!donor.IsComplete)
+                                    {
+                                        <div><span class="acc-chip acc-chip--warn">⚠️ @L["Donors_Incomplete"]</span></div>
+                                    }
+                                </td>
+                                <td>@(donor.Birthday is { } birthday ? AccountingHelpers.Date(birthday) : "–")</td>
+                                <td class="acc-table__num">@AccountingHelpers.Amount(donor.TotalCents)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </ChildContent>
+        </SectionCard>
+    }
+}
+
+@code {
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private DonationsDto? donations;
+    private DonationSettingsDto? settings;
+    private bool loading;
+    private int requestedYear;
+    private AccountingSummaryDto? summary;
+
+    protected override Task OnInitializedAsync()
+    {
+        summary = Store.Summary;
+        Store.OnAccountingChanged += OnEntriesChanged;
+        return base.OnInitializedAsync();
+    }
+
+    /// <summary>An entry opened from the list was changed: the store has a new summary then.</summary>
+    private void OnEntriesChanged() => InvokeAsync(async () =>
+    {
+        if (ReferenceEquals(summary, Store.Summary))
+            return;
+
+        summary = Store.Summary;
+        if (requestedYear != 0)
+            await LoadYear(requestedYear);
+    });
+
+    public override void Dispose()
+    {
+        Store.OnAccountingChanged -= OnEntriesChanged;
+        base.Dispose();
+    }
+
+    // Certificates and the report to the tax office are by calendar year: the one the fiscal year ends in, at most this year
+    protected override Task OnYearChangedAsync() => LoadYear(Math.Min(Store.SelectedYear?.EndDate.Year ?? DateTime.Today.Year, DateTime.Today.Year));
+
+    private async Task LoadYear(int year)
+    {
+        requestedYear = year;
+        loading = true;
+        var result = await Store.GetDonations(year);
+        // Another year was picked meanwhile
+        if (year != requestedYear)
+            return;
+
+        loading = false;
+        if (result is not { Success: true, Dto: not null })
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        donations = result.Dto;
+        if (donations.CanCertify && settings is null)
+            settings = (await Store.GetDonationSettings()).Dto;
+        StateHasChanged();
+    }
+
+    private async Task OpenSettings()
+    {
+        var dialog = await DialogService.ShowAsync<DonationSettingsDialog>(L["Donations_Settings"], new DialogParameters<DonationSettingsDialog> { { d => d.Settings, settings } }, AccountingDialogs.Wide);
+        if (await dialog.Result is { Canceled: false, Data: DonationSettingsDto saved })
+            settings = saved;
+    }
+
+    private async Task Issue(DonationDto donation)
+    {
+        var dialog = await DialogService.ShowAsync<DonationCertificateDialog>(L["Donations_Issue"], new DialogParameters<DonationCertificateDialog> { { d => d.Donation, donation } }, AccountingDialogs.Narrow);
+        if (await dialog.Result is not { Canceled: false, Data: DonationCertificateDto certificate })
+            return;
+
+        await LoadYear(donations!.Year);
+        await Download(certificate);
+    }
+
+    private async Task Download(DonationCertificateDto certificate) => await JsRuntime.Save(await Store.GetDonationCertificatePdf(certificate.Id), Snackbar, BackendLocale);
+
+    private async Task CancelCertificate(DonationCertificateDto certificate)
+    {
+        if (await DialogService.ShowMessageBox(string.Format(L["Donations_CancelTitle"], certificate.Number), L["Donations_CancelConfirm"], yesText: L["Donations_CancelCertificate"], cancelText: SharedLocale["Cancel"]) != true)
+            return;
+
+        var result = await Store.CancelDonationCertificate(certificate.Id);
+        if (!result.Success)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+        await LoadYear(donations!.Year);
+    }
+
+    private async Task ExportDonors() => await JsRuntime.Save(await Store.ExportDonors(donations!.Year), Snackbar, BackendLocale);
+}

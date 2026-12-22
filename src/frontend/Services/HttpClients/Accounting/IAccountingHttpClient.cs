@@ -6,7 +6,7 @@ using Bookennis.Shared.Controller.Accounting;
 
 namespace Bookennis.Client.Services.HttpClients.Accounting;
 
-public interface IAccountingHttpClient
+public partial interface IAccountingHttpClient
 {
     public Task<HttpResult<AccountingDto>> Get(CancellationToken cancellationToken = default);
     public Task<HttpResult<AccountingDto>> SetUp(SetUpAccountingModel model, CancellationToken cancellationToken = default);

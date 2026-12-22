@@ -56,6 +56,8 @@ public record UpdateAccountingAutomation(int ClubId, SaveAccountingAutomationMod
             var accounts = await context.MoneyAccounts.Where(a => a.ClubId == request.ClubId && accountIds.Contains(a.Id)).ToListAsync(cancellationToken);
             if (accounts.Count != accountIds.Count)
                 throw new Fusonic.Extensions.Common.Entities.EntityNotFoundException(typeof(MoneyAccount));
+            if (model.OnlineMoneyAccountId is { } onlineId && accounts.Single(a => a.Id == onlineId).Kind != Domain.Accounting.MoneyAccountKind.PaymentProvider)
+                throw new PreconditionException(AccountingErrorCode.AccountingOnlineAccountNotPaymentProvider, "Money paid online needs an account of the kind payment provider.");
 
             var categoryIds = model.Sources.Where(s => s.CategoryId is not null).Select(s => s.CategoryId!.Value).Distinct().ToList();
             var categories = await context.AccountingCategories.Where(c => c.ClubId == request.ClubId && categoryIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken);
@@ -266,7 +268,7 @@ internal static class AccountingProposalBooking
     /// <summary>Books <paramref name="proposal"/>; <paramref name="changed"/> is the entry as the treasurer changed it.</summary>
     public static async Task<AccountingEntry> Book(AppDbContext context, AccountingProposal proposal, SaveAccountingEntryModel? changed, int? memberId, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var entry = await AccountingEntryCreation.Create(context, proposal.ClubId, memberId, changed ?? AccountingEntryCreation.ToModel(proposal.ToEntryData()), now, cancellationToken);
+        var entry = await AccountingEntryCreation.Create(context, proposal.ClubId, memberId, changed ?? await AccountingVat.WithDefaultRates(context, proposal.ClubId, AccountingEntryCreation.ToModel(proposal.ToEntryData()), cancellationToken), now, cancellationToken);
         proposal.Booked(entry);
         await context.SaveChangesAsync(cancellationToken);
         return entry;

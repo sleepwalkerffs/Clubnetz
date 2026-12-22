@@ -1,0 +1,168 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Accounting
+@using Bookennis.Client.Pages.ClubShell.Accounting
+@using Bookennis.Client.Services.HttpClients.Accounting
+@using Bookennis.Client.Services.Store.Accounting
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@* Sends a receipt to the treasurer, or changes one that is not decided yet (also the answer to a question). The photo comes first. *@
+
+<BaseDialog SubmitFunc="Submit" SubmitCaption="@L["My_SendNow"]" CancelFunc="Cancel" CancelCaption="@SharedLocale["Cancel"]"
+            CanSubmit="@CanSubmit" Loading="@(Store.IsSaving || reading)" Title="@L[Claim is null ? "My_Send" : "My_Edit"]">
+    <div class="send-receipt">
+        @if (Claim is { Status: ExpenseClaimStatus.Question, Note: { } question })
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true">💬 @question</MudAlert>
+        }
+
+        @if (Count < MaxFiles)
+        {
+            <label class="send-receipt__upload @(Count > 0 ? "send-receipt__upload--small" : null)" for="send-receipt-upload">
+                <span class="send-receipt__emoji" aria-hidden="true">📸</span>
+                <span class="send-receipt__title">@L[Count == 0 ? "My_Photo" : "My_PhotoMore"]</span>
+                @if (Count == 0)
+                {
+                    <span class="send-receipt__hint">@L["My_PhotoHint"]</span>
+                }
+            </label>
+            <InputFile id="send-receipt-upload" OnChange="AddFiles" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none" />
+        }
+        @if (Count > 0)
+        {
+            <div>
+                @foreach (var file in kept)
+                {
+                    <MudChip T="string" Icon="@Icon(file.FileName)" OnClose="_ => kept.Remove(file)" Size="Size.Small">@file.FileName</MudChip>
+                }
+                @foreach (var file in added)
+                {
+                    <MudChip T="string" Icon="@Icon(file.FileName)" OnClose="_ => added.Remove(file)" Size="Size.Small">@file.FileName</MudChip>
+                }
+            </div>
+        }
+
+        <MudTextField T="string" @bind-Value="purpose" Label="@L["My_Purpose"]" Placeholder="@L["My_PurposePlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="200" Immediate="true" Required="true" />
+        <div class="send-receipt__row">
+            <MudNumericField T="decimal" @bind-Value="amount" Label="@L["Amount"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Format="N2" Immediate="true"
+                             Adornment="Adornment.Start" AdornmentText="@AccountingHelpers.CurrencySymbol" HideSpinButtons="true" InputMode="@(InputMode.@decimal)" />
+            <MudDatePicker Date="@date" DateChanged="d => date = d" Label="@L["My_Date"]" MaxDate="@DateTime.Today" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+
+        <ChoiceChips TItem="ExpensePaidBy" Items="@PaidByItems" Value="@paidBy" ValueChanged="v => paidBy = v" TextFunc="@(v => L[$"My_PaidBy{v}"])" />
+        <div class="send-receipt__hint">@L[$"My_PaidByHint{paidBy}"]</div>
+        @if (paidBy == ExpensePaidBy.Member && !AccountingHelpers.IsUnitedStates)
+        {
+            <MudTextField T="string" @bind-Value="iban" Label="@L["My_Iban"]" HelperText="@L["My_IbanHint"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="42" />
+        }
+    </div>
+</BaseDialog>
+
+@code {
+    private const int MaxFiles = 5;
+    private const int MaxFileSize = 10 * 1024 * 1024;
+
+    private static readonly ExpensePaidBy[] PaidByItems = Enum.GetValues<ExpensePaidBy>();
+
+    [Parameter] public ExpenseClaimDto? Claim { get; set; }
+
+    [Inject] private IExpenseClaimsStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private List<AccountingReceiptDto> kept = [];
+    private readonly List<ReceiptUpload> added = [];
+    private string? purpose;
+    private decimal amount;
+    private DateTime? date = DateTime.Today;
+    private ExpensePaidBy paidBy;
+    private string? iban;
+    private bool reading;
+
+    private int Count => kept.Count + added.Count;
+
+    private bool CanSubmit => Count is > 0 and <= MaxFiles && !string.IsNullOrWhiteSpace(purpose) && amount > 0 && date is not null;
+
+    protected override void OnInitialized()
+    {
+        // The account stays the same most of the time: the one of the last receipt
+        iban = (Claim ?? Store.Mine?.Claims.FirstOrDefault(c => c.Iban is not null))?.Iban is { } last ? AccountingHelpers.Iban(last) : null;
+        if (Claim is not { } claim)
+            return;
+
+        kept = claim.Files.ToList();
+        purpose = claim.Purpose;
+        amount = AccountingHelpers.ToEuros(claim.AmountCents);
+        date = claim.ReceiptDate.ToDateTime(TimeOnly.MinValue);
+        paidBy = claim.PaidBy;
+    }
+
+    private static string Icon(string fileName) => fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? Icons.Material.Filled.PictureAsPdf : Icons.Material.Filled.Image;
+
+    private async Task AddFiles(InputFileChangeEventArgs e)
+    {
+        reading = true;
+        try
+        {
+            if (e.FileCount + Count > MaxFiles)
+                Snackbar.Add(string.Format(L["My_TooMany"], MaxFiles), Severity.Warning);
+            foreach (var file in e.GetMultipleFiles(Math.Max(e.FileCount, 1)).Take(MaxFiles - Count))
+            {
+                if (file.Size > MaxFileSize)
+                {
+                    Snackbar.Add(string.Format(L["Receipts_TooLarge"], file.Name), Severity.Warning);
+                    continue;
+                }
+
+                await using var stream = file.OpenReadStream(MaxFileSize);
+                using var buffer = new MemoryStream();
+                await stream.CopyToAsync(buffer);
+                added.Add(new ReceiptUpload(file.Name, buffer.ToArray()));
+            }
+        }
+        catch (IOException)
+        {
+            Snackbar.Add(L["My_FileFailed"], Severity.Error);
+        }
+        finally
+        {
+            reading = false;
+        }
+    }
+
+    private async Task<DialogResult?> Submit()
+    {
+        if (!CanSubmit || date is not { } day)
+            return null;
+
+        var result = await Store.Save(Claim?.Id, new SaveExpenseClaimModel
+        {
+            Purpose = purpose?.Trim(),
+            AmountCents = AccountingHelpers.ToCents(amount),
+            ReceiptDate = DateOnly.FromDateTime(day),
+            PaidBy = paidBy,
+            Iban = paidBy == ExpensePaidBy.Member ? iban : null,
+            KeptFileIds = kept.Select(f => f.Id).ToList(),
+        }, added);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return null;
+        }
+
+        Snackbar.Add(L["My_Sent"], Severity.Success);
+        return DialogResult.Ok(true);
+    }
+
+    private Task<DialogResult?> Cancel()
+    {
+        MudDialog.Cancel();
+        return Task.FromResult<DialogResult?>(null);
+    }
+}

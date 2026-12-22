@@ -59,6 +59,9 @@ public class PermissionTests : TestBase
     [InlineData(MemberRole.ClubhouseHost, Permission.ClubhouseHost, true)]
     [InlineData(MemberRole.ClubhouseHost, Permission.PaymentsManage, false)]
     [InlineData(MemberRole.User, Permission.MembersView, false)]
+    [InlineData(MemberRole.User, Permission.ReceiptsSubmit, true)]
+    [InlineData(MemberRole.Trainer, Permission.ReceiptsSubmit, true)]
+    [InlineData(MemberRole.Guest, Permission.ReceiptsSubmit, false)]
     public async Task Defaults_EqualTheRolesThePoliciesHadBefore(MemberRole role, Permission permission, bool expected)
     {
         var result = await QueryAsync(ctx => Has(ctx, TestDataSeed.Member1Id, [role], permission));

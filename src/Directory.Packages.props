@@ -4,6 +4,7 @@
     <EnablePackageVersionOverride>false</EnablePackageVersionOverride>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Anthropic.Bedrock" Version="1.2.1" />
     <PackageVersion Include="AngleSharp" Version="1.8.1" />
     <PackageVersion Include="Blazored.LocalStorage" Version="4.5.0" />
     <PackageVersion Include="Clave.Expressionify.Generator" Version="6.6.3" />

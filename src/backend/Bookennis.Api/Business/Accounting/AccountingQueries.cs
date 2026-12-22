@@ -129,7 +129,7 @@ internal static class AccountingQueries
         Status = (global::Bookennis.Shared.Controller.Accounting.AccountingEntryStatus)entry.Status,
         CancelledAt = entry.CancelledAt,
         CancelReason = entry.CancelReason,
-        Lines = entry.Lines.OrderBy(l => l.Position).Select(l => new AccountingEntryLineDto { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, AmountCents = l.AmountCents }).ToList(),
+        Lines = entry.Lines.OrderBy(l => l.Position).Select(l => new AccountingEntryLineDto { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, AmountCents = l.AmountCents, VatRateBp = l.VatRateBp }).ToList(),
         ReceiptCount = receiptCount,
     };
 

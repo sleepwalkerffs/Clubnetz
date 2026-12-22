@@ -74,6 +74,10 @@
                                     {
                                         <span class="acc-chip">@AccountingHelpers.CostCenterName(basics, line.CostCenterId)</span>
                                     }
+                                    @if (line.VatRateBp is { } rate)
+                                    {
+                                        <span class="acc-chip">@L["Vat"] @AccountingHelpers.VatRate(rate)</span>
+                                    }
                                 </span>
                                 <span class="acc-amount">@AccountingHelpers.Amount(line.AmountCents)</span>
                             </div>
@@ -114,7 +118,7 @@
                                         }
                                         else
                                         {
-                                            @string.Join(", ", change.Lines.Select(l => $"{AccountingHelpers.CategoryName(basics, l.CategoryId)} {AccountingHelpers.Amount(l.AmountCents)}"))
+                                            @string.Join(", ", change.Lines.Select(l => $"{AccountingHelpers.CategoryName(basics, l.CategoryId)}{(l.CostCenterId is { } costCenter ? $" ({AccountingHelpers.CostCenterName(basics, costCenter)})" : null)} {AccountingHelpers.Amount(l.AmountCents)}"))
                                         }
                                         @if (change.ReceiptIds.Count > 0)
                                         {

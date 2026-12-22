@@ -48,6 +48,8 @@ public static class ServicesConfiguration
         container.Register<IPlayRequestPushNotifier, PlayRequestPushNotifier>();
         container.Register<ITeamPracticePushNotifier, TeamPracticePushNotifier>();
         container.Register<ITeamMatchPushNotifier, TeamMatchPushNotifier>();
+        container.Register<Business.Accounting.IExpenseClaimPushNotifier, Business.Accounting.ExpenseClaimPushNotifier>();
+        container.RegisterSingleton<Business.Accounting.IReceiptReader, Business.Accounting.BedrockReceiptReader>();
         container.Register<IBookingEmailNotifier, BookingEmailNotifier>();
         container.Register<IClubEventNotifier, ClubEventNotifier>();
         container.RegisterSingleton<IStripeGateway, StripeGateway>();

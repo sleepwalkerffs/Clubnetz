@@ -770,3 +770,234 @@
         box-shadow: none;
     }
 }
+
+/* ---------- tax limits, budget, VAT, donations, options ---------- */
+
+.acc-page ::deep .acc-limits {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+}
+
+.acc-page ::deep .acc-limits__note {
+    margin-top: 10px;
+}
+
+.acc-page ::deep .acc-limit {
+    --limit-color: var(--mud-palette-success);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-surface);
+}
+
+.acc-page ::deep .acc-limit--near {
+    --limit-color: var(--mud-palette-warning);
+    border-color: var(--mud-palette-warning);
+}
+
+.acc-page ::deep .acc-limit--reached {
+    --limit-color: var(--mud-palette-error);
+    border-color: var(--mud-palette-error);
+}
+
+.acc-page ::deep .acc-limit__head,
+.acc-page ::deep .acc-limit__values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 10px;
+}
+
+.acc-page ::deep .acc-limit__name {
+    font-weight: 700;
+}
+
+.acc-page ::deep .acc-limit__values {
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.acc-page ::deep .acc-limit__state {
+    font-weight: 600;
+}
+
+.acc-page ::deep .acc-limit__bar {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--mud-palette-background-gray);
+    border: 1px solid var(--mud-palette-lines-default);
+    overflow: hidden;
+}
+
+.acc-page ::deep .acc-limit__bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--limit-color, var(--mud-palette-primary));
+}
+
+.acc-page ::deep .acc-limit__bar--thin {
+    height: 6px;
+    margin-top: 4px;
+    max-width: 260px;
+}
+
+.acc-page ::deep .acc-limit__bar--over {
+    --limit-color: var(--mud-palette-error);
+}
+
+.acc-page ::deep .acc-limit__edit,
+.acc-page ::deep .acc-options__fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.acc-page ::deep .acc-limit__edit > .mud-input-control,
+.acc-page ::deep .acc-options__fields > .mud-input-control {
+    flex: 1 1 160px;
+}
+
+.acc-page ::deep .acc-options__fields {
+    max-width: 620px;
+}
+
+.acc-page ::deep .acc-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.acc-page ::deep .acc-options__title {
+    font-weight: 700;
+}
+
+.acc-page ::deep .acc-table__sub td {
+    font-size: 0.82rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.acc-page ::deep .acc-table__sub td:first-child {
+    padding-left: 24px;
+}
+
+.acc-page ::deep .acc-budget-lines {
+    display: flex;
+    flex-direction: column;
+}
+
+.acc-page ::deep .acc-budget-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 180px) 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.acc-page ::deep .acc-budget-line--sub .acc-budget-line__name {
+    padding-left: 20px;
+    font-size: 0.9rem;
+}
+
+.acc-page ::deep .acc-budget-line__name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.acc-page ::deep .acc-budget-line .mud-input-control {
+    margin: 0;
+}
+
+.acc-page ::deep .acc-budget-result {
+    display: flex;
+    justify-content: space-between;
+    margin: 14px 0;
+    font-size: 1.05rem;
+}
+
+.acc-page ::deep .acc-donation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 10px 14px;
+}
+
+.acc-page ::deep .acc-donation + .acc-donation {
+    border-top: 1px solid var(--mud-palette-lines-default);
+}
+
+.acc-page ::deep .acc-donation__main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--mud-palette-text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.acc-page ::deep .acc-donation__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+/* ---------- receipts from members ---------- */
+
+.acc-page ::deep .acc-claim {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--mud-palette-surface);
+}
+
+.acc-page ::deep .acc-claim__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 700;
+}
+
+.acc-page ::deep .acc-claim__purpose {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.acc-page ::deep .acc-claim__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.acc-page ::deep .acc-claim__note {
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--mud-palette-background-gray);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.acc-page ::deep .acc-claim__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: auto;
+}

@@ -9,7 +9,7 @@ namespace Bookennis.Client.Services.HttpClients.Accounting;
 /// <summary>The filters of the list of entries.</summary>
 public record AccountingEntryFilter(int? MoneyAccountId = null, int? CategoryId = null, int? CostCenterId = null, string? Search = null, bool IncludeCancelled = false);
 
-public class AccountingHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOptions) : IAccountingHttpClient
+public partial class AccountingHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOptions) : IAccountingHttpClient
 {
     public async Task<HttpResult<AccountingDto>> Get(CancellationToken cancellationToken = default)
         => await (await httpClient.GetAsync("", cancellationToken)).AsHttpResult<AccountingDto>(jsonOptions, cancellationToken);

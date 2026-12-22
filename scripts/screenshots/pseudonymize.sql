@@ -127,7 +127,8 @@ where "ClubId" = 1 and "Name" !~ '^[0-9]+$';
 -- emptied; demo-features.sql fills them with invented data.
 truncate "AccountingEntryChanges", "AccountingEntryLines", "AccountingReceiptContents", "AccountingReceipts",
          "AccountingProposals", "AccountingSourceSettings", "BankTransactions", "BankStatementImports", "BankRules",
-         "BankCsvLayouts", "InvoiceLines", "Invoices", "InvoiceSettings", "AccountingEntries", "FiscalYearOpeningBalances",
+         "BankCsvLayouts", "InvoiceLines", "Invoices", "InvoiceSettings", "DonationCertificateContents",
+         "DonationCertificates", "DonationSettings", "ExpenseClaims", "BudgetLines", "AccountingEntries", "FiscalYearOpeningBalances",
          "FiscalYears", "AccountingSettings", "AccountingCategories", "CostCenters", "MoneyAccounts",
          "ClubhouseTabPayments", "ClubhouseTabLines", "ClubhouseTabs", "ClubhouseItems", "ClubhouseSumUpAccounts",
          "PlayRequestInvitees", "PlayRequests", "PlayerGroupMembers", "PlayerGroups", "SupportRequests" cascade;

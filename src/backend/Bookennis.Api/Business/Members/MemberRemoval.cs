@@ -29,6 +29,7 @@ public static class MemberRemoval
         await RemoveFamilyLinks(context, memberIds, cancellationToken);
         await RemoveBookingsWithoutRemainingPlayers(context, memberIds, cancellationToken);
         await RemoveOpenMembershipOrdersWithoutRemainingMembers(context, memberIds, cancellationToken);
+        await Accounting.ExpenseClaimFiles.RemoveMembers(context, memberIds, cancellationToken);
     }
 
     /// <summary>

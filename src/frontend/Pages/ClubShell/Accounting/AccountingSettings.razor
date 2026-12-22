@@ -69,6 +69,8 @@
         </ChildContent>
     </SectionCard>
 
+    <AccountingOptionsCard />
+
     <SectionCard Emoji="🏦" Title="@L["Accounts_Title"]" Subtitle="@L["Accounts_Subtitle"]">
         <Actions>
             @if (canManage)
@@ -118,7 +120,11 @@
                                 <span class="acc-item__name">@category.Name</span>
                                 @if (!AccountingHelpers.IsUnitedStates)
                                 {
-                                    <span class="acc-note">@L[$"Sphere_{category.TaxSphere}"]</span>
+                                    <span class="acc-note">
+                                        @L[$"Sphere_{category.TaxSphere}"]
+                                        @(basics.Options.ChargesVat && category.VatRateBp is { } rate ? $"· {AccountingHelpers.VatRate(rate)}" : null)
+                                        @(category.IsDonation ? "· 💝" : null)
+                                    </span>
                                 }
                             </span>
                             @if (category.IsArchived)
@@ -209,6 +215,7 @@
             (summary.OpenBankLines, "Years_OpenBankLines"),
             (summary.EntriesWithoutReceipt, "Years_OpenWithoutReceipt"),
             (summary.ReceiptsInInbox, "Years_OpenInbox"),
+            (summary.OpenExpenseClaims, "Years_OpenClaims"),
         }.Where(o => o.Count > 0).ToList();
         if (open.Count == 0)
             return new MarkupString(confirm);
