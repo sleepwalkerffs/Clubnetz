@@ -68,7 +68,8 @@ public class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptRe
 
     private readonly Lazy<AnthropicBedrockMantleClient> client = new(() => new AnthropicBedrockMantleClient(new() { AwsRegion = settings.ReceiptReading.Region! }));
 
-    public bool IsAvailable => settings.ReceiptReading.IsConfigured;
+    // Never in the public demo: every visitor would spend the platform's money
+    public bool IsAvailable => settings.ReceiptReading.IsConfigured && !settings.Demo.Enabled;
 
     public async Task<ReadReceipt?> Read(ReceiptReadingRequest request, CancellationToken cancellationToken)
     {
@@ -161,7 +162,10 @@ public class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptRe
 /// </summary>
 public record ReadAccountingReceipt(int ClubId, int ReceiptId, DateTimeOffset Now) : IQuery<ReceiptSuggestionDto>
 {
-    public class Handler(AppDbContext context, IReceiptReader reader, IUserLanguageAccessor languageAccessor) : IRequestHandler<ReadAccountingReceipt, ReceiptSuggestionDto>
+    /// <summary>A PDF goes to the model as it is (a photo is made smaller first): a receipt is a page or two.</summary>
+    public const int MaxPdfBytes = 4 * 1024 * 1024;
+
+    public class Handler(AppDbContext context, IReceiptReader reader, IUserLanguageAccessor languageAccessor, ReceiptReadingQuota quota) : IRequestHandler<ReadAccountingReceipt, ReceiptSuggestionDto>
     {
         public async Task<ReceiptSuggestionDto> Handle(ReadAccountingReceipt request, CancellationToken cancellationToken)
         {
@@ -170,6 +174,10 @@ public record ReadAccountingReceipt(int ClubId, int ReceiptId, DateTimeOffset No
                 .SingleRequiredAsync(r => r.Id == request.ReceiptId && r.ClubId == request.ClubId, cancellationToken);
             if (!settings.ReadsReceipts || !reader.IsAvailable)
                 throw new PreconditionException(AccountingErrorCode.AccountingReceiptReadingOff, "Reading receipts is off.");
+            if (receipt.ContentType == "application/pdf" && receipt.Content.Data.Length > MaxPdfBytes)
+                throw new PreconditionException(AccountingErrorCode.AccountingReceiptTooLarge, [(MaxPdfBytes / (1024 * 1024)).ToString(CultureInfo.InvariantCulture)], "Too large to be read.");
+            if (!quota.TryTake(request.ClubId, request.Now))
+                throw new PreconditionException(AccountingErrorCode.AccountingReceiptReadingLimit, [ReceiptReadingQuota.MaxPerClubAndDay.ToString(CultureInfo.InvariantCulture)], "Enough receipts read today.");
 
             var region = await context.GetAccountingRegion(request.ClubId, cancellationToken);
             // Receipts are for what the club bought: only expense categories
@@ -202,5 +210,31 @@ public record ReadAccountingReceipt(int ClubId, int ReceiptId, DateTimeOffset No
             var text = value is null ? "" : string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
             return text.Length == 0 ? null : text.Length > maxLength ? text[..maxLength] : text;
         }
+    }
+}
+
+/// <summary>
+/// How many receipts a club may have read per day (UTC): a bound for the cost, next to the limit per user. Counted in memory, so a restart
+/// starts again; the app runs as one instance.
+/// </summary>
+public sealed class ReceiptReadingQuota
+{
+    public const int MaxPerClubAndDay = 300;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, (DateOnly Day, int Count)> used = new();
+
+    public bool TryTake(int clubId, DateTimeOffset now)
+    {
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        var taken = false;
+        used.AddOrUpdate(clubId,
+            _ => { taken = true; return (today, 1); },
+            (_, current) =>
+            {
+                var count = current.Day == today ? current.Count : 0;
+                taken = count < MaxPerClubAndDay;
+                return (today, taken ? count + 1 : count);
+            });
+        return taken;
     }
 }

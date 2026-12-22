@@ -164,7 +164,8 @@ public static class DatevExport
         row[8] = Quoted(taxKey ?? "");
         row[9] = entry.Date.ToString("ddMM", CultureInfo.InvariantCulture);
         row[10] = Quoted(entry.Number.ToString(CultureInfo.InvariantCulture));
-        var name = entry.CounterpartyName is { } counterparty ? $"{counterparty}: {entry.Text}" : entry.Text;
+        // The payer's name can come from a bank line: nothing that a spreadsheet would run as a formula (an apostrophe would show in DATEV)
+        var name = (entry.CounterpartyName is { } counterparty ? $"{counterparty}: {entry.Text}" : entry.Text).TrimStart('=', '+', '-', '@', ' ');
         row[13] = Quoted(name.Length > 60 ? name[..60] : name);
         row[36] = Quoted(CostCenter(costCenter));
         // Not fixed: the tax adviser can still correct it

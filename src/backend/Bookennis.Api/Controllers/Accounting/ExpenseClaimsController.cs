@@ -28,7 +28,7 @@ public class ExpenseClaimsController(IMediator mediator, IUserAccessor userAcces
     public Task<MyExpenseClaimsDto> GetMyExpenseClaims(int clubId, CancellationToken cancellationToken)
         => mediator.Send(new GetMyExpenseClaims(clubId, userAccessor.GetUserId()), cancellationToken);
 
-    // Who is no active member any more still sees what happens with the old ones, but sends no new ones
+    // Who is no active member any more still sees what happens with the old ones and can take them back, but sends or changes none
     [DisabledInDemo]
     [HttpPost]
     [Authorize(AuthorizationPolicies.ExpenseClaimSender)]
@@ -40,11 +40,13 @@ public class ExpenseClaimsController(IMediator mediator, IUserAccessor userAcces
     /// <summary>Changes a receipt that is not decided yet and sends it again (also the answer to a question).</summary>
     [DisabledInDemo]
     [HttpPut("{expenseClaimId:int}")]
+    [Authorize(AuthorizationPolicies.ExpenseClaimSender)]
     [EnableRateLimiting(RateLimitingConfiguration.ExpenseClaimPolicy)]
     [RequestSizeLimit(MaxRequestSize)]
     public Task<ExpenseClaimDto> UpdateExpenseClaim(int clubId, int expenseClaimId, [FromForm] SaveExpenseClaimModel model, [FromForm] List<IFormFile> files, CancellationToken cancellationToken)
         => mediator.Send(new UpdateExpenseClaim(clubId, userAccessor.GetUserId(), expenseClaimId, model, files, DateTimeOffset.UtcNow), cancellationToken);
 
+    [DisabledInDemo]
     [HttpDelete("{expenseClaimId:int}")]
     public Task DeleteExpenseClaim(int clubId, int expenseClaimId, CancellationToken cancellationToken)
         => mediator.Send(new DeleteExpenseClaim(clubId, userAccessor.GetUserId(), expenseClaimId), cancellationToken);

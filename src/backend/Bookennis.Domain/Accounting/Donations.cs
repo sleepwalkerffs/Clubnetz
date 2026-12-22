@@ -65,6 +65,8 @@ public class DonationSettings : TenantDomainEntity, IAggregateRoot
             throw Invalid();
 
         Address = Text(data.Address, MaxAddressLength);
+        if (Address.Count(c => c == '\n') >= DonationCertificate.MaxAddressLines)
+            throw Invalid();
         Place = Text(data.Place, MaxTextLength);
         TaxOffice = Text(Without(data.TaxOffice, "Finanzamt"), MaxTextLength);
         TaxNumber = Text(data.TaxNumber, MaxTextLength);
@@ -104,6 +106,9 @@ public class DonationCertificate : TenantDomainEntity, IAggregateRoot
     public const int MaxDonorNameLength = 120;
     public const int MaxDonorAddressLength = 300;
 
+    /// <summary>More would push the binding text and the signature off the page of the certificate, and it is kept as issued.</summary>
+    public const int MaxAddressLines = 5;
+
 #pragma warning disable CS8618
     private DonationCertificate() { }
 #pragma warning restore CS8618
@@ -112,7 +117,8 @@ public class DonationCertificate : TenantDomainEntity, IAggregateRoot
     {
         var name = data.DonorName?.Trim();
         var address = data.DonorAddress?.Trim().Replace("\r\n", "\n", StringComparison.Ordinal);
-        if (string.IsNullOrEmpty(name) || name.Length > MaxDonorNameLength || string.IsNullOrEmpty(address) || address.Length > MaxDonorAddressLength)
+        if (string.IsNullOrEmpty(name) || name.Length > MaxDonorNameLength || name.Contains('\n') || string.IsNullOrEmpty(address)
+            || address.Length > MaxDonorAddressLength || address.Count(c => c == '\n') >= MaxAddressLines)
             throw new PreconditionException(AccountingErrorCode.AccountingDonorInvalid, "The donor needs a name and an address.");
         if (data.AmountCents <= 0)
             throw new PreconditionException(AccountingErrorCode.AccountingNotADonation, "Only a donation can be certified.");

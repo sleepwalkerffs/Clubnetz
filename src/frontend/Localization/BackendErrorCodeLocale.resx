@@ -1468,12 +1468,14 @@
   <data name="AccountingLedgerNumberInvalid" xml:space="preserve"><value>The account number for the tax adviser may only contain digits (at most {0}).</value></data>
   <data name="AccountingDatevNumbersInvalid" xml:space="preserve"><value>Please enter the numbers of your tax adviser in the settings first: the consultant number (1001 to 9999999) and the client number (1 to 99999).</value></data>
   <data name="AccountingDatevAccountsInvalid" xml:space="preserve"><value>DATEV needs a number with 4 to 8 digits, all of the same length. Please check: {0}</value></data>
-  <data name="AccountingDonationSettingsInvalid" xml:space="preserve"><value>Please fill in all details for the donation certificates in the settings first.</value></data>
+  <data name="AccountingDonationSettingsInvalid" xml:space="preserve"><value>Please fill in all details for the donation certificates in the settings first (the address in at most 5 lines).</value></data>
   <data name="AccountingDonationNoticeExpired" xml:space="preserve"><value>The notice of the tax office only allows certificates until {0}. Please enter the new notice in the settings.</value></data>
-  <data name="AccountingDonorInvalid" xml:space="preserve"><value>The donor needs a name and an address.</value></data>
+  <data name="AccountingDonorInvalid" xml:space="preserve"><value>The donor needs a name and an address of at most 5 lines.</value></data>
   <data name="AccountingNotADonation" xml:space="preserve"><value>This entry has no amount in a donation category.</value></data>
   <data name="AccountingDonationCertified" xml:space="preserve"><value>There is a certificate for this donation. Please take it back first.</value></data>
   <data name="AccountingExpenseClaimTooMany" xml:space="preserve"><value>You already have {0} receipts waiting for the treasurer.</value></data>
   <data name="AccountingExpenseClaimChanged" xml:space="preserve"><value>The member changed this receipt in the meantime. Take a look at the new version first.</value></data>
   <data name="AccountingExpenseClaimStorageFull" xml:space="preserve"><value>Your open and rejected receipts take more than {0} MB. Withdraw or delete some first.</value></data>
+  <data name="AccountingExpenseClaimClubStorageFull" xml:space="preserve"><value>The club has too many unbooked receipts waiting (more than {0} MB). Please ask the treasurer to deal with them first.</value></data>
+  <data name="AccountingReceiptReadingLimit" xml:space="preserve"><value>Your club has had {0} receipts read today. Please enter the rest yourself or try again tomorrow.</value></data>
 </root>
