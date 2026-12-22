@@ -184,6 +184,8 @@ update "Invoices" set
     "CancelReason" = null;
 update "InvoiceLines" set "Text" = 'Leistung ' || "Id";
 update "InvoiceSettings" set "Contact" = null, "VatNumber" = null;
+-- The adviser numbers identify the club at its tax adviser; names of own tax limits are free text.
+update "AccountingSettings" set "DatevConsultantNumber" = null, "DatevClientNumber" = null, "TaxLimits" = null;
 -- Receipts members sent and donation certificates name people, their addresses and IBANs.
 delete from "DonationCertificates";
 delete from "DonationSettings";

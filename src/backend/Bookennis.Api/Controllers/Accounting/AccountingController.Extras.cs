@@ -78,6 +78,7 @@ public partial class AccountingController
     // ---------- reading receipts ----------
 
     /// <summary>What an AI model reads from a receipt, for the treasurer to check. Nothing is saved.</summary>
+    [Business.Demo.DisabledInDemo]
     [HttpPost("receipts/{receiptId:int}/read")]
     [Authorize(AuthorizationPolicies.AccountingManager)]
     [EnableRateLimiting(RateLimitingConfiguration.ReceiptReadingPolicy)]
@@ -126,6 +127,7 @@ public partial class AccountingController
     /// <summary>All receipts of the year in a ZIP.</summary>
     [HttpGet("fiscal-years/{fiscalYearId:int}/export/receipts")]
     [Authorize(AuthorizationPolicies.AccountingReader)]
+    [EnableRateLimiting(RateLimitingConfiguration.ReceiptExportPolicy)]
     public async Task<IActionResult> ExportReceipts(int clubId, int fiscalYearId, CancellationToken cancellationToken)
     {
         var file = await mediator.Send(new ExportReceipts(clubId, fiscalYearId), cancellationToken);

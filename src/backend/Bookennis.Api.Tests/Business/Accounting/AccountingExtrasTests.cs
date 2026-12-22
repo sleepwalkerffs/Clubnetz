@@ -322,6 +322,58 @@ public class AccountingExtrasTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task ReadReceipt_RefusesLargePdfs_BeforeAskingTheModel()
+    {
+        await SetUp();
+        await Options(reads: true);
+        var reader = Reader(true, new ReadReceipt("2026-11-01", 24.5m, "Shop", null, null, null));
+        var large = new byte[ReadAccountingReceipt.MaxPdfBytes + 1];
+        "%PDF-1.7 "u8.CopyTo(large);
+        var receipt = await SendAsync(new UploadAccountingReceipt(ClubId, TreasurerUserId, ClubAnnouncementSeed.File("large.pdf", large), Now));
+
+        await Rejected(() => SendAsync(new ReadAccountingReceipt(ClubId, receipt.Id, Now)), AccountingErrorCode.AccountingReceiptTooLarge);
+        await reader.DidNotReceiveWithAnyArgs().Read(default!, default);
+    }
+
+    [Fact]
+    public void ReadingQuota_IsPerClubAndDay()
+    {
+        var quota = new ReceiptReadingQuota();
+        for (var i = 0; i < ReceiptReadingQuota.MaxPerClubAndDay; i++)
+            quota.TryTake(1, Now).Should().BeTrue();
+
+        quota.TryTake(1, Now.AddHours(13)).Should().BeFalse();
+        quota.TryTake(2, Now).Should().BeTrue("another club has its own");
+        quota.TryTake(1, Now.AddDays(1)).Should().BeTrue("a new day starts again");
+    }
+
+    [Fact]
+    public void Reader_IsNeverAvailableInTheDemo()
+    {
+        var settings = new Config.AppSettings { ReceiptReading = new Config.ReceiptReadingSettings { Region = "eu-central-1" } };
+        new BedrockReceiptReader(settings, Microsoft.Extensions.Logging.Abstractions.NullLogger<BedrockReceiptReader>.Instance).IsAvailable.Should().BeTrue();
+        settings.Demo.Enabled = true;
+        new BedrockReceiptReader(settings, Microsoft.Extensions.Logging.Abstractions.NullLogger<BedrockReceiptReader>.Instance).IsAvailable.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Lists_SentAsNull_AreEmptyOrRefused_NeverAnError()
+    {
+        var basics = await SetUp();
+        var year = basics.FiscalYears.Single().Id;
+        (await SendAsync(new SaveBudget(ClubId, year, new SaveBudgetModel { Lines = null! }))).HasBudget.Should().BeFalse();
+
+        await SendAsync(new SaveTaxLimits(ClubId, new SaveTaxLimitsModel { Limits = [new TaxLimitModel { Name = "Own", Limit = 1_000_00, Measure = TaxLimitMeasure.Income, Period = TaxLimitPeriod.FiscalYear, Spheres = null!, CategoryIds = [Category(basics, "4400").Id] }] }));
+        (await SendAsync(new GetTaxLimits(ClubId, year, Now))).Limits.Should().ContainSingle(l => l.Name == "Own");
+
+        await Rejected(() => SendAsync(new SaveTaxLimits(ClubId, new SaveTaxLimitsModel { Limits = [null!] })), AccountingErrorCode.AccountingTaxLimitInvalid);
+        await Rejected(() => SendAsync(new SaveTaxLimits(ClubId, new SaveTaxLimitsModel { Limits = [new TaxLimitModel { Name = "None", Limit = 1, Measure = TaxLimitMeasure.Income, Period = TaxLimitPeriod.FiscalYear, Spheres = null!, CategoryIds = null! }] })),
+            AccountingErrorCode.AccountingTaxLimitInvalid);
+        await Rejected(() => SendAsync(new SaveTaxLimits(ClubId, new SaveTaxLimitsModel { Limits = [new TaxLimitModel { Name = "Many", Limit = 1, CategoryIds = [.. Enumerable.Range(1, 501)] }] })),
+            AccountingErrorCode.AccountingTaxLimitInvalid);
+    }
+
+    [Fact]
     public void Photo_IsScaledDownForTheReader()
     {
         using var bitmap = new SKBitmap(4000, 2000);
@@ -366,6 +418,21 @@ public class AccountingExtrasTests(TestFixture fixture) : TestBase(fixture)
         lines[3].Should().StartWith("24,95;\"H\";\"EUR\";;;;1200;5110;\"8\";2102;\"2\";").And.Match(l => l.Split(';').Length == 125);
         lines[4].Should().StartWith("50,00;\"H\";\"EUR\";;;;1200;4000;\"\";0103;", "a refund goes the other way");
         lines.Should().HaveCount(6, "the cancelled entry is left out and the file ends with a line break");
+    }
+
+    [Fact]
+    public async Task Datev_TextStartsWithNothingASpreadsheetWouldRun()
+    {
+        var basics = await SetUp(Country.Germany);
+        await Options(consultant: 29098, client: 55003);
+        var bank = basics.MoneyAccounts.First(a => a.Kind == MoneyAccountKind.Bank);
+        await SendAsync(new UpdateMoneyAccount(ClubId, bank.Id, new SaveMoneyAccountModel { Name = bank.Name, Kind = bank.Kind, LedgerNumber = "1200" }));
+        // As a payer's name from a bank line can be
+        await Book(basics, "4400", 10_00, new DateOnly(2026, 2, 1), text: "Gift", name: "=HYPERLINK(\"http://x\")");
+
+        var lines = CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetString((await SendAsync(new ExportDatev(ClubId, basics.FiscalYears.Single().Id, Now))).Data).Split("\r\n");
+
+        lines[2].Split(';')[13].Should().Be("\"HYPERLINK(\"\"http://x\"\"): Gift\"");
     }
 
     [Fact]

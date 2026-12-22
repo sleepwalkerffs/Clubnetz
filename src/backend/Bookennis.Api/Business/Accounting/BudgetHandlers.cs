@@ -82,7 +82,7 @@ public record SaveBudget(int ClubId, int FiscalYearId, SaveBudgetModel Model) : 
             var year = await context.GetFiscalYear(request.ClubId, request.FiscalYearId, cancellationToken);
             year.EnsureOpen();
 
-            var lines = request.Model.Lines.Where(l => l.AmountCents != 0).ToList();
+            var lines = (request.Model.Lines ?? []).Where(l => l is not null && l.AmountCents != 0).ToList();
             if (lines.Count > BudgetLine.MaxLines || lines.DistinctBy(l => (l.CategoryId, l.CostCenterId)).Count() != lines.Count)
                 throw new PreconditionException(AccountingErrorCode.AccountingBudgetInvalid, "A category is in the budget twice.");
 

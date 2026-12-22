@@ -77,15 +77,21 @@ public record DeleteAccountingReceipt(int ClubId, int ReceiptId) : ICommand
     }
 }
 
-/// <summary>The file of a receipt. Served as a download with the content type of its extension, never the one the browser sent.</summary>
-public record GetAccountingReceiptFile(int ClubId, int ReceiptId) : IQuery<AccountingReceiptFile>
+/// <summary>
+/// The file of a receipt. Served as a download with the content type of its extension, never the one the browser sent. A file a member sent
+/// that waits with its receipt is for the treasurer (<paramref name="IsManager"/>): an auditor sees it once it is booked.
+/// </summary>
+public record GetAccountingReceiptFile(int ClubId, int ReceiptId, bool IsManager) : IQuery<AccountingReceiptFile>
 {
     public class Handler(AppDbContext context) : IRequestHandler<GetAccountingReceiptFile, AccountingReceiptFile>
     {
         public async Task<AccountingReceiptFile> Handle(GetAccountingReceiptFile request, CancellationToken cancellationToken)
         {
-            var receipt = await context.AccountingReceipts.AsNoTracking().Include(r => r.Content)
-                .SingleRequiredAsync(r => r.Id == request.ReceiptId && r.ClubId == request.ClubId, cancellationToken);
+            var receipts = context.AccountingReceipts.AsNoTracking().Where(r => r.Id == request.ReceiptId && r.ClubId == request.ClubId);
+            if (!request.IsManager)
+                receipts = receipts.Where(r => r.EntryId != null || r.ExpenseClaimId == null
+                                               || context.ExpenseClaims.Any(c => c.Id == r.ExpenseClaimId && c.Status == Domain.Accounting.ExpenseClaimStatus.Booked));
+            var receipt = await receipts.Include(r => r.Content).SingleRequiredAsync(cancellationToken);
             return new AccountingReceiptFile(receipt.Content.Data, receipt.ContentType, receipt.FileName);
         }
     }

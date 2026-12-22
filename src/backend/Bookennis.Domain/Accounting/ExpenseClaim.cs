@@ -47,7 +47,10 @@ public class ExpenseClaim : TenantDomainEntity, IAggregateRoot
     public const int MaxOpenPerMember = 30;
 
     /// <summary>The same for the size of the files of all receipts that are not booked, rejected ones too.</summary>
-    public const long MaxUnbookedBytesPerMember = 200L * 1024 * 1024;
+    public const long MaxUnbookedBytesPerMember = 50L * 1024 * 1024;
+
+    /// <summary>And for all members of a club together: every active member may send.</summary>
+    public const long MaxUnbookedBytesPerClub = 2L * 1024 * 1024 * 1024;
 
 #pragma warning disable CS8618
     private ExpenseClaim() { }
@@ -129,7 +132,7 @@ public class ExpenseClaim : TenantDomainEntity, IAggregateRoot
     /// <summary>The member leaves: only an approved receipt that is still to be paid needs the account.</summary>
     public void MemberLeft()
     {
-        if (Status == ExpenseClaimStatus.Booked)
+        if (Status is ExpenseClaimStatus.Booked or ExpenseClaimStatus.Rejected)
             Iban = null;
     }
 
@@ -155,6 +158,8 @@ public class ExpenseClaim : TenantDomainEntity, IAggregateRoot
     {
         EnsureOpenForTreasurer();
         Decide(ExpenseClaimStatus.Rejected, reason, true, byMemberId, now);
+        // Nothing is paid: nobody needs the account
+        Iban = null;
     }
 
     public void MarkBooked(AccountingEntry entry, int? byMemberId, DateTimeOffset now)

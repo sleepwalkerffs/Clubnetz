@@ -51,7 +51,7 @@ public record CreateExpenseClaim(int ClubId, int UserId, SaveExpenseClaimModel M
         public async Task<ExpenseClaimDto> Handle(CreateExpenseClaim request, CancellationToken cancellationToken)
         {
             await context.GetAccountingSettings(request.ClubId, cancellationToken);
-            var files = await ExpenseClaimFiles.Read(request.Files, 0, cancellationToken);
+            ExpenseClaimFiles.EnsureValid(request.Files, 0);
             await context.LockAccounting(request.ClubId, cancellationToken);
 
             var member = await ExpenseClaimMapper.Member(context, request.ClubId, request.UserId, cancellationToken);
@@ -59,7 +59,9 @@ public record CreateExpenseClaim(int ClubId, int UserId, SaveExpenseClaimModel M
                     && (c.Status == ExpenseClaimStatus.Submitted || c.Status == ExpenseClaimStatus.Question), cancellationToken) >= ExpenseClaim.MaxOpenPerMember)
                 throw new PreconditionException(AccountingErrorCode.AccountingExpenseClaimTooMany, [ExpenseClaim.MaxOpenPerMember.ToString(CultureInfo.InvariantCulture)], "Too many open receipts.");
 
-            await ExpenseClaimFiles.EnsureSpace(context, request.ClubId, member.Id, files, [], cancellationToken);
+            // Counted and measured by the sizes the request declares: nothing is read into memory before that passed
+            await ExpenseClaimFiles.EnsureSpace(context, request.ClubId, member.Id, request.Files, [], cancellationToken);
+            var files = await ExpenseClaimFiles.Read(request.Files, cancellationToken);
             var claim = new ExpenseClaim(request.ClubId, member.Id, member.Name, await ExpenseClaimMapper.ToData(context, request.ClubId, request.Model, cancellationToken), request.Now);
             context.Add(claim);
             await context.SaveChangesAsync(cancellationToken);
@@ -80,7 +82,7 @@ public record UpdateExpenseClaim(int ClubId, int UserId, int ExpenseClaimId, Sav
         public async Task<ExpenseClaimDto> Handle(UpdateExpenseClaim request, CancellationToken cancellationToken)
         {
             var keptIds = request.Model.KeptFileIds.Distinct().ToList();
-            var files = await ExpenseClaimFiles.Read(request.Files, keptIds.Count, cancellationToken);
+            ExpenseClaimFiles.EnsureValid(request.Files, keptIds.Count);
             await context.LockAccounting(request.ClubId, cancellationToken);
 
             var member = await ExpenseClaimMapper.Member(context, request.ClubId, request.UserId, cancellationToken);
@@ -92,7 +94,8 @@ public record UpdateExpenseClaim(int ClubId, int UserId, int ExpenseClaimId, Sav
             if (keptIds.Any(id => existing.All(r => r.Id != id)))
                 throw new EntityNotFoundException(typeof(AccountingReceipt));
             var removed = existing.Where(r => !keptIds.Contains(r.Id)).ToList();
-            await ExpenseClaimFiles.EnsureSpace(context, request.ClubId, member.Id, files, removed.ConvertAll(r => r.Id), cancellationToken);
+            await ExpenseClaimFiles.EnsureSpace(context, request.ClubId, member.Id, request.Files, removed.ConvertAll(r => r.Id), cancellationToken);
+            var files = await ExpenseClaimFiles.Read(request.Files, cancellationToken);
             context.AccountingReceipts.RemoveRange(removed);
             ExpenseClaimFiles.Add(context, claim, files, member.Id, request.Now);
             await context.SaveChangesAsync(cancellationToken);
@@ -188,6 +191,14 @@ public record DecideExpenseClaim(int ClubId, int UserId, int ExpenseClaimId, Exp
                     break;
                 case ExpenseClaimDecision.Reject:
                     claim.Reject(request.Note, memberId, request.Now);
+                    // Its member left: nobody else could ever delete it
+                    if (claim.MemberId is null)
+                    {
+                        var dto = await ExpenseClaimMapper.ToDto(context, claim, forTreasurer: true, cancellationToken);
+                        await ExpenseClaimFiles.RemoveClaims(context, [claim], cancellationToken);
+                        await context.SaveChangesAsync(cancellationToken);
+                        return dto with { Files = [] };
+                    }
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(request), request.Decision, "Unknown decision.");
@@ -245,16 +256,24 @@ internal static class ExpenseClaimBooking
 
 internal static class ExpenseClaimFiles
 {
-    /// <summary>Nobody fills the club's storage: what the member sent and nobody booked has a limit. The caller holds the accounting lock.</summary>
-    public static async Task EnsureSpace(AppDbContext context, int clubId, int memberId, List<(string Name, byte[] Data)> files, List<int> removedIds, CancellationToken cancellationToken)
+    /// <summary>
+    /// Nobody fills the club's storage: what a member sent and nobody booked has a limit, and so has all of it in the club. Measured by the sizes
+    /// the request declares (the stream cannot be longer); the caller holds the accounting lock.
+    /// </summary>
+    public static async Task EnsureSpace(AppDbContext context, int clubId, int memberId, IReadOnlyList<IFormFile> files, List<int> removedIds, CancellationToken cancellationToken)
     {
-        var used = await context.AccountingReceipts
+        var unbooked = context.AccountingReceipts
             .Where(r => r.ClubId == clubId && r.EntryId == null && !removedIds.Contains(r.Id)
-                        && context.ExpenseClaims.Any(c => c.Id == r.ExpenseClaimId && c.MemberId == memberId && c.Status != ExpenseClaimStatus.Booked))
-            .SumAsync(r => (long)r.Size, cancellationToken);
-        if (used + files.Sum(f => (long)f.Data.Length) > ExpenseClaim.MaxUnbookedBytesPerMember)
-            throw new PreconditionException(AccountingErrorCode.AccountingExpenseClaimStorageFull, [(ExpenseClaim.MaxUnbookedBytesPerMember / (1024 * 1024)).ToString(CultureInfo.InvariantCulture)], "Too much space.");
+                        && context.ExpenseClaims.Any(c => c.Id == r.ExpenseClaimId && c.Status != ExpenseClaimStatus.Booked));
+        var adding = files.Sum(f => f.Length);
+        var ofMember = await unbooked.Where(r => context.ExpenseClaims.Any(c => c.Id == r.ExpenseClaimId && c.MemberId == memberId)).SumAsync(r => (long)r.Size, cancellationToken);
+        if (ofMember + adding > ExpenseClaim.MaxUnbookedBytesPerMember)
+            throw new PreconditionException(AccountingErrorCode.AccountingExpenseClaimStorageFull, [Megabytes(ExpenseClaim.MaxUnbookedBytesPerMember)], "Too much space.");
+        if (await unbooked.SumAsync(r => (long)r.Size, cancellationToken) + adding > ExpenseClaim.MaxUnbookedBytesPerClub)
+            throw new PreconditionException(AccountingErrorCode.AccountingExpenseClaimClubStorageFull, [Megabytes(ExpenseClaim.MaxUnbookedBytesPerClub)], "The club has too much waiting.");
     }
+
+    private static string Megabytes(long bytes) => (bytes / (1024 * 1024)).ToString(CultureInfo.InvariantCulture);
 
     /// <summary>Removes claims with their files; a file that belongs to an entry stays there. The caller saves.</summary>
     public static async Task RemoveClaims(AppDbContext context, List<ExpenseClaim> claims, CancellationToken cancellationToken)
@@ -272,7 +291,7 @@ internal static class ExpenseClaimFiles
 
     /// <summary>
     /// Members leave the club or are deleted: receipts nobody accepted go with them (files, name, account). Approved ones stay until they are
-    /// paid and booked ones are part of the books, without the account. The caller saves.
+    /// paid, booked and rejected ones lose the account (booked ones are part of the books). The caller saves.
     /// </summary>
     public static async Task RemoveMembers(AppDbContext context, IReadOnlyCollection<int> memberIds, CancellationToken cancellationToken)
     {
@@ -285,14 +304,18 @@ internal static class ExpenseClaimFiles
             claim.MemberLeft();
     }
 
-    /// <summary>1 to 5 files, with those kept from before. Sizes are checked before anything is read into memory.</summary>
-    public static async Task<List<(string Name, byte[] Data)>> Read(IReadOnlyList<IFormFile> files, int kept, CancellationToken cancellationToken)
+    /// <summary>1 to 5 files, with those kept from before, none too large. Checked before anything is read into memory.</summary>
+    public static void EnsureValid(IReadOnlyList<IFormFile> files, int kept)
     {
         if (files.Count + kept is < 1 or > ExpenseClaim.MaxFiles)
             throw new PreconditionException(AccountingErrorCode.AccountingExpenseClaimFilesInvalid, [ExpenseClaim.MaxFiles.ToString(CultureInfo.InvariantCulture)], "One to five files.");
         if (files.Any(f => f.Length > AccountingReceipt.MaxSizeInBytes))
-            throw new PreconditionException(AccountingErrorCode.AccountingReceiptTooLarge, [(AccountingReceipt.MaxSizeInBytes / (1024 * 1024)).ToString(CultureInfo.InvariantCulture)], "The file is too large.");
+            throw new PreconditionException(AccountingErrorCode.AccountingReceiptTooLarge, [Megabytes(AccountingReceipt.MaxSizeInBytes)], "The file is too large.");
+    }
 
+    /// <summary>Only after <see cref="EnsureValid"/> and <see cref="EnsureSpace"/>.</summary>
+    public static async Task<List<(string Name, byte[] Data)>> Read(IReadOnlyList<IFormFile> files, CancellationToken cancellationToken)
+    {
         var result = new List<(string, byte[])>();
         foreach (var file in files)
         {

@@ -233,4 +233,10 @@ public enum AccountingErrorCode
 
     /// <summary>The files of the member's receipts that are not booked take too much space. Argument: the maximum in MB.</summary>
     AccountingExpenseClaimStorageFull = 76,
+
+    /// <summary>The files of all receipts of the club that are not booked take too much space. Argument: the maximum in MB.</summary>
+    AccountingExpenseClaimClubStorageFull = 77,
+
+    /// <summary>The club had enough receipts read today. Argument: the maximum per day.</summary>
+    AccountingReceiptReadingLimit = 78,
 }

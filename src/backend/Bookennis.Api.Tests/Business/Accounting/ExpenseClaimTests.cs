@@ -195,6 +195,44 @@ public class ExpenseClaimTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task Rejecting_ForgetsTheAccount_AndOfAMemberWhoLeftTheWholeReceipt()
+    {
+        await SetUp();
+        var rejected = await Submit();
+        (await SendAsync(new DecideExpenseClaim(ClubId, TreasurerUserId, rejected.Id, ExpenseClaimDecision.Reject, "Private", rejected.SubmittedAt, Now))).Iban.Should().BeNull();
+
+        var approved = await Submit();
+        await SendAsync(new DecideExpenseClaim(ClubId, TreasurerUserId, approved.Id, ExpenseClaimDecision.Approve, null, approved.SubmittedAt, Now));
+        var memberId = await QueryAsync(ctx => ctx.ClubMembers.Where(m => m.ClubId == ClubId && m.UserId == MemberUserId).Select(m => m.Id).SingleAsync());
+        await SendAsync(new AdminRemoveClubMember(ClubId, memberId));
+
+        // Nobody could ever delete it: it goes with its files
+        await SendAsync(new DecideExpenseClaim(ClubId, TreasurerUserId, approved.Id, ExpenseClaimDecision.Reject, "Never paid", approved.SubmittedAt, Now));
+        (await SendAsync(new GetExpenseClaims(ClubId, false))).Should().BeEmpty();
+        (await QueryAsync(ctx => ctx.AccountingReceipts.CountAsync())).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Space_IsCheckedByTheDeclaredSizes_BeforeAnyFileIsRead()
+    {
+        await SetUp();
+        var first = await Submit();
+        // Five files of the largest size: with the one before, more than a member may have waiting. Reading them would fail.
+        var large = Enumerable.Range(1, ExpenseClaim.MaxFiles).Select(i => (IFormFile)new FormFile(new UnreadableStream(), 0, AccountingReceipt.MaxSizeInBytes, "files", $"large{i}.jpg")).ToList();
+
+        await Rejected(() => SendAsync(new CreateExpenseClaim(ClubId, MemberUserId, Model(), large, Now)), AccountingErrorCode.AccountingExpenseClaimStorageFull);
+        await Rejected(() => SendAsync(new UpdateExpenseClaim(ClubId, MemberUserId, first.Id, Model(first.Files[0].Id), large, Now)), AccountingErrorCode.AccountingExpenseClaimFilesInvalid);
+    }
+
+    private sealed class UnreadableStream : MemoryStream
+    {
+        public override int Read(byte[] buffer, int offset, int count) => throw new InvalidOperationException("Read before the checks.");
+        public override int Read(Span<byte> buffer) => throw new InvalidOperationException("Read before the checks.");
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) => throw new InvalidOperationException("Read before the checks.");
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => throw new InvalidOperationException("Read before the checks.");
+    }
+
+    [Fact]
     public async Task DeletingTheClub_RemovesClaimsBudgetAndDonations()
     {
         var basics = await SetUp();

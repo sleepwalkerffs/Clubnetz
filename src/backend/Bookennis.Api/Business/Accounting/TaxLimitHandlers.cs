@@ -120,6 +120,9 @@ public record SaveTaxLimits(int ClubId, SaveTaxLimitsModel Model) : ICommand
             var known = await context.AccountingCategories.Where(c => c.ClubId == request.ClubId).Select(c => c.Id).ToListAsync(cancellationToken);
 
             // Categories that were deleted since are left out, never those of another club
+            if (request.Model.Limits is { } given && (given.Count > TaxLimit.MaxLimits || given.Any(l => l is null || l.CategoryIds?.Count > 500 || l.Spheres?.Count > 10)))
+                throw new PreconditionException(AccountingErrorCode.AccountingTaxLimitInvalid, "Invalid tax limits.");
+            var knownIds = known.ToHashSet();
             settings.SetTaxLimits(request.Model.Limits?.Select(l => new TaxLimit
             {
                 Key = string.IsNullOrWhiteSpace(l.Key) ? Guid.NewGuid().ToString("N") : l.Key,
@@ -130,8 +133,8 @@ public record SaveTaxLimits(int ClubId, SaveTaxLimitsModel Model) : ICommand
                 Measure = (TaxLimitMeasure)l.Measure,
                 Period = (TaxLimitPeriod)l.Period,
                 IsActive = l.IsActive,
-                Spheres = l.Spheres.ConvertAll(s => (TaxSphere)s),
-                CategoryIds = l.CategoryIds.Where(known.Contains).ToList(),
+                Spheres = (l.Spheres ?? []).ConvertAll(s => (TaxSphere)s),
+                CategoryIds = (l.CategoryIds ?? []).Where(knownIds.Contains).Distinct().ToList(),
                 ConsecutiveYears = l.ConsecutiveYears,
             }).ToList());
             await context.SaveChangesAsync(cancellationToken);

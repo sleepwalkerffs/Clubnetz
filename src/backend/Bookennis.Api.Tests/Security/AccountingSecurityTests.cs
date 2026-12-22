@@ -1,4 +1,5 @@
 using System.Net;
+using Bookennis.Domain.Accounting;
 using FluentAssertions;
 using FluentAssertions.Execution;
 using Xunit;
@@ -243,6 +244,99 @@ public class AccountingSecurityTests(ApiSecurityFixture app)
         }
 
         (await app.Fingerprint(app.ClubA)).Should().Be(before);
+    }
+
+    private async Task<ApiResponse> SendClaim(HttpMethod method, string url, SeededUser? user, string? bearer = null, byte[]? file = null, string fileName = "receipt.jpg", int[]? kept = null)
+    {
+        var cookie = user is null ? null : await app.Login(user);
+        return await app.Send(method, url, bearer, configure: request =>
+        {
+            if (cookie is not null)
+                request.Headers.TryAddWithoutValidation("Cookie", cookie);
+            var form = new MultipartFormDataContent
+            {
+                { new StringContent("Balls"), "purpose" },
+                { new StringContent("2450"), "amountCents" },
+                { new StringContent(DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)), "receiptDate" },
+                { new StringContent("Club"), "paidBy" },
+            };
+            foreach (var id in kept ?? [])
+                form.Add(new StringContent(id.ToString(System.Globalization.CultureInfo.InvariantCulture)), "keptFileIds");
+            if (file is not null)
+            {
+                var content = new ByteArrayContent(file);
+                content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+                form.Add(content, "files", fileName);
+            }
+            request.Content = form;
+        });
+    }
+
+    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
+
+    [Fact]
+    public async Task ExpenseClaims_NotActiveMembersAndOtherMembersAndKeys_ChangeNothing()
+    {
+        var before = await app.Fingerprint(app.ClubA);
+        var claim = $"{ClaimsOf(app.ClubA)}/{app.ClubA.ExpenseClaimId}";
+        var file = $"{claim}/files/{app.ClubA.ExpenseClaimFileId}";
+
+        using (new AssertionScope())
+        {
+            // The plain member of club A is no active member: they see their receipt, but send or change none
+            (await SendClaim(HttpMethod.Post, ClaimsOf(app.ClubA), app.ClubA.Member, file: Jpeg)).Status.Should().Be(HttpStatusCode.Forbidden);
+            (await SendClaim(HttpMethod.Put, claim, app.ClubA.Member, file: Jpeg)).Status.Should().Be(HttpStatusCode.Forbidden);
+
+            // An active member can't change the receipt of another one
+            (await SendClaim(HttpMethod.Put, claim, app.EnrolledMemberOfA, file: Jpeg)).Status.Should().Be(HttpStatusCode.NotFound);
+            (await SendClaim(HttpMethod.Put, claim, app.EnrolledMemberOfA, kept: [app.ClubA.ExpenseClaimFileId])).Status.Should().Be(HttpStatusCode.NotFound);
+
+            // Never with an API key, not even a key of the member's own
+            var key = await app.NewKey(app.ClubA);
+            (await SendClaim(HttpMethod.Post, ClaimsOf(app.ClubA), null, key.Bearer, Jpeg)).Status.Should().Be(HttpStatusCode.Unauthorized);
+            (await SendClaim(HttpMethod.Put, claim, null, key.Bearer, Jpeg)).Status.Should().Be(HttpStatusCode.Unauthorized);
+            (await app.Send(HttpMethod.Delete, claim, key.Bearer)).Status.Should().Be(HttpStatusCode.Unauthorized);
+            (await app.Send(HttpMethod.Get, file, key.Bearer)).Status.Should().Be(HttpStatusCode.Unauthorized);
+            (await app.Send(HttpMethod.Get, $"{AccountingOf(app.ClubA)}/receipts/{app.ClubA.ExpenseClaimFileId}/file", key.Bearer)).Status.Should().NotBe(HttpStatusCode.OK);
+
+            // The file of an open receipt is for the treasurer: an auditor sees it once it is booked
+            (await Send(HttpMethod.Get, $"{AccountingOf(app.ClubA)}/receipts/{app.ClubA.ExpenseClaimFileId}/file", app.AuditorOfA)).Status.Should().Be(HttpStatusCode.NotFound);
+            (await Send(HttpMethod.Get, $"{AccountingOf(app.ClubA)}/receipts/{app.ClubA.ExpenseClaimFileId}/file", app.TreasurerOfA)).Status.Should().Be(HttpStatusCode.OK);
+        }
+
+        (await app.Fingerprint(app.ClubA)).Should().Be(before);
+    }
+
+    [Fact]
+    public async Task ExpenseClaim_IsDecidedOnlyAsSeen_AndThenTheMemberChangesItNoMore()
+    {
+        // A file that only claims to be a photo is refused
+        var fake = await SendClaim(HttpMethod.Post, ClaimsOf(app.ClubA), app.EnrolledMemberOfA, file: "MZ\u0090\u0000 not a photo"u8.ToArray(), fileName: "receipt.jpg");
+        fake.Status.Should().Be(HttpStatusCode.PreconditionFailed);
+        fake.Body.Should().Contain(nameof(AccountingErrorCode.AccountingReceiptTypeNotAllowed));
+
+        var sent = await SendClaim(HttpMethod.Post, ClaimsOf(app.ClubA), app.EnrolledMemberOfA, file: Jpeg);
+        sent.Status.Should().Be(HttpStatusCode.OK, sent.Body);
+        using var json = System.Text.Json.JsonDocument.Parse(sent.Body);
+        var id = json.RootElement.GetProperty("id").GetInt32();
+        var submittedAt = json.RootElement.GetProperty("submittedAt").GetDateTimeOffset();
+        var approve = $"{AccountingOf(app.ClubA)}/expense-claims/{id}/approve";
+
+        using (new AssertionScope())
+        {
+            // A version the treasurer did not see is not approved
+            var stale = await Send(HttpMethod.Post, approve, app.TreasurerOfA, $$"""{"submittedAt":"{{submittedAt.AddMinutes(-1):O}}"}""");
+            stale.Status.Should().Be(HttpStatusCode.PreconditionFailed);
+            stale.Body.Should().Contain(nameof(AccountingErrorCode.AccountingExpenseClaimChanged));
+            (await Send(HttpMethod.Post, approve, app.TreasurerOfA, "{}")).Body.Should().Contain(nameof(AccountingErrorCode.AccountingExpenseClaimChanged));
+            (await Send(HttpMethod.Post, approve, app.TreasurerOfA, $$"""{"submittedAt":"{{submittedAt:O}}"}""")).Status.Should().Be(HttpStatusCode.OK);
+
+            // Approved, it is the club's
+            var change = await SendClaim(HttpMethod.Put, $"{ClaimsOf(app.ClubA)}/{id}", app.EnrolledMemberOfA, file: Jpeg);
+            change.Status.Should().Be(HttpStatusCode.PreconditionFailed);
+            change.Body.Should().Contain(nameof(AccountingErrorCode.AccountingExpenseClaimNotOpen));
+            (await Send(HttpMethod.Delete, $"{ClaimsOf(app.ClubA)}/{id}", app.EnrolledMemberOfA)).Body.Should().Contain(nameof(AccountingErrorCode.AccountingExpenseClaimNotOpen));
+        }
     }
 
     /// <summary>The sample statement of the demo deletes entries: it must not exist for a real club.</summary>

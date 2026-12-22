@@ -1468,12 +1468,14 @@
   <data name="AccountingLedgerNumberInvalid" xml:space="preserve"><value>Die Kontonummer für den Steuerberater darf nur aus Ziffern bestehen (höchstens {0}).</value></data>
   <data name="AccountingDatevNumbersInvalid" xml:space="preserve"><value>Bitte trage zuerst in den Einstellungen die Nummern deines Steuerberaters ein: Beraternummer (1001 bis 9999999) und Mandantennummer (1 bis 99999).</value></data>
   <data name="AccountingDatevAccountsInvalid" xml:space="preserve"><value>DATEV braucht Nummern mit 4 bis 8 Ziffern, alle gleich lang. Bitte prüfe: {0}</value></data>
-  <data name="AccountingDonationSettingsInvalid" xml:space="preserve"><value>Bitte fülle zuerst in den Einstellungen alle Angaben für die Zuwendungsbestätigungen aus.</value></data>
+  <data name="AccountingDonationSettingsInvalid" xml:space="preserve"><value>Bitte fülle zuerst in den Einstellungen alle Angaben für die Zuwendungsbestätigungen aus (die Adresse in höchstens 5 Zeilen).</value></data>
   <data name="AccountingDonationNoticeExpired" xml:space="preserve"><value>Mit dem Bescheid des Finanzamts sind Bestätigungen nur bis {0} erlaubt. Bitte trage den neuen Bescheid in den Einstellungen ein.</value></data>
-  <data name="AccountingDonorInvalid" xml:space="preserve"><value>Die spendende Person braucht einen Namen und eine Adresse.</value></data>
+  <data name="AccountingDonorInvalid" xml:space="preserve"><value>Die spendende Person braucht einen Namen und eine Adresse mit höchstens 5 Zeilen.</value></data>
   <data name="AccountingNotADonation" xml:space="preserve"><value>Diese Buchung hat keinen Betrag in einer Spendenkategorie.</value></data>
   <data name="AccountingDonationCertified" xml:space="preserve"><value>Für diese Spende gibt es eine Bestätigung. Bitte nimm sie zuerst zurück.</value></data>
   <data name="AccountingExpenseClaimTooMany" xml:space="preserve"><value>Du hast schon {0} Belege, die auf den Kassier warten.</value></data>
   <data name="AccountingExpenseClaimChanged" xml:space="preserve"><value>Das Mitglied hat diesen Beleg inzwischen geändert. Sieh dir zuerst die neue Fassung an.</value></data>
   <data name="AccountingExpenseClaimStorageFull" xml:space="preserve"><value>Deine offenen und abgelehnten Belege brauchen mehr als {0} MB. Zieh zuerst welche zurück oder lösche sie.</value></data>
+  <data name="AccountingExpenseClaimClubStorageFull" xml:space="preserve"><value>Im Verein warten zu viele nicht verbuchte Belege (mehr als {0} MB). Bitte frag zuerst den Kassier, sie zu erledigen.</value></data>
+  <data name="AccountingReceiptReadingLimit" xml:space="preserve"><value>Für euren Verein wurden heute schon {0} Belege gelesen. Bitte trag die übrigen selbst ein oder versuch es morgen wieder.</value></data>
 </root>

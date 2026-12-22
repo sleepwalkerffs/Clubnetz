@@ -154,6 +154,26 @@ public class AccountingExtrasDomainTests
         => new("Am Sportplatz 1\n88131 Lindau", "Lindau", "Kempten", "127/111/12345", kind, new DateOnly(2025, 5, 2), period, purposes, false);
 
     [Fact]
+    public void Addresses_FitOnTheCertificate()
+    {
+        Rejected(() => _ = new DonationSettings(7, Notice() with { Address = "1\n2\n3\n4\n5\n6" }), AccountingErrorCode.AccountingDonationSettingsInvalid);
+        _ = new DonationSettings(7, Notice() with { Address = "1\n2\n3\n4\n5" });
+
+        DonationCertificate Certificate(string name, string address) => new(7, 2026, 1, new DonationCertificate.CertificateData(1, null, name, address, 100, new DateOnly(2026, 3, 1), false), null, Now);
+        Rejected(() => Certificate("Anna", "1\n2\n3\n4\n5\n6"), AccountingErrorCode.AccountingDonorInvalid);
+        Rejected(() => Certificate("Anna\nMaier", "Street 1"), AccountingErrorCode.AccountingDonorInvalid);
+        Certificate("Anna Maier", "1\r\n2\r\n3\r\n4\r\n5").DonorAddress.Should().Be("1\n2\n3\n4\n5");
+    }
+
+    [Fact]
+    public void ExpenseClaim_Rejected_KeepsNoAccount()
+    {
+        var claim = new ExpenseClaim(7, 1, "Anna", new ExpenseClaim.ClaimData("Balls", 100, new DateOnly(2026, 3, 1), ExpensePaidBy.Member, "AT61 1904 3002 3457 3201"), Now);
+        claim.Reject("Private", 2, Now);
+        claim.Iban.Should().BeNull();
+    }
+
+    [Fact]
     public void DonationNotice_IsValidForFiveOrThreeYears()
     {
         var exemption = new DonationSettings(7, Notice());

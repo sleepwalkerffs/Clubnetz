@@ -210,7 +210,7 @@ public partial class AccountingController(IMediator mediator, IUserAccessor user
     [Authorize(AuthorizationPolicies.AccountingReader)]
     public async Task<IActionResult> GetAccountingReceiptFile(int clubId, int receiptId, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new GetAccountingReceiptFile(clubId, receiptId), cancellationToken);
+        var result = await mediator.Send(new GetAccountingReceiptFile(clubId, receiptId, await Passes(AuthorizationPolicies.AccountingManager)), cancellationToken);
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(result.Data, result.ContentType, result.FileName);
     }
