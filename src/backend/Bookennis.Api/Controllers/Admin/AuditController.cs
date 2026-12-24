@@ -27,8 +27,8 @@ public class AuditController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("Events/{id:long}")]
-    public Task<AuditEventDetail> GetEvent(long id, CancellationToken cancellationToken)
-        => mediator.Send(new GetAuditEvent(id), cancellationToken);
+    public Task<AuditEventDetail> GetEvent(long id, [FromQuery] int utcOffsetMinutes, CancellationToken cancellationToken)
+        => mediator.Send(new GetAuditEvent(id, utcOffsetMinutes), cancellationToken);
 
     [HttpGet("Options")]
     public Task<AuditFilterOptions> GetOptions(CancellationToken cancellationToken)
