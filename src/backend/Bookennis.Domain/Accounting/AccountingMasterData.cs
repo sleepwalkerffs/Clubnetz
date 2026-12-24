@@ -1,7 +1,7 @@
 using System.Globalization;
-using System.Numerics;
 using Bookennis.Domain.Base;
 using Bookennis.Domain.Exceptions;
+using Bookennis.Global;
 
 namespace Bookennis.Domain.Accounting;
 
@@ -217,22 +217,13 @@ public static class IbanNumber
         if (string.IsNullOrWhiteSpace(iban))
             return null;
 
-        var compact = new string(iban.Where(c => !char.IsWhiteSpace(c) && c != '-').ToArray()).ToUpperInvariant();
+        var compact = IbanCheck.Compact(iban);
         if (!IsValid(compact))
             throw new PreconditionException(AccountingErrorCode.AccountingIbanInvalid, "Invalid IBAN.");
         return compact;
     }
 
-    public static bool IsValid(string compact)
-    {
-        if (compact.Length is < 15 or > 34 || !char.IsAsciiLetterUpper(compact[0]) || !char.IsAsciiLetterUpper(compact[1])
-            || !char.IsAsciiDigit(compact[2]) || !char.IsAsciiDigit(compact[3]) || !compact.All(char.IsAsciiLetterOrDigit))
-            return false;
-
-        var rearranged = compact[4..] + compact[..4];
-        var digits = string.Concat(rearranged.Select(c => char.IsAsciiDigit(c) ? c.ToString() : (c - 'A' + 10).ToString(CultureInfo.InvariantCulture)));
-        return BigInteger.Parse(digits, CultureInfo.InvariantCulture) % 97 == 1;
-    }
+    public static bool IsValid(string compact) => IbanCheck.IsValid(compact);
 
     /// <summary>In groups of four, as printed on a bank card.</summary>
     public static string Format(string compact) => string.Join(' ', compact.Chunk(4).Select(c => new string(c)));

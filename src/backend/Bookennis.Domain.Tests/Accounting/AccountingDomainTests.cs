@@ -269,6 +269,7 @@ public class AccountingMasterDataTests
     [Theory]
     [InlineData("AT61 1904 3002 3457 3201", "AT611904300234573201")]
     [InlineData("de89370400440532013000", "DE89370400440532013000")]
+    [InlineData("GB29-NWBK-6016-1331-9268-19", "GB29NWBK60161331926819")]
     [InlineData("", null)]
     [InlineData(null, null)]
     public void Iban_IsNormalized(string? input, string? expected)
@@ -278,6 +279,8 @@ public class AccountingMasterDataTests
     [InlineData("AT61 1904 3002 3457 3202")]
     [InlineData("AT61")]
     [InlineData("1234567890123456")]
+    [InlineData("AT61 1904 3002 3475 3201")]
+    [InlineData("AT61 1904 3002 3457 32ä1")]
     public void InvalidIban_IsRejected(string input)
         => FluentActions.Invoking(() => IbanNumber.Normalize(input)).Should().Throw<PreconditionException>()
             .Which.ErrorCode.Should().Be(nameof(AccountingErrorCode.AccountingIbanInvalid));

@@ -6,6 +6,7 @@
 @using Bookennis.Client.Services.HttpClients.Accounting
 @using Bookennis.Client.Services.Store.Accounting
 @using Bookennis.Client.Utils
+@using Bookennis.Global
 @using Bookennis.Shared.Controller.Accounting
 
 @* Sends a receipt to the treasurer, or changes one that is not decided yet (also the answer to a question). The photo comes first. *@
@@ -55,7 +56,8 @@
         <div class="send-receipt__hint">@L[$"My_PaidByHint{paidBy}"]</div>
         @if (paidBy == ExpensePaidBy.Member && !AccountingHelpers.IsUnitedStates)
         {
-            <MudTextField T="string" @bind-Value="iban" Label="@L["My_Iban"]" HelperText="@L["My_IbanHint"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="42" />
+            <MudTextField T="string" @bind-Value="iban" Label="@L["My_Iban"]" HelperText="@L["My_IbanHint"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="42"
+                          Validation="@((Func<string?, string?>)IbanError)" />
         }
     </div>
 </BaseDialog>
@@ -88,6 +90,9 @@
     private int Count => kept.Count + added.Count;
 
     private bool CanSubmit => Count is > 0 and <= MaxFiles && !string.IsNullOrWhiteSpace(purpose) && amount > 0 && date is not null;
+
+    /// <summary>Said at the field when it is left: the server would refuse it only after sending.</summary>
+    private string? IbanError(string? value) => string.IsNullOrWhiteSpace(value) || IbanCheck.IsValid(IbanCheck.Compact(value)) ? null : BackendLocale["AccountingIbanInvalid"].Value;
 
     protected override void OnInitialized()
     {
@@ -138,7 +143,8 @@
 
     private async Task<DialogResult?> Submit()
     {
-        if (!CanSubmit || date is not { } day)
+        // The button stays active with a wrong IBAN: the field says what is wrong, and one tap sends once it is right
+        if (!CanSubmit || date is not { } day || (paidBy == ExpensePaidBy.Member && !AccountingHelpers.IsUnitedStates && IbanError(iban) is not null))
             return null;
 
         var result = await Store.Save(Claim?.Id, new SaveExpenseClaimModel
