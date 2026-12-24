@@ -423,6 +423,9 @@ public static partial class Scenarios
 
     // ---------- accounting ----------
 
+    /// <summary>A page in the menu of the accounting.</summary>
+    private static ILocator AccountingLink(Take t, string slug) => t.Page.Locator($".acc-nav__link[href$='/finances/{slug}']");
+
     private static VideoDef Accounting => new("accounting", "buchhaltung", 8, "treasurer",
         s => s.T("Club accounting in Clubnetz", "Vereinsbuchhaltung in Clubnetz"),
         s => s.T("Income and expenses with receipts, bank statement import and the annual report: the club's books, right next to the members.",
@@ -440,7 +443,7 @@ public static partial class Scenarios
                 await t.Chapter(s.T("Book an expense", "Eine Ausgabe buchen"), s.T("A new expense takes a few seconds.", "Eine neue Ausgabe dauert ein paar Sekunden."),
                     speak: s.T("Booking a new expense takes a few seconds: what it was for, the category and the amount.",
                                "Eine neue Ausgabe ist in ein paar Sekunden gebucht: wofür, welche Kategorie und welcher Betrag."));
-                await t.Click(Chip(t, s.T("Entries", "Buchungen")), 1.5);
+                await t.Click(AccountingLink(t, "entries"), 1.5);
                 await t.Click(Button(t, s.T("New entry", "Neue Buchung")), 1.5);
                 await t.Narrate(s.T("Choose expense, and write what it was for, here new nets for courts three and four.", "Ausgabe wählen und notieren, wofür, hier neue Netze für Platz drei und vier."));
                 await t.Click(Dialog(t).Locator("button.choice-chip").Filter(new() { HasText = s.T("Expense", "Ausgabe") }), 0.8);
@@ -461,14 +464,14 @@ public static partial class Scenarios
                 await t.Chapter(s.T("Bank statements", "Kontoauszüge"), s.T("Import the bank statement and match each line with its entry.", "Kontoauszug importieren und jede Zeile ihrer Buchung zuordnen."), true,
                     speak: s.T("Import the bank statement from your online banking, and match each line with its entry.",
                                "Importiert den Kontoauszug aus dem Online-Banking und ordnet jede Zeile ihrer Buchung zu."));
-                await t.Click(Chip(t, s.T("Reconcile", "Abgleich")), 1.0);
+                await t.Click(AccountingLink(t, "reconcile"), 1.0);
                 await t.Say(s.T("Membership fees, court sales and the clubhouse can be booked automatically.", "Mitgliedsbeiträge, Platzverkauf und Clubhaus können automatisch gebucht werden."), true,
                     speak: s.T("Membership fees, court sales and the clubhouse can even be booked automatically, so nothing is typed twice.",
                                "Mitgliedsbeiträge, Platzverkauf und Clubhaus können sogar automatisch gebucht werden, so wird nichts doppelt eingetippt."));
                 await t.Chapter(s.T("Reports", "Auswertungen"), s.T("Reports by category, next to the year before.", "Auswertungen nach Kategorie, neben dem Vorjahr."),
                     speak: s.T("Reports show every category next to the year before, so you see what has changed.",
                                "Die Auswertungen zeigen jede Kategorie neben dem Vorjahr, so seht ihr, was sich verändert hat."));
-                await t.Click(Chip(t, s.T("Reports", "Auswertungen")), 2.0);
+                await t.Click(AccountingLink(t, "income"), 2.0);
                 await t.Say(s.T("The annual report for the general meeting is one click: PDF or Excel.", "Der Jahresbericht für die Hauptversammlung ist ein Klick: PDF oder Excel."), true,
                     speak: s.T("And the annual report for the general meeting is a single click, as PDF or Excel.",
                                "Und der Jahresbericht für die Hauptversammlung ist ein einziger Klick, als PDF oder Excel."));

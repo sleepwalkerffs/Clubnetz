@@ -7,7 +7,18 @@
 
 @* Where the club stands with the tax limits of its country (and its own ones). It never says that something is tax free, only when to ask. *@
 
-@if (Store.TaxLimits is { } limits && (limits.Limits.Any(l => l.IsActive) || CanManage))
+@if (Store.TaxLimits is not { } limits)
+{
+    @if (loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        <MudAlert Severity="Severity.Warning">@L["TaxLimits_Failed"]</MudAlert>
+    }
+}
+else
 {
     <SectionCard Emoji="⚖️" Title="@L["TaxLimits_Title"]" Subtitle="@L["TaxLimits_Subtitle"]">
         <Actions>
@@ -26,7 +37,7 @@
             }
             @if (!limits.Limits.Any(l => l.IsActive))
             {
-                <div class="acc-note">@L["TaxLimits_None"]</div>
+                <div class="acc-note">@L[CanManage ? "TaxLimits_None" : "TaxLimits_NoneReadOnly"]</div>
             }
             <div class="acc-limits">
                 @foreach (var limit in limits.Limits.Where(l => l.IsActive))
@@ -84,7 +95,14 @@
 
     private bool CanManage => Store.Basics?.CanManage == true;
 
-    protected override Task OnYearChangedAsync() => Store.LoadTaxLimits();
+    private bool loading = true;
+
+    protected override async Task OnYearChangedAsync()
+    {
+        loading = true;
+        await Store.LoadTaxLimits();
+        loading = false;
+    }
 
     private static bool IsManual(TaxLimitModel limit) => limit.Measure is TaxLimitMeasure.Days or TaxLimitMeasure.Hours;
 

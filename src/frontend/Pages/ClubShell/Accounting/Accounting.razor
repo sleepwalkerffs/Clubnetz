@@ -1,4 +1,5 @@
 @page "/clubs/{ClubId:int}/finances"
+@page "/clubs/{ClubId:int}/finances/{Slug}"
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Pages.Accounting
@@ -13,7 +14,7 @@
 
 @implements IDisposable
 
-<PageTitle>@L["Page_Title"]</PageTitle>
+<PageTitle>@(Page == AccountingPage.Overview ? L["Page_Title"] : $"{L[AccountingPages.Info(Page).Label]} · {L["Page_Title"]}")</PageTitle>
 
 <ModuleGate Module="ClubModule.Accounting">
 @if (!CanRead)
@@ -53,34 +54,54 @@ else
         }
         else
         {
-            <div class="no-print">
-                <ChoiceChips TItem="AccountingTab" Items="@Tabs" Value="@tab" ValueChanged="OnTabChanged" TextFunc="@TabText" />
+            <div class="acc-layout">
+                <div class="acc-layout__grid">
+                    <AccountingMenu ClubId="@ClubId" Page="@Page" IsVisible="@IsVisible" />
+                    <div class="acc-layout__content">
+                        @switch (Page)
+                        {
+                            case AccountingPage.Overview:
+                                <AccountingOverview ClubId="@ClubId" />
+                                break;
+                            case AccountingPage.Entries:
+                                <AccountingEntries />
+                                break;
+                            case AccountingPage.Receipts:
+                                <AccountingReceipts />
+                                break;
+                            case AccountingPage.Reconcile:
+                                <AccountingReconcile />
+                                break;
+                            case AccountingPage.Invoices:
+                                <AccountingInvoices />
+                                break;
+                            case AccountingPage.Budget:
+                                <AccountingBudget />
+                                break;
+                            case AccountingPage.TaxLimits:
+                                <AccountingTaxLimits />
+                                break;
+                            case AccountingPage.Vat:
+                                <AccountingVatReport />
+                                break;
+                            case AccountingPage.Donations:
+                                <AccountingDonations />
+                                break;
+                            case AccountingPage.Income:
+                            case AccountingPage.Assets:
+                            case AccountingPage.CostCenters:
+                                <AccountingReports ClubId="@ClubId" Page="@Page" />
+                                break;
+                            case AccountingPage.Options:
+                                <AccountingOptionsCard />
+                                break;
+                            default:
+                                <AccountingSettings Page="@Page" />
+                                break;
+                        }
+                    </div>
+                </div>
             </div>
-
-            @switch (tab)
-            {
-                case AccountingTab.Overview:
-                    <AccountingOverview OnOpenTab="OnTabChanged" />
-                    break;
-                case AccountingTab.Entries:
-                    <AccountingEntries />
-                    break;
-                case AccountingTab.Receipts:
-                    <AccountingReceipts />
-                    break;
-                case AccountingTab.Invoices:
-                    <AccountingInvoices />
-                    break;
-                case AccountingTab.Reconcile:
-                    <AccountingReconcile />
-                    break;
-                case AccountingTab.Reports:
-                    <AccountingReports ClubId="@ClubId" />
-                    break;
-                default:
-                    <AccountingSettings />
-                    break;
-            }
         }
     </div>
 }
@@ -89,12 +110,12 @@ else
 @code {
     [Parameter] public int ClubId { get; set; }
 
+    /// <summary>The page to show (<see cref="AccountingPages"/>), none for the overview.</summary>
+    [Parameter] public string? Slug { get; set; }
+
     /// <summary>Opens an invoice or an entry right away (the search of the menu links here).</summary>
     [SupplyParameterFromQuery(Name = "invoice")] public int? InvoiceId { get; set; }
     [SupplyParameterFromQuery(Name = "entry")] public int? EntryId { get; set; }
-
-    /// <summary>Opens a tab, e.g. "receipts" (the push about a receipt of a member links here).</summary>
-    [SupplyParameterFromQuery(Name = "tab")] public string? LinkedTab { get; set; }
 
     [Inject] private IAccountingStore Store { get; set; } = null!;
     [Inject] private IDialogService DialogService { get; set; } = null!;
@@ -103,9 +124,11 @@ else
     [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
 
-    private static readonly AccountingTab[] Tabs = Enum.GetValues<AccountingTab>();
+    private AccountingPage Page => AccountingPages.Find(Slug) is { } page && IsVisible(page) ? page : AccountingPage.Overview;
 
-    private AccountingTab tab = AccountingTab.Overview;
+    private bool IsVisible(AccountingPage page)
+        => Store.Basics is { } basics
+           && AccountingPages.IsVisible(page, basics.CanManage, basics.Options.ChargesVat, !AccountingHelpers.IsUnitedStates || basics.Options.CanReadReceipts);
 
     private bool CanRead => ClubProfileStore.HasModule(ClubModule.Accounting) && ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.AccountingRead);
 
@@ -131,21 +154,25 @@ else
             await Task.WhenAll(Store.LoadProposals(), Store.LoadInvoices(null), Store.Basics.CanManage ? Store.LoadExpenseClaims(false) : Task.CompletedTask);
 
         ready = true;
+        LeaveHiddenPage();
         await OpenLinked();
     }
 
     // Also when the page is open already and the search leads to the next invoice
     protected override Task OnParametersSetAsync()
     {
-        if (Enum.TryParse<AccountingTab>(LinkedTab, ignoreCase: true, out var value) && Enum.IsDefined(value))
-        {
-            tab = value;
-            // Without the tab in the address: rendering again must not jump back to it
-            NavigationManager.NavigateTo($"/clubs/{ClubId}/finances", replace: true);
-            return Task.CompletedTask;
-        }
-
+        LeaveHiddenPage();
         return OpenLinked();
+    }
+
+    /// <summary>An address without a page, or with one the user or the club doesn't have. The search finds VAT always: the options switch it on.</summary>
+    private void LeaveHiddenPage()
+    {
+        if (!ready || Store.Basics is not { IsSetUp: true } || string.IsNullOrEmpty(Slug) || AccountingPages.Find(Slug) is { } page && IsVisible(page))
+            return;
+
+        var instead = AccountingPages.Find(Slug) == AccountingPage.Vat && IsVisible(AccountingPage.Options) ? AccountingPage.Options : AccountingPage.Overview;
+        NavigationManager.NavigateTo(AccountingPages.Url(ClubId, instead), replace: true);
     }
 
     private bool ready;
@@ -159,9 +186,8 @@ else
         if ((InvoiceId, EntryId) is not (null, null))
         {
             linked = (InvoiceId, EntryId);
-            tab = InvoiceId is null ? AccountingTab.Entries : AccountingTab.Invoices;
             // Without the id in the address, so going back or loading the page again doesn't open the dialog a second time
-            NavigationManager.NavigateTo($"/clubs/{ClubId}/finances", replace: true);
+            NavigationManager.NavigateTo(AccountingPages.Url(ClubId, InvoiceId is null ? AccountingPage.Entries : AccountingPage.Invoices), replace: true);
             return;
         }
 
@@ -186,12 +212,6 @@ else
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
 
-    private Task OnTabChanged(AccountingTab value)
-    {
-        tab = value;
-        return Task.CompletedTask;
-    }
-
     private Task OnYearChanged(int fiscalYearId) => Store.SelectYear(fiscalYearId);
 
     /// <summary>The fiscal year the page shows, in the glass panel of the hero (only once there is a year to pick).</summary>
@@ -204,16 +224,6 @@ else
                 <MudSelectItem T="int" Value="@fiscalYear.Id">@fiscalYear.Label @(fiscalYear.Status == FiscalYearStatus.Closed ? "🔒" : null)</MudSelectItem>
             }
         </MudSelect>
-    };
-
-    private int OpenClaims => Store.Basics?.CanManage == true ? Store.Summary?.OpenExpenseClaims ?? 0 : 0;
-
-    private string TabText(AccountingTab value) => value switch
-    {
-        AccountingTab.Receipts when Store.Inbox.Count + OpenClaims is > 0 and var receipts => $"{L["Tab_Receipts"]} ({receipts})",
-        AccountingTab.Invoices when Store.Invoices?.OverdueCount is > 0 and var overdue => $"{L["Tab_Invoices"]} ({overdue} ⏰)",
-        AccountingTab.Reconcile when Store.Proposals.Count + (Store.Summary?.OpenBankLinesTotal ?? 0) is > 0 and var open => $"{L["Tab_Reconcile"]} ({open})",
-        _ => L[$"Tab_{value}"],
     };
 
     private string AuditChip(FiscalYearDto year) => year.AuditStatus switch

@@ -9,6 +9,7 @@
 @import "components/card.css";
 @import "components/input.css";
 @import "components/nav-menu.css";
+@import "components/accounting-menu.css";
 
 /* Dialogs on mobile: "height: 100%" of a fixed element is the layout viewport, which includes the area
    behind the browser's address bar, so the bottom of fullscreen dialogs (and their buttons) was cut off.

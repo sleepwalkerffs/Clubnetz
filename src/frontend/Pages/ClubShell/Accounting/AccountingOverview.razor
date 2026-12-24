@@ -24,43 +24,50 @@ else
                   Hint="@string.Format(L["Overview_AssetsHint"], AccountingHelpers.Amount(summary.OpeningCents))" Color="#7C3AED" />
     </div>
 
-    @if (summary.ReceiptsInInbox > 0 || summary.EntriesWithoutReceipt > 0 || ShowProposals || ShowClaims || Store.Invoices?.OverdueCount > 0 || Store.SelectedYear?.AuditStatus == FiscalYearAuditStatus.AuditedWithRemarks)
+    @if (summary.ReceiptsInInbox > 0 || summary.EntriesWithoutReceipt > 0 || ShowProposals || ShowClaims || Store.Invoices?.OverdueCount > 0 || TaxWarnings.Any() || Store.SelectedYear?.AuditStatus == FiscalYearAuditStatus.AuditedWithRemarks)
     {
         <div class="acc-todos">
             @if (Store.Invoices is { OverdueCount: > 0 } invoices)
             {
-                <button type="button" class="acc-todo acc-todo--warn" @onclick="() => OnOpenTab.InvokeAsync(AccountingTab.Invoices)">
+                <a class="acc-todo acc-todo--warn" href="@AccountingPages.Url(ClubId, AccountingPage.Invoices)">
                     <span class="acc-todo__emoji" aria-hidden="true">⏰</span>
                     <span>@string.Format(L[invoices.OverdueCount == 1 ? "Overview_OverdueOne" : "Overview_Overdue"], invoices.OverdueCount)</span>
-                </button>
+                </a>
             }
             @if (ShowProposals)
             {
-                <button type="button" class="acc-todo" @onclick="() => OnOpenTab.InvokeAsync(AccountingTab.Reconcile)">
+                <a class="acc-todo" href="@AccountingPages.Url(ClubId, AccountingPage.Reconcile)">
                     <span class="acc-todo__emoji" aria-hidden="true">✨</span>
                     <span>@string.Format(L[Store.Proposals.Count == 1 ? "Overview_ProposalsOne" : "Overview_Proposals"], Store.Proposals.Count)</span>
-                </button>
+                </a>
             }
             @if (ShowClaims)
             {
-                <button type="button" class="acc-todo" @onclick="() => OnOpenTab.InvokeAsync(AccountingTab.Receipts)">
+                <a class="acc-todo" href="@AccountingPages.Url(ClubId, AccountingPage.Receipts)">
                     <span class="acc-todo__emoji" aria-hidden="true">🙋</span>
                     <span>@string.Format(L[summary.OpenExpenseClaims == 1 ? "Overview_ClaimsOne" : "Overview_Claims"], summary.OpenExpenseClaims)</span>
-                </button>
+                </a>
             }
             @if (summary.ReceiptsInInbox > 0)
             {
-                <button type="button" class="acc-todo" @onclick="() => OnOpenTab.InvokeAsync(AccountingTab.Receipts)">
+                <a class="acc-todo" href="@AccountingPages.Url(ClubId, AccountingPage.Receipts)">
                     <span class="acc-todo__emoji" aria-hidden="true">📥</span>
                     <span>@string.Format(L[summary.ReceiptsInInbox == 1 ? "Overview_InboxOne" : "Overview_Inbox"], summary.ReceiptsInInbox)</span>
-                </button>
+                </a>
             }
             @if (summary.EntriesWithoutReceipt > 0)
             {
-                <button type="button" class="acc-todo" @onclick="() => OnOpenTab.InvokeAsync(AccountingTab.Entries)">
+                <a class="acc-todo" href="@AccountingPages.Url(ClubId, AccountingPage.Entries)">
                     <span class="acc-todo__emoji" aria-hidden="true">🧾</span>
                     <span>@string.Format(L[summary.EntriesWithoutReceipt == 1 ? "Overview_WithoutReceiptOne" : "Overview_WithoutReceipt"], summary.EntriesWithoutReceipt)</span>
-                </button>
+                </a>
+            }
+            @foreach (var limit in TaxWarnings)
+            {
+                <a class="acc-todo @(limit.State == TaxLimitState.Reached ? "acc-todo--warn" : null)" href="@AccountingPages.Url(ClubId, AccountingPage.TaxLimits)" @key="limit.Key">
+                    <span class="acc-todo__emoji" aria-hidden="true">⚖️</span>
+                    <span>@AccountingHelpers.TaxLimitName(L, limit) · @L[$"TaxLimits_State{limit.State}"]</span>
+                </a>
             }
             @if (Store.SelectedYear is { AuditStatus: FiscalYearAuditStatus.AuditedWithRemarks } audited)
             {
@@ -99,8 +106,6 @@ else
             }
         </div>
     </SectionCard>
-
-    <AccountingTaxLimits />
 }
 
 @code {
@@ -110,7 +115,10 @@ else
     /// <summary>The same for the receipts members sent: they show IBANs, so not to the auditor.</summary>
     private bool ShowClaims => Store.Basics?.CanManage == true && Store.Summary?.OpenExpenseClaims > 0;
 
-    [Parameter] public EventCallback<AccountingTab> OnOpenTab { get; set; }
+    /// <summary>The tax limits the club is close to or over; the others are on their page.</summary>
+    private IEnumerable<TaxLimitDto> TaxWarnings => Store.TaxLimits?.Limits.Where(l => l.IsActive && l.State != TaxLimitState.Ok) ?? [];
 
-    protected override Task OnYearChangedAsync() => Store.Summary is null ? Store.LoadSummary() : Task.CompletedTask;
+    [Parameter, EditorRequired] public int ClubId { get; set; }
+
+    protected override Task OnYearChangedAsync() => Task.WhenAll(Store.LoadTaxLimits(), Store.Summary is null ? Store.LoadSummary() : Task.CompletedTask);
 }

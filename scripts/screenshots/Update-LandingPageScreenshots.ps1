@@ -53,9 +53,7 @@ $showSalesTab = "document.querySelectorAll('.choice-chip')[1].click(); true"
 # scrolled to its right end, where the padel courts are.
 $bookingDesktop = "(async () => { document.querySelector('.mud-appbar .mud-icon-button').click(); await new Promise(r => setTimeout(r, 800)); document.querySelector('.day-scroll-container').scrollTop = 420; return true })()"
 $bookingPhone = "const g = document.querySelector('.day-scroll-container'); g.scrollTop = 420; g.scrollLeft = g.scrollWidth; true"
-# The tabs of the accounting page, by position: 4 = reconcile, 5 = reports.
-$showAccountingTab = { param($i) "document.querySelectorAll('.choice-chip')[$i].click(); true" }
-$belowChips = "Math.round([...document.querySelectorAll('.choice-chip')].pop().getBoundingClientRect().bottom + scrollY + 12)"
+$belowAccountingMenu = "Math.round(document.querySelector('.acc-nav__toggle').getBoundingClientRect().bottom + scrollY + 12)"
 $belowHero = "Math.round(document.querySelector('.admin-hero').getBoundingClientRect().bottom + scrollY + 12)"
 # The open clubhouse tab of a member with the most items on it (demo-features.sql).
 $tabId = Query "select t.""Id"" from ""ClubhouseTabs"" t join ""ClubhouseTabLines"" l on l.""ClubhouseTabId"" = t.""Id"" where t.""ClubId"" = 1 and t.""Status"" = 0 and t.""MemberId"" is not null group by 1 order by count(*) desc, 1 limit 1"
@@ -71,7 +69,7 @@ $shots = @(
     @{ Name = "members"; Path = "/clubs/1/members"; Email = $AdminEmail } + $desktop
     @{ Name = "statistics"; Path = "/clubs/1/club-statistics"; Email = $AdminEmail } + $desktop
     @{ Name = "court-sales"; Path = "/clubs/1/court-sales"; Email = $AdminEmail; Script = $showSalesTab } + $desktop
-    @{ Name = "accounting"; Path = "/clubs/1/finances"; Email = $AdminEmail; Script = (& $showAccountingTab 5) } + $desktop
+    @{ Name = "accounting"; Path = "/clubs/1/finances/income"; Email = $AdminEmail } + $desktop
     @{ Name = "clubhouse"; Path = "/clubs/1/clubhouse/tabs/$tabId"; Email = $AdminEmail } + $desktop
     @{ Name = "play-requests"; Path = "/clubs/1/play-requests"; Email = $AdminEmail } + $desktop
     @{ Name = "phone-booking"; Path = $bookingPath; Email = $AdminEmail; Script = $bookingPhone } + $phone
@@ -80,7 +78,7 @@ $shots = @(
     @{ Name = "phone-trophies"; Path = "/clubs/1/members/$topMemberId/trophy-case"; Email = $AdminEmail } + $phone
     @{ Name = "phone-membership"; Path = "/clubs/1/membership"; Email = $MemberEmail } + $phone
     @{ Name = "phone-court-buy"; Path = $buyPath; Email = "buyer@example.test"; Script = $openBuyDialog } + $phone
-    @{ Name = "phone-accounting"; Path = "/clubs/1/finances"; Email = $AdminEmail; Script = (& $showAccountingTab 4); ClipTop = $belowChips } + $phone
+    @{ Name = "phone-accounting"; Path = "/clubs/1/finances/reconcile"; Email = $AdminEmail; ClipTop = $belowAccountingMenu } + $phone
     @{ Name = "phone-clubhouse"; Path = "/clubs/1/clubhouse"; Email = $AdminEmail } + $phone
     @{ Name = "phone-play-requests"; Path = "/clubs/1/play-requests"; Email = $AdminEmail; ClipTop = $belowHero } + $phone
 )
