@@ -128,7 +128,7 @@
 - Push notifications, if you switch them on, are delivered through the push service of your browser or device vendor (Apple, Google, Mozilla or Microsoft). Their content is encrypted for your device, the push service cannot read it.
 - We do not pass on your data to anyone else unless we are legally obliged to do so.
 - Online payment of membership fees (only if your club offers it and you pay online): the payment is made to your club and handled by Stripe (Stripe Payments Europe, Limited, Ireland), which your club uses as its payment provider. For the payment we pass your email address, the amount, the name of the plan with the season and the names of the members it covers to Stripe. You enter your payment details on the page of Stripe, which processes them under its own privacy policy (stripe.com/privacy). The treasurers of your club see your name, your plan and the state of your payment.
-- Reading receipts automatically (only if your club switches it on): the treasurer can have a receipt read by a language model of Anthropic that runs on Amazon Bedrock (Amazon Web Services) in a data center in the EU. The file and the names of the club’s categories are sent, no member data. The treasurer checks every result.</value>
+- Reading receipts automatically (only if your club switches it on): the treasurer can have a receipt read by a language model of Anthropic that runs on Amazon Bedrock (Amazon Web Services) only in data centers in the EU. The file and the names of the club’s categories are sent, no member data. The treasurer checks every result.</value>
   </data>
   <data name="Privacy_Children_Title" xml:space="preserve">
     <value>5. Children</value>

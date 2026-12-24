@@ -34,10 +34,11 @@ public interface IReceiptReader
 }
 
 /// <summary>
-/// Claude on Amazon Bedrock in one EU region (<see cref="ReceiptReadingSettings.Region"/>): the receipt is processed there and not stored.
+/// Claude on Amazon Bedrock (bedrock-runtime) through the EU geo inference profile (<see cref="ReceiptReadingSettings.Model"/> starts with "eu."):
+/// the receipt is processed in an EU region and not stored. Bedrock's newer Messages endpoint (bedrock-mantle) has no EU profile for the model.
 /// The credentials come from the environment of the server (AWS_BEARER_TOKEN_BEDROCK or the usual AWS ones), never from the settings.
 /// </summary>
-public class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptReader> logger) : IReceiptReader
+public sealed class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptReader> logger) : IReceiptReader, IDisposable
 {
     /// <summary>More pixels don't help the model, they only cost time.</summary>
     private const int MaxImageSide = 1568;
@@ -66,7 +67,8 @@ public class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptRe
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    private readonly Lazy<AnthropicBedrockMantleClient> client = new(() => new AnthropicBedrockMantleClient(new() { AwsRegion = settings.ReceiptReading.Region! }));
+    private readonly SemaphoreSlim clientLock = new(1, 1);
+    private AnthropicBedrockClient? client;
 
     // Never in the public demo: every visitor would spend the platform's money
     public bool IsAvailable => settings.ReceiptReading.IsConfigured && !settings.Demo.Enabled;
@@ -94,7 +96,7 @@ public class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptRe
         timeout.CancelAfter(TimeSpan.FromSeconds(60));
         try
         {
-            var response = await client.Value.Messages.Create(new MessageCreateParams
+            var response = await (await Client()).Messages.Create(new MessageCreateParams
             {
                 Model = settings.ReceiptReading.Model,
                 MaxTokens = 4000,
@@ -119,6 +121,37 @@ public class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptRe
             logger.LogError(e, "Reading a receipt failed");
             return null;
         }
+    }
+
+    /// <summary>An API key of Bedrock (AWS_BEARER_TOKEN_BEDROCK) if there is one, else the usual AWS credentials, in the region of the settings.</summary>
+    private async Task<AnthropicBedrockClient> Client()
+    {
+        if (client is not null)
+            return client;
+
+        await clientLock.WaitAsync();
+        try
+        {
+            if (client is not null)
+                return client;
+
+            var region = settings.ReceiptReading.Region!;
+            var token = Environment.GetEnvironmentVariable("AWS_BEARER_TOKEN_BEDROCK");
+            IAnthropicBedrockCredentials credentials = !string.IsNullOrWhiteSpace(token)
+                ? new AnthropicBedrockApiTokenCredentials { BearerToken = token, Region = region }
+                : await AnthropicBedrockCredentialsHelper.FromEnv() ?? throw new InvalidOperationException("No AWS credentials for reading receipts.");
+            return client = new AnthropicBedrockClient(credentials);
+        }
+        finally
+        {
+            clientLock.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        client?.Dispose();
+        clientLock.Dispose();
     }
 
     private static Dictionary<string, object> Nullable(string type, string description)
