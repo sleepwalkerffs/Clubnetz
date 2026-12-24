@@ -1,0 +1,119 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+@using Microsoft.JSInterop
+
+@inherits AccountingComponentBase
+
+@* The receipts members sent: the treasurer looks at them, asks back, approves or rejects, and books them with their files. *@
+
+@if (Store.ExpenseClaims.Count > 0 || Store.ShowsAllExpenseClaims)
+{
+    <SectionCard Emoji="🙋" Title="@L["Claims_Title"]" Subtitle="@L["Claims_Subtitle"]">
+        <Actions>
+            <MudSwitch T="bool" Value="Store.ShowsAllExpenseClaims" ValueChanged="v => Store.LoadExpenseClaims(v)" Color="Color.Primary" Size="Size.Small" Label="@L["Claims_ShowAll"]" />
+        </Actions>
+        <ChildContent>
+            @if (Store.ExpenseClaims.Count == 0)
+            {
+                <div class="acc-note">@L["Claims_None"]</div>
+            }
+            <div class="acc-receipts">
+                @foreach (var claim in Store.ExpenseClaims)
+                {
+                    var current = claim;
+                    var undecided = claim.Status is ExpenseClaimStatus.Submitted or ExpenseClaimStatus.Question;
+                    <div class="acc-claim" @key="claim.Id">
+                        <div class="acc-claim__head">
+                            <span class="acc-claim__purpose">@claim.Purpose</span>
+                            <span class="acc-amount">@AccountingHelpers.Amount(claim.AmountCents)</span>
+                        </div>
+                        <div class="acc-note">👤 @claim.MemberName · @AccountingHelpers.Date(claim.ReceiptDate) · @string.Format(L["Claims_SentAt"], AccountingHelpers.DateTime(claim.SubmittedAt))</div>
+                        <div class="acc-claim__chips">
+                            <span class="acc-chip">@L[$"ClaimStatus_{claim.Status}"]</span>
+                            <span class="acc-chip">@L[$"Claims_PaidBy{claim.PaidBy}"]</span>
+                        </div>
+                        @if (claim.Iban is { } iban)
+                        {
+                            <div class="acc-note">IBAN: <b>@AccountingHelpers.Iban(iban)</b></div>
+                        }
+                        @if (claim.Note is { } note)
+                        {
+                            <div class="acc-claim__note">💬 @note</div>
+                        }
+                        <div>
+                            @foreach (var file in claim.Files)
+                            {
+                                <MudChip T="string" Icon="@(file.ContentType == "application/pdf" ? Icons.Material.Filled.PictureAsPdf : Icons.Material.Filled.Image)" OnClick="() => Show(file)" Size="Size.Small">@file.FileName</MudChip>
+                            }
+                        </div>
+                        <div class="acc-claim__actions">
+                            @if (claim.EntryId is { } entryId)
+                            {
+                                <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="() => AccountingDialogs.OpenDetail(DialogService, L, entryId)">@string.Format(L["Claims_OpenEntry"], claim.EntryNumber)</MudButton>
+                            }
+                            @if (undecided)
+                            {
+                                <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="@(() => Decide(current, "ask"))" Disabled="@Store.IsSaving">@L["Claims_ask"]</MudButton>
+                            }
+                            @if (undecided || claim.Status == ExpenseClaimStatus.Approved)
+                            {
+                                <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" OnClick="@(() => Decide(current, "reject"))" Disabled="@Store.IsSaving">@L["Claims_reject"]</MudButton>
+                            }
+                            @if (undecided && claim.PaidBy == ExpensePaidBy.Member)
+                            {
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" OnClick="() => Approve(current)" Disabled="@Store.IsSaving">@L["Claims_approve"]</MudButton>
+                            }
+                            @if (undecided || claim.Status == ExpenseClaimStatus.Approved)
+                            {
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.PostAdd" OnClick="() => Book(current)" Disabled="@Store.IsSaving">@L["Receipts_Book"]</MudButton>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </ChildContent>
+    </SectionCard>
+}
+
+@code {
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    protected override Task OnYearChangedAsync() => Store.LoadExpenseClaims(Store.ShowsAllExpenseClaims);
+
+    private Task Show(AccountingReceiptDto file) => AccountingDialogs.ShowReceipt(Store, DialogService, JsRuntime, Snackbar, BackendLocale, file);
+
+    private async Task Approve(ExpenseClaimDto claim)
+    {
+        var result = await Store.DecideExpenseClaim(claim, "approve", null);
+        if (result.Success)
+            Snackbar.Add(L["Claims_Approved"], Severity.Success);
+        else
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+
+    private Task Decide(ExpenseClaimDto claim, string decision)
+        => AccountingDialogs.Open(DialogService, L[$"Claims_{decision}"], new DialogParameters<ExpenseClaimNoteDialog> { { d => d.Claim, claim }, { d => d.Decision, decision } });
+
+    /// <summary>Prefilled with what the member wrote: today and paid to the member, or on the day of the receipt when the club paid.</summary>
+    private Task Book(ExpenseClaimDto claim)
+    {
+        var refund = claim.PaidBy == ExpensePaidBy.Member;
+        var draft = new SaveAccountingEntryModel
+        {
+            Date = refund ? DateOnly.FromDateTime(DateTime.Today) : claim.ReceiptDate,
+            Text = claim.Purpose,
+            Kind = AccountingEntryKind.Booking,
+            MoneyAccountId = Store.Basics?.MoneyAccounts.FirstOrDefault(a => !a.IsArchived)?.Id ?? 0,
+            // Without category: the negative amount makes it an expense
+            Lines = [new SaveAccountingEntryLineModel { CategoryId = 0, AmountCents = -claim.AmountCents }],
+            CounterpartyMemberId = refund ? claim.MemberId : null,
+            CounterpartyName = refund ? claim.MemberName : null,
+        };
+        return AccountingDialogs.OpenDraft(DialogService, L, draft, model => Store.BookExpenseClaim(claim, model), claim.Files);
+    }
+}

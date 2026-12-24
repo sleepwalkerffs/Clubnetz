@@ -17,7 +17,7 @@ public static class AccountingTemplate
         new(AccountingCategoryKind.Income, "4100", "Platzgebühren und Gastspieler", "Court fees and guest players", TaxSphere.AuxiliaryOperation),
         new(AccountingCategoryKind.Income, "4110", "Training und Kurse", "Coaching and courses", TaxSphere.NonProfit),
         new(AccountingCategoryKind.Income, "4200", "Turniere und Nenngelder", "Tournaments and entry fees", TaxSphere.NonProfit),
-        new(AccountingCategoryKind.Income, "4300", "Kantine und Clubhaus", "Canteen and clubhouse", TaxSphere.AuxiliaryOperation),
+        new(AccountingCategoryKind.Income, "4300", "Kantine und Clubhaus", "Canteen and clubhouse", TaxSphere.CommercialOperation),
         new(AccountingCategoryKind.Income, "4310", "Vereinsfeste", "Club parties", TaxSphere.AuxiliaryOperation),
         new(AccountingCategoryKind.Income, "4400", "Sponsoring und Werbung", "Sponsoring and advertising", TaxSphere.CommercialOperation),
         new(AccountingCategoryKind.Income, "4500", "Subventionen und Förderungen", "Subsidies and grants", TaxSphere.NonProfit),
@@ -35,7 +35,7 @@ public static class AccountingTemplate
         new(AccountingCategoryKind.Expense, "5310", "Pacht und Miete", "Rent and lease", TaxSphere.NonProfit),
         new(AccountingCategoryKind.Expense, "5400", "Instandhaltung und Reparaturen", "Repairs and upkeep", TaxSphere.NonProfit),
         new(AccountingCategoryKind.Expense, "5500", "Versicherungen", "Insurance", TaxSphere.NonProfit),
-        new(AccountingCategoryKind.Expense, "5600", "Kantine und Clubhaus Wareneinkauf", "Canteen and clubhouse purchases", TaxSphere.AuxiliaryOperation),
+        new(AccountingCategoryKind.Expense, "5600", "Kantine und Clubhaus Wareneinkauf", "Canteen and clubhouse purchases", TaxSphere.CommercialOperation),
         new(AccountingCategoryKind.Expense, "5610", "Vereinsfeste Aufwand", "Club party costs", TaxSphere.AuxiliaryOperation),
         new(AccountingCategoryKind.Expense, "5700", "Büro, Porto und Software", "Office, postage and software", TaxSphere.NonProfit),
         new(AccountingCategoryKind.Expense, "5710", "Bankspesen und Zahlungsgebühren", "Bank and payment fees", TaxSphere.NonProfit),
@@ -78,7 +78,8 @@ public static class AccountingTemplate
 
     public static IEnumerable<AccountingCategory> CreateCategories(int clubId, bool german, bool unitedStates = false)
         => (unitedStates ? UnitedStatesCategories : Categories)
-            .Select(c => new AccountingCategory(clubId, new AccountingCategory.CategoryData(c.Kind, c.Number, german ? c.German : c.English, c.Sphere)));
+            .Select(c => new AccountingCategory(clubId, new AccountingCategory.CategoryData(c.Kind, c.Number, german ? c.German : c.English, c.Sphere,
+                IsDonation: c is { Kind: AccountingCategoryKind.Income, English: "Donations" })));
 
     public static IEnumerable<MoneyAccount> CreateMoneyAccounts(int clubId, bool german, bool unitedStates = false)
     {

@@ -67,6 +67,9 @@ public class AccountingReceipt : TenantDomainEntity, IAggregateRoot
     /// <summary>The entry the receipt proves; <c>null</c> while it waits in the inbox.</summary>
     public int? EntryId { get; private set; }
 
+    /// <summary>A member sent it: it waits with their <see cref="ExpenseClaim"/>, not in the inbox.</summary>
+    public int? ExpenseClaimId { get; private set; }
+
     public string FileName { get; private set; }
     public string ContentType { get; private set; }
 
@@ -90,6 +93,11 @@ public class AccountingReceipt : TenantDomainEntity, IAggregateRoot
             throw new PreconditionException(AccountingErrorCode.AccountingReceiptAlreadyBooked, "The receipt belongs to another entry.");
         EntryId = entry.Id;
     }
+
+    public void BelongTo(ExpenseClaim claim) => ExpenseClaimId = claim.Id;
+
+    /// <summary>The receipt a member sent is deleted, but this file belongs to an entry and stays.</summary>
+    public void ForgetClaim() => ExpenseClaimId = null;
 
     /// <summary>Back into the inbox. The caller checks that the year of the entry is open.</summary>
     public void Detach() => EntryId = null;

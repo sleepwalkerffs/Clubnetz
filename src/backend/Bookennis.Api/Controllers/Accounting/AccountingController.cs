@@ -17,7 +17,7 @@ namespace Bookennis.Api.Controllers.Accounting;
 /// Signed-in users only, never with an API key.
 /// </summary>
 [RequiresModule(ClubModule.Accounting)]
-public class AccountingController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
+public partial class AccountingController(IMediator mediator, IUserAccessor userAccessor, IAuthorizationService authorizationService) : ClubControllerBase
 {
     // ---------- basics ----------
 
@@ -210,7 +210,7 @@ public class AccountingController(IMediator mediator, IUserAccessor userAccessor
     [Authorize(AuthorizationPolicies.AccountingReader)]
     public async Task<IActionResult> GetAccountingReceiptFile(int clubId, int receiptId, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new GetAccountingReceiptFile(clubId, receiptId), cancellationToken);
+        var result = await mediator.Send(new GetAccountingReceiptFile(clubId, receiptId, await Passes(AuthorizationPolicies.AccountingManager)), cancellationToken);
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(result.Data, result.ContentType, result.FileName);
     }

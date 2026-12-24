@@ -16,6 +16,7 @@ using AccountingEntryStatus = Bookennis.Domain.Accounting.AccountingEntryStatus;
 using AccountingProposalStatus = Bookennis.Domain.Accounting.AccountingProposalStatus;
 using BankRuleDirection = Bookennis.Domain.Accounting.BankRuleDirection;
 using BankTransactionStatus = Bookennis.Domain.Accounting.BankTransactionStatus;
+using ExpenseClaimStatus = Bookennis.Domain.Accounting.ExpenseClaimStatus;
 using InvoiceStatus = Bookennis.Domain.Accounting.InvoiceStatus;
 using MoneyAccountKind = Bookennis.Domain.Accounting.MoneyAccountKind;
 
@@ -176,6 +177,12 @@ public record CreateDemoBankStatement(int ClubId) : ICommand<DemoBankStatementFi
             await context.BankTransactions.Where(t => t.EntryId != null && entryIds.Contains(t.EntryId.Value)).ExecuteUpdateAsync(s => s
                 .SetProperty(t => t.Status, BankTransactionStatus.Open)
                 .SetProperty(t => t.EntryId, (int?)null), cancellationToken);
+            // A visitor may have booked the sample receipt of a member and matched a bank line to it: that receipt waits again, with its files
+            await context.ExpenseClaims.Where(c => c.EntryId != null && entryIds.Contains(c.EntryId.Value)).ExecuteUpdateAsync(s => s
+                .SetProperty(c => c.Status, ExpenseClaimStatus.Approved)
+                .SetProperty(c => c.EntryId, (int?)null), cancellationToken);
+            await context.AccountingReceipts.Where(r => r.EntryId != null && r.ExpenseClaimId != null && entryIds.Contains(r.EntryId.Value)).ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.EntryId, (int?)null), cancellationToken);
             await context.AccountingReceipts.Where(r => r.EntryId != null && entryIds.Contains(r.EntryId.Value)).ExecuteDeleteAsync(cancellationToken);
             await context.AccountingEntries.Where(e => entryIds.Contains(e.Id)).ExecuteDeleteAsync(cancellationToken);
 

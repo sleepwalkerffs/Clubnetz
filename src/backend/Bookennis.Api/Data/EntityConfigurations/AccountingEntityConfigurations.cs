@@ -4,6 +4,7 @@ using Bookennis.Domain.Members;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Bookennis.Api.Data.EntityConfigurations;
 
@@ -19,6 +20,107 @@ public class AccountingSettingsEntityConfiguration : IEntityTypeConfiguration<Ac
         builder.HasOne<MoneyAccount>().WithMany().HasForeignKey(x => x.BankMoneyAccountId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<MoneyAccount>().WithMany().HasForeignKey(x => x.CashMoneyAccountId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<MoneyAccount>().WithMany().HasForeignKey(x => x.CardMoneyAccountId).OnDelete(DeleteBehavior.NoAction);
+
+        // Lists the club edits as a whole
+        builder.Property(x => x.TaxLimits).HasColumnType("jsonb").HasConversion(new JsonConverter<List<TaxLimit>?>(), new JsonComparer<List<TaxLimit>?>());
+        builder.Property(x => x.TaxLimitValues).HasColumnType("jsonb").HasDefaultValueSql("'[]'::jsonb")
+               .HasConversion(new JsonConverter<List<TaxLimitValue>>(), new JsonComparer<List<TaxLimitValue>>());
+    }
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    private sealed class JsonConverter<T>() : ValueConverter<T, string>(
+        value => JsonSerializer.Serialize(value, JsonOptions),
+        json => JsonSerializer.Deserialize<T>(json, JsonOptions)!);
+
+    /// <summary>The lists are replaced, never changed in place: comparing their JSON finds every change.</summary>
+    private sealed class JsonComparer<T>() : ValueComparer<T>(
+        (a, b) => JsonSerializer.Serialize(a, JsonOptions) == JsonSerializer.Serialize(b, JsonOptions),
+        value => JsonSerializer.Serialize(value, JsonOptions).GetHashCode(StringComparison.Ordinal),
+        value => value);
+}
+
+public class ExpenseClaimEntityConfiguration : IEntityTypeConfiguration<ExpenseClaim>
+{
+    public void Configure(EntityTypeBuilder<ExpenseClaim> builder)
+    {
+        builder.ConfigureTenantRelation();
+        builder.HasOne<AccountingEntry>().WithMany().HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.NoAction);
+
+        // The club's record: the name stays when the member leaves
+        builder.HasOne<Member>().WithMany().HasForeignKey(x => x.MemberId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<Member>().WithMany().HasForeignKey(x => x.DecidedByMemberId).OnDelete(DeleteBehavior.SetNull);
+
+        builder.Property(x => x.MemberName).HasMaxLength(ExpenseClaim.MaxMemberNameLength);
+        builder.Property(x => x.Purpose).HasMaxLength(ExpenseClaim.MaxPurposeLength);
+        builder.Property(x => x.Iban).HasMaxLength(34);
+        builder.Property(x => x.Note).HasMaxLength(ExpenseClaim.MaxNoteLength);
+        builder.Ignore(x => x.IsOpenForMember);
+        builder.Ignore(x => x.IsOpenForTreasurer);
+
+        builder.HasIndex(x => new { x.ClubId, x.Status });
+        builder.HasIndex(x => x.EntryId).IsUnique().HasFilter("\"EntryId\" IS NOT NULL");
+    }
+}
+
+public class BudgetLineEntityConfiguration : IEntityTypeConfiguration<BudgetLine>
+{
+    public void Configure(EntityTypeBuilder<BudgetLine> builder)
+    {
+        builder.ConfigureTenantRelation();
+        builder.HasOne<FiscalYear>().WithMany().HasForeignKey(x => x.FiscalYearId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<AccountingCategory>().WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<CostCenter>().WithMany().HasForeignKey(x => x.CostCenterId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasIndex(x => new { x.FiscalYearId, x.CategoryId, x.CostCenterId }).IsUnique().AreNullsDistinct(false);
+    }
+}
+
+public class DonationSettingsEntityConfiguration : IEntityTypeConfiguration<DonationSettings>
+{
+    public void Configure(EntityTypeBuilder<DonationSettings> builder)
+    {
+        builder.ConfigureTenantRelation();
+        builder.Property(x => x.Address).HasMaxLength(DonationSettings.MaxAddressLength);
+        builder.Property(x => x.Place).HasMaxLength(DonationSettings.MaxTextLength);
+        builder.Property(x => x.TaxOffice).HasMaxLength(DonationSettings.MaxTextLength);
+        builder.Property(x => x.TaxNumber).HasMaxLength(DonationSettings.MaxTextLength);
+        builder.Property(x => x.AssessmentPeriod).HasMaxLength(DonationSettings.MaxTextLength);
+        builder.Property(x => x.Purposes).HasMaxLength(DonationSettings.MaxPurposesLength);
+        builder.Ignore(x => x.ValidUntil);
+        builder.HasIndex(x => x.ClubId).IsUnique();
+    }
+}
+
+public class DonationCertificateEntityConfiguration : IEntityTypeConfiguration<DonationCertificate>
+{
+    public void Configure(EntityTypeBuilder<DonationCertificate> builder)
+    {
+        builder.ConfigureTenantRelation();
+        builder.HasOne<AccountingEntry>().WithMany().HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<Member>().WithMany().HasForeignKey(x => x.DonorMemberId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<Member>().WithMany().HasForeignKey(x => x.IssuedByMemberId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(x => x.Content)
+               .WithOne()
+               .HasForeignKey<DonationCertificateContent>(x => x.DonationCertificateId)
+               .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Property(x => x.DonorName).HasMaxLength(DonationCertificate.MaxDonorNameLength);
+        builder.Property(x => x.DonorAddress).HasMaxLength(DonationCertificate.MaxDonorAddressLength);
+        builder.Ignore(x => x.Number);
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ClubId, x.Year, x.Sequence }).IsUnique();
+        // One valid certificate per donation: a second one would certify the same money twice
+        builder.HasIndex(x => x.EntryId).IsUnique().HasFilter("\"CancelledAt\" IS NULL");
+    }
+}
+
+public class DonationCertificateContentEntityConfiguration : IEntityTypeConfiguration<DonationCertificateContent>
+{
+    public void Configure(EntityTypeBuilder<DonationCertificateContent> builder)
+    {
+        builder.ToTable("DonationCertificateContents");
+        builder.HasKey(x => x.DonationCertificateId);
     }
 }
 
@@ -65,6 +167,7 @@ public class MoneyAccountEntityConfiguration : IEntityTypeConfiguration<MoneyAcc
         builder.Property(x => x.Iban).HasMaxLength(34);
         builder.Property(x => x.AccountNumber).HasMaxLength(UsBankAccount.MaxLength);
         builder.Property(x => x.RoutingNumber).HasMaxLength(AbaRoutingNumber.Length);
+        builder.Property(x => x.LedgerNumber).HasMaxLength(MoneyAccount.MaxLedgerNumberLength);
         builder.HasIndex(x => new { x.ClubId, x.Name }).IsUnique();
     }
 }
@@ -154,6 +257,7 @@ public class AccountingReceiptEntityConfiguration : IEntityTypeConfiguration<Acc
         builder.ConfigureTenantRelation();
 
         builder.HasOne<AccountingEntry>().WithMany().HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<ExpenseClaim>().WithMany().HasForeignKey(x => x.ExpenseClaimId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<Member>().WithMany().HasForeignKey(x => x.UploadedByMemberId).OnDelete(DeleteBehavior.SetNull);
 
         builder.HasOne(x => x.Content)
@@ -294,6 +398,7 @@ public class InvoiceSettingsEntityConfiguration : IEntityTypeConfiguration<Invoi
         builder.Property(x => x.Bic).HasMaxLength(InvoiceSettings.MaxBicLength);
         builder.Property(x => x.NumberPrefix).HasMaxLength(InvoiceSettings.MaxPrefixLength);
         builder.Property(x => x.Footer).HasMaxLength(InvoiceSettings.MaxFooterLength);
+        builder.Property(x => x.VatNumber).HasMaxLength(InvoiceSettings.MaxVatNumberLength);
         builder.HasIndex(x => x.ClubId).IsUnique();
     }
 }

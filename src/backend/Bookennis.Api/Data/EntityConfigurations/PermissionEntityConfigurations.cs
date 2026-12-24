@@ -11,7 +11,7 @@ public class RolePermissionEntityConfiguration : IEntityTypeConfiguration<RolePe
     {
         builder.ConfigureTenantRelation();
 
-        builder.Property(x => x.Permission).HasConversion<string>().HasMaxLength(60);
+        builder.Property(x => x.Permission).HasConversion<PermissionTextConverter>().HasMaxLength(60);
         builder.HasIndex(x => new { x.ClubId, x.Role, x.Permission }).IsUnique();
     }
 }
@@ -22,7 +22,7 @@ public class PermissionGrantEntityConfiguration : IEntityTypeConfiguration<Permi
     {
         builder.ConfigureTenantRelation();
 
-        builder.Property(x => x.Permission).HasConversion<string>().HasMaxLength(60);
+        builder.Property(x => x.Permission).HasConversion<PermissionTextConverter>().HasMaxLength(60);
         builder.Property(x => x.ResourceType).HasConversion<string>().HasMaxLength(30);
         builder.Property(x => x.Effect).HasConversion<string>().HasMaxLength(10);
         builder.Property(x => x.Note).HasMaxLength(PermissionGrant.NoteMaxLength);

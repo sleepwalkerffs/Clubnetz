@@ -186,7 +186,8 @@ public record DeleteCostCenter(int ClubId, int CostCenterId) : ICommand
             await context.LockAccounting(request.ClubId, cancellationToken);
             var costCenter = await context.CostCenters.SingleRequiredAsync(c => c.Id == request.CostCenterId && c.ClubId == request.ClubId, cancellationToken);
             if (await context.IsUsed(costCenter, cancellationToken) || await context.BankRules.AnyAsync(r => r.CostCenterId == costCenter.Id, cancellationToken)
-                || await context.Invoices.AnyAsync(i => i.ClubId == costCenter.ClubId && i.Lines.Any(l => l.CostCenterId == costCenter.Id), cancellationToken))
+                || await context.Invoices.AnyAsync(i => i.ClubId == costCenter.ClubId && i.Lines.Any(l => l.CostCenterId == costCenter.Id), cancellationToken)
+                || await context.BudgetLines.AnyAsync(b => b.ClubId == costCenter.ClubId && b.CostCenterId == costCenter.Id, cancellationToken))
                 throw new PreconditionException(AccountingErrorCode.AccountingInUse, [costCenter.Name], "The cost center is used.");
 
             context.CostCenters.Remove(costCenter);
@@ -199,10 +200,10 @@ public record DeleteCostCenter(int ClubId, int CostCenterId) : ICommand
 internal static class AccountingMasterDataExtensions
 {
     public static MoneyAccount.AccountData ToData(this SaveMoneyAccountModel model)
-        => new(model.Name, (MoneyAccountKind)model.Kind, model.Iban, model.SortOrder, model.AccountNumber, model.RoutingNumber);
+        => new(model.Name, (MoneyAccountKind)model.Kind, model.Iban, model.SortOrder, model.AccountNumber, model.RoutingNumber, model.LedgerNumber);
 
     public static AccountingCategory.CategoryData ToData(this SaveAccountingCategoryModel model)
-        => new((AccountingCategoryKind)model.Kind, model.Number, model.Name, (TaxSphere)model.TaxSphere);
+        => new((AccountingCategoryKind)model.Kind, model.Number, model.Name, (TaxSphere)model.TaxSphere, model.VatRateBp, model.IsDonation);
 
     public static MoneyAccountDto ToDto(this MoneyAccount account, bool isUsed) => new()
     {
@@ -212,6 +213,7 @@ internal static class AccountingMasterDataExtensions
         Iban = account.Iban,
         AccountNumber = account.AccountNumber,
         RoutingNumber = account.RoutingNumber,
+        LedgerNumber = account.LedgerNumber,
         IsArchived = account.IsArchived,
         SortOrder = account.SortOrder,
         IsUsed = isUsed,
@@ -224,6 +226,8 @@ internal static class AccountingMasterDataExtensions
         Number = category.Number,
         Name = category.Name,
         TaxSphere = (global::Bookennis.Shared.Controller.Accounting.TaxSphere)category.TaxSphere,
+        VatRateBp = category.VatRateBp,
+        IsDonation = category.IsDonation,
         IsArchived = category.IsArchived,
         IsUsed = isUsed,
     };
@@ -257,12 +261,13 @@ internal static class AccountingMasterDataExtensions
            || await context.BankCsvLayouts.AnyAsync(l => l.ClubId == account.ClubId && l.MoneyAccountId == account.Id, cancellationToken)
            || await context.InvoiceSettings.AnyAsync(s => s.ClubId == account.ClubId && s.MoneyAccountId == account.Id, cancellationToken);
 
-    /// <summary>Automatic entries, suggestions or bank rules point to the category.</summary>
+    /// <summary>Automatic entries, suggestions, bank rules, invoices or the budget point to the category.</summary>
     public static async Task<bool> IsReferenced(this AppDbContext context, AccountingCategory category, CancellationToken cancellationToken)
         => await context.AccountingSourceSettings.AnyAsync(s => s.ClubId == category.ClubId && s.CategoryId == category.Id, cancellationToken)
            || await context.AccountingProposals.AnyAsync(p => p.ClubId == category.ClubId && p.CategoryId == category.Id, cancellationToken)
            || await context.BankRules.AnyAsync(r => r.ClubId == category.ClubId && r.CategoryId == category.Id, cancellationToken)
-           || await context.Invoices.AnyAsync(i => i.ClubId == category.ClubId && i.Lines.Any(l => l.CategoryId == category.Id), cancellationToken);
+           || await context.Invoices.AnyAsync(i => i.ClubId == category.ClubId && i.Lines.Any(l => l.CategoryId == category.Id), cancellationToken)
+           || await context.BudgetLines.AnyAsync(b => b.ClubId == category.ClubId && b.CategoryId == category.Id, cancellationToken);
 
     public static Task<bool> IsUsed(this AppDbContext context, CostCenter costCenter, CancellationToken cancellationToken)
         => context.AccountingEntryLines.AnyAsync(l => l.CostCenterId == costCenter.Id, cancellationToken);

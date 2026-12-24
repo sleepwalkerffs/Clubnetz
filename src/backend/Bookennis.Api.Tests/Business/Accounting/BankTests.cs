@@ -195,6 +195,7 @@ public class BankTests(TestFixture fixture) : TestBase(fixture)
         var before = await SendAsync(new GetAccountingSummary(ClubId, year));
         before.OpenProposals.Should().Be(1);
         before.OpenBankLines.Should().Be(2);
+        before.OpenBankLinesTotal.Should().Be(2);
 
         await SendAsync(new IgnoreBankTransaction(ClubId, (await Lines()).Transactions.First().Id));
         (await SendAsync(new GetAccountingSummary(ClubId, year))).OpenBankLines.Should().Be(1, "an ignored line is done");

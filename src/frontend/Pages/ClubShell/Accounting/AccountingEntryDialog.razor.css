@@ -49,6 +49,21 @@
     min-width: 0;
 }
 
+.entry-line--vat {
+    grid-template-columns: minmax(0, 2fr) 130px minmax(110px, 1fr) 32px;
+    grid-template-areas: "category vat amount remove";
+}
+
+.entry-line--vat.entry-line--cost-center {
+    grid-template-columns: minmax(0, 1.4fr) 130px minmax(110px, 1fr) 32px;
+    grid-template-areas: "category category amount remove" "cost-center vat . .";
+}
+
+.entry-line__vat {
+    grid-area: vat;
+    min-width: 0;
+}
+
 .entry-line ::deep .entry-line__amount {
     grid-area: amount;
 }
@@ -121,5 +136,15 @@
 
     .entry-line--cost-center {
         grid-template-areas: "category category remove" "cost-center amount amount";
+    }
+
+    .entry-line--vat {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+        grid-template-areas: "category category remove" "vat amount amount";
+    }
+
+    .entry-line--vat.entry-line--cost-center {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+        grid-template-areas: "category category remove" "cost-center cost-center cost-center" "vat amount amount";
     }
 }

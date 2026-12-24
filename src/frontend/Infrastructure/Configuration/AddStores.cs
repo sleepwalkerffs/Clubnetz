@@ -78,6 +78,7 @@ public static class AddStores
         builder.Services.AddSingleton<ICourtSalesStore, CourtSalesStore>();
         builder.Services.AddSingleton<IClubhouseStore, ClubhouseStore>();
         builder.Services.AddSingleton<IAccountingStore, AccountingStore>();
+        builder.Services.AddSingleton<IExpenseClaimsStore, ExpenseClaimsStore>();
         builder.Services.AddSingleton<IPaymentAccountStore, PaymentAccountStore>();
         builder.Services.AddSingleton<IBillingStore, BillingStore>();
         builder.Services.AddSingleton<IAdminBillingStore, AdminBillingStore>();

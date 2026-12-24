@@ -130,4 +130,6 @@
   <data name="Resource_Court@Table" xml:space="preserve">
     <value>Tisch</value>
   </data>
+  <data name="Permission_ReceiptsSubmit" xml:space="preserve"><value>Belege an den Kassier schicken</value></data>
+  <data name="PermissionDesc_ReceiptsSubmit" xml:space="preserve"><value>Fotos und PDFs von Belegen für Vereinseinkäufe schicken und sehen, was mit den eigenen passiert ist. Nur aktive Mitglieder, und nur wenn der Verein die Buchhaltung nutzt.</value></data>
 </root>

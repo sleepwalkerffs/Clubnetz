@@ -17,7 +17,7 @@ namespace Bookennis.Api.Business.Accounting;
 /// </remarks>
 public record GetAccounting(int ClubId, int UserId, bool CanManage, bool CanAudit) : IQuery<AccountingDto>
 {
-    public class Handler(AppDbContext context) : IRequestHandler<GetAccounting, AccountingDto>
+    public class Handler(AppDbContext context, IReceiptReader receiptReader) : IRequestHandler<GetAccounting, AccountingDto>
     {
         public async Task<AccountingDto> Handle(GetAccounting request, CancellationToken cancellationToken)
         {
@@ -67,6 +67,7 @@ public record GetAccounting(int ClubId, int UserId, bool CanManage, bool CanAudi
                 Country = (global::Bookennis.Shared.Controller.Shared.Country)region.Country,
                 Currency = region.Currency,
                 TimeZoneId = region.TimeZone.Id,
+                Options = AccountingOptions.ToDto(settings, receiptReader),
             };
         }
     }

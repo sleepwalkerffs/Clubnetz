@@ -211,6 +211,16 @@ Members can pay their clubhouse tab in the app. This is switched off until a Sum
 2. Put its credentials into `SumUp:ClientId` and `SumUp:ClientSecret` (environment variables `SumUp__ClientId`, `SumUp__ClientSecret`).
 3. The clubhouse host then connects their own SumUp account under *Clubhouse → Online payment*. The money goes straight to the host's account.
 
+### Reading receipts automatically (optional)
+
+Clubnetz can suggest the date, amount, supplier and category of a receipt. It uses Claude on [Amazon Bedrock](https://aws.amazon.com/bedrock/) and is switched off until a region is configured; every club then decides for itself (*Accounting → Setup*).
+
+1. Switch on access to the model in your AWS account and set a budget alarm. Every receipt that is read costs a little.
+2. Set `ReceiptReading:Region` (environment variable `ReceiptReading__Region`) to a region that offers the model, for clubs in the EU one inside the EU. `ReceiptReading:Model` changes the model (default `anthropic.claude-haiku-5-5`).
+3. Give the server the AWS credentials through the usual AWS environment variables or `AWS_BEARER_TOKEN_BEDROCK`. Never commit them.
+
+Before you switch it on, check the data processing agreement with AWS and the privacy policy: the texts in the app name Amazon Bedrock and Anthropic.
+
 ## 🐳 Hosting it yourself
 
 The [Dockerfile](Dockerfile) builds one image that runs the whole app. It needs a PostgreSQL 16 database (the database has to exist, the tables are created on startup) and an SMTP server.

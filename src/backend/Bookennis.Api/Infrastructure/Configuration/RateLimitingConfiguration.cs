@@ -23,6 +23,15 @@ public static class RateLimitingConfiguration
     /// <summary>Messages of a signed-in user to the support of the platform: per user, so they never use up the email limit of an address.</summary>
     public const string SupportPolicy = "Support";
 
+    /// <summary>Reading receipts with an AI model costs money: per user, enough for a year's receipts in an afternoon.</summary>
+    public const string ReceiptReadingPolicy = "ReceiptReading";
+
+    /// <summary>Members sending receipts: up to 50 MB per request, so one at a time and not many an hour.</summary>
+    public const string ExpenseClaimPolicy = "ExpenseClaim";
+
+    /// <summary>All receipts of a year in a ZIP: written to a temporary file each time.</summary>
+    public const string ReceiptExportPolicy = "ReceiptExport";
+
     public const string TooManyRequestsErrorCode = "TooManyRequests";
 
     /// <summary>How many requests a single club API key may send per minute.</summary>
@@ -56,6 +65,18 @@ public static class RateLimitingConfiguration
             options.AddPolicy(EmailPolicy, context => PerClientIp(context, permitLimit: 5, window: TimeSpan.FromMinutes(15)));
             options.AddPolicy(SupportPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.User.TryGetId(out var userId) ? $"support-user:{userId}" : $"support-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
+            options.AddPolicy(ReceiptReadingPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.TryGetId(out var userId) ? $"receipts-user:{userId}" : $"receipts-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
+
+            options.AddPolicy(ExpenseClaimPolicy, context => RateLimitPartition.Get(
+                context.User.TryGetId(out var userId) ? $"claims-user:{userId}" : $"claims-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
+                _ => RateLimiter.CreateChained(
+                    new FixedWindowRateLimiter(new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromHours(1), QueueLimit = 0 }),
+                    new ConcurrencyLimiter(new ConcurrencyLimiterOptions { PermitLimit = 2, QueueLimit = 0 }))));
+            options.AddPolicy(ReceiptExportPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.TryGetId(out var userId) ? $"receipt-export-user:{userId}" : $"receipt-export-ip:{ClientPartition(context.Connection.RemoteIpAddress)}",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
 
             options.OnRejected = async (context, cancellationToken) =>

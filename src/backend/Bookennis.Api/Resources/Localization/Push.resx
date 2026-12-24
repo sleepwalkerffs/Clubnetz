@@ -141,4 +141,10 @@
   <data name="TeamMatchReminder_Title" xml:space="preserve">
     <value>{0}: can you play?</value>
   </data>
+  <data name="ExpenseClaimSent_Title" xml:space="preserve"><value>Receipt from {0}</value></data>
+  <data name="ExpenseClaimQuestion_Title" xml:space="preserve"><value>Question about your receipt</value></data>
+  <data name="ExpenseClaimApproved_Title" xml:space="preserve"><value>Your receipt was approved</value></data>
+  <data name="ExpenseClaimBooked_Title" xml:space="preserve"><value>Your receipt was booked</value></data>
+  <data name="ExpenseClaimRejected_Title" xml:space="preserve"><value>Your receipt was rejected</value></data>
+  <data name="ExpenseClaim_Body" xml:space="preserve"><value>{0}, {1}</value></data>
 </root>

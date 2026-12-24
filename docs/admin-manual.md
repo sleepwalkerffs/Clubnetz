@@ -229,6 +229,12 @@ Menu: *Finances → Accounting* (admins, treasurers; auditors read only).
 5. *Suggested entries*: what Clubnetz knows was paid (membership fees, court sales, Stripe) is suggested as an entry.
 6. *Invoices*: invoices to sponsors or other clubs, as PDF on US Letter, with the club's EIN.
 7. *Reports*: income statement and assets per fiscal year, as PDF. Close a year when its books are complete; the *Auditor* can record the audit.
+8. *Receipts from members*: members with a season open *My receipts*, take a photo and send it to the treasurer. The treasurer finds it under *Receipts*: book it, approve it to pay later, ask something back or reject it. Who may send receipts is set under *Permissions*.
+9. *Budget* (under *Reports*): plan the year per category and compare it with the books at any time.
+10. *Tax limits* (on the overview): Clubnetz suggests limits for clubs in Austria, Germany and Switzerland and warns before one is reached. Change them, or add your own for another country. They are a reminder and don't replace your tax adviser.
+11. *VAT* and *reading receipts automatically* are switched on under *Setup*. Automatic reading only appears if the operator of your installation set it up; you always check the result before it is booked.
+12. *Export* (under *Reports*): Excel, a DATEV file, the journal as CSV and all receipts of a year as a ZIP file for your tax adviser.
+13. *Donations* (under *Reports*): donations and donors per year. Clubs in Germany can issue donation certificates as PDF.
 
 ---
 

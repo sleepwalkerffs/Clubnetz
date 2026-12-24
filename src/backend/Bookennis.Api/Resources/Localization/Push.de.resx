@@ -141,4 +141,10 @@
   <data name="TeamMatchReminder_Title" xml:space="preserve">
     <value>{0}: Kannst du spielen?</value>
   </data>
+  <data name="ExpenseClaimSent_Title" xml:space="preserve"><value>Beleg von {0}</value></data>
+  <data name="ExpenseClaimQuestion_Title" xml:space="preserve"><value>Rückfrage zu deinem Beleg</value></data>
+  <data name="ExpenseClaimApproved_Title" xml:space="preserve"><value>Dein Beleg wurde freigegeben</value></data>
+  <data name="ExpenseClaimBooked_Title" xml:space="preserve"><value>Dein Beleg wurde verbucht</value></data>
+  <data name="ExpenseClaimRejected_Title" xml:space="preserve"><value>Dein Beleg wurde abgelehnt</value></data>
+  <data name="ExpenseClaim_Body" xml:space="preserve"><value>{0}, {1}</value></data>
 </root>

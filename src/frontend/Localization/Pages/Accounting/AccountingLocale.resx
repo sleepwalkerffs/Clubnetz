@@ -451,10 +451,10 @@
     <value>Asset management</value>
   </data>
   <data name="Sphere_AuxiliaryOperation" xml:space="preserve">
-    <value>Auxiliary operation (canteen, parties)</value>
+    <value>Auxiliary operation (small club parties)</value>
   </data>
   <data name="Sphere_CommercialOperation" xml:space="preserve">
-    <value>Commercial operation (advertising, sponsoring)</value>
+    <value>Commercial operation (canteen, sponsoring)</value>
   </data>
   <data name="SphereHint_NonProfit" xml:space="preserve">
     <value>Membership fees, donations, subsidies and the sport itself</value>
@@ -463,10 +463,10 @@
     <value>Interest and rent the club receives</value>
   </data>
   <data name="SphereHint_AuxiliaryOperation" xml:space="preserve">
-    <value>Canteen, small club parties, court hire to guests</value>
+    <value>Small club parties, court hire to guests</value>
   </data>
   <data name="SphereHint_CommercialOperation" xml:space="preserve">
-    <value>Advertising, sponsoring with something in return, large events</value>
+    <value>Canteen, advertising, sponsoring with something in return, large events</value>
   </data>
   <data name="Years_Title" xml:space="preserve">
     <value>Fiscal years</value>
@@ -1299,7 +1299,7 @@ Ashburn, VA 20147</value>
     <value>e.g. Hall rent, membership fee Huber</value>
   </data>
   <data name="SphereHint_AuxiliaryOperation@Table" xml:space="preserve">
-    <value>Canteen, small club parties, table hire to guests</value>
+    <value>Small club parties, table hire to guests</value>
   </data>
   <data name="CostCenters_NamePlaceholder@Table" xml:space="preserve">
     <value>e.g. Youth, Herren 1, new tables</value>
@@ -1316,4 +1316,228 @@ Ashburn, VA 20147</value>
   <data name="SourceHint_CourtSales@Table" xml:space="preserve">
     <value>Table bookings paid online, refunds</value>
   </data>
+  <data name="Invoice_IssueConfirmTitle" xml:space="preserve"><value>Issue this invoice?</value></data>
+  <data name="Invoice_IssueConfirm" xml:space="preserve"><value>The invoice gets its number and can no longer be changed, only cancelled.</value></data>
+  <data name="Vat" xml:space="preserve"><value>VAT</value></data>
+  <data name="Vat_Rate" xml:space="preserve"><value>VAT rate</value></data>
+  <data name="Vat_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Vat_Gross" xml:space="preserve"><value>Gross</value></data>
+  <data name="Vat_NoRate" xml:space="preserve"><value>No rate</value></data>
+  <data name="Vat_Output" xml:space="preserve"><value>VAT on income</value></data>
+  <data name="Vat_Input" xml:space="preserve"><value>VAT on expenses</value></data>
+  <data name="Vat_Payable" xml:space="preserve"><value>To pay</value></data>
+  <data name="Vat_Refund" xml:space="preserve"><value>Refund</value></data>
+  <data name="Vat_Included" xml:space="preserve"><value>incl. {0} VAT</value></data>
+  <data name="VatReport_Title" xml:space="preserve"><value>VAT report</value></data>
+  <data name="VatReport_Subtitle" xml:space="preserve"><value>What to enter in your VAT return, by the day the money moved.</value></data>
+  <data name="VatReport_Month" xml:space="preserve"><value>Month</value></data>
+  <data name="VatReport_Quarter" xml:space="preserve"><value>Quarter</value></data>
+  <data name="VatReport_Year" xml:space="preserve"><value>Fiscal year</value></data>
+  <data name="VatReport_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="VatReport_QuarterName" xml:space="preserve"><value>Q{0} {1}</value></data>
+  <data name="VatReport_WithoutRateOne" xml:space="preserve"><value>One entry line in this period has no VAT rate. Check that this is right.</value></data>
+  <data name="VatReport_WithoutRate" xml:space="preserve"><value>{0} entry lines in this period have no VAT rate. Check that this is right.</value></data>
+  <data name="VatReport_Note" xml:space="preserve"><value>Calculated from the gross amounts you booked. Reverse charge and purchases from other EU countries are not included, and VAT on expenses only counts if your club may deduct it. Nothing is sent to the tax office.</value></data>
+  <data name="Categories_VatHint" xml:space="preserve"><value>New lines with this category start with this rate.</value></data>
+  <data name="Categories_Donation" xml:space="preserve"><value>Donations</value></data>
+  <data name="Categories_DonationHint" xml:space="preserve"><value>Entries with this category are listed under Reports, Donations.</value></data>
+  <data name="Accounts_LedgerNumber" xml:space="preserve"><value>Ledger number</value></data>
+  <data name="Accounts_LedgerNumberHint" xml:space="preserve"><value>For the DATEV export, e.g. 1200. Your tax adviser knows it.</value></data>
+  <data name="InvoiceSettings_VatNumber" xml:space="preserve"><value>VAT number</value></data>
+  <data name="InvoiceSettings_VatNumberHint" xml:space="preserve"><value>Printed on every invoice.</value></data>
+  <data name="Options_Title" xml:space="preserve"><value>Options</value></data>
+  <data name="Options_Subtitle" xml:space="preserve"><value>What your club needs beyond simple books.</value></data>
+  <data name="Options_Vat" xml:space="preserve"><value>We charge VAT</value></data>
+  <data name="Options_VatHint" xml:space="preserve"><value>Shows VAT rates on categories, entries and invoices, and a VAT report. Not sure? Ask your tax adviser.</value></data>
+  <data name="Options_Reads" xml:space="preserve"><value>Read receipts automatically</value></data>
+  <data name="Options_ReadsHint" xml:space="preserve"><value>A button in the entry fills in date, amount, shop and category from the receipt. The receipt is sent to the AI model Claude, which runs at Amazon Web Services in the EU. You check every value before it is booked.</value></data>
+  <data name="Options_DatevHint" xml:space="preserve"><value>Your tax adviser gives you these two numbers for the DATEV export.</value></data>
+  <data name="Options_DatevConsultant" xml:space="preserve"><value>Consultant number</value></data>
+  <data name="Options_DatevClient" xml:space="preserve"><value>Client number</value></data>
+  <data name="Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Export_Excel" xml:space="preserve"><value>Excel (all reports)</value></data>
+  <data name="Export_Journal" xml:space="preserve"><value>Journal (CSV)</value></data>
+  <data name="Export_Datev" xml:space="preserve"><value>DATEV</value></data>
+  <data name="Export_Receipts" xml:space="preserve"><value>All receipts (ZIP)</value></data>
+  <data name="Report_Budget" xml:space="preserve"><value>Budget</value></data>
+  <data name="Report_Vat" xml:space="preserve"><value>VAT</value></data>
+  <data name="Report_Donations" xml:space="preserve"><value>Donations</value></data>
+  <data name="Budget_Title" xml:space="preserve"><value>Budget {0}</value></data>
+  <data name="Budget_Subtitle" xml:space="preserve"><value>What you planned and where you stand.</value></data>
+  <data name="Budget_Create" xml:space="preserve"><value>Plan the year</value></data>
+  <data name="Budget_Edit" xml:space="preserve"><value>Change</value></data>
+  <data name="Budget_Empty" xml:space="preserve"><value>No budget yet</value></data>
+  <data name="Budget_EmptyHint" xml:space="preserve"><value>Plan income and expenses by category and take the PDF to your general meeting.</value></data>
+  <data name="Budget_EditTitle" xml:space="preserve"><value>Plan {0}</value></data>
+  <data name="Budget_EditHint" xml:space="preserve"><value>Leave a category at zero if you plan nothing for it. Split one to plan a part for a cost center.</value></data>
+  <data name="Budget_CopyPrevious" xml:space="preserve"><value>Fill with last year</value></data>
+  <data name="Budget_PreviousActual" xml:space="preserve"><value>Last year: {0}</value></data>
+  <data name="Budget_Split" xml:space="preserve"><value>Plan a part for a cost center</value></data>
+  <data name="Budget_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Budget_Actual" xml:space="preserve"><value>Actual</value></data>
+  <data name="Budget_Difference" xml:space="preserve"><value>Difference</value></data>
+  <data name="Budget_Rest" xml:space="preserve"><value>Rest</value></data>
+  <data name="Donations_Title" xml:space="preserve"><value>Donations {0}</value></data>
+  <data name="Donations_Subtitle" xml:space="preserve"><value>{0} in total</value></data>
+  <data name="Donations_Empty" xml:space="preserve"><value>No donations this year</value></data>
+  <data name="Donations_EmptyHint" xml:space="preserve"><value>Entries in an income category marked as "Donations" show up here.</value></data>
+  <data name="Donations_NoName" xml:space="preserve"><value>Without a name</value></data>
+  <data name="Donations_Settings" xml:space="preserve"><value>Certificate settings</value></data>
+  <data name="Donations_SetUpFirst" xml:space="preserve"><value>Enter your tax office and your exemption notice under "Certificate settings" to issue donation certificates.</value></data>
+  <data name="Donations_NoticeExpired" xml:space="preserve"><value>Your notice only counted until {0}. Enter the new one before you issue certificates.</value></data>
+  <data name="Donations_Issue" xml:space="preserve"><value>Issue certificate</value></data>
+  <data name="Donations_IssueHint" xml:space="preserve"><value>Print the PDF and have it signed. Keep a copy: a wrong certificate can make the club liable.</value></data>
+  <data name="Donations_Certificate" xml:space="preserve"><value>Certificate {0}</value></data>
+  <data name="Donations_CancelCertificate" xml:space="preserve"><value>Cancel certificate</value></data>
+  <data name="Donations_CancelTitle" xml:space="preserve"><value>Cancel certificate {0}?</value></data>
+  <data name="Donations_CancelConfirm" xml:space="preserve"><value>Only cancel it if you got the original back from the donor. After that you can issue a new one.</value></data>
+  <data name="Donor_Name" xml:space="preserve"><value>Name of the donor</value></data>
+  <data name="Donor_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Donor_Waived" xml:space="preserve"><value>The donor waived a refund of expenses</value></data>
+  <data name="Donor_WaivedHint" xml:space="preserve"><value>Only if the club owed the donor the money and the donor gave it up.</value></data>
+  <data name="Donors_Title" xml:space="preserve"><value>Donors for the tax office</value></data>
+  <data name="Donors_Subtitle" xml:space="preserve"><value>Donations of the calendar year by person.</value></data>
+  <data name="Donors_Hint" xml:space="preserve"><value>If your club is on the list of eligible organisations, report private donors by the end of February with first name, last name and date of birth. This list helps you do it in FinanzOnline, nothing is sent from here.</value></data>
+  <data name="Donors_Incomplete" xml:space="preserve"><value>Name or date of birth missing</value></data>
+  <data name="DonationSettings_Hint" xml:space="preserve"><value>These details are printed on every donation certificate. Copy them from the letter of your tax office.</value></data>
+  <data name="DonationSettings_Place" xml:space="preserve"><value>Place</value></data>
+  <data name="DonationSettings_PlaceHint" xml:space="preserve"><value>Printed next to the date and signature.</value></data>
+  <data name="DonationSettings_Purposes" xml:space="preserve"><value>Supported purposes</value></data>
+  <data name="DonationSettings_PurposesHint" xml:space="preserve"><value>In German, as in the notice, e.g. "des Sports".</value></data>
+  <data name="DonationSettings_TaxOffice" xml:space="preserve"><value>Tax office</value></data>
+  <data name="DonationSettings_TaxNumber" xml:space="preserve"><value>Tax number</value></data>
+  <data name="DonationSettings_Notice" xml:space="preserve"><value>Notice</value></data>
+  <data name="DonationNotice_Exemption" xml:space="preserve"><value>Exemption notice</value></data>
+  <data name="DonationNotice_Statutes" xml:space="preserve"><value>Notice about the statutes (§ 60a AO)</value></data>
+  <data name="DonationNoticeHint_Exemption" xml:space="preserve"><value>Counts for five years from its date.</value></data>
+  <data name="DonationNoticeHint_Statutes" xml:space="preserve"><value>For new clubs. Counts for three years from its date.</value></data>
+  <data name="DonationSettings_NoticeDate" xml:space="preserve"><value>Date of the notice</value></data>
+  <data name="DonationSettings_Period" xml:space="preserve"><value>Assessment period</value></data>
+  <data name="DonationSettings_Fees" xml:space="preserve"><value>Membership fees are deductible</value></data>
+  <data name="DonationSettings_FeesHint" xml:space="preserve"><value>Not for sports clubs. Leave this off if you are not sure.</value></data>
+  <data name="TaxLimits_Title" xml:space="preserve"><value>Tax limits</value></data>
+  <data name="TaxLimits_Subtitle" xml:space="preserve"><value>Where you stand with the limits that matter for clubs.</value></data>
+  <data name="TaxLimits_Adjust" xml:space="preserve"><value>Adjust</value></data>
+  <data name="TaxLimits_None" xml:space="preserve"><value>No limits are watched. Use "Adjust" to add your own.</value></data>
+  <data name="TaxLimits_Of" xml:space="preserve"><value>of {0}</value></data>
+  <data name="TaxLimits_Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="TaxLimits_Hours" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="TaxLimits_Previous" xml:space="preserve"><value>Year before: {0}</value></data>
+  <data name="TaxLimits_StateOk" xml:space="preserve"><value>Below the limit</value></data>
+  <data name="TaxLimits_StateNear" xml:space="preserve"><value>Close to the limit</value></data>
+  <data name="TaxLimits_StateReached" xml:space="preserve"><value>Over the limit: talk to your tax adviser</value></data>
+  <data name="TaxLimits_EnterDays" xml:space="preserve"><value>Enter days {0}</value></data>
+  <data name="TaxLimits_EnterHours" xml:space="preserve"><value>Enter hours {0}</value></data>
+  <data name="TaxLimits_Disclaimer" xml:space="preserve"><value>A help based on what is booked here, not tax advice. Other rules may apply to your club, so check the limits with your tax adviser.</value></data>
+  <data name="TaxLimits_CanteenHint" xml:space="preserve"><value>A canteen usually counts as a commercial operation. Check the tax sphere of {0} under Setup, Categories.</value></data>
+  <data name="TaxLimits_CanteenHintDone" xml:space="preserve"><value>Checked, hide this</value></data>
+  <data name="TaxLimits_DialogHint" xml:space="preserve"><value>Every club can set its own limits. Categories count if their tax sphere or the category itself is picked.</value></data>
+  <data name="TaxLimits_Own" xml:space="preserve"><value>Own limit</value></data>
+  <data name="TaxLimits_Measure" xml:space="preserve"><value>What is measured</value></data>
+  <data name="TaxLimits_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="TaxLimits_Limit" xml:space="preserve"><value>Limit</value></data>
+  <data name="TaxLimits_WarnAt" xml:space="preserve"><value>Warn from</value></data>
+  <data name="TaxLimits_Spheres" xml:space="preserve"><value>Tax spheres</value></data>
+  <data name="TaxLimits_Categories" xml:space="preserve"><value>Single categories</value></data>
+  <data name="TaxLimits_NothingCounts" xml:space="preserve"><value>Pick what counts towards this limit.</value></data>
+  <data name="TaxLimits_Add" xml:space="preserve"><value>Add own limit</value></data>
+  <data name="TaxLimits_Reset" xml:space="preserve"><value>Back to the defaults</value></data>
+  <data name="TaxLimitMeasure_Income" xml:space="preserve"><value>Income</value></data>
+  <data name="TaxLimitMeasure_Profit" xml:space="preserve"><value>Profit</value></data>
+  <data name="TaxLimitMeasure_IncomeOrExpense" xml:space="preserve"><value>Income or expenses</value></data>
+  <data name="TaxLimitMeasure_Days" xml:space="preserve"><value>Days</value></data>
+  <data name="TaxLimitMeasure_Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="TaxLimitPeriod_FiscalYear" xml:space="preserve"><value>Fiscal year</value></data>
+  <data name="TaxLimitPeriod_CalendarYear" xml:space="preserve"><value>Calendar year</value></data>
+  <data name="TaxLimit_AustriaHarmfulTurnover" xml:space="preserve"><value>Commercial turnover</value></data>
+  <data name="TaxLimitHint_AustriaHarmfulTurnover" xml:space="preserve"><value>Above it the club can lose its tax benefits without an exception from the tax office (§ 45a BAO).</value></data>
+  <data name="TaxLimit_AustriaCanteenTurnover" xml:space="preserve"><value>Small canteen: turnover</value></data>
+  <data name="TaxLimitHint_AustriaCanteenTurnover" xml:space="preserve"><value>Limit of the rules for a small canteen.</value></data>
+  <data name="TaxLimit_AustriaCanteenDays" xml:space="preserve"><value>Small canteen: open days</value></data>
+  <data name="TaxLimitHint_AustriaCanteenDays" xml:space="preserve"><value>Limit of the rules for a small canteen. You enter the days yourself.</value></data>
+  <data name="TaxLimit_AustriaPartyHours" xml:space="preserve"><value>Small club parties</value></data>
+  <data name="TaxLimitHint_AustriaPartyHours" xml:space="preserve"><value>Hours of all small parties in the year (§ 45 BAO). You enter them yourself.</value></data>
+  <data name="TaxLimit_AustriaProfit" xml:space="preserve"><value>Corporate tax allowance</value></data>
+  <data name="TaxLimitHint_AustriaProfit" xml:space="preserve"><value>Profit of the commercial operations, compared with the allowance for clubs (§ 23 KStG).</value></data>
+  <data name="TaxLimit_AustriaSmallBusiness" xml:space="preserve"><value>Small business for VAT</value></data>
+  <data name="TaxLimitHint_AustriaSmallBusiness" xml:space="preserve"><value>Turnover of auxiliary and commercial operations (§ 6 UStG).</value></data>
+  <data name="TaxLimit_AustriaDoubleEntry" xml:space="preserve"><value>Double-entry accounting</value></data>
+  <data name="TaxLimitHint_AustriaDoubleEntry" xml:space="preserve"><value>Two years in a row above it, and the club needs a balance sheet instead of simple books (§ 22 VerG).</value></data>
+  <data name="TaxLimit_GermanyBusinessIncome" xml:space="preserve"><value>Commercial operations</value></data>
+  <data name="TaxLimitHint_GermanyBusinessIncome" xml:space="preserve"><value>Income including VAT. Above it the profit can be taxed (§ 64 AO).</value></data>
+  <data name="TaxLimit_GermanySportsEvents" xml:space="preserve"><value>Sports events</value></data>
+  <data name="TaxLimitHint_GermanySportsEvents" xml:space="preserve"><value>Income including VAT from tournaments and other events (§ 67a AO).</value></data>
+  <data name="TaxLimit_GermanySmallBusinessNextYear" xml:space="preserve"><value>Small business: next year</value></data>
+  <data name="TaxLimitHint_GermanySmallBusinessNextYear" xml:space="preserve"><value>Above it this year, the club is no small business for VAT next year (§ 19 UStG).</value></data>
+  <data name="TaxLimit_GermanySmallBusiness" xml:space="preserve"><value>Small business: this year</value></data>
+  <data name="TaxLimitHint_GermanySmallBusiness" xml:space="preserve"><value>Above it, VAT applies at once (§ 19 UStG).</value></data>
+  <data name="TaxLimit_SwitzerlandVatTurnover" xml:space="preserve"><value>VAT for non-profit clubs</value></data>
+  <data name="TaxLimitHint_SwitzerlandVatTurnover" xml:space="preserve"><value>Turnover from which the club has to register for VAT (Art. 10 MWSTG).</value></data>
+  <data name="TaxLimit_SwitzerlandProfit" xml:space="preserve"><value>Federal profit tax</value></data>
+  <data name="TaxLimitHint_SwitzerlandProfit" xml:space="preserve"><value>Profit of clubs with an ideal purpose (Art. 66a DBG). The cantons have their own limits.</value></data>
+  <data name="Overview_ClaimsOne" xml:space="preserve"><value>A member sent a receipt</value></data>
+  <data name="Overview_Claims" xml:space="preserve"><value>{0} receipts from members are open</value></data>
+  <data name="Years_OpenClaims" xml:space="preserve"><value>{0} open receipts from members</value></data>
+  <data name="Claims_Title" xml:space="preserve"><value>From members</value></data>
+  <data name="Claims_Subtitle" xml:space="preserve"><value>Receipts members sent you from the app.</value></data>
+  <data name="Claims_ShowAll" xml:space="preserve"><value>Show done ones</value></data>
+  <data name="Claims_None" xml:space="preserve"><value>No receipts from members yet.</value></data>
+  <data name="Claims_SentAt" xml:space="preserve"><value>sent {0}</value></data>
+  <data name="Claims_PaidByMember" xml:space="preserve"><value>💶 Refund the member</value></data>
+  <data name="Claims_PaidByClub" xml:space="preserve"><value>🏦 The club pays</value></data>
+  <data name="Claims_OpenEntry" xml:space="preserve"><value>Entry #{0}</value></data>
+  <data name="Claims_ask" xml:space="preserve"><value>Ask back</value></data>
+  <data name="Claims_reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Claims_approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Claims_askNote" xml:space="preserve"><value>Your question</value></data>
+  <data name="Claims_rejectNote" xml:space="preserve"><value>Reason</value></data>
+  <data name="Claims_NoteHint" xml:space="preserve"><value>The member reads this in the app.</value></data>
+  <data name="Claims_Approved" xml:space="preserve"><value>Approved. The member knows that the money is coming.</value></data>
+  <data name="Claims_Answered" xml:space="preserve"><value>The member was informed.</value></data>
+  <data name="ClaimStatus_Submitted" xml:space="preserve"><value>🆕 New</value></data>
+  <data name="ClaimStatus_Question" xml:space="preserve"><value>💬 Waiting for an answer</value></data>
+  <data name="ClaimStatus_Approved" xml:space="preserve"><value>👍 Approved, not paid yet</value></data>
+  <data name="ClaimStatus_Booked" xml:space="preserve"><value>✅ Booked</value></data>
+  <data name="ClaimStatus_Rejected" xml:space="preserve"><value>🚫 Rejected</value></data>
+  <data name="Read_Button" xml:space="preserve"><value>Fill in from receipt</value></data>
+  <data name="Read_Running" xml:space="preserve"><value>Reading the receipt …</value></data>
+  <data name="Read_Check" xml:space="preserve"><value>Filled in from the receipt. Check every value before you save.</value></data>
+  <data name="Read_Differs" xml:space="preserve"><value>The receipt says {0}, another amount than the entry. Check it before you save.</value></data>
+  <data name="My_Title" xml:space="preserve"><value>Send receipts</value></data>
+  <data name="My_Subtitle" xml:space="preserve"><value>Bought something for the club? Send the receipt to the treasurer.</value></data>
+  <data name="My_NoAccess" xml:space="preserve"><value>Your club does not let you send receipts here. Ask your treasurer.</value></data>
+  <data name="My_NotAvailable" xml:space="preserve"><value>Your club does not keep its books here yet, so receipts cannot be sent.</value></data>
+  <data name="My_Send" xml:space="preserve"><value>Send a receipt</value></data>
+  <data name="My_SendNow" xml:space="preserve"><value>Send</value></data>
+  <data name="My_Edit" xml:space="preserve"><value>Change</value></data>
+  <data name="My_Answer" xml:space="preserve"><value>Answer and change</value></data>
+  <data name="My_Empty" xml:space="preserve"><value>No receipts yet</value></data>
+  <data name="My_EmptyHint" xml:space="preserve"><value>Take a photo, enter the amount and send it. Here you see what happens next.</value></data>
+  <data name="My_Photo" xml:space="preserve"><value>Take a photo or pick a file</value></data>
+  <data name="My_PhotoMore" xml:space="preserve"><value>Add another page</value></data>
+  <data name="My_PhotoHint" xml:space="preserve"><value>Photos or PDF, up to 5 files with 10 MB each. The whole receipt should be readable.</value></data>
+  <data name="My_TooMany" xml:space="preserve"><value>Up to {0} files are possible.</value></data>
+  <data name="My_FileFailed" xml:space="preserve"><value>The file could not be opened. Please pick it again.</value></data>
+  <data name="My_Purpose" xml:space="preserve"><value>What did you buy, and what for?</value></data>
+  <data name="My_PurposePlaceholder" xml:space="preserve"><value>Balls for the youth training</value></data>
+  <data name="My_Date" xml:space="preserve"><value>Date on the receipt</value></data>
+  <data name="My_PaidByMember" xml:space="preserve"><value>I paid</value></data>
+  <data name="My_PaidByClub" xml:space="preserve"><value>The club pays</value></data>
+  <data name="My_PaidByHintMember" xml:space="preserve"><value>You get the money back from the club.</value></data>
+  <data name="My_PaidByHintClub" xml:space="preserve"><value>An invoice the club still has to pay, or something paid with club money.</value></data>
+  <data name="My_Iban" xml:space="preserve"><value>Your IBAN (optional)</value></data>
+  <data name="My_IbanHint" xml:space="preserve"><value>So the treasurer knows where to send the money. Only treasurers see it.</value></data>
+  <data name="My_Sent" xml:space="preserve"><value>Sent to the treasurer.</value></data>
+  <data name="My_Withdraw" xml:space="preserve"><value>Withdraw</value></data>
+  <data name="My_WithdrawTitle" xml:space="preserve"><value>Withdraw receipt?</value></data>
+  <data name="My_WithdrawConfirm" xml:space="preserve"><value>"{0}" and its files are deleted.</value></data>
+  <data name="My_Status_Submitted" xml:space="preserve"><value>📨 With the treasurer</value></data>
+  <data name="My_Status_Question" xml:space="preserve"><value>💬 The treasurer has a question</value></data>
+  <data name="My_Status_Approved" xml:space="preserve"><value>👍 Approved, the money is coming</value></data>
+  <data name="My_Status_Booked" xml:space="preserve"><value>✅ Paid back and booked</value></data>
+  <data name="My_Status_BookedClub" xml:space="preserve"><value>✅ Booked</value></data>
+  <data name="My_Status_Rejected" xml:space="preserve"><value>🚫 Rejected</value></data>
+  <data name="Donations_CertificateCancelled" xml:space="preserve"><value>Certificate {0}, cancelled</value></data>
+  <data name="My_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="My_DeleteTitle" xml:space="preserve"><value>Delete receipt?</value></data>
 </root>

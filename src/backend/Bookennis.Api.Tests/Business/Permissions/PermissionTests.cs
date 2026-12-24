@@ -59,6 +59,9 @@ public class PermissionTests : TestBase
     [InlineData(MemberRole.ClubhouseHost, Permission.ClubhouseHost, true)]
     [InlineData(MemberRole.ClubhouseHost, Permission.PaymentsManage, false)]
     [InlineData(MemberRole.User, Permission.MembersView, false)]
+    [InlineData(MemberRole.User, Permission.ReceiptsSubmit, true)]
+    [InlineData(MemberRole.Trainer, Permission.ReceiptsSubmit, true)]
+    [InlineData(MemberRole.Guest, Permission.ReceiptsSubmit, false)]
     public async Task Defaults_EqualTheRolesThePoliciesHadBefore(MemberRole role, Permission permission, bool expected)
     {
         var result = await QueryAsync(ctx => Has(ctx, TestDataSeed.Member1Id, [role], permission));
@@ -342,5 +345,31 @@ public class PermissionTests : TestBase
         await SendAsync(new UpdateMemberRoles(TestDataSeed.Member2Id, [MemberRole.Admin, MemberRole.Treasurer]));
 
         Query(ctx => ctx.TestData().Member2.UserRoles).Should().BeEquivalentTo([MemberRole.Admin, MemberRole.Treasurer]);
+    }
+
+    /// <summary>
+    /// A permission name this version does not know (written by a newer version, read after going back to the previous image)
+    /// gives nothing. The built-in conversion would read it as the first value of the enum: the member list.
+    /// </summary>
+    [Fact]
+    public async Task UnknownStoredPermission_GivesNothing()
+    {
+        await QueryAsync(async ctx =>
+        {
+            await ctx.Clubs.IgnoreQueryFilters().Where(c => c.Id == TestDataSeed.ClubId).ExecuteUpdateAsync(u => u.SetProperty(c => c.HasCustomPermissions, true));
+            await ctx.Database.ExecuteSqlAsync($"""
+                INSERT INTO "RolePermissions" ("Id", "Role", "Permission", "ClubId")
+                VALUES (nextval('"RolePermissions_Id_Sequence"'), 0, 'PermissionOfALaterVersion', {TestDataSeed.ClubId})
+                """);
+        });
+
+        var (seesMembers, effective, matrix) = await QueryAsync(async ctx => (
+            await Has(ctx, TestDataSeed.Member1Id, [MemberRole.User], Permission.MembersView),
+            await PermissionEvaluator.GetEffective(ctx, TestDataSeed.ClubId, TestDataSeed.Member1Id, [MemberRole.User], CancellationToken.None),
+            await PermissionEvaluator.GetRoleMatrix(ctx, TestDataSeed.ClubId, CancellationToken.None)));
+
+        seesMembers.Should().BeFalse();
+        effective.Should().BeEmpty();
+        matrix.Values.SelectMany(p => p).Should().OnlyContain(p => Enum.IsDefined(p));
     }
 }

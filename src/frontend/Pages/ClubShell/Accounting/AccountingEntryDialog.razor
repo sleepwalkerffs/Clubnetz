@@ -19,7 +19,7 @@
         <ChoiceChips TItem="EntryType" Items="@Types" Value="@type" ValueChanged="OnTypeChanged" TextFunc="@(t => L[$"EntryType_{t}"])" ColorFunc="TypeColor" />
 
         <div class="entry-form__row">
-            <MudDatePicker Date="@date" DateChanged="d => date = d" Label="@L["Date"]" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true"
+            <MudDatePicker Date="@date" DateChanged="OnDateChanged" Label="@L["Date"]" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true"
                            MinDate="@MinDate" MaxDate="@MaxDate" HelperText="@YearHint" />
             <MudTextField T="string" @bind-Value="text" Label="@L["Text"]" Placeholder="@L["Entry_TextPlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                           Required="true" MaxLength="200" Immediate="true" />
@@ -57,10 +57,10 @@
                 @foreach (var line in lines)
                 {
                     var current = line;
-                    <div class="entry-line @(basics?.CostCenters.Count > 0 ? "entry-line--cost-center" : null)">
+                    <div class="entry-line @(basics?.CostCenters.Count > 0 ? "entry-line--cost-center" : null) @(ShowsVat(current) ? "entry-line--vat" : null)">
                         @* MudSelect puts its Class on an inner element: the grid needs a wrapper of its own *@
                         <div class="entry-line__category">
-                            <MudSelect T="int?" @bind-Value="current.CategoryId" Label="@L["Category"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelect T="int?" Value="@current.CategoryId" ValueChanged="id => OnCategoryChanged(current, id)" Label="@L["Category"]" Variant="Variant.Outlined" Margin="Margin.Dense">
                                 @foreach (var category in Categories(basics, current.CategoryId))
                                 {
                                     <MudSelectItem T="int?" Value="@category.Id">@AccountingHelpers.CategoryName(category)</MudSelectItem>
@@ -78,6 +78,10 @@
                                 </MudSelect>
                             </div>
                         }
+                        @if (ShowsVat(current))
+                        {
+                            <div class="entry-line__vat"><VatRateSelect @bind-Value="current.VatRateBp" /></div>
+                        }
                         <MudNumericField T="decimal" @bind-Value="current.Amount" Label="@L["Amount"]" Variant="Variant.Outlined" Margin="Margin.Dense" Format="N2"
                                          Adornment="Adornment.Start" AdornmentText="@AccountingHelpers.CurrencySymbol" HideSpinButtons="true" Class="entry-line__amount" />
                         @if (lines.Count > 1)
@@ -91,7 +95,12 @@
                     {
                         <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.CallSplit" Size="Size.Small" OnClick="AddLine">@L["Entry_Split"]</MudButton>
                     }
-                    <span class="entry-lines__total">@L["Entry_Total"] <b>@AccountingHelpers.Amount(AccountingHelpers.ToCents(lines.Sum(l => l.Amount)))</b></span>
+                    <span class="entry-lines__total">@L["Entry_Total"] <b>@AccountingHelpers.Amount(AccountingHelpers.ToCents(lines.Sum(l => l.Amount)))</b>
+                        @if (lines.GroupBy(l => l.VatRateBp).Sum(g => AccountingHelpers.VatIncluded(g.Sum(l => (long)AccountingHelpers.ToCents(l.Amount)), g.Key)) is var vat and not 0)
+                        {
+                            <span class="entry-form__hint">@string.Format(L["Vat_Included"], AccountingHelpers.Amount(vat))</span>
+                        }
+                    </span>
                 </div>
                 <div class="entry-form__hint">@L["Entry_RefundHint"]</div>
             </div>
@@ -113,11 +122,16 @@
                 </label>
                 <InputFile id="entry-receipt-upload" OnChange="Upload" multiple accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none" />
             </div>
-            @if (receipts.Count == 0)
+            @if (receipts.Count == 0 && FixedReceipts.Count == 0)
             {
                 <div class="entry-form__hint">@L[type == EntryType.Transfer ? "Entry_NoReceiptTransfer" : "Entry_NoReceiptHint"]</div>
             }
             <div class="entry-receipts__list">
+                @foreach (var receipt in FixedReceipts)
+                {
+                    <MudChip T="string" Icon="@(receipt.ContentType == "application/pdf" ? Icons.Material.Filled.PictureAsPdf : Icons.Material.Filled.Image)"
+                             OnClick="() => Show(receipt)" Size="Size.Small">@receipt.FileName</MudChip>
+                }
                 @foreach (var receipt in receipts)
                 {
                     var current = receipt;
@@ -125,6 +139,18 @@
                              OnClick="() => Show(current)" OnClose="_ => receipts.Remove(current)" Size="Size.Small">@current.FileName</MudChip>
                 }
             </div>
+            @if (basics?.Options.ReadsReceipts == true && type != EntryType.Transfer && ReadableReceipt is { } readable)
+            {
+                <div>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.AutoAwesome" OnClick="() => Read(readable)" Disabled="@(reading || uploading)">
+                        @L[reading ? "Read_Running" : "Read_Button"]
+                    </MudButton>
+                </div>
+                @if (readResult is not null)
+                {
+                    <MudAlert Severity="@(readDiffers ? Severity.Warning : Severity.Info)" Dense="true">@readResult</MudAlert>
+                }
+            }
             @{
                 var inbox = Store.Inbox.Where(r => receipts.All(a => a.Id != r.Id)).ToList();
             }
@@ -154,6 +180,7 @@
         public int? CategoryId { get; set; }
         public int? CostCenterId { get; set; }
         public decimal Amount { get; set; }
+        public int? VatRateBp { get; set; }
     }
 
     private static readonly EntryType[] Types = Enum.GetValues<EntryType>();
@@ -165,6 +192,9 @@
 
     /// <summary>A new entry filled in already (a suggestion, a bank line). A line without category has <c>CategoryId</c> 0.</summary>
     [Parameter] public SaveAccountingEntryModel? Draft { get; set; }
+
+    /// <summary>Files the server attaches by itself (of the receipt a member sent): only shown.</summary>
+    [Parameter] public List<AccountingReceiptDto> FixedReceipts { get; set; } = [];
 
     /// <summary>Saves a new entry another way than <see cref="IAccountingStore.SaveEntry"/> (book a suggestion, book a bank line).</summary>
     [Parameter] public Func<SaveAccountingEntryModel, Task<HttpResult<AccountingEntryDetailDto>>>? SaveFunc { get; set; }
@@ -226,7 +256,7 @@
             {
                 var firstKind = basics?.Categories.FirstOrDefault(c => c.Id == entry.Lines.FirstOrDefault()?.CategoryId)?.Kind;
                 type = firstKind == AccountingCategoryKind.Expense ? EntryType.Expense : EntryType.Income;
-                lines = entry.Lines.Select(l => new LineInput { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, Amount = AccountingHelpers.ToEuros(l.AmountCents) }).ToList();
+                lines = entry.Lines.Select(l => new LineInput { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, Amount = AccountingHelpers.ToEuros(l.AmountCents), VatRateBp = l.VatRateBp }).ToList();
             }
         }
         else if (Draft is { } draft)
@@ -235,6 +265,7 @@
             text = draft.Text;
             moneyAccountId = draft.MoneyAccountId;
             counterpartyName = draft.CounterpartyName;
+            receipts = Store.Inbox.Where(r => draft.ReceiptIds.Contains(r.Id)).ToList();
             if (draft.CounterpartyMemberId is { } memberId)
                 member = new AccountingMemberDto { MemberId = memberId, Name = draft.CounterpartyName ?? "" };
 
@@ -257,6 +288,7 @@
                 {
                     CategoryId = l.CategoryId == 0 ? null : l.CategoryId,
                     CostCenterId = l.CostCenterId,
+                    VatRateBp = l.VatRateBp ?? DefaultVatRate(l.CategoryId),
                     // Without category the amount is what moved on the account: an expense is entered as a positive amount
                     Amount = AccountingHelpers.ToEuros(firstKind is null ? Math.Abs(l.AmountCents) : l.AmountCents),
                 }).ToList();
@@ -300,6 +332,75 @@
             foreach (var line in lines)
                 line.CategoryId = null;
         type = value;
+    }
+
+    private bool ChargesVat => Store.Basics?.Options.ChargesVat == true;
+
+    /// <summary>Also when the club no longer charges VAT, but the line has a rate from before.</summary>
+    private bool ShowsVat(LineInput line) => ChargesVat || line.VatRateBp is not null;
+
+    private int? DefaultVatRate(int? categoryId) => ChargesVat ? Store.Basics?.Categories.FirstOrDefault(c => c.Id == categoryId)?.VatRateBp : null;
+
+    private void OnCategoryChanged(LineInput line, int? categoryId)
+    {
+        line.CategoryId = categoryId;
+        if (ChargesVat)
+            line.VatRateBp = DefaultVatRate(categoryId);
+    }
+
+    // ---------- reading a receipt ----------
+
+    private bool reading;
+    private string? readResult;
+    private bool readDiffers;
+    private bool dateChosen;
+
+    private void OnDateChanged(DateTime? value)
+    {
+        date = value;
+        dateChosen = true;
+    }
+
+    private AccountingReceiptDto? ReadableReceipt => FixedReceipts.Concat(receipts).FirstOrDefault();
+
+    /// <summary>Fills in what is still empty with what was read. What somebody wrote already stays; another amount is pointed out.</summary>
+    private async Task Read(AccountingReceiptDto receipt)
+    {
+        reading = true;
+        readResult = null;
+        var result = await Store.ReadReceipt(receipt.Id);
+        reading = false;
+        if (result is not { Success: true, Dto: { } read })
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        // A receipt is an expense. Nothing is entered yet: switch over
+        if (Entry is null && type == EntryType.Income && lines.All(l => l.CategoryId is null && l.Amount == 0))
+            type = EntryType.Expense;
+        if (Entry is null && Draft is null && !dateChosen && read.Date is { } day)
+            date = day.ToDateTime(TimeOnly.MinValue);
+        if (string.IsNullOrWhiteSpace(text))
+            text = read.Text;
+        if (string.IsNullOrWhiteSpace(counterpartyName))
+            counterpartyName = read.Supplier;
+
+        var total = lines.Sum(l => AccountingHelpers.ToCents(l.Amount));
+        if (lines.Count == 1 && type == EntryType.Expense)
+        {
+            var line = lines[0];
+            if (line.Amount == 0 && read.AmountCents is { } amount)
+                line.Amount = AccountingHelpers.ToEuros(amount);
+            if (line.CategoryId is null && read.CategoryId is { } categoryId)
+                OnCategoryChanged(line, categoryId);
+            // The rate of the category is only a default; one that was picked by hand stays
+            if (ChargesVat && read.VatRateBp is { } rate && (line.VatRateBp is null || line.VatRateBp == DefaultVatRate(line.CategoryId)))
+                line.VatRateBp = rate;
+        }
+
+        readDiffers = total != 0 && read.AmountCents is { } readAmount && readAmount != total;
+        readResult = readDiffers ? string.Format(L["Read_Differs"], AccountingHelpers.Amount(read.AmountCents!.Value)) : L["Read_Check"];
     }
 
     private void AddLine() => lines.Add(new LineInput { CostCenterId = lines.LastOrDefault()?.CostCenterId });
@@ -371,7 +472,7 @@
             MoneyAccountId = accountId,
             ToMoneyAccountId = transfer ? toMoneyAccountId : null,
             TransferAmountCents = transfer ? AccountingHelpers.ToCents(transferAmount) : null,
-            Lines = transfer ? [] : lines.Select(l => new SaveAccountingEntryLineModel { CategoryId = l.CategoryId!.Value, CostCenterId = l.CostCenterId, AmountCents = AccountingHelpers.ToCents(l.Amount) }).ToList(),
+            Lines = transfer ? [] : lines.Select(l => new SaveAccountingEntryLineModel { CategoryId = l.CategoryId!.Value, CostCenterId = l.CostCenterId, AmountCents = AccountingHelpers.ToCents(l.Amount), VatRateBp = l.VatRateBp }).ToList(),
             CounterpartyMemberId = transfer ? null : member?.MemberId,
             CounterpartyName = transfer || string.IsNullOrWhiteSpace(counterpartyName) ? null : counterpartyName.Trim(),
             ReceiptIds = receipts.Select(r => r.Id).ToList(),

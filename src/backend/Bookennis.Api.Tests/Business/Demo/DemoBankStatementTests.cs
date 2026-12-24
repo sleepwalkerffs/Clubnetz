@@ -120,6 +120,39 @@ public class DemoBankStatementTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task Create_PutsABookedReceiptOfAMemberBack_WhenItsEntryWasMatchedWithTheSample()
+    {
+        await using (var context = CreateContext())
+            await new DemoSeeder(context, DateTimeOffset.UtcNow).Seed(CancellationToken.None);
+        var (clubId, userId) = await Visitor(DemoContent.Europe);
+        await Import(clubId, userId, await Create(clubId));
+
+        // A visitor books the receipt the member sent with the amount of a line and matches the line with it
+        var line = (await OpenLines(clubId)).First(l => l.AmountCents < 0);
+        int claimId, entryId;
+        await using (var context = CreateContext())
+        {
+            var claim = await context.ExpenseClaims.SingleAsync(c => c.ClubId == clubId);
+            var category = await context.AccountingCategories.FirstAsync(c => c.ClubId == clubId && c.Kind == Bookennis.Domain.Accounting.AccountingCategoryKind.Expense);
+            var entry = await new BookExpenseClaim.Handler(context, Substitute.For<IExpenseClaimPushNotifier>()).Handle(new BookExpenseClaim(clubId, userId, claim.Id, new SaveAccountingEntryModel
+            {
+                Date = line.BookingDate, Text = "Visitor", Kind = Bookennis.Shared.Controller.Accounting.AccountingEntryKind.Booking, MoneyAccountId = line.MoneyAccountId,
+                Lines = [new SaveAccountingEntryLineModel { CategoryId = category.Id, AmountCents = -line.AmountCents }],
+            }, claim.SubmittedAt, DateTimeOffset.UtcNow), CancellationToken.None);
+            (claimId, entryId) = (claim.Id, entry.Id);
+        }
+        await Match(clubId, userId, line.Id, new MatchBankTransactionModel { EntryId = entryId });
+
+        await Create(clubId);
+
+        await using var check = CreateContext();
+        (await check.AccountingEntries.AnyAsync(e => e.Id == entryId)).Should().BeFalse("it was booked from the sample");
+        var back = await check.ExpenseClaims.SingleAsync(c => c.Id == claimId);
+        back.Should().BeEquivalentTo(new { Status = Bookennis.Domain.Accounting.ExpenseClaimStatus.Approved, EntryId = (int?)null }, o => o.ExcludingMissingMembers());
+        (await check.AccountingReceipts.CountAsync(r => r.ExpenseClaimId == claimId && r.EntryId == null)).Should().Be(1, "its file stays with it");
+    }
+
+    [Fact]
     public async Task Create_OutsideTheDemo_IsNotFound()
     {
         await using var context = CreateContext();

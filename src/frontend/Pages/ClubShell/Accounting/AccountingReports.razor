@@ -19,7 +19,16 @@
     <ChoiceChips TItem="ReportView" Items="@Views" Value="@view" ValueChanged="OnViewChanged" TextFunc="@(v => L[$"Report_{v}"])" />
     <div class="acc-toolbar__end">
         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PictureAsPdf" OnClick="DownloadAnnualReport" Disabled="@Store.IsSaving">@L["Report_Print"]</MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.TableView" OnClick="Export" Disabled="@Store.IsSaving">@L["Report_Export"]</MudButton>
+        <MudMenu Label="@L["Export"]" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.TableView" EndIcon="@Icons.Material.Filled.ExpandMore" Disabled="@Store.IsSaving"
+                 AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+            <MudMenuItem Icon="@Icons.Material.Filled.TableView" OnClick="Export">@L["Export_Excel"]</MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Filled.ListAlt" OnClick="@(() => ExportFor("journal"))">@L["Export_Journal"]</MudMenuItem>
+            @if (AccountingHelpers.IsGermany || AccountingHelpers.IsAustria)
+            {
+                <MudMenuItem Icon="@Icons.Material.Filled.ImportExport" OnClick="@(() => ExportFor("datev"))">@L["Export_Datev"]</MudMenuItem>
+            }
+            <MudMenuItem Icon="@Icons.Material.Filled.FolderZip" Href="@($"/api/Clubs/{ClubId}/Accounting/fiscal-years/{year?.Id}/export/receipts")" Target="_blank" Disabled="@(year is null)">@L["Export_Receipts"]</MudMenuItem>
+        </MudMenu>
     </div>
 </div>
 
@@ -252,15 +261,37 @@
     }
 }
 
+@if (view == ReportView.Budget)
+{
+    <AccountingBudget />
+}
+
+@if (view == ReportView.Vat)
+{
+    <AccountingVatReport />
+}
+
+@if (view == ReportView.Donations)
+{
+    <AccountingDonations />
+}
+
 @code {
     private enum ReportView
     {
         IncomeStatement,
         MoneyAccounts,
         CostCenters,
+        Budget,
+        Vat,
+        Donations,
     }
 
-    private static readonly ReportView[] Views = Enum.GetValues<ReportView>();
+    /// <summary>VAT only for clubs that charge it; donors (addresses, birth dates) only for who keeps the books.</summary>
+    private ReportView[] Views => Enum.GetValues<ReportView>()
+        .Where(v => v != ReportView.Vat || Store.Basics?.Options.ChargesVat == true)
+        .Where(v => v != ReportView.Donations || Store.Basics?.CanManage == true)
+        .ToArray();
 
     [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
@@ -300,19 +331,17 @@
 
     private Task Export() => Download(Store.Export);
 
+    /// <summary>For the tax adviser: "datev", "journal" or "receipts".</summary>
+    [Parameter] public int ClubId { get; set; }
+
+    /// <summary>The receipts are a direct link instead: hundreds of megabytes don't fit through the memory of the app.</summary>
+    private Task ExportFor(string kind) => Download(id => Store.ExportFor(id, kind));
+
     private async Task Download(Func<int, Task<HttpResult<FileDownload>>> load)
     {
         if (Store.SelectedYear is not { } year)
             return;
 
-        var result = await load(year.Id);
-        if (result is not { Success: true, Dto: not null })
-        {
-            Snackbar.ShowErrorDetails(result, BackendLocale);
-            return;
-        }
-
-        using var streamReference = new DotNetStreamReference(new MemoryStream(result.Dto.Data));
-        await JsRuntime.InvokeVoidAsync("App.downloadFileFromStream", result.Dto.FileName, streamReference);
+        await JsRuntime.Save(await load(year.Id), Snackbar, BackendLocale);
     }
 }

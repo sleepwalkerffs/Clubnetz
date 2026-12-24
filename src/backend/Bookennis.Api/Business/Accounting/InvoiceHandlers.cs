@@ -37,6 +37,7 @@ public record GetInvoiceSettings(int ClubId) : IQuery<InvoiceSettingsDto>
                     NumberPrefix = settings.NumberPrefix,
                     PaymentTermDays = settings.PaymentTermDays,
                     Footer = settings.Footer,
+                    VatNumber = settings.VatNumber,
                 };
         }
     }
@@ -58,7 +59,7 @@ public record SaveInvoiceSettings(int ClubId, SaveInvoiceSettingsModel Model) : 
             var account = await context.MoneyAccounts.SingleRequiredAsync(a => a.Id == model.MoneyAccountId && a.ClubId == request.ClubId, cancellationToken);
             InvoiceMapper.EnsurePayable(account, await context.GetAccountingRegion(request.ClubId, cancellationToken));
 
-            var data = new InvoiceSettings.SettingsData(model.Address, model.ZvrNumber, model.Contact, account.Id, model.Bic, model.NumberPrefix, model.PaymentTermDays, model.Footer);
+            var data = new InvoiceSettings.SettingsData(model.Address, model.ZvrNumber, model.Contact, account.Id, model.Bic, model.NumberPrefix, model.PaymentTermDays, model.Footer, model.VatNumber);
             var settings = await context.InvoiceSettings.SingleOrDefaultAsync(s => s.ClubId == request.ClubId, cancellationToken);
             if (settings is null)
                 context.Add(new InvoiceSettings(request.ClubId, data));
@@ -313,8 +314,8 @@ internal static class InvoicePayment
             Kind = global::Bookennis.Shared.Controller.Accounting.AccountingEntryKind.Booking,
             MoneyAccountId = moneyAccountId,
             Lines = invoice.Lines
-                .GroupBy(l => (l.CategoryId, l.CostCenterId))
-                .Select(g => new SaveAccountingEntryLineModel { CategoryId = g.Key.CategoryId, CostCenterId = g.Key.CostCenterId, AmountCents = g.Sum(l => l.TotalCents) })
+                .GroupBy(l => (l.CategoryId, l.CostCenterId, l.VatRateBp))
+                .Select(g => new SaveAccountingEntryLineModel { CategoryId = g.Key.CategoryId, CostCenterId = g.Key.CostCenterId, AmountCents = g.Sum(l => l.TotalCents), VatRateBp = g.Key.VatRateBp })
                 .Where(l => l.AmountCents != 0)
                 .ToList(),
             CounterpartyMemberId = invoice.RecipientMemberId,
@@ -360,7 +361,7 @@ internal static class InvoiceMapper
             throw new EntityNotFoundException(typeof(Domain.Members.ClubMember), memberId);
 
         return new Invoice.InvoiceData(model.RecipientMemberId, model.RecipientName, model.RecipientAddress, model.RecipientEmail, model.Subject, model.Notes, model.ServicePeriod,
-            model.InvoiceDate, model.DueDate, lines.Select(l => new Invoice.LineData(l.Text, l.Quantity, l.UnitPriceCents, l.CategoryId, l.CostCenterId)).ToList());
+            model.InvoiceDate, model.DueDate, lines.Select(l => new Invoice.LineData(l.Text, l.Quantity, l.UnitPriceCents, l.CategoryId, l.CostCenterId, l.VatRateBp)).ToList());
     }
 
     /// <summary>
@@ -444,6 +445,7 @@ internal static class InvoiceMapper
                 TotalCents = l.TotalCents,
                 CategoryId = l.CategoryId,
                 CostCenterId = l.CostCenterId,
+                VatRateBp = l.VatRateBp,
             }).ToList(),
             SentTo = invoice.SentTo,
             LastReminderAt = invoice.LastReminderAt,

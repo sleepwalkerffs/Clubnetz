@@ -106,10 +106,10 @@
     <value>Vermögensverwaltung</value>
   </data>
   <data name="Sphere_AuxiliaryOperation" xml:space="preserve">
-    <value>Hilfsbetrieb (Kantine, Feste)</value>
+    <value>Hilfsbetrieb (kleine Vereinsfeste)</value>
   </data>
   <data name="Sphere_CommercialOperation" xml:space="preserve">
-    <value>Gewerblicher Betrieb (Werbung, Sponsoring)</value>
+    <value>Gewerblicher Betrieb (Kantine, Sponsoring)</value>
   </data>
   <data name="SphereResult" xml:space="preserve">
     <value>Ergebnis des Bereichs</value>
@@ -213,4 +213,8 @@
   <data name="IncomeStatementHintNoSpheres" xml:space="preserve">
     <value>Einnahmen und Ausgaben nach Kategorie, neben dem Jahr davor</value>
   </data>
+  <data name="Budget" xml:space="preserve"><value>Voranschlag</value></data>
+  <data name="Actual" xml:space="preserve"><value>Ist</value></data>
+  <data name="Difference" xml:space="preserve"><value>Abweichung</value></data>
+  <data name="Rest" xml:space="preserve"><value>Ohne Kostenstelle</value></data>
 </root>

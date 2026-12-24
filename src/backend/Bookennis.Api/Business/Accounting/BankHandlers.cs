@@ -287,7 +287,8 @@ public record BookBankTransactionsByRules(int ClubId, int UserId, int? MoneyAcco
                     || rule.CostCenterId is { } costCenterId && archivedCostCenters.Contains(costCenterId) || archivedAccounts.Contains(line.MoneyAccountId))
                     continue;
 
-                var entry = await AccountingEntryCreation.Create(context, request.ClubId, memberId, BankMapper.EntryFor(line, rule, kinds[rule.CategoryId]), request.Now, cancellationToken);
+                var entry = await AccountingEntryCreation.Create(context, request.ClubId, memberId,
+                    await AccountingVat.WithDefaultRates(context, request.ClubId, BankMapper.EntryFor(line, rule, kinds[rule.CategoryId]), cancellationToken), request.Now, cancellationToken);
                 line.Match(entry, id => kinds[id]);
                 await context.SaveChangesAsync(cancellationToken);
                 booked++;

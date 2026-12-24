@@ -451,10 +451,10 @@
     <value>Vermögensverwaltung</value>
   </data>
   <data name="Sphere_AuxiliaryOperation" xml:space="preserve">
-    <value>Hilfsbetrieb (Kantine, Feste)</value>
+    <value>Hilfsbetrieb (kleine Vereinsfeste)</value>
   </data>
   <data name="Sphere_CommercialOperation" xml:space="preserve">
-    <value>Gewerblicher Betrieb (Werbung, Sponsoring)</value>
+    <value>Gewerblicher Betrieb (Kantine, Sponsoring)</value>
   </data>
   <data name="SphereHint_NonProfit" xml:space="preserve">
     <value>Mitgliedsbeiträge, Spenden, Subventionen und der Sport selbst</value>
@@ -463,10 +463,10 @@
     <value>Zinsen und Mieten, die der Verein bekommt</value>
   </data>
   <data name="SphereHint_AuxiliaryOperation" xml:space="preserve">
-    <value>Kantine, kleine Vereinsfeste, Platzvermietung an Gäste</value>
+    <value>Kleine Vereinsfeste, Platzvermietung an Gäste</value>
   </data>
   <data name="SphereHint_CommercialOperation" xml:space="preserve">
-    <value>Werbung, Sponsoring mit Gegenleistung, große Veranstaltungen</value>
+    <value>Kantine, Werbung, Sponsoring mit Gegenleistung, große Veranstaltungen</value>
   </data>
   <data name="Years_Title" xml:space="preserve">
     <value>Rechnungsjahre</value>
@@ -1299,7 +1299,7 @@ Ashburn, VA 20147</value>
     <value>z. B. Hallenmiete, Mitgliedsbeitrag Huber</value>
   </data>
   <data name="SphereHint_AuxiliaryOperation@Table" xml:space="preserve">
-    <value>Kantine, kleine Vereinsfeste, Tischvermietung an Gäste</value>
+    <value>Kleine Vereinsfeste, Tischvermietung an Gäste</value>
   </data>
   <data name="CostCenters_NamePlaceholder@Table" xml:space="preserve">
     <value>z. B. Jugend, Herren 1, neue Tische</value>
@@ -1316,4 +1316,228 @@ Ashburn, VA 20147</value>
   <data name="SourceHint_CourtSales@Table" xml:space="preserve">
     <value>Online bezahlte Tischbuchungen, Rückerstattungen</value>
   </data>
+  <data name="Invoice_IssueConfirmTitle" xml:space="preserve"><value>Rechnung ausstellen?</value></data>
+  <data name="Invoice_IssueConfirm" xml:space="preserve"><value>Die Rechnung bekommt ihre Nummer und kann danach nicht mehr geändert, nur noch storniert werden.</value></data>
+  <data name="Vat" xml:space="preserve"><value>USt</value></data>
+  <data name="Vat_Rate" xml:space="preserve"><value>USt-Satz</value></data>
+  <data name="Vat_Net" xml:space="preserve"><value>Netto</value></data>
+  <data name="Vat_Gross" xml:space="preserve"><value>Brutto</value></data>
+  <data name="Vat_NoRate" xml:space="preserve"><value>Ohne Satz</value></data>
+  <data name="Vat_Output" xml:space="preserve"><value>Umsatzsteuer</value></data>
+  <data name="Vat_Input" xml:space="preserve"><value>Vorsteuer</value></data>
+  <data name="Vat_Payable" xml:space="preserve"><value>Zahllast</value></data>
+  <data name="Vat_Refund" xml:space="preserve"><value>Guthaben</value></data>
+  <data name="Vat_Included" xml:space="preserve"><value>inkl. {0} USt</value></data>
+  <data name="VatReport_Title" xml:space="preserve"><value>Umsatzsteuer-Auswertung</value></data>
+  <data name="VatReport_Subtitle" xml:space="preserve"><value>Die Zahlen für eure Voranmeldung, nach dem Tag der Zahlung.</value></data>
+  <data name="VatReport_Month" xml:space="preserve"><value>Monat</value></data>
+  <data name="VatReport_Quarter" xml:space="preserve"><value>Quartal</value></data>
+  <data name="VatReport_Year" xml:space="preserve"><value>Geschäftsjahr</value></data>
+  <data name="VatReport_Period" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="VatReport_QuarterName" xml:space="preserve"><value>{0}. Quartal {1}</value></data>
+  <data name="VatReport_WithoutRateOne" xml:space="preserve"><value>Eine Buchungszeile in diesem Zeitraum hat keinen USt-Satz. Prüfe, ob das stimmt.</value></data>
+  <data name="VatReport_WithoutRate" xml:space="preserve"><value>{0} Buchungszeilen in diesem Zeitraum haben keinen USt-Satz. Prüfe, ob das stimmt.</value></data>
+  <data name="VatReport_Note" xml:space="preserve"><value>Berechnet aus den gebuchten Bruttobeträgen. Reverse Charge und Einkäufe aus anderen EU-Ländern sind nicht enthalten, und Vorsteuer zählt nur, wenn euer Verein sie abziehen darf. Es wird nichts an das Finanzamt geschickt.</value></data>
+  <data name="Categories_VatHint" xml:space="preserve"><value>Neue Zeilen mit dieser Kategorie starten mit diesem Satz.</value></data>
+  <data name="Categories_Donation" xml:space="preserve"><value>Spenden</value></data>
+  <data name="Categories_DonationHint" xml:space="preserve"><value>Buchungen mit dieser Kategorie stehen unter Berichte, Spenden.</value></data>
+  <data name="Accounts_LedgerNumber" xml:space="preserve"><value>Kontonummer beim Steuerberater</value></data>
+  <data name="Accounts_LedgerNumberHint" xml:space="preserve"><value>Für den DATEV-Export, z. B. 1200. Dein Steuerberater kennt sie.</value></data>
+  <data name="InvoiceSettings_VatNumber" xml:space="preserve"><value>UID- oder Steuernummer</value></data>
+  <data name="InvoiceSettings_VatNumberHint" xml:space="preserve"><value>Steht auf jeder Rechnung.</value></data>
+  <data name="Options_Title" xml:space="preserve"><value>Optionen</value></data>
+  <data name="Options_Subtitle" xml:space="preserve"><value>Was euer Verein über die einfache Buchhaltung hinaus braucht.</value></data>
+  <data name="Options_Vat" xml:space="preserve"><value>Wir verrechnen Umsatzsteuer</value></data>
+  <data name="Options_VatHint" xml:space="preserve"><value>Zeigt USt-Sätze bei Kategorien, Buchungen und Rechnungen und eine Umsatzsteuer-Auswertung. Unsicher? Frag euren Steuerberater.</value></data>
+  <data name="Options_Reads" xml:space="preserve"><value>Belege automatisch auslesen</value></data>
+  <data name="Options_ReadsHint" xml:space="preserve"><value>Ein Knopf in der Buchung füllt Datum, Betrag, Geschäft und Kategorie aus dem Beleg aus. Der Beleg wird dafür an das KI-Modell Claude geschickt, das bei Amazon Web Services in der EU läuft. Du prüfst jeden Wert, bevor gebucht wird.</value></data>
+  <data name="Options_DatevHint" xml:space="preserve"><value>Diese zwei Nummern für den DATEV-Export bekommst du von eurem Steuerberater.</value></data>
+  <data name="Options_DatevConsultant" xml:space="preserve"><value>Beraternummer</value></data>
+  <data name="Options_DatevClient" xml:space="preserve"><value>Mandantennummer</value></data>
+  <data name="Export" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="Export_Excel" xml:space="preserve"><value>Excel (alle Berichte)</value></data>
+  <data name="Export_Journal" xml:space="preserve"><value>Journal (CSV)</value></data>
+  <data name="Export_Datev" xml:space="preserve"><value>DATEV</value></data>
+  <data name="Export_Receipts" xml:space="preserve"><value>Alle Belege (ZIP)</value></data>
+  <data name="Report_Budget" xml:space="preserve"><value>Budget</value></data>
+  <data name="Report_Vat" xml:space="preserve"><value>Umsatzsteuer</value></data>
+  <data name="Report_Donations" xml:space="preserve"><value>Spenden</value></data>
+  <data name="Budget_Title" xml:space="preserve"><value>Budget {0}</value></data>
+  <data name="Budget_Subtitle" xml:space="preserve"><value>Was ihr geplant habt und wo ihr steht.</value></data>
+  <data name="Budget_Create" xml:space="preserve"><value>Jahr planen</value></data>
+  <data name="Budget_Edit" xml:space="preserve"><value>Ändern</value></data>
+  <data name="Budget_Empty" xml:space="preserve"><value>Noch kein Budget</value></data>
+  <data name="Budget_EmptyHint" xml:space="preserve"><value>Plane Einnahmen und Ausgaben je Kategorie und nimm das PDF zur Generalversammlung mit.</value></data>
+  <data name="Budget_EditTitle" xml:space="preserve"><value>{0} planen</value></data>
+  <data name="Budget_EditHint" xml:space="preserve"><value>Lass eine Kategorie auf null, wenn du nichts dafür planst. Teile sie auf, um einen Teil für eine Kostenstelle zu planen.</value></data>
+  <data name="Budget_CopyPrevious" xml:space="preserve"><value>Mit Vorjahr füllen</value></data>
+  <data name="Budget_PreviousActual" xml:space="preserve"><value>Vorjahr: {0}</value></data>
+  <data name="Budget_Split" xml:space="preserve"><value>Teil für eine Kostenstelle planen</value></data>
+  <data name="Budget_Planned" xml:space="preserve"><value>Geplant</value></data>
+  <data name="Budget_Actual" xml:space="preserve"><value>Ist</value></data>
+  <data name="Budget_Difference" xml:space="preserve"><value>Abweichung</value></data>
+  <data name="Budget_Rest" xml:space="preserve"><value>Rest</value></data>
+  <data name="Donations_Title" xml:space="preserve"><value>Spenden {0}</value></data>
+  <data name="Donations_Subtitle" xml:space="preserve"><value>{0} insgesamt</value></data>
+  <data name="Donations_Empty" xml:space="preserve"><value>Keine Spenden in diesem Jahr</value></data>
+  <data name="Donations_EmptyHint" xml:space="preserve"><value>Hier stehen Buchungen mit einer Einnahmenkategorie, die als „Spenden“ markiert ist.</value></data>
+  <data name="Donations_NoName" xml:space="preserve"><value>Ohne Namen</value></data>
+  <data name="Donations_Settings" xml:space="preserve"><value>Einstellungen für Bestätigungen</value></data>
+  <data name="Donations_SetUpFirst" xml:space="preserve"><value>Trag unter „Einstellungen für Bestätigungen“ euer Finanzamt und euren Bescheid ein, um Zuwendungsbestätigungen auszustellen.</value></data>
+  <data name="Donations_NoticeExpired" xml:space="preserve"><value>Euer Bescheid galt nur bis {0}. Trag den neuen ein, bevor du Bestätigungen ausstellst.</value></data>
+  <data name="Donations_Issue" xml:space="preserve"><value>Bestätigung ausstellen</value></data>
+  <data name="Donations_IssueHint" xml:space="preserve"><value>Druck das PDF aus und lass es unterschreiben. Behaltet eine Kopie: Für eine falsche Bestätigung kann der Verein haften.</value></data>
+  <data name="Donations_Certificate" xml:space="preserve"><value>Bestätigung {0}</value></data>
+  <data name="Donations_CancelCertificate" xml:space="preserve"><value>Bestätigung stornieren</value></data>
+  <data name="Donations_CancelTitle" xml:space="preserve"><value>Bestätigung {0} stornieren?</value></data>
+  <data name="Donations_CancelConfirm" xml:space="preserve"><value>Storniere sie nur, wenn du das Original vom Spender zurückbekommen hast. Danach kannst du eine neue ausstellen.</value></data>
+  <data name="Donor_Name" xml:space="preserve"><value>Name des Spenders</value></data>
+  <data name="Donor_Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Donor_Waived" xml:space="preserve"><value>Verzicht auf Erstattung von Aufwendungen</value></data>
+  <data name="Donor_WaivedHint" xml:space="preserve"><value>Nur wenn der Verein dem Spender das Geld geschuldet und dieser darauf verzichtet hat.</value></data>
+  <data name="Donors_Title" xml:space="preserve"><value>Spender für das Finanzamt</value></data>
+  <data name="Donors_Subtitle" xml:space="preserve"><value>Spenden des Kalenderjahres je Person.</value></data>
+  <data name="Donors_Hint" xml:space="preserve"><value>Steht euer Verein auf der Liste der begünstigten Einrichtungen, meldet private Spender bis Ende Februar mit Vorname, Nachname und Geburtsdatum. Die Liste hilft dir dabei in FinanzOnline, von hier wird nichts gemeldet.</value></data>
+  <data name="Donors_Incomplete" xml:space="preserve"><value>Name oder Geburtsdatum fehlt</value></data>
+  <data name="DonationSettings_Hint" xml:space="preserve"><value>Diese Angaben stehen auf jeder Zuwendungsbestätigung. Übernimm sie aus dem Schreiben eures Finanzamts.</value></data>
+  <data name="DonationSettings_Place" xml:space="preserve"><value>Ort</value></data>
+  <data name="DonationSettings_PlaceHint" xml:space="preserve"><value>Steht neben Datum und Unterschrift.</value></data>
+  <data name="DonationSettings_Purposes" xml:space="preserve"><value>Begünstigte Zwecke</value></data>
+  <data name="DonationSettings_PurposesHint" xml:space="preserve"><value>Wie im Bescheid, z. B. „des Sports“.</value></data>
+  <data name="DonationSettings_TaxOffice" xml:space="preserve"><value>Finanzamt</value></data>
+  <data name="DonationSettings_TaxNumber" xml:space="preserve"><value>Steuernummer</value></data>
+  <data name="DonationSettings_Notice" xml:space="preserve"><value>Bescheid</value></data>
+  <data name="DonationNotice_Exemption" xml:space="preserve"><value>Freistellungsbescheid</value></data>
+  <data name="DonationNotice_Statutes" xml:space="preserve"><value>Feststellungsbescheid (§ 60a AO)</value></data>
+  <data name="DonationNoticeHint_Exemption" xml:space="preserve"><value>Gilt fünf Jahre ab seinem Datum.</value></data>
+  <data name="DonationNoticeHint_Statutes" xml:space="preserve"><value>Für neue Vereine. Gilt drei Jahre ab seinem Datum.</value></data>
+  <data name="DonationSettings_NoticeDate" xml:space="preserve"><value>Datum des Bescheids</value></data>
+  <data name="DonationSettings_Period" xml:space="preserve"><value>Veranlagungszeitraum</value></data>
+  <data name="DonationSettings_Fees" xml:space="preserve"><value>Mitgliedsbeiträge sind abziehbar</value></data>
+  <data name="DonationSettings_FeesHint" xml:space="preserve"><value>Nicht bei Sportvereinen. Lass das aus, wenn du unsicher bist.</value></data>
+  <data name="TaxLimits_Title" xml:space="preserve"><value>Steuergrenzen</value></data>
+  <data name="TaxLimits_Subtitle" xml:space="preserve"><value>Wo ihr bei den Grenzen steht, die für Vereine wichtig sind.</value></data>
+  <data name="TaxLimits_Adjust" xml:space="preserve"><value>Anpassen</value></data>
+  <data name="TaxLimits_None" xml:space="preserve"><value>Es werden keine Grenzen beobachtet. Mit „Anpassen“ kannst du eigene anlegen.</value></data>
+  <data name="TaxLimits_Of" xml:space="preserve"><value>von {0}</value></data>
+  <data name="TaxLimits_Days" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="TaxLimits_Hours" xml:space="preserve"><value>{0} Stunden</value></data>
+  <data name="TaxLimits_Previous" xml:space="preserve"><value>Jahr davor: {0}</value></data>
+  <data name="TaxLimits_StateOk" xml:space="preserve"><value>Unter der Grenze</value></data>
+  <data name="TaxLimits_StateNear" xml:space="preserve"><value>Nahe an der Grenze</value></data>
+  <data name="TaxLimits_StateReached" xml:space="preserve"><value>Über der Grenze: Sprich mit eurem Steuerberater</value></data>
+  <data name="TaxLimits_EnterDays" xml:space="preserve"><value>Tage {0} eintragen</value></data>
+  <data name="TaxLimits_EnterHours" xml:space="preserve"><value>Stunden {0} eintragen</value></data>
+  <data name="TaxLimits_Disclaimer" xml:space="preserve"><value>Eine Hilfe auf Basis eurer Buchungen, keine Steuerberatung. Für euren Verein können andere Regeln gelten, prüft die Grenzen mit eurem Steuerberater.</value></data>
+  <data name="TaxLimits_CanteenHint" xml:space="preserve"><value>Eine Kantine gilt meist als begünstigungsschädlicher Betrieb. Prüfe den Steuerbereich von {0} unter Einrichtung, Kategorien.</value></data>
+  <data name="TaxLimits_CanteenHintDone" xml:space="preserve"><value>Geprüft, ausblenden</value></data>
+  <data name="TaxLimits_DialogHint" xml:space="preserve"><value>Jeder Verein kann seine Grenzen selbst festlegen. Eine Kategorie zählt, wenn ihr Steuerbereich oder sie selbst ausgewählt ist.</value></data>
+  <data name="TaxLimits_Own" xml:space="preserve"><value>Eigene Grenze</value></data>
+  <data name="TaxLimits_Measure" xml:space="preserve"><value>Was gemessen wird</value></data>
+  <data name="TaxLimits_Period" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="TaxLimits_Limit" xml:space="preserve"><value>Grenze</value></data>
+  <data name="TaxLimits_WarnAt" xml:space="preserve"><value>Warnen ab</value></data>
+  <data name="TaxLimits_Spheres" xml:space="preserve"><value>Steuerbereiche</value></data>
+  <data name="TaxLimits_Categories" xml:space="preserve"><value>Einzelne Kategorien</value></data>
+  <data name="TaxLimits_NothingCounts" xml:space="preserve"><value>Wähle aus, was für diese Grenze zählt.</value></data>
+  <data name="TaxLimits_Add" xml:space="preserve"><value>Eigene Grenze hinzufügen</value></data>
+  <data name="TaxLimits_Reset" xml:space="preserve"><value>Auf Standard zurücksetzen</value></data>
+  <data name="TaxLimitMeasure_Income" xml:space="preserve"><value>Einnahmen</value></data>
+  <data name="TaxLimitMeasure_Profit" xml:space="preserve"><value>Gewinn</value></data>
+  <data name="TaxLimitMeasure_IncomeOrExpense" xml:space="preserve"><value>Einnahmen oder Ausgaben</value></data>
+  <data name="TaxLimitMeasure_Days" xml:space="preserve"><value>Tage</value></data>
+  <data name="TaxLimitMeasure_Hours" xml:space="preserve"><value>Stunden</value></data>
+  <data name="TaxLimitPeriod_FiscalYear" xml:space="preserve"><value>Geschäftsjahr</value></data>
+  <data name="TaxLimitPeriod_CalendarYear" xml:space="preserve"><value>Kalenderjahr</value></data>
+  <data name="TaxLimit_AustriaHarmfulTurnover" xml:space="preserve"><value>Umsatz begünstigungsschädlicher Betriebe</value></data>
+  <data name="TaxLimitHint_AustriaHarmfulTurnover" xml:space="preserve"><value>Darüber kann der Verein ohne Ausnahmegenehmigung des Finanzamts seine Begünstigungen verlieren (§ 45a BAO).</value></data>
+  <data name="TaxLimit_AustriaCanteenTurnover" xml:space="preserve"><value>Kleine Kantine: Umsatz</value></data>
+  <data name="TaxLimitHint_AustriaCanteenTurnover" xml:space="preserve"><value>Grenze der Regelung für die kleine Kantine.</value></data>
+  <data name="TaxLimit_AustriaCanteenDays" xml:space="preserve"><value>Kleine Kantine: Öffnungstage</value></data>
+  <data name="TaxLimitHint_AustriaCanteenDays" xml:space="preserve"><value>Grenze der Regelung für die kleine Kantine. Die Tage trägst du selbst ein.</value></data>
+  <data name="TaxLimit_AustriaPartyHours" xml:space="preserve"><value>Kleine Vereinsfeste</value></data>
+  <data name="TaxLimitHint_AustriaPartyHours" xml:space="preserve"><value>Stunden aller kleinen Feste im Jahr (§ 45 BAO). Du trägst sie selbst ein.</value></data>
+  <data name="TaxLimit_AustriaProfit" xml:space="preserve"><value>Freibetrag Körperschaftsteuer</value></data>
+  <data name="TaxLimitHint_AustriaProfit" xml:space="preserve"><value>Gewinn der begünstigungsschädlichen Betriebe, verglichen mit dem Freibetrag für Vereine (§ 23 KStG).</value></data>
+  <data name="TaxLimit_AustriaSmallBusiness" xml:space="preserve"><value>Kleinunternehmer (USt)</value></data>
+  <data name="TaxLimitHint_AustriaSmallBusiness" xml:space="preserve"><value>Umsatz der entbehrlichen Hilfsbetriebe und begünstigungsschädlichen Betriebe (§ 6 UStG).</value></data>
+  <data name="TaxLimit_AustriaDoubleEntry" xml:space="preserve"><value>Doppelte Buchführung</value></data>
+  <data name="TaxLimitHint_AustriaDoubleEntry" xml:space="preserve"><value>Zwei Jahre hintereinander darüber, und der Verein braucht einen Jahresabschluss statt der einfachen Rechnung (§ 22 VerG).</value></data>
+  <data name="TaxLimit_GermanyBusinessIncome" xml:space="preserve"><value>Wirtschaftlicher Geschäftsbetrieb</value></data>
+  <data name="TaxLimitHint_GermanyBusinessIncome" xml:space="preserve"><value>Einnahmen inklusive USt. Darüber kann der Gewinn besteuert werden (§ 64 AO).</value></data>
+  <data name="TaxLimit_GermanySportsEvents" xml:space="preserve"><value>Sportliche Veranstaltungen</value></data>
+  <data name="TaxLimitHint_GermanySportsEvents" xml:space="preserve"><value>Einnahmen inklusive USt aus Turnieren und anderen Veranstaltungen (§ 67a AO).</value></data>
+  <data name="TaxLimit_GermanySmallBusinessNextYear" xml:space="preserve"><value>Kleinunternehmer: nächstes Jahr</value></data>
+  <data name="TaxLimitHint_GermanySmallBusinessNextYear" xml:space="preserve"><value>Liegt ihr heuer darüber, ist der Verein nächstes Jahr kein Kleinunternehmer mehr (§ 19 UStG).</value></data>
+  <data name="TaxLimit_GermanySmallBusiness" xml:space="preserve"><value>Kleinunternehmer: laufendes Jahr</value></data>
+  <data name="TaxLimitHint_GermanySmallBusiness" xml:space="preserve"><value>Darüber gilt die Umsatzsteuer sofort (§ 19 UStG).</value></data>
+  <data name="TaxLimit_SwitzerlandVatTurnover" xml:space="preserve"><value>MWST für gemeinnützige Vereine</value></data>
+  <data name="TaxLimitHint_SwitzerlandVatTurnover" xml:space="preserve"><value>Umsatz, ab dem sich der Verein für die MWST anmelden muss (Art. 10 MWSTG).</value></data>
+  <data name="TaxLimit_SwitzerlandProfit" xml:space="preserve"><value>Gewinnsteuer Bund</value></data>
+  <data name="TaxLimitHint_SwitzerlandProfit" xml:space="preserve"><value>Gewinn von Vereinen mit ideellem Zweck (Art. 66a DBG). Die Kantone haben eigene Grenzen.</value></data>
+  <data name="Overview_ClaimsOne" xml:space="preserve"><value>Ein Mitglied hat einen Beleg geschickt</value></data>
+  <data name="Overview_Claims" xml:space="preserve"><value>{0} Belege von Mitgliedern sind offen</value></data>
+  <data name="Years_OpenClaims" xml:space="preserve"><value>{0} offene Belege von Mitgliedern</value></data>
+  <data name="Claims_Title" xml:space="preserve"><value>Von Mitgliedern</value></data>
+  <data name="Claims_Subtitle" xml:space="preserve"><value>Belege, die dir Mitglieder über die App geschickt haben.</value></data>
+  <data name="Claims_ShowAll" xml:space="preserve"><value>Erledigte zeigen</value></data>
+  <data name="Claims_None" xml:space="preserve"><value>Noch keine Belege von Mitgliedern.</value></data>
+  <data name="Claims_SentAt" xml:space="preserve"><value>geschickt {0}</value></data>
+  <data name="Claims_PaidByMember" xml:space="preserve"><value>💶 Mitglied bekommt Geld zurück</value></data>
+  <data name="Claims_PaidByClub" xml:space="preserve"><value>🏦 Der Verein zahlt</value></data>
+  <data name="Claims_OpenEntry" xml:space="preserve"><value>Buchung #{0}</value></data>
+  <data name="Claims_ask" xml:space="preserve"><value>Nachfragen</value></data>
+  <data name="Claims_reject" xml:space="preserve"><value>Ablehnen</value></data>
+  <data name="Claims_approve" xml:space="preserve"><value>Freigeben</value></data>
+  <data name="Claims_askNote" xml:space="preserve"><value>Deine Frage</value></data>
+  <data name="Claims_rejectNote" xml:space="preserve"><value>Grund</value></data>
+  <data name="Claims_NoteHint" xml:space="preserve"><value>Das Mitglied liest das in der App.</value></data>
+  <data name="Claims_Approved" xml:space="preserve"><value>Freigegeben. Das Mitglied weiß, dass das Geld kommt.</value></data>
+  <data name="Claims_Answered" xml:space="preserve"><value>Das Mitglied wurde informiert.</value></data>
+  <data name="ClaimStatus_Submitted" xml:space="preserve"><value>🆕 Neu</value></data>
+  <data name="ClaimStatus_Question" xml:space="preserve"><value>💬 Wartet auf Antwort</value></data>
+  <data name="ClaimStatus_Approved" xml:space="preserve"><value>👍 Freigegeben, noch nicht bezahlt</value></data>
+  <data name="ClaimStatus_Booked" xml:space="preserve"><value>✅ Gebucht</value></data>
+  <data name="ClaimStatus_Rejected" xml:space="preserve"><value>🚫 Abgelehnt</value></data>
+  <data name="Read_Button" xml:space="preserve"><value>Aus Beleg ausfüllen</value></data>
+  <data name="Read_Running" xml:space="preserve"><value>Beleg wird gelesen …</value></data>
+  <data name="Read_Check" xml:space="preserve"><value>Aus dem Beleg ausgefüllt. Prüfe jeden Wert, bevor du speicherst.</value></data>
+  <data name="Read_Differs" xml:space="preserve"><value>Auf dem Beleg steht {0}, ein anderer Betrag als in der Buchung. Prüfe das, bevor du speicherst.</value></data>
+  <data name="My_Title" xml:space="preserve"><value>Belege schicken</value></data>
+  <data name="My_Subtitle" xml:space="preserve"><value>Etwas für den Verein gekauft? Schick den Beleg an den Kassier.</value></data>
+  <data name="My_NoAccess" xml:space="preserve"><value>Dein Verein hat das Schicken von Belegen für dich nicht freigegeben. Frag euren Kassier.</value></data>
+  <data name="My_NotAvailable" xml:space="preserve"><value>Dein Verein führt seine Buchhaltung noch nicht hier, daher können keine Belege geschickt werden.</value></data>
+  <data name="My_Send" xml:space="preserve"><value>Beleg schicken</value></data>
+  <data name="My_SendNow" xml:space="preserve"><value>Schicken</value></data>
+  <data name="My_Edit" xml:space="preserve"><value>Ändern</value></data>
+  <data name="My_Answer" xml:space="preserve"><value>Antworten und ändern</value></data>
+  <data name="My_Empty" xml:space="preserve"><value>Noch keine Belege</value></data>
+  <data name="My_EmptyHint" xml:space="preserve"><value>Foto machen, Betrag eintragen, abschicken. Hier siehst du dann, wie es weitergeht.</value></data>
+  <data name="My_Photo" xml:space="preserve"><value>Foto machen oder Datei wählen</value></data>
+  <data name="My_PhotoMore" xml:space="preserve"><value>Weitere Seite hinzufügen</value></data>
+  <data name="My_PhotoHint" xml:space="preserve"><value>Fotos oder PDF, bis zu 5 Dateien mit je 10 MB. Der ganze Beleg soll lesbar sein.</value></data>
+  <data name="My_TooMany" xml:space="preserve"><value>Es sind höchstens {0} Dateien möglich.</value></data>
+  <data name="My_FileFailed" xml:space="preserve"><value>Die Datei konnte nicht geöffnet werden. Bitte wähle sie noch einmal aus.</value></data>
+  <data name="My_Purpose" xml:space="preserve"><value>Was hast du gekauft und wofür?</value></data>
+  <data name="My_PurposePlaceholder" xml:space="preserve"><value>Bälle für das Jugendtraining</value></data>
+  <data name="My_Date" xml:space="preserve"><value>Datum auf dem Beleg</value></data>
+  <data name="My_PaidByMember" xml:space="preserve"><value>Ich habe bezahlt</value></data>
+  <data name="My_PaidByClub" xml:space="preserve"><value>Der Verein zahlt</value></data>
+  <data name="My_PaidByHintMember" xml:space="preserve"><value>Du bekommst das Geld vom Verein zurück.</value></data>
+  <data name="My_PaidByHintClub" xml:space="preserve"><value>Eine Rechnung, die der Verein noch zahlen muss, oder etwas, das mit Vereinsgeld bezahlt wurde.</value></data>
+  <data name="My_Iban" xml:space="preserve"><value>Deine IBAN (optional)</value></data>
+  <data name="My_IbanHint" xml:space="preserve"><value>Damit der Kassier weiß, wohin das Geld soll. Nur Kassiere sehen sie.</value></data>
+  <data name="My_Sent" xml:space="preserve"><value>An den Kassier geschickt.</value></data>
+  <data name="My_Withdraw" xml:space="preserve"><value>Zurückziehen</value></data>
+  <data name="My_WithdrawTitle" xml:space="preserve"><value>Beleg zurückziehen?</value></data>
+  <data name="My_WithdrawConfirm" xml:space="preserve"><value>„{0}“ und die Dateien dazu werden gelöscht.</value></data>
+  <data name="My_Status_Submitted" xml:space="preserve"><value>📨 Beim Kassier</value></data>
+  <data name="My_Status_Question" xml:space="preserve"><value>💬 Der Kassier hat eine Frage</value></data>
+  <data name="My_Status_Approved" xml:space="preserve"><value>👍 Freigegeben, das Geld kommt</value></data>
+  <data name="My_Status_Booked" xml:space="preserve"><value>✅ Zurückgezahlt und gebucht</value></data>
+  <data name="My_Status_BookedClub" xml:space="preserve"><value>✅ Gebucht</value></data>
+  <data name="My_Status_Rejected" xml:space="preserve"><value>🚫 Abgelehnt</value></data>
+  <data name="Donations_CertificateCancelled" xml:space="preserve"><value>Bestätigung {0}, storniert</value></data>
+  <data name="My_Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="My_DeleteTitle" xml:space="preserve"><value>Beleg löschen?</value></data>
 </root>

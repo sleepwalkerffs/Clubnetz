@@ -1,0 +1,183 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Components.Shared.Dialogs
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Accounting
+@using Bookennis.Client.Services.Store.Accounting
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@* Changes the tax limits of the club: amounts, when to warn, what counts, own limits; or back to the ones of the country. *@
+
+<BaseDialog SubmitFunc="Submit" SubmitCaption="@SharedLocale["Save"]" CancelFunc="Cancel" CancelCaption="@SharedLocale["Cancel"]"
+            CanSubmit="@CanSubmit" Loading="@Store.IsSaving" Title="@L["TaxLimits_Title"]">
+    <div class="acc-form">
+        <div class="acc-form__hint">@L["TaxLimits_DialogHint"]</div>
+        @foreach (var limit in limits)
+        {
+            var current = limit;
+            <div class="limit-edit" @key="current">
+                <div class="limit-edit__head">
+                    <MudSwitch T="bool" @bind-Value="current.IsActive" Color="Color.Primary" Label="@(current.IsCustom ? L["TaxLimits_Own"].Value : AccountingHelpers.TaxLimitName(L, current.Source))" />
+                    @if (current.IsCustom)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => limits.Remove(current)" aria-label="@SharedLocale["Delete"]" />
+                    }
+                </div>
+                @if (current.IsActive)
+                {
+                    @if (current.IsCustom)
+                    {
+                        <MudTextField T="string" @bind-Value="current.Name" Label="@L["Name"]" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="80" Immediate="true" />
+                        <div class="acc-form__row">
+                            <MudSelect T="TaxLimitMeasure" @bind-Value="current.Measure" Label="@L["TaxLimits_Measure"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var measure in Enum.GetValues<TaxLimitMeasure>())
+                                {
+                                    <MudSelectItem T="TaxLimitMeasure" Value="@measure">@L[$"TaxLimitMeasure_{measure}"]</MudSelectItem>
+                                }
+                            </MudSelect>
+                            <MudSelect T="TaxLimitPeriod" @bind-Value="current.Period" Label="@L["TaxLimits_Period"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var period in Enum.GetValues<TaxLimitPeriod>())
+                                {
+                                    <MudSelectItem T="TaxLimitPeriod" Value="@period">@L[$"TaxLimitPeriod_{period}"]</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </div>
+                    }
+                    <div class="acc-form__row">
+                        @if (current.IsManual)
+                        {
+                            <MudNumericField T="decimal" @bind-Value="current.Limit" Label="@L[$"TaxLimitMeasure_{current.Measure}"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="1" Max="9999" Format="0" />
+                        }
+                        else
+                        {
+                            <MudNumericField T="decimal" @bind-Value="current.Limit" Label="@L["TaxLimits_Limit"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Format="N0"
+                                             Adornment="Adornment.Start" AdornmentText="@AccountingHelpers.CurrencySymbol" HideSpinButtons="true" />
+                        }
+                        <MudNumericField T="int" @bind-Value="current.WarnPercent" Label="@L["TaxLimits_WarnAt"]" Variant="Variant.Outlined" Margin="Margin.Dense" Min="1" Max="100" Adornment="Adornment.End" AdornmentText="%" />
+                    </div>
+                    @if (!current.IsManual)
+                    {
+                        <div class="acc-form__row">
+                            @if (!AccountingHelpers.IsUnitedStates)
+                            {
+                                <MudSelect T="TaxSphere" MultiSelection="true" SelectedValues="@current.Spheres" SelectedValuesChanged="v => current.Spheres = v?.ToList() ?? []" Label="@L["TaxLimits_Spheres"]"
+                                           Variant="Variant.Outlined" Margin="Margin.Dense" ToStringFunc="@(s => L[$"Sphere_{s}"])">
+                                    @foreach (var sphere in Enum.GetValues<TaxSphere>())
+                                    {
+                                        <MudSelectItem T="TaxSphere" Value="@sphere">@L[$"Sphere_{sphere}"]</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            }
+                            <MudSelect T="int" MultiSelection="true" SelectedValues="@current.CategoryIds" SelectedValuesChanged="v => current.CategoryIds = v?.ToList() ?? []" Label="@L["TaxLimits_Categories"]"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense" ToStringFunc="@(id => AccountingHelpers.CategoryName(Store.Basics, id))">
+                                @foreach (var category in Categories(current))
+                                {
+                                    <MudSelectItem T="int" Value="@category.Id">@AccountingHelpers.CategoryName(category)</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </div>
+                        @if (current.Spheres.Count == 0 && current.CategoryIds.Count == 0)
+                        {
+                            <div class="acc-form__hint limit-edit__missing">⚠️ @L["TaxLimits_NothingCounts"]</div>
+                        }
+                    }
+                }
+            </div>
+        }
+        <div class="limit-edit__footer">
+            <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="Add" Disabled="@(limits.Count >= 30)">@L["TaxLimits_Add"]</MudButton>
+            @if (Store.TaxLimits?.IsCustomized == true)
+            {
+                <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.RestartAlt" OnClick="Reset" Disabled="@Store.IsSaving">@L["TaxLimits_Reset"]</MudButton>
+            }
+        </div>
+    </div>
+</BaseDialog>
+
+@code {
+    private sealed class LimitInput(TaxLimitModel source)
+    {
+        /// <summary>What isn't edited here stays as it is.</summary>
+        public TaxLimitModel Source { get; } = source;
+        public bool IsCustom => Source.Kind == TaxLimitKind.Custom;
+        public bool IsManual => Measure is TaxLimitMeasure.Days or TaxLimitMeasure.Hours;
+        public bool IsActive { get; set; } = source.IsActive;
+        public string? Name { get; set; } = source.Name;
+        public TaxLimitMeasure Measure { get; set; } = source.Measure;
+        public TaxLimitPeriod Period { get; set; } = source.Period;
+        public decimal Limit { get; set; } = source.Measure is TaxLimitMeasure.Days or TaxLimitMeasure.Hours ? source.Limit : AccountingHelpers.ToEuros(source.Limit);
+        public int WarnPercent { get; set; } = source.WarnPercent;
+        public IReadOnlyCollection<TaxSphere> Spheres { get; set; } = source.Spheres;
+        public IReadOnlyCollection<int> CategoryIds { get; set; } = source.CategoryIds;
+
+        public bool IsValid => (!IsCustom || !string.IsNullOrWhiteSpace(Name)) && Limit > 0 && (!IsActive || IsManual || Spheres.Count > 0 || CategoryIds.Count > 0);
+
+        // A plain TaxLimitModel: the source is a TaxLimitDto with more fields
+        public TaxLimitModel ToModel() => new()
+        {
+            Key = Source.Key,
+            Kind = Source.Kind,
+            ConsecutiveYears = Source.ConsecutiveYears,
+            IsActive = IsActive,
+            Name = Name,
+            Measure = Measure,
+            Period = IsManual ? TaxLimitPeriod.CalendarYear : Period,
+            Limit = IsManual ? (long)Limit : (long)Math.Round(Limit * 100m, MidpointRounding.AwayFromZero),
+            WarnPercent = WarnPercent,
+            Spheres = [.. Spheres],
+            CategoryIds = [.. CategoryIds],
+        };
+    }
+
+    [Inject] private IAccountingStore Store { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    private List<LimitInput> limits = [];
+
+    private bool CanSubmit => limits.All(l => l.IsValid);
+
+    protected override void OnInitialized() => limits = (Store.TaxLimits?.Limits ?? []).Select(l => new LimitInput(l)).ToList();
+
+    /// <summary>Only income counts towards an income limit; a profit needs the expenses, too.</summary>
+    private IEnumerable<AccountingCategoryDto> Categories(LimitInput limit)
+        => (Store.Basics?.Categories ?? []).Where(c => limit.CategoryIds.Contains(c.Id) || (!c.IsArchived && (limit.Measure != TaxLimitMeasure.Income || c.Kind == AccountingCategoryKind.Income)));
+
+    private void Add() => limits.Add(new LimitInput(new TaxLimitModel()));
+
+    private async Task<DialogResult?> Submit()
+    {
+        var result = await Store.SaveTaxLimits(limits.Select(l => l.ToModel()).ToList());
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return null;
+        }
+
+        Snackbar.Add(L["Saved"], Severity.Success);
+        return DialogResult.Ok(true);
+    }
+
+    private async Task Reset()
+    {
+        var result = await Store.SaveTaxLimits(null);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        Snackbar.Add(L["Saved"], Severity.Success);
+        MudDialog.Close(DialogResult.Ok(true));
+    }
+
+    private Task<DialogResult?> Cancel()
+    {
+        MudDialog.Cancel();
+        return Task.FromResult<DialogResult?>(null);
+    }
+}

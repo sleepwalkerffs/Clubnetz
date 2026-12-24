@@ -16,6 +16,7 @@ public class InvoiceSettings : TenantDomainEntity, IAggregateRoot
     public const int MaxPrefixLength = 10;
     public const int MaxFooterLength = 600;
     public const int MaxBicLength = 11;
+    public const int MaxVatNumberLength = 30;
 
 #pragma warning disable CS8618
     private InvoiceSettings() { }
@@ -31,7 +32,7 @@ public class InvoiceSettings : TenantDomainEntity, IAggregateRoot
     /// <c>MoneyAccountId</c>: the bank account whose IBAN the invoices name (checked by the caller: of the club, with an IBAN).
     /// <c>NumberPrefix</c>: "RE" gives RE2026-0001.
     /// </summary>
-    public record SettingsData(string? Address, string? ZvrNumber, string? Contact, int MoneyAccountId, string? Bic, string? NumberPrefix, int PaymentTermDays, string? Footer);
+    public record SettingsData(string? Address, string? ZvrNumber, string? Contact, int MoneyAccountId, string? Bic, string? NumberPrefix, int PaymentTermDays, string? Footer, string? VatNumber = null);
 
     public string Address { get; private set; } = "";
     public string? ZvrNumber { get; private set; }
@@ -47,12 +48,16 @@ public class InvoiceSettings : TenantDomainEntity, IAggregateRoot
     /// <summary>The text at the end of every invoice, e.g. "Umsatzsteuerbefreit gemäß § 6 Abs. 1 Z 27 UStG".</summary>
     public string? Footer { get; private set; }
 
+    /// <summary>The VAT number of the club (UID, USt-IdNr. or tax number), printed on every invoice.</summary>
+    public string? VatNumber { get; private set; }
+
     public void Change(SettingsData data)
     {
         Address = Text(data.Address, MaxAddressLength, required: true)!;
         ZvrNumber = Text(data.ZvrNumber, MaxZvrLength);
         Contact = Text(data.Contact, MaxContactLength);
         Footer = Text(data.Footer, MaxFooterLength);
+        VatNumber = Text(data.VatNumber, MaxVatNumberLength);
         var bic = Text(data.Bic, MaxBicLength)?.Replace(" ", "", StringComparison.Ordinal).ToUpperInvariant();
         if (bic is not null && bic.Length is not (8 or 11))
             throw new PreconditionException(AccountingErrorCode.AccountingInvoiceSettingsInvalid, "Invalid BIC.");
@@ -133,7 +138,7 @@ public class Invoice : TenantDomainEntity, IAggregateRoot
     public bool German { get; private set; }
 
     /// <summary>A line: <c>Quantity</c> with up to two decimals, <c>UnitPriceCents</c> in cents, booked to its category (an income) and cost center when paid.</summary>
-    public record LineData(string? Text, decimal Quantity, int UnitPriceCents, int CategoryId, int? CostCenterId);
+    public record LineData(string? Text, decimal Quantity, int UnitPriceCents, int CategoryId, int? CostCenterId, int? VatRateBp = null);
 
     /// <summary>The invoice as written. <c>RecipientMemberId</c> links a member of the club (the name and address stay as written).</summary>
     public record InvoiceData(
@@ -344,6 +349,7 @@ public class InvoiceLine
         UnitPriceCents = data.UnitPriceCents;
         CategoryId = data.CategoryId;
         CostCenterId = data.CostCenterId;
+        VatRateBp = Vat.CheckedRate(data.VatRateBp);
         var total = Math.Round(data.Quantity * data.UnitPriceCents, MidpointRounding.AwayFromZero);
         if (Math.Abs(total) > AccountingEntry.MaxAmountCents)
             throw new PreconditionException(AccountingErrorCode.AccountingAmountInvalid, [(AccountingEntry.MaxAmountCents / 100).ToString(CultureInfo.InvariantCulture)], "Invalid line total.");
@@ -362,6 +368,9 @@ public class InvoiceLine
 
     public int CategoryId { get; private set; }
     public int? CostCenterId { get; private set; }
+
+    /// <summary>The VAT rate in the (gross) price in basis points; <c>null</c> = none.</summary>
+    public int? VatRateBp { get; private set; }
 }
 
 /// <summary>

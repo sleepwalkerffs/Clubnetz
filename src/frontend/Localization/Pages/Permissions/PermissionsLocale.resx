@@ -130,4 +130,6 @@
   <data name="Resource_Court@Table" xml:space="preserve">
     <value>Table</value>
   </data>
+  <data name="Permission_ReceiptsSubmit" xml:space="preserve"><value>Send receipts to the treasurer</value></data>
+  <data name="PermissionDesc_ReceiptsSubmit" xml:space="preserve"><value>Send photos and PDFs of receipts for club purchases and see what happened with the own ones. Only active members, and only if the club uses the accounting.</value></data>
 </root>

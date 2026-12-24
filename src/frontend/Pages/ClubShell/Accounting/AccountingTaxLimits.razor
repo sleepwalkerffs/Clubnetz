@@ -1,0 +1,130 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+
+@inherits AccountingComponentBase
+
+@* Where the club stands with the tax limits of its country (and its own ones). It never says that something is tax free, only when to ask. *@
+
+@if (Store.TaxLimits is { } limits && (limits.Limits.Any(l => l.IsActive) || CanManage))
+{
+    <SectionCard Emoji="⚖️" Title="@L["TaxLimits_Title"]" Subtitle="@L["TaxLimits_Subtitle"]">
+        <Actions>
+            @if (CanManage)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Tune" OnClick="Adjust">@L["TaxLimits_Adjust"]</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            @if (CanManage && limits.CanteenHintCategoryIds.Count > 0)
+            {
+                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">
+                    <div>@string.Format(L["TaxLimits_CanteenHint"], string.Join(", ", limits.CanteenHintCategoryIds.Select(id => AccountingHelpers.CategoryName(Store.Basics, id))))</div>
+                    <MudButton Variant="Variant.Text" Color="Color.Info" Size="Size.Small" OnClick="DismissHint" Disabled="@Store.IsSaving">@L["TaxLimits_CanteenHintDone"]</MudButton>
+                </MudAlert>
+            }
+            @if (!limits.Limits.Any(l => l.IsActive))
+            {
+                <div class="acc-note">@L["TaxLimits_None"]</div>
+            }
+            <div class="acc-limits">
+                @foreach (var limit in limits.Limits.Where(l => l.IsActive))
+                {
+                    var current = limit;
+                    <div class="acc-limit acc-limit--@limit.State.ToString().ToLowerInvariant()" @key="limit.Key">
+                        <div class="acc-limit__head">
+                            <span class="acc-limit__name">@AccountingHelpers.TaxLimitName(L, limit)</span>
+                            <span class="acc-chip">@limit.PeriodLabel</span>
+                        </div>
+                        <div class="acc-limit__bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Percent(limit)" aria-label="@AccountingHelpers.TaxLimitName(L, limit)">
+                            <span style="width: @(Percent(limit))%"></span>
+                        </div>
+                        <div class="acc-limit__values">
+                            <span><b>@Amount(limit, limit.Value)</b> @string.Format(L["TaxLimits_Of"], Amount(limit, limit.Limit))</span>
+                            <span class="acc-limit__state">@StateText(limit)</span>
+                        </div>
+                        @if (limit.PreviousValue is { } previous)
+                        {
+                            <div class="acc-note">@string.Format(L["TaxLimits_Previous"], Amount(limit, previous))</div>
+                        }
+                        <div class="acc-note">@AccountingHelpers.TaxLimitHint(L, limit)</div>
+                        @if (IsManual(limit) && CanManage)
+                        {
+                            @if (editing == limit.Key)
+                            {
+                                <div class="acc-limit__edit">
+                                    <MudNumericField T="int" @bind-Value="value" Label="@string.Format(L[$"TaxLimits_Enter{limit.Measure}"], limit.ValueYear)" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Max="9999" />
+                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => SaveValue(current)" Disabled="@Store.IsSaving">@SharedLocale["Save"]</MudButton>
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" OnClick="() => Edit(current)">@string.Format(L[$"TaxLimits_Enter{limit.Measure}"], limit.ValueYear)</MudButton>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+            <div class="acc-note acc-limits__note">@L["TaxLimits_Disclaimer"]</div>
+        </ChildContent>
+    </SectionCard>
+}
+
+@code {
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private string? editing;
+    private int value;
+
+    private bool CanManage => Store.Basics?.CanManage == true;
+
+    protected override Task OnYearChangedAsync() => Store.LoadTaxLimits();
+
+    private static bool IsManual(TaxLimitModel limit) => limit.Measure is TaxLimitMeasure.Days or TaxLimitMeasure.Hours;
+
+    private static int Percent(TaxLimitDto limit) => limit.Limit <= 0 ? 0 : (int)Math.Clamp(limit.Value * 100 / limit.Limit, 0, 100);
+
+    private string Amount(TaxLimitModel limit, long amount) => limit.Measure switch
+    {
+        TaxLimitMeasure.Days => string.Format(L["TaxLimits_Days"], amount),
+        TaxLimitMeasure.Hours => string.Format(L["TaxLimits_Hours"], amount),
+        _ => AccountingHelpers.Amount(amount),
+    };
+
+    private string StateText(TaxLimitDto limit) => limit.State switch
+    {
+        TaxLimitState.Reached => "🔴 " + L["TaxLimits_StateReached"],
+        TaxLimitState.Near => "🟠 " + L["TaxLimits_StateNear"],
+        _ => "🟢 " + L["TaxLimits_StateOk"],
+    };
+
+    private void Edit(TaxLimitDto limit)
+    {
+        editing = limit.Key;
+        value = (int)limit.Value;
+    }
+
+    private async Task SaveValue(TaxLimitDto limit)
+    {
+        var result = await Store.SetTaxLimitValue(limit.Key, limit.ValueYear, value);
+        if (result.Success)
+            editing = null;
+        else
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+
+    private async Task DismissHint()
+    {
+        var result = await Store.DismissCanteenHint();
+        if (!result.Success)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+
+    private Task Adjust() => AccountingDialogs.OpenWide<TaxLimitsDialog>(DialogService, L["TaxLimits_Title"], []);
+}

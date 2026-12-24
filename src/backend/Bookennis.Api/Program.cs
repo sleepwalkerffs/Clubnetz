@@ -140,6 +140,9 @@ app.UseIgnorePaths("/swagger");
 
 app.UseRouting();
 
+// A signed-in browser only writes from the app itself, not from another site or subdomain
+app.UseSameOriginWrites();
+
 app.UseAuthentication();
 app.UseMiddleware<MultiTenantServiceMiddleware>(container);
 app.UseAuthorization();

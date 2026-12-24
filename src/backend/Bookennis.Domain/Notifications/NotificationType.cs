@@ -23,4 +23,7 @@ public enum NotificationType
 
     /// <summary>A match of a team of the member was planned, changed, cancelled or its lineup published; a reminder to say whether they can play (push only).</summary>
     TeamMatch = 10,
+
+    /// <summary>A member sent a receipt (to the treasurer), or the treasurer decided about it (to the member). Push only.</summary>
+    ExpenseClaim = 11,
 }

@@ -1,0 +1,164 @@
+@page "/clubs/{ClubId:int}/my-receipts"
+@using Bookennis.Client.Components.Billing
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Localization.Pages.Accounting
+@using Bookennis.Client.Pages.ClubShell.Accounting
+@using Bookennis.Client.Services.Store.Accounting
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+@using Bookennis.Shared.Controller.Billing
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.JSInterop
+
+@attribute [Authorize]
+
+@implements IDisposable
+
+@* A member bought something for the club: photo of the receipt, amount, what for, off to the treasurer. And what happened with the ones before. *@
+
+<PageTitle>@L["My_Title"]</PageTitle>
+
+<ModuleGate Module="ClubModule.Accounting">
+@if (!ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.ReceiptsSubmit))
+{
+    <MudAlert Severity="Severity.Info">@L["My_NoAccess"]</MudAlert>
+}
+else
+{
+    <div class="my-receipts">
+        <AdminHero Emoji="🧾" Eyebrow="@ClubProfileStore.SelectedClub?.ClubName" Title="@L["My_Title"]" Subtitle="@L["My_Subtitle"]" />
+
+        @if (Store.Mine is not { } mine)
+        {
+            @if (Store.IsLoading)
+            {
+                <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+            }
+        }
+        else if (!mine.IsAvailable)
+        {
+            <MudAlert Severity="Severity.Info">@L["My_NotAvailable"]</MudAlert>
+        }
+        else
+        {
+            @if (ClubProfileStore.IsActiveMember)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Filled.AddAPhoto" OnClick="() => Edit(null)" Class="my-receipts__send">@L["My_Send"]</MudButton>
+            }
+
+            @if (mine.Claims.Count == 0)
+            {
+                <SectionCard Emoji="🧾" Title="@L["My_Empty"]" Subtitle="@L["My_EmptyHint"]" />
+            }
+            @foreach (var claim in mine.Claims.OrderByDescending(c => c.Status == ExpenseClaimStatus.Question))
+            {
+                var current = claim;
+                var undecided = claim.Status is ExpenseClaimStatus.Submitted or ExpenseClaimStatus.Question;
+                <div class="my-receipt @(claim.Status == ExpenseClaimStatus.Question ? "my-receipt--question" : null)" @key="claim.Id">
+                    <div class="my-receipt__head">
+                        <span class="my-receipt__purpose">@claim.Purpose</span>
+                        <span class="my-receipt__amount">@AccountingHelpers.Amount(claim.AmountCents)</span>
+                    </div>
+                    <div class="my-receipt__meta">@AccountingHelpers.Date(claim.ReceiptDate) · @L[$"My_PaidBy{claim.PaidBy}"]</div>
+                    <div><span class="my-receipt__status my-receipt__status--@claim.Status.ToString().ToLowerInvariant()">@StatusText(claim)</span></div>
+                    @if (claim.Note is { } note)
+                    {
+                        <div class="my-receipt__note">💬 @note</div>
+                    }
+                    <div>
+                        @foreach (var file in claim.Files)
+                        {
+                            <MudChip T="string" Icon="@(file.ContentType == "application/pdf" ? Icons.Material.Filled.PictureAsPdf : Icons.Material.Filled.Image)" OnClick="() => Show(current, file)" Size="Size.Small">@file.FileName</MudChip>
+                        }
+                    </div>
+                    @if (undecided)
+                    {
+                        <div class="my-receipt__actions">
+                            <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" OnClick="() => Withdraw(current)" Disabled="@Store.IsSaving">@L["My_Withdraw"]</MudButton>
+                            <MudButton Variant="@(claim.Status == ExpenseClaimStatus.Question ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small" OnClick="() => Edit(current)" Disabled="@Store.IsSaving">
+                                @L[claim.Status == ExpenseClaimStatus.Question ? "My_Answer" : "My_Edit"]
+                            </MudButton>
+                        </div>
+                    }
+                    else if (claim.Status == ExpenseClaimStatus.Rejected)
+                    {
+                        <div class="my-receipt__actions">
+                            <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" OnClick="() => Withdraw(current)" Disabled="@Store.IsSaving">@L["My_Delete"]</MudButton>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+}
+</ModuleGate>
+
+@code {
+    [Parameter] public int ClubId { get; set; }
+
+    [Inject] private IExpenseClaimsStore Store { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AccountingLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    private bool loaded;
+
+    protected override Task OnInitializedAsync()
+    {
+        Store.OnExpenseClaimsChanged += OnChanged;
+        ClubProfileStore.OnClubProfileChanged += OnClubProfileChanged;
+        return LoadIfAllowed();
+    }
+
+    private async Task LoadIfAllowed()
+    {
+        // The modules and permissions of the club may arrive after the first render
+        if (loaded || !ClubProfileStore.HasModule(ClubModule.Accounting) || !ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.ReceiptsSubmit))
+            return;
+
+        loaded = true;
+        await Store.Load();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async void OnClubProfileChanged()
+    {
+        await InvokeAsync(LoadIfAllowed);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>"Approved" means something else when the member gets no money.</summary>
+    private string StatusText(ExpenseClaimDto claim)
+        => L[claim is { Status: ExpenseClaimStatus.Booked, PaidBy: ExpensePaidBy.Club } ? "My_Status_BookedClub" : $"My_Status_{claim.Status}"];
+
+    private Task Edit(ExpenseClaimDto? claim)
+        => AccountingDialogs.Open(DialogService, L[claim is null ? "My_Send" : "My_Edit"], new DialogParameters<SendReceiptDialog> { { d => d.Claim, claim } });
+
+    private Task Show(ExpenseClaimDto claim, AccountingReceiptDto file)
+        => AccountingDialogs.ShowReceipt(() => Store.GetFile(claim.Id, file.Id), DialogService, JsRuntime, Snackbar, BackendLocale, file);
+
+    private async Task Withdraw(ExpenseClaimDto claim)
+    {
+        var rejected = claim.Status == ExpenseClaimStatus.Rejected;
+        if (await DialogService.ShowMessageBox(L[rejected ? "My_DeleteTitle" : "My_WithdrawTitle"], string.Format(L["My_WithdrawConfirm"], claim.Purpose), yesText: L[rejected ? "My_Delete" : "My_Withdraw"], cancelText: SharedLocale["Cancel"]) != true)
+            return;
+
+        var result = await Store.Delete(claim.Id);
+        if (!result.Success)
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        Store.OnExpenseClaimsChanged -= OnChanged;
+        ClubProfileStore.OnClubProfileChanged -= OnClubProfileChanged;
+    }
+}

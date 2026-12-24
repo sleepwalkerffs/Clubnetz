@@ -26,6 +26,7 @@ public enum Permission
 
     /// <summary>The same for youth teams only (<c>Team.IsYouth</c>).</summary>
     YouthTeamsManage = 14,
+    ReceiptsSubmit = 15,
 }
 
 public enum PermissionArea { Members = 0, Planning = 1, Bookings = 2, Money = 3 }

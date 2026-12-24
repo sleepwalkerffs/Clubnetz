@@ -223,6 +223,23 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                 orderby proposal.Date
                 select new PersonalDataAccountingProposal(club.Name, proposal.Date, proposal.Text, proposal.CounterpartyName, proposal.AmountCents / 100m, proposal.Status)
             ).ToListAsync(cancellationToken);
+            // Receipts the user sent to the treasurer, and certificates for their donations
+            var expenseClaims = await (
+                from claim in context.ExpenseClaims.IgnoreQueryFilters()
+                join club in context.Clubs.IgnoreQueryFilters() on claim.ClubId equals club.Id
+                where memberIds.Contains(claim.MemberId ?? 0)
+                orderby claim.SubmittedAt
+                select new PersonalDataExpenseClaim(club.Name, claim.ReceiptDate, claim.Purpose, claim.AmountCents / 100m, claim.PaidBy, claim.Iban, claim.Status, claim.Note, claim.SubmittedAt,
+                    context.AccountingReceipts.IgnoreQueryFilters().Where(r => r.ExpenseClaimId == claim.Id).Select(r => r.FileName).ToList())
+            ).ToListAsync(cancellationToken);
+            var donationCertificates = await (
+                from certificate in context.DonationCertificates.IgnoreQueryFilters()
+                join club in context.Clubs.IgnoreQueryFilters() on certificate.ClubId equals club.Id
+                where memberIds.Contains(certificate.DonorMemberId ?? 0)
+                orderby certificate.IssuedAt
+                select new PersonalDataDonationCertificate(club.Name, certificate.Year, certificate.Sequence, certificate.DonorName, certificate.DonorAddress, certificate.AmountCents / 100m,
+                    certificate.DonationDate, certificate.IssuedAt, certificate.CancelledAt)
+            ).ToListAsync(cancellationToken);
             var categoryIds = accountingEntries.SelectMany(e => e.Lines.Select(l => l.CategoryId)).Distinct().ToList();
             var categoryNames = await context.AccountingCategories.IgnoreQueryFilters()
                 .Where(c => categoryIds.Contains(c.Id))
@@ -391,6 +408,8 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                     e.Lines.ConvertAll(l => new PersonalDataAccountingLine(categoryNames.GetValueOrDefault(l.CategoryId, ""), l.AmountCents / 100m)))),
                 accountingProposals,
                 invoices,
+                expenseClaims,
+                donationCertificates,
                 permissionGrants,
                 supportRequests,
                 teams,
@@ -422,6 +441,8 @@ public record PersonalDataExport(
     List<PersonalDataAccountingEntry> AccountingEntries,
     List<PersonalDataAccountingProposal> AccountingProposals,
     List<PersonalDataInvoice> Invoices,
+    List<PersonalDataExpenseClaim> ExpenseClaims,
+    List<PersonalDataDonationCertificate> DonationCertificates,
     List<PersonalDataPermissionGrant> PermissionGrants,
     List<PersonalDataSupportRequest> SupportRequests,
     List<PersonalDataTeam> Teams,
@@ -456,6 +477,12 @@ public record PersonalDataAccountingProposal(string Club, DateOnly Date, string 
 
 public record PersonalDataInvoice(string Club, string? Number, DateOnly Date, DateOnly DueDate, string Name, string? Address, string? Email, string? Subject, decimal Total,
     Bookennis.Domain.Accounting.InvoiceStatus Status, DateOnly? PaidDate, List<PersonalDataInvoiceLine> Lines);
+
+/// <summary>A receipt the user sent to the treasurer.</summary>
+public record PersonalDataExpenseClaim(string Club, DateOnly Date, string Purpose, decimal Amount, Bookennis.Domain.Accounting.ExpensePaidBy PaidBy, string? Iban,
+    Bookennis.Domain.Accounting.ExpenseClaimStatus Status, string? Note, DateTimeOffset SentAt, List<string> Files);
+
+public record PersonalDataDonationCertificate(string Club, int Year, int Number, string Name, string Address, decimal Amount, DateOnly DonationDate, DateTimeOffset IssuedAt, DateTimeOffset? CancelledAt);
 
 public record PersonalDataInvoiceLine(string Text, decimal Quantity, decimal UnitPrice);
 

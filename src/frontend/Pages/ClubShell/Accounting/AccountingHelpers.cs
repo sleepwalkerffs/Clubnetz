@@ -36,6 +36,25 @@ public static class AccountingHelpers
     /// <summary>A club in the United States: account and routing number instead of IBAN, EIN instead of ZVR, no tax spheres, US formats.</summary>
     public static bool IsUnitedStates => country == Country.UnitedStates;
 
+    public static bool IsAustria => country == Country.Austria;
+    public static bool IsGermany => country == Country.Germany;
+
+    /// <summary>The usual VAT rates of the country in basis points, highest first; the United States have no VAT.</summary>
+    public static IReadOnlyList<int> VatRates => country switch
+    {
+        Country.Austria => [2000, 1300, 1000, 0],
+        Country.Germany => [1900, 700, 0],
+        Country.Switzerland => [810, 380, 260, 0],
+        _ => [],
+    };
+
+    /// <summary>"20 %", "8,1 %".</summary>
+    public static string VatRate(int basisPoints) => (basisPoints / 100m).ToString("0.##", Culture) + " %";
+
+    /// <summary>The VAT in a gross amount, as the server calculates it.</summary>
+    public static long VatIncluded(long grossCents, int? basisPoints)
+        => basisPoints is > 0 and var rate ? (long)Math.Round(grossCents * (decimal)rate / (10_000 + rate), MidpointRounding.AwayFromZero) : 0;
+
     /// <summary>The formats of the club's country in the language of the app.</summary>
     public static RegionalCulture Culture
     {
@@ -109,6 +128,14 @@ public static class AccountingHelpers
         MoneyAccountKind.Cash => IsUnitedStates ? "💵" : "💶",
         _ => "💳",
     };
+
+    /// <summary>The name of a built-in tax limit in the language of the app, or the one the club gave it.</summary>
+    public static string TaxLimitName(Microsoft.Extensions.Localization.IStringLocalizer locale, TaxLimitModel limit)
+        => limit.Kind == TaxLimitKind.Custom ? limit.Name ?? "" : locale[$"TaxLimit_{limit.Kind}"];
+
+    /// <summary>What a built-in tax limit means and what counts towards it.</summary>
+    public static string? TaxLimitHint(Microsoft.Extensions.Localization.IStringLocalizer locale, TaxLimitModel limit)
+        => limit.Kind == TaxLimitKind.Custom ? null : locale[$"TaxLimitHint_{limit.Kind}"];
 
     public static string FileSize(int bytes) => bytes >= 1024 * 1024
         ? (bytes / (1024m * 1024m)).ToString("0.0", CultureInfo.CurrentCulture) + " MB"

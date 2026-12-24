@@ -107,7 +107,8 @@
 - Abo-Planer: die Pläne, die du erstellst, einschließlich der Namen der Teilnehmer*innen, die du einträgst.
 - Push-Benachrichtigungen (nur wenn du sie einschaltest): die Adresse deines Geräts beim Push-Dienst deines Browsers und die Schlüssel, mit denen Benachrichtigungen dafür verschlüsselt werden. Beim Ausschalten oder Abmelden werden diese Daten entfernt.
 - Technische Daten: IP-Adresse und Zeitpunkt von Anfragen in den Server-Logs sowie fehlgeschlagene Anmeldeversuche zum Schutz deines Kontos.
-- Mitgliedsbeiträge: der Tarif, den du gewählt hast oder der für dich eingetragen wurde, die Saison, der Betrag, die eingeschlossenen Mitglieder, der Stand der Zahlung sowie wie und wann bezahlt wurde. Karten- und Bankdaten werden nie in Clubnetz gespeichert: du gibst sie auf der Seite des Zahlungsanbieters ein.</value>
+- Mitgliedsbeiträge: der Tarif, den du gewählt hast oder der für dich eingetragen wurde, die Saison, der Betrag, die eingeschlossenen Mitglieder, der Stand der Zahlung sowie wie und wann bezahlt wurde. Karten- und Bankdaten werden nie in Clubnetz gespeichert: du gibst sie auf der Seite des Zahlungsanbieters ein.
+- Belege, die du an die Kassierin oder den Kassier schickst: das Foto oder PDF, wofür es war, der Betrag, das Datum, dein Name und, falls du es angibst, das Konto, auf das du das Geld möchtest.</value>
   </data>
   <data name="Privacy_Purpose_Title" xml:space="preserve">
     <value>3. Zwecke und Rechtsgrundlagen</value>
@@ -126,7 +127,8 @@
 - Dienstleister, die in unserem Auftrag auf Basis eines Auftragsverarbeitungsvertrags Daten verarbeiten: Hosting der App und der Datenbank ({0}) und Versand der E-Mails ({1}).
 - Push-Benachrichtigungen werden, wenn du sie einschaltest, über den Push-Dienst deines Browser- bzw. Geräteherstellers zugestellt (Apple, Google, Mozilla oder Microsoft). Der Inhalt ist für dein Gerät verschlüsselt, der Push-Dienst kann ihn nicht lesen.
 - Darüber hinaus geben wir deine Daten nicht weiter, außer wir sind gesetzlich dazu verpflichtet.
-- Online-Zahlung von Mitgliedsbeiträgen (nur wenn dein Verein sie anbietet und du online bezahlst): Die Zahlung geht an deinen Verein und wird von Stripe (Stripe Payments Europe, Limited, Irland) abgewickelt, den dein Verein als Zahlungsanbieter nutzt. Für die Zahlung geben wir deine E-Mail-Adresse, den Betrag, den Namen des Tarifs mit der Saison und die Namen der eingeschlossenen Mitglieder an Stripe weiter. Deine Zahlungsdaten gibst du auf der Seite von Stripe ein; Stripe verarbeitet sie nach seiner eigenen Datenschutzerklärung (stripe.com/privacy). Die Kassiere deines Vereins sehen deinen Namen, deinen Tarif und den Stand deiner Zahlung.</value>
+- Online-Zahlung von Mitgliedsbeiträgen (nur wenn dein Verein sie anbietet und du online bezahlst): Die Zahlung geht an deinen Verein und wird von Stripe (Stripe Payments Europe, Limited, Irland) abgewickelt, den dein Verein als Zahlungsanbieter nutzt. Für die Zahlung geben wir deine E-Mail-Adresse, den Betrag, den Namen des Tarifs mit der Saison und die Namen der eingeschlossenen Mitglieder an Stripe weiter. Deine Zahlungsdaten gibst du auf der Seite von Stripe ein; Stripe verarbeitet sie nach seiner eigenen Datenschutzerklärung (stripe.com/privacy). Die Kassiere deines Vereins sehen deinen Namen, deinen Tarif und den Stand deiner Zahlung.
+- Belege automatisch lesen (nur wenn dein Verein es einschaltet): Die Kassierin oder der Kassier kann einen Beleg von einem Sprachmodell von Anthropic lesen lassen, das bei Amazon Bedrock (Amazon Web Services) ausschließlich in Rechenzentren in der EU läuft. Übermittelt werden die Datei und die Namen der Kategorien des Vereins, keine Mitgliederdaten. Jedes Ergebnis wird von einem Menschen geprüft.</value>
   </data>
   <data name="Privacy_Children_Title" xml:space="preserve">
     <value>5. Kinder</value>
@@ -144,7 +146,7 @@
     <value>7. Wie lange wir deine Daten speichern</value>
   </data>
   <data name="Privacy_Retention_Body" xml:space="preserve">
-    <value>Wir speichern deine Daten, solange du ein Konto hast. Wenn du einen Verein verlässt, wird deine Mitgliedschaft in diesem Verein gelöscht. Wenn du dein Konto löschst, werden alle deine personenbezogenen Daten sofort gelöscht; aus Sicherungskopien verschwinden sie, sobald diese turnusmäßig überschrieben werden. Server-Logs werden nur kurz aufbewahrt. Der Eintrag eines bezahlten Mitgliedsbeitrags (Tarif, Betrag, Datum) bleibt ohne deinen Namen beim Verein, weil der Verein seine Buchhaltung aufbewahren muss.</value>
+    <value>Wir speichern deine Daten, solange du ein Konto hast. Wenn du einen Verein verlässt, wird deine Mitgliedschaft in diesem Verein gelöscht. Wenn du dein Konto löschst, werden alle deine personenbezogenen Daten sofort gelöscht; aus Sicherungskopien verschwinden sie, sobald diese turnusmäßig überschrieben werden. Server-Logs werden nur kurz aufbewahrt. Der Eintrag eines bezahlten Mitgliedsbeitrags (Tarif, Betrag, Datum) bleibt ohne deinen Namen beim Verein, weil der Verein seine Buchhaltung aufbewahren muss. Aus demselben Grund bleibt ein von dir geschickter Beleg, der genehmigt oder verbucht wurde, mit deinem Namen beim Verein, nach der Auszahlung aber ohne dein Konto; die übrigen werden mit deiner Mitgliedschaft gelöscht.</value>
   </data>
   <data name="Privacy_Rights_Title" xml:space="preserve">
     <value>8. Deine Rechte</value>

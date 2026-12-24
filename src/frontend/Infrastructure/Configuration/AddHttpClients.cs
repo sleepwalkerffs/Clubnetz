@@ -297,6 +297,7 @@ public static class AddHttpClients
         services.AddClubHttpClient<ISearchHttpClient, SearchHttpClient>("Search");
         services.AddClubHttpClient<IMemberImportHttpClient, MemberImportHttpClient>("MemberImport");
         services.AddClubHttpClient<IAccountingHttpClient, AccountingHttpClient>("Accounting");
+        services.AddClubHttpClient<IExpenseClaimsHttpClient, ExpenseClaimsHttpClient>("ExpenseClaims");
         services.AddClubHttpClient<IPaymentAccountHttpClient, PaymentAccountHttpClient>("Payments");
         services.AddClubHttpClient<IBillingHttpClient, BillingHttpClient>("Billing");
 

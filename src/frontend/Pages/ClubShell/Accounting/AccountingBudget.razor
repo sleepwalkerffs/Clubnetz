@@ -1,0 +1,262 @@
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.Accounting
+@using Microsoft.JSInterop
+
+@inherits AccountingComponentBase
+
+@* The budget of the year (Voranschlag) next to what happened, by category and, where planned so, by cost center. *@
+
+@{
+    var basics = Store.Basics;
+    var year = Store.SelectedYear;
+    var budget = Store.Budget?.FiscalYearId == year?.Id ? Store.Budget : null;
+    var canEdit = basics?.CanManage == true && year?.Status == FiscalYearStatus.Open;
+}
+
+@if (budget is null)
+{
+    @if (Store.IsLoading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+}
+else if (lines is not null)
+{
+    <SectionCard Emoji="🎯" Title="@string.Format(L["Budget_EditTitle"], year?.Label)" Subtitle="@L["Budget_EditHint"]">
+        <Actions>
+            @if (budget.PreviousFiscalYearId is not null)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.ContentCopy" OnClick="CopyPrevious">@L["Budget_CopyPrevious"]</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            @foreach (var kind in new[] { AccountingCategoryKind.Income, AccountingCategoryKind.Expense })
+            {
+                <div class="acc-subtitle">@L[$"CategoryKind_{kind}"] · @AccountingHelpers.Amount(Sum(kind))</div>
+                <div class="acc-budget-lines">
+                    @foreach (var line in lines.Where(l => l.Kind == kind))
+                    {
+                        var current = line;
+                        <div class="acc-budget-line @(current.CostCenterId is null ? null : "acc-budget-line--sub")" @key="current">
+                            <span class="acc-budget-line__name">
+                                @(current.CostCenterId is { } costCenterId ? "🎯 " + AccountingHelpers.CostCenterName(basics, costCenterId) : AccountingHelpers.CategoryName(basics, current.CategoryId))
+                                @if (current.CostCenterId is null && Previous(budget, current.CategoryId) is { } previous and not 0)
+                                {
+                                    <span class="acc-note">@string.Format(L["Budget_PreviousActual"], AccountingHelpers.Amount(previous))</span>
+                                }
+                            </span>
+                            <MudNumericField T="decimal" @bind-Value="current.Amount" Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" Format="N2" HideSpinButtons="true"
+                                             Adornment="Adornment.Start" AdornmentText="@AccountingHelpers.CurrencySymbol" Class="acc-budget-line__amount"
+                                             aria-label="@AccountingHelpers.CategoryName(basics, current.CategoryId)" />
+                            @if (current.CostCenterId is not null)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="() => lines.Remove(current)" aria-label="@L["Entry_RemoveLine"]" />
+                            }
+                            else if (FreeCostCenters(current.CategoryId).Any())
+                            {
+                                <MudMenu Icon="@Icons.Material.Filled.CallSplit" Size="Size.Small" AriaLabel="@L["Budget_Split"]" title="@L["Budget_Split"]">
+                                    @foreach (var costCenter in FreeCostCenters(current.CategoryId))
+                                    {
+                                        <MudMenuItem OnClick="() => Split(current, costCenter.Id)">@costCenter.Name</MudMenuItem>
+                                    }
+                                </MudMenu>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            <div class="acc-budget-result">
+                <span>@L["Report_Result"]</span>
+                <b>@AccountingHelpers.SignedAmount(Sum(AccountingCategoryKind.Income) - Sum(AccountingCategoryKind.Expense))</b>
+            </div>
+            <div class="acc-actions">
+                <MudButton Variant="Variant.Text" OnClick="() => lines = null" Disabled="@Store.IsSaving">@SharedLocale["Cancel"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveBudget" Disabled="@Store.IsSaving">@SharedLocale["Save"]</MudButton>
+            </div>
+        </ChildContent>
+    </SectionCard>
+}
+else
+{
+    <SectionCard Emoji="🎯" Title="@string.Format(L["Budget_Title"], year?.Label)" Subtitle="@L["Budget_Subtitle"]">
+        <Actions>
+            @if (budget.HasBudget)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.PictureAsPdf" OnClick="DownloadPdf" Disabled="@Store.IsSaving">PDF</MudButton>
+            }
+            @if (canEdit)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" OnClick="() => Edit(budget)">@L[budget.HasBudget ? "Budget_Edit" : "Budget_Create"]</MudButton>
+            }
+        </Actions>
+        <ChildContent>
+            @if (!budget.HasBudget)
+            {
+                <div class="acc-empty">
+                    <div class="acc-empty__emoji" aria-hidden="true">🎯</div>
+                    <div class="acc-empty__title">@L["Budget_Empty"]</div>
+                    <div class="acc-empty__text">@L["Budget_EmptyHint"]</div>
+                </div>
+            }
+            else
+            {
+                <table class="acc-table">
+                    <thead>
+                        <tr>
+                            <th>@L["Category"]</th>
+                            <th class="acc-table__num">@L["Budget_Planned"]</th>
+                            <th class="acc-table__num">@L["Budget_Actual"]</th>
+                            <th class="acc-table__num acc-table__wide">@L["Budget_Difference"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var group in budget.Categories.GroupBy(c => c.Kind))
+                        {
+                            var sign = group.Key == AccountingCategoryKind.Income ? 1 : -1;
+                            <tr class="acc-table__group"><td colspan="4">@L[$"CategoryKind_{group.Key}"]</td></tr>
+                            @foreach (var category in group)
+                            {
+                                <tr>
+                                    <td>
+                                        @AccountingHelpers.CategoryName(basics, category.CategoryId)
+                                        @if (category.BudgetCents > 0)
+                                        {
+                                            <div class="acc-limit__bar acc-limit__bar--thin @(sign < 0 && category.ActualCents > category.BudgetCents ? "acc-limit__bar--over" : null)" aria-hidden="true">
+                                                <span style="width: @(Math.Clamp(category.ActualCents * 100 / category.BudgetCents, 0, 100))%"></span>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="acc-table__num">@AccountingHelpers.Amount(category.BudgetCents)</td>
+                                    <td class="acc-table__num">@AccountingHelpers.Amount(category.ActualCents)</td>
+                                    <td class="acc-table__num acc-table__wide @AccountingHelpers.AmountClass(sign * (category.ActualCents - category.BudgetCents))">@AccountingHelpers.SignedAmount(category.ActualCents - category.BudgetCents)</td>
+                                </tr>
+                                @if (category.Lines.Any(l => l.CostCenterId is not null))
+                                {
+                                    @foreach (var line in category.Lines)
+                                    {
+                                        <tr class="acc-table__sub">
+                                            <td>@(line.CostCenterId is null ? L["Budget_Rest"] : AccountingHelpers.CostCenterName(basics, line.CostCenterId))</td>
+                                            <td class="acc-table__num">@AccountingHelpers.Amount(line.BudgetCents)</td>
+                                            <td class="acc-table__num">@AccountingHelpers.Amount(line.ActualCents)</td>
+                                            <td class="acc-table__num acc-table__wide">@AccountingHelpers.SignedAmount(line.ActualCents - line.BudgetCents)</td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>@L["Report_TotalIncome"]</td>
+                            <td class="acc-table__num">@AccountingHelpers.Amount(budget.BudgetIncomeCents)</td>
+                            <td class="acc-table__num">@AccountingHelpers.Amount(budget.ActualIncomeCents)</td>
+                            <td class="acc-table__num acc-table__wide">@AccountingHelpers.SignedAmount(budget.ActualIncomeCents - budget.BudgetIncomeCents)</td>
+                        </tr>
+                        <tr>
+                            <td>@L["Report_TotalExpense"]</td>
+                            <td class="acc-table__num">@AccountingHelpers.Amount(budget.BudgetExpenseCents)</td>
+                            <td class="acc-table__num">@AccountingHelpers.Amount(budget.ActualExpenseCents)</td>
+                            <td class="acc-table__num acc-table__wide">@AccountingHelpers.SignedAmount(budget.ActualExpenseCents - budget.BudgetExpenseCents)</td>
+                        </tr>
+                        <tr class="acc-table__result">
+                            <td>@L["Report_Result"]</td>
+                            <td class="acc-table__num">@AccountingHelpers.SignedAmount(budget.BudgetIncomeCents - budget.BudgetExpenseCents)</td>
+                            <td class="acc-table__num">@AccountingHelpers.SignedAmount(budget.ActualIncomeCents - budget.ActualExpenseCents)</td>
+                            <td class="acc-table__num acc-table__wide"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+        </ChildContent>
+    </SectionCard>
+}
+
+@code {
+    private sealed class LineInput
+    {
+        public required int CategoryId { get; init; }
+        public required AccountingCategoryKind Kind { get; init; }
+        public int? CostCenterId { get; init; }
+        public decimal Amount { get; set; }
+    }
+
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    /// <summary>The plan while it is changed; <c>null</c> = only shown.</summary>
+    private List<LineInput>? lines;
+
+    protected override Task OnYearChangedAsync()
+    {
+        lines = null;
+        return Store.LoadBudget();
+    }
+
+    private static long? Previous(BudgetDto budget, int categoryId) => budget.Categories.FirstOrDefault(c => c.CategoryId == categoryId)?.PreviousActualCents;
+
+    private long Sum(AccountingCategoryKind kind) => lines?.Where(l => l.Kind == kind).Sum(l => (long)AccountingHelpers.ToCents(l.Amount)) ?? 0;
+
+    private IEnumerable<CostCenterDto> FreeCostCenters(int categoryId)
+        => (Store.Basics?.CostCenters ?? []).Where(c => !c.IsArchived && lines?.Any(l => l.CategoryId == categoryId && l.CostCenterId == c.Id) != true);
+
+    private void Edit(BudgetDto budget)
+    {
+        var planned = budget.Categories.SelectMany(c => c.Lines.Select(l => (c.CategoryId, Line: l))).ToList();
+        // Every category that is offered, and archived ones with a plan
+        lines = (Store.Basics?.Categories ?? [])
+            .Where(c => !c.IsArchived || planned.Any(p => p.CategoryId == c.Id && p.Line.BudgetCents > 0))
+            .SelectMany(c => new[] { New(c, null) }.Concat(planned.Where(p => p.CategoryId == c.Id && p.Line.CostCenterId is not null && p.Line.BudgetCents > 0).Select(p => New(c, p.Line.CostCenterId))))
+            .ToList();
+
+        LineInput New(AccountingCategoryDto category, int? costCenterId) => new()
+        {
+            CategoryId = category.Id,
+            Kind = category.Kind,
+            CostCenterId = costCenterId,
+            Amount = AccountingHelpers.ToEuros(planned.Where(p => p.CategoryId == category.Id && p.Line.CostCenterId == costCenterId).Sum(p => p.Line.BudgetCents)),
+        };
+    }
+
+    private void Split(LineInput line, int costCenterId)
+        => lines!.Insert(lines.FindLastIndex(l => l.CategoryId == line.CategoryId) + 1, new LineInput { CategoryId = line.CategoryId, Kind = line.Kind, CostCenterId = costCenterId });
+
+    /// <summary>Fills what is still empty with what happened last year.</summary>
+    private void CopyPrevious()
+    {
+        if (Store.Budget is not { } budget || lines is null)
+            return;
+
+        foreach (var line in lines.Where(l => l.CostCenterId is null && lines.Where(o => o.CategoryId == l.CategoryId).All(o => o.Amount == 0)))
+            line.Amount = AccountingHelpers.ToEuros(Math.Max(0, Previous(budget, line.CategoryId) ?? 0));
+    }
+
+    private async Task SaveBudget()
+    {
+        if (lines is null || Store.SelectedYear is not { } year)
+            return;
+
+        var model = new SaveBudgetModel
+        {
+            Lines = lines.Where(l => l.Amount > 0).Select(l => new SaveBudgetLineModel { CategoryId = l.CategoryId, CostCenterId = l.CostCenterId, AmountCents = AccountingHelpers.ToCents(l.Amount) }).ToList(),
+        };
+        var result = await Store.SaveBudget(year.Id, model);
+        if (!result.Success)
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+            return;
+        }
+
+        lines = null;
+        Snackbar.Add(L["Saved"], Severity.Success);
+    }
+
+    private async Task DownloadPdf()
+    {
+        if (Store.SelectedYear is { } year)
+            await JsRuntime.Save(await Store.GetBudgetPdf(year.Id), Snackbar, BackendLocale);
+    }
+}

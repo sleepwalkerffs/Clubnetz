@@ -470,7 +470,7 @@ public class AccountingTests(TestFixture fixture) : TestBase(fixture)
         receipt.ContentType.Should().Be("application/pdf");
         receipt.Size.Should().Be(1234);
         receipt.EntryId.Should().BeNull();
-        var file = await SendAsync(new GetAccountingReceiptFile(ClubId, receipt.Id));
+        var file = await SendAsync(new GetAccountingReceiptFile(ClubId, receipt.Id, IsManager: true));
         file.Data.Should().HaveCount(1234);
         file.FileName.Should().Be("Rechnung Platzpflege.PDF");
 

@@ -30,19 +30,19 @@ public static class InvoicePdf
     private sealed record Texts(
         string Invoice, string Number, string Date, string Due, string ServicePeriod, string Pos, string Description, string Quantity, string UnitPrice,
         string Amount, string Total, string PayTitle, string PayText, string Reference, string QrCaption, string Draft, string Cancelled, string Paid, string Page, string Zvr,
-        string Ein, string AccountNumber, string RoutingNumber, string Beneficiary);
+        string Ein, string AccountNumber, string RoutingNumber, string Beneficiary, string VatNumber, string Net, string Vat);
 
     private static readonly Texts German = new(
         "Rechnung", "Rechnungsnummer", "Rechnungsdatum", "Zahlbar bis", "Leistungszeitraum", "Pos.", "Beschreibung", "Menge", "Einzelpreis",
         "Betrag", "Gesamtbetrag", "Zahlung", "Bitte überweise den Gesamtbetrag bis {0} auf folgendes Konto:", "Verwendungszweck",
         "Zahlen mit Code: mit der Banking-App scannen", "ENTWURF", "STORNIERT", "BEZAHLT", "Seite {0} von {1}", "ZVR-Zahl",
-        "EIN", "Kontonummer", "Routing Number", "Empfänger");
+        "EIN", "Kontonummer", "Routing Number", "Empfänger", "UID/Steuernummer", "Nettobetrag", "{0} USt. auf {1}");
 
     private static readonly Texts English = new(
         "Invoice", "Invoice number", "Invoice date", "Due", "Service period", "No.", "Description", "Qty", "Unit price",
         "Amount", "Total", "Payment", "Please transfer the total by {0} to this account:", "Reference",
         "Scan with your banking app to pay", "DRAFT", "CANCELLED", "PAID", "Page {0} of {1}", "ZVR",
-        "EIN", "Account number", "Routing number", "Beneficiary");
+        "EIN", "Account number", "Routing number", "Beneficiary", "VAT/tax number", "Net amount", "{0} VAT on {1}");
 
     public static byte[] Render(InvoicePdfData data)
     {
@@ -111,6 +111,8 @@ public static class InvoicePdf
         // The register number of the club: the ZVR number in Austria, the EIN (Employer Identification Number) in the United States
         if (settings.ZvrNumber is { } zvr)
             Detail(data.Region.IsUnitedStates ? texts.Ein : texts.Zvr, zvr);
+        if (settings.VatNumber is { } vatNumber)
+            Detail(texts.VatNumber, vatNumber);
 
         // ---------- recipient ----------
         y = Math.Max(y, detailY) + 28;
@@ -212,8 +214,30 @@ public static class InvoicePdf
             y = lineY + 5;
         }
 
+        // The prices are gross: net amount and VAT by rate, then the total. An exempt line (0 %) is listed too
+        var rates = invoice.Lines.Where(l => l.VatRateBp is not null).GroupBy(l => l.VatRateBp!.Value).OrderByDescending(g => g.Key)
+            .Select(g => (Rate: g.Key, Gross: g.Sum(l => (long)l.TotalCents)))
+            .Select(g => (g.Rate, g.Gross, Vat: Domain.Accounting.Vat.Included(g.Gross, g.Rate)))
+            .ToList();
+        if (y + rates.Count * 14 + 30 > bottomLimit)
+            NewPage(header: false);
+
         Rule(canvas, y - 4, Margin, right);
         y += 12;
+        if (rates.Count > 0)
+        {
+            Text(canvas, texts.Net, colUnit, y, 9.5f, color: Muted, align: SKTextAlign.Right);
+            Text(canvas, Money(invoice.TotalCents - rates.Sum(r => r.Vat)), colAmount, y, 9.5f, color: Ink, align: SKTextAlign.Right);
+            y += 14;
+            foreach (var (rate, gross, vat) in rates)
+            {
+                var percent = (rate / 100m).ToString("0.##", culture) + " %";
+                Text(canvas, string.Format(culture, texts.Vat, percent, Money(gross - vat)), colUnit, y, 9.5f, color: Muted, align: SKTextAlign.Right);
+                Text(canvas, Money(vat), colAmount, y, 9.5f, color: Ink, align: SKTextAlign.Right);
+                y += 14;
+            }
+            y += 4;
+        }
         Text(canvas, texts.Total, colUnit, y, 12, bold: true, Ink, SKTextAlign.Right);
         Text(canvas, Money(invoice.TotalCents), colAmount, y, 12, bold: true, Ink, SKTextAlign.Right);
         y += 30;

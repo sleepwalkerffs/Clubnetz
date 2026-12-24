@@ -9,7 +9,7 @@ namespace Bookennis.Client.Services.Store.Accounting;
 /// The accounting of the club (Finances): treasurers and admins keep the books, auditors read them and record their audit.
 /// Holds what the pages pick from (fiscal years, money accounts, categories, cost centers) and the data of the selected fiscal year.
 /// </summary>
-public interface IAccountingStore : ISemaphoreStore
+public partial interface IAccountingStore : ISemaphoreStore
 {
     /// <summary>Raised whenever something was (re)loaded or saved.</summary>
     event Action? OnAccountingChanged;

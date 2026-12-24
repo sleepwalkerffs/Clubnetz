@@ -116,6 +116,12 @@ public class DemoResetTests(TestFixture fixture) : TestBase(fixture)
             (await context.MembershipOrders.CountAsync(o => o.ClubId == club.Id)).Should().BeGreaterThan(10);
             (await context.AccountingEntries.CountAsync(e => e.ClubId == club.Id)).Should().BeGreaterThan(10);
             (await context.Families.CountAsync(f => f.ClubId == club.Id)).Should().Be(1);
+
+            // The treasurer has a budget and a receipt with its file that the member sent
+            (await context.BudgetLines.CountAsync(l => l.ClubId == club.Id)).Should().BeGreaterThan(5);
+            var claim = await context.ExpenseClaims.SingleAsync(c => c.ClubId == club.Id);
+            claim.MemberId.Should().Be(member.Id);
+            (await context.AccountingReceipts.CountAsync(r => r.ExpenseClaimId == claim.Id)).Should().Be(1);
         }
     }
 

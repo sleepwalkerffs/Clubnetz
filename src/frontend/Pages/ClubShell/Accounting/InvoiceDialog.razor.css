@@ -46,6 +46,17 @@
     grid-template-areas: "text qty price total remove" "category cost-center cost-center . .";
 }
 
+/* With VAT: the rate stands next to the category (and below the cost center) */
+.invoice-line--vat {
+    grid-template-areas: "text qty price total remove" "category category vat . .";
+}
+
+.invoice-line--vat:has(.invoice-line__cost-center) {
+    grid-template-areas: "text qty price total remove" "category cost-center cost-center vat vat";
+}
+
+.invoice-line__vat { grid-area: vat; min-width: 0; }
+
 .invoice-line ::deep .invoice-line__text { grid-area: text; }
 .invoice-line ::deep .invoice-line__qty { grid-area: qty; }
 .invoice-line ::deep .invoice-line__price { grid-area: price; }
@@ -83,5 +94,13 @@
         grid-template-areas: "text text remove" "qty price price" "category category category" "cost-center cost-center cost-center" ". total total";
         padding-bottom: 8px;
         border-bottom: 1px dashed var(--mud-palette-lines-default);
+    }
+
+    .invoice-line--vat {
+        grid-template-areas: "text text remove" "qty price price" "category category category" "vat vat vat" ". total total";
+    }
+
+    .invoice-line--vat:has(.invoice-line__cost-center) {
+        grid-template-areas: "text text remove" "qty price price" "category category category" "cost-center cost-center cost-center" "vat vat vat" ". total total";
     }
 }

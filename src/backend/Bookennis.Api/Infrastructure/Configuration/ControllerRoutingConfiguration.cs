@@ -69,7 +69,7 @@ public static class ControllerRoutingConfiguration
         services.AddCors(options =>
         {
             if (builder.Environment.IsDevelopment())
-                options.AddDefaultPolicy(policy => policy.WithOrigins("https://localhost:7026").AllowAnyMethod().AllowAnyHeader().AllowCredentials());
+                options.AddDefaultPolicy(policy => policy.WithOrigins(SameOriginWritesConfiguration.DevelopmentClientOrigin).AllowAnyMethod().AllowAnyHeader().AllowCredentials());
         });
     }
 }

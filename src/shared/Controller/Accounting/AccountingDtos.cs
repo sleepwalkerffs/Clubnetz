@@ -97,6 +97,8 @@ public record AccountingDto
 
     /// <summary>IANA id of the club's time zone.</summary>
     public string TimeZoneId { get; init; } = "Europe/Vienna";
+
+    public AccountingOptionsDto Options { get; init; } = new();
 }
 
 public record FiscalYearDto
@@ -146,6 +148,9 @@ public record MoneyAccountDto
     /// <summary>The 9-digit ABA routing number of <see cref="AccountNumber"/>.</summary>
     public string? RoutingNumber { get; init; }
 
+    /// <summary>The number of the account in the books of the tax adviser, for the exports.</summary>
+    public string? LedgerNumber { get; init; }
+
     public required bool IsArchived { get; init; }
     public required int SortOrder { get; init; }
 
@@ -160,6 +165,13 @@ public record AccountingCategoryDto
     public string? Number { get; init; }
     public required string Name { get; init; }
     public required TaxSphere TaxSphere { get; init; }
+
+    /// <summary>The VAT rate new lines start with, in basis points.</summary>
+    public int? VatRateBp { get; init; }
+
+    /// <summary>An income category for donations.</summary>
+    public bool IsDonation { get; init; }
+
     public required bool IsArchived { get; init; }
 
     /// <summary>Entries use it: it can only be archived, not deleted, and it stays income or expense.</summary>
@@ -195,6 +207,10 @@ public record SaveMoneyAccountModel
     public string? AccountNumber { get; init; }
 
     public string? RoutingNumber { get; init; }
+
+    /// <summary>Up to 9 digits.</summary>
+    public string? LedgerNumber { get; init; }
+
     public int SortOrder { get; init; }
     public bool IsArchived { get; init; }
 }
@@ -206,6 +222,8 @@ public record SaveAccountingCategoryModel
     public string? Number { get; init; }
     public string? Name { get; init; }
     public TaxSphere TaxSphere { get; init; }
+    public int? VatRateBp { get; init; }
+    public bool IsDonation { get; init; }
     public bool IsArchived { get; init; }
 }
 
@@ -244,6 +262,9 @@ public record AccountingEntryLineDto
 
     /// <summary>In the direction of the category (an income adds, an expense takes away); negative for a refund.</summary>
     public required int AmountCents { get; init; }
+
+    /// <summary>VAT in the (gross) amount in basis points (2000 = 20 %); <c>null</c> = none.</summary>
+    public int? VatRateBp { get; init; }
 }
 
 public record AccountingEntryDto
@@ -333,6 +354,9 @@ public record SaveAccountingEntryLineModel
     public int CategoryId { get; init; }
     public int? CostCenterId { get; init; }
     public int AmountCents { get; init; }
+
+    /// <summary>VAT in the (gross) amount in basis points (2000 = 20 %); <c>null</c> = none.</summary>
+    public int? VatRateBp { get; init; }
 }
 
 /// <summary>Body of <c>POST Accounting/entries/{id}/cancel</c>.</summary>
@@ -383,11 +407,17 @@ public record AccountingSummaryDto
     /// <summary>Receipts waiting in the inbox (all years).</summary>
     public required int ReceiptsInInbox { get; init; }
 
+    /// <summary>Receipts from members the treasurer has to look at or still has to pay and book (all years).</summary>
+    public int OpenExpenseClaims { get; init; }
+
     /// <summary>Suggested entries of this year still waiting to be booked or dismissed.</summary>
     public int OpenProposals { get; init; }
 
     /// <summary>Imported bank lines of this year neither matched nor ignored.</summary>
     public int OpenBankLines { get; init; }
+
+    /// <summary>The same of all years: the number on the tab.</summary>
+    public int OpenBankLinesTotal { get; init; }
 }
 
 public record MoneyAccountBalanceDto

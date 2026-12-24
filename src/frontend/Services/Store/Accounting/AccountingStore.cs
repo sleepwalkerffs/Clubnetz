@@ -5,7 +5,7 @@ using Bookennis.Shared.Controller.Accounting;
 
 namespace Bookennis.Client.Services.Store.Accounting;
 
-public class AccountingStore(IAccountingHttpClient httpClient) : SemaphoreStore, IAccountingStore
+public partial class AccountingStore(IAccountingHttpClient httpClient) : SemaphoreStore, IAccountingStore
 {
     private int? selectedYearId;
 
@@ -308,7 +308,7 @@ public class AccountingStore(IAccountingHttpClient httpClient) : SemaphoreStore,
         {
             var result = await httpClient.ImportBankStatement(moneyAccountId, content, fileName, layout, cancellationToken);
             if (result is { Success: true, Dto.NeedsCsvLayout: false })
-                await ReloadBank();
+                await Task.WhenAll(ReloadBank(), LoadSummary());
 
             return result;
         }, nameof(ImportBankStatement));
@@ -371,7 +371,7 @@ public class AccountingStore(IAccountingHttpClient httpClient) : SemaphoreStore,
         {
             var result = await httpClient.IgnoreBankTransaction(bankTransactionId, cancellationToken);
             if (result.Success)
-                await ReloadBank();
+                await Task.WhenAll(ReloadBank(), LoadSummary());
 
             return result;
         }, nameof(IgnoreBankTransaction));
@@ -381,7 +381,7 @@ public class AccountingStore(IAccountingHttpClient httpClient) : SemaphoreStore,
         {
             var result = await httpClient.ReopenBankTransaction(bankTransactionId, cancellationToken);
             if (result.Success)
-                await ReloadBank();
+                await Task.WhenAll(ReloadBank(), LoadSummary());
 
             return result;
         }, nameof(ReopenBankTransaction));
@@ -504,7 +504,7 @@ public class AccountingStore(IAccountingHttpClient httpClient) : SemaphoreStore,
 
     private async Task AfterEntryChanged()
     {
-        await Task.WhenAll(LoadSummary(), LoadInbox(), Entries is null ? Task.CompletedTask : LoadEntries(Filter));
+        await Task.WhenAll(LoadSummary(), LoadInbox(), Entries is null ? Task.CompletedTask : LoadEntries(Filter), ReloadExpenseClaims());
         // Categories and accounts become "used"
         await Load();
     }
