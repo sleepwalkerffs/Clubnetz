@@ -42,7 +42,7 @@ public record GetPermissionGrants(int ClubId, int? MemberId) : IQuery<GetPermiss
 
             return new GetPermissionGrantsResult
             {
-                Grants = rows.Select(r => new PermissionGrantDto
+                Grants = rows.Where(r => r.Permission != Bookennis.Api.Data.EntityConfigurations.PermissionTextConverter.Unknown).Select(r => new PermissionGrantDto
                 {
                     Id = r.Id,
                     MemberId = r.MemberId,

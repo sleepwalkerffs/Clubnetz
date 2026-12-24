@@ -30,7 +30,7 @@ public static class PermissionEvaluator
             : [];
 
         var cells = isCustom
-            ? rows.Select(r => (r.Role, r.Permission))
+            ? rows.Where(r => r.Permission != Bookennis.Api.Data.EntityConfigurations.PermissionTextConverter.Unknown).Select(r => (r.Role, r.Permission))
             : PermissionCatalog.DefaultMatrix().Select(c => (c.Role, c.Permission));
 
         return cells.GroupBy(c => c.Role).ToDictionary(g => g.Key, g => g.Select(c => c.Permission).ToHashSet());
