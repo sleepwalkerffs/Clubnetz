@@ -1,0 +1,145 @@
+/* ===== Menu of the accounting (AccountingMenu.razor) ===== */
+/* By the width of the page, not of the window: the drawer of the app can be open or closed next to it */
+
+.acc-layout {
+  container: accounting / inline-size;
+}
+
+.acc-layout__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.acc-layout__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.acc-nav__toggle,
+.acc-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  color: var(--mud-palette-text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acc-nav__toggle {
+  border: 1px solid var(--mud-palette-lines-default);
+  background: var(--mud-palette-surface);
+  font-weight: 600;
+}
+
+.acc-nav__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.acc-nav__list {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acc-nav__list--open {
+  display: flex;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: 16px;
+  background: var(--mud-palette-surface);
+}
+
+.acc-nav__title {
+  padding: 2px 12px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--mud-palette-text-secondary);
+}
+
+.acc-nav__link .mud-icon-root {
+  color: var(--mud-palette-text-secondary);
+}
+
+.acc-nav__link:hover {
+  background: var(--mud-palette-action-default-hover);
+}
+
+.acc-nav__toggle:focus-visible,
+.acc-nav__link:focus-visible {
+  outline: 2px solid var(--mud-palette-primary);
+  outline-offset: -2px;
+}
+
+.acc-nav__link[aria-current="page"] {
+  background: var(--mud-palette-primary-hover);
+  font-weight: 600;
+}
+
+.acc-nav__link[aria-current="page"] .mud-icon-root {
+  color: var(--mud-palette-primary);
+}
+
+.acc-nav__count {
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--mud-palette-warning);
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The open list takes the place of the page: nothing jumps below it */
+.acc-nav:has(.acc-nav__list--open) + .acc-layout__content {
+  display: none;
+}
+
+@container accounting (min-width: 900px) {
+  .acc-layout__grid {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .acc-nav__toggle {
+    display: none;
+  }
+
+  .acc-nav__list,
+  .acc-nav__list--open {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .acc-nav__link {
+    min-height: 36px;
+    padding: 4px 12px;
+  }
+
+  .acc-nav:has(.acc-nav__list--open) + .acc-layout__content {
+    display: flex;
+  }
+}
+
+@media print {
+  .acc-layout__grid {
+    display: block;
+  }
+}

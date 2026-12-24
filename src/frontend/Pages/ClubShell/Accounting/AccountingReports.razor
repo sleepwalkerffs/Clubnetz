@@ -16,7 +16,6 @@
 }
 
 <div class="acc-toolbar no-print">
-    <ChoiceChips TItem="ReportView" Items="@Views" Value="@view" ValueChanged="OnViewChanged" TextFunc="@(v => L[$"Report_{v}"])" />
     <div class="acc-toolbar__end">
         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PictureAsPdf" OnClick="DownloadAnnualReport" Disabled="@Store.IsSaving">@L["Report_Print"]</MudButton>
         <MudMenu Label="@L["Export"]" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.TableView" EndIcon="@Icons.Material.Filled.ExpandMore" Disabled="@Store.IsSaving"
@@ -32,7 +31,7 @@
     </div>
 </div>
 
-@if (view == ReportView.IncomeStatement)
+@if (Page == AccountingPage.Income)
 {
     @if (Store.IncomeStatement is not { } statement)
     {
@@ -128,7 +127,7 @@
     }
 }
 
-@if (view == ReportView.MoneyAccounts)
+@if (Page == AccountingPage.Assets)
 {
     @if (Store.Summary is { } summary)
     {
@@ -224,7 +223,7 @@
     </SectionCard>
 }
 
-@if (view == ReportView.CostCenters)
+@if (Page == AccountingPage.CostCenters)
 {
     @if (Store.CostCenterReport is not { } report)
     {
@@ -261,43 +260,13 @@
     }
 }
 
-@if (view == ReportView.Budget)
-{
-    <AccountingBudget />
-}
-
-@if (view == ReportView.Vat)
-{
-    <AccountingVatReport />
-}
-
-@if (view == ReportView.Donations)
-{
-    <AccountingDonations />
-}
-
 @code {
-    private enum ReportView
-    {
-        IncomeStatement,
-        MoneyAccounts,
-        CostCenters,
-        Budget,
-        Vat,
-        Donations,
-    }
-
-    /// <summary>VAT only for clubs that charge it; donors (addresses, birth dates) only for who keeps the books.</summary>
-    private ReportView[] Views => Enum.GetValues<ReportView>()
-        .Where(v => v != ReportView.Vat || Store.Basics?.Options.ChargesVat == true)
-        .Where(v => v != ReportView.Donations || Store.Basics?.CanManage == true)
-        .ToArray();
+    /// <summary>The report to show: income and expenses, the assets or the cost centers.</summary>
+    [Parameter, EditorRequired] public AccountingPage Page { get; set; }
 
     [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
-
-    private ReportView view = ReportView.IncomeStatement;
 
     /// <summary>The statement by tax sphere; a US club has no spheres: one group (income first, then expenses).</summary>
     private static IEnumerable<(IncomeStatementSphereDto? Sphere, IEnumerable<IncomeStatementCategoryDto> Lines)> Groups(IncomeStatementDto statement)
@@ -311,12 +280,6 @@
         await Task.WhenAll(Store.LoadReports(), Store.Summary is null ? Store.LoadSummary() : Task.CompletedTask);
         if (sheetAccountId is { } accountId)
             await Store.LoadAccountSheet(accountId);
-    }
-
-    private Task OnViewChanged(ReportView value)
-    {
-        view = value;
-        return Task.CompletedTask;
     }
 
     private async Task OnSheetAccountChanged(int? accountId)

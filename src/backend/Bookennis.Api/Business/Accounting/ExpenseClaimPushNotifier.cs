@@ -25,7 +25,7 @@ public class ExpenseClaimPushNotifier(AppDbContext context, IPushNotificationSer
     {
         var claim = await Load(expenseClaimId, cancellationToken);
         var treasurers = await PermissionHolders.MemberIds(context, claim.ClubId, Permission.AccountingManage, cancellationToken);
-        await Notify(claim, treasurers, byUserId, "ExpenseClaimSent_Title", $"/clubs/{claim.ClubId}/finances?tab=receipts", cancellationToken);
+        await Notify(claim, treasurers, byUserId, "ExpenseClaimSent_Title", $"/clubs/{claim.ClubId}/finances/receipts", cancellationToken);
     }
 
     public async Task ClaimDecided(int expenseClaimId, int byUserId, CancellationToken cancellationToken)

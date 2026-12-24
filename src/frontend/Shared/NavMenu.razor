@@ -1,5 +1,7 @@
 @using Bookennis.Client.Localization
 @using Bookennis.Client.Localization.Navigation
+@using Bookennis.Client.Localization.Pages.Accounting
+@using Bookennis.Client.Pages.ClubShell.Accounting
 @using Bookennis.Client.Services
 @using Bookennis.Client.Services.HttpClients.Account
 @using Bookennis.Client.Services.Store.Badges
@@ -12,6 +14,7 @@
 @using Bookennis.Client.Services.Store.Search
 @using Bookennis.Shared.Controller.Shared
 @using Bookennis.Shared.Controller.Billing
+@using Bookennis.Shared.Utils
 @using System.Globalization
 
 @using System.Text.Json
@@ -136,6 +139,8 @@
     private IStringLocalizer<NavigationLocale> Locale { get; set; } = null!;
     [Inject]
     private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject]
+    private IStringLocalizer<AccountingLocale> AccountingLocale { get; set; } = null!;
 
     [Inject]
     private IJSRuntime JS { get; set; } = null!;
@@ -209,9 +214,24 @@
 
             return Sections.SelectMany(s => s.Items.Select(i => ToPage(i, null)))
                 .Concat(StaffGroups.SelectMany(g => g.Items.Where(i => !i.Upsell).Select(i => ToPage(i, g.Title))))
+                .Concat(AccountingSearchPages)
                 .ToList();
         }
     }
+
+    /// <summary>
+    /// The pages of the accounting have their own menu there. Whether the club charges VAT is only known there, so who can
+    /// switch it on always finds that page (the accounting leads to the options then); a US club has no VAT.
+    /// </summary>
+    private IEnumerable<NavSearch.Page> AccountingSearchPages
+        => !Module(ClubModule.Accounting) || !Can(Bookennis.Shared.Controller.Permissions.Permission.AccountingRead)
+            ? []
+            : AccountingPages.All
+                .Where(p => p.Page != AccountingPage.Overview
+                            && AccountingPages.IsVisible(p.Page, Can(Bookennis.Shared.Controller.Permissions.Permission.AccountingManage),
+                                chargesVat: Can(Bookennis.Shared.Controller.Permissions.Permission.AccountingManage) && !RegionalCulture.Current.IsUnitedStates, hasOptions: !RegionalCulture.Current.IsUnitedStates))
+                .Select(p => new NavSearch.Page(AccountingPages.Url(ClubProfileStore.SelectedClubId, p.Page), p.Icon,
+                    $"{Locale["Finances"]} · {AccountingLocale[p.Label]}", Locale[$"Keywords_finances-{p.Slug}"]));
 
     private bool Has(MemberRole role) => ClubProfileStore.Roles.Contains(role);
 

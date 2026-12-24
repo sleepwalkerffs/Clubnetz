@@ -121,7 +121,7 @@
     <value>Buchhaltung einrichten</value>
   </data>
   <data name="SetUp_Done" xml:space="preserve">
-    <value>Die Buchhaltung ist eingerichtet. Trag unter Einrichtung die Anfangsbestände ein.</value>
+    <value>Die Buchhaltung ist eingerichtet. Trag unter Einrichtung, Rechnungsjahre die Anfangsbestände ein.</value>
   </data>
   <data name="Overview_Income" xml:space="preserve">
     <value>Einnahmen</value>
@@ -619,7 +619,7 @@
     <value>z. B. Jugend, Herren 1, Platzsanierung</value>
   </data>
   <data name="Tab_Reconcile" xml:space="preserve">
-    <value>Abgleich</value>
+    <value>Bankabgleich</value>
   </data>
   <data name="Overview_Proposals" xml:space="preserve">
     <value>{0} Buchungsvorschläge warten auf dich</value>
@@ -748,7 +748,7 @@
     <value>Wähl zuerst das Bankkonto.</value>
   </data>
   <data name="Bank_NoAccount" xml:space="preserve">
-    <value>Leg unter Einrichtung ein Bankkonto an, um Auszüge zu importieren.</value>
+    <value>Leg unter Einrichtung, Geldkonten ein Bankkonto an, um Auszüge zu importieren.</value>
   </data>
   <data name="Bank_Empty" xml:space="preserve">
     <value>Alle Zeilen sind zugeordnet</value>
@@ -1226,7 +1226,7 @@
     <value>Wähl ein Geldkonto der Art „Zahlungsanbieter“: Onlinezahlungen liegen bis zur Auszahlung bei Stripe.</value>
   </data>
   <data name="Automation_NoProvider" xml:space="preserve">
-    <value>Leg zuerst unter Einrichtung ein Geldkonto der Art „Zahlungsanbieter“ an.</value>
+    <value>Leg zuerst unter Einrichtung, Geldkonten ein Geldkonto der Art „Zahlungsanbieter“ an.</value>
   </data>
   <data name="SetUp_Subtitle_Us" xml:space="preserve">
     <value>Einnahmen und Ausgaben und eine Übersicht der Geldkonten, für Vorstand und Jahresversammlung</value>
@@ -1340,7 +1340,7 @@ Ashburn, VA 20147</value>
   <data name="VatReport_Note" xml:space="preserve"><value>Berechnet aus den gebuchten Bruttobeträgen. Reverse Charge und Einkäufe aus anderen EU-Ländern sind nicht enthalten, und Vorsteuer zählt nur, wenn euer Verein sie abziehen darf. Es wird nichts an das Finanzamt geschickt.</value></data>
   <data name="Categories_VatHint" xml:space="preserve"><value>Neue Zeilen mit dieser Kategorie starten mit diesem Satz.</value></data>
   <data name="Categories_Donation" xml:space="preserve"><value>Spenden</value></data>
-  <data name="Categories_DonationHint" xml:space="preserve"><value>Buchungen mit dieser Kategorie stehen unter Berichte, Spenden.</value></data>
+  <data name="Categories_DonationHint" xml:space="preserve"><value>Buchungen mit dieser Kategorie stehen unter Planung &amp; Steuern, Spenden.</value></data>
   <data name="Accounts_LedgerNumber" xml:space="preserve"><value>Kontonummer beim Steuerberater</value></data>
   <data name="Accounts_LedgerNumberHint" xml:space="preserve"><value>Für den DATEV-Export, z. B. 1200. Dein Steuerberater kennt sie.</value></data>
   <data name="InvoiceSettings_VatNumber" xml:space="preserve"><value>UID- oder Steuernummer</value></data>
@@ -1540,4 +1540,8 @@ Ashburn, VA 20147</value>
   <data name="Donations_CertificateCancelled" xml:space="preserve"><value>Bestätigung {0}, storniert</value></data>
   <data name="My_Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="My_DeleteTitle" xml:space="preserve"><value>Beleg löschen?</value></data>
+  <data name="Group_Daily" xml:space="preserve"><value>Laufendes</value></data>
+  <data name="Group_Planning" xml:space="preserve"><value>Planung &amp; Steuern</value></data>
+  <data name="TaxLimits_Failed" xml:space="preserve"><value>Die Steuergrenzen konnten nicht geladen werden. Bitte versuch es noch einmal.</value></data>
+  <data name="TaxLimits_NoneReadOnly" xml:space="preserve"><value>Es werden keine Grenzen beobachtet.</value></data>
 </root>

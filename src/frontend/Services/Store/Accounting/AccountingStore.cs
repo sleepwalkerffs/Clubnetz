@@ -50,6 +50,7 @@ public partial class AccountingStore(IAccountingHttpClient httpClient) : Semapho
         IncomeStatement = null;
         CostCenterReport = null;
         AccountSheet = null;
+        TaxLimits = null;
         OnAccountingChanged?.Invoke();
         await LoadSummary();
     }

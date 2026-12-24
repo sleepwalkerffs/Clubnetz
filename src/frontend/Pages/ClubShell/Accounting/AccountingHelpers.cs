@@ -14,8 +14,6 @@ public static class AccountingHelpers
     /// <summary>Treasurers and admins keep the books (same as the backend policy <c>AccountingManager</c>).</summary>
     public static bool CanManage(IEnumerable<MemberRole> roles) => roles.Any(r => r is MemberRole.Admin or MemberRole.Treasurer);
 
-    public static string Url(int clubId) => $"/clubs/{clubId}/finances";
-
     private static Country country = Country.Austria;
     private static string currency = RegionalCulture.DefaultCurrency;
     private static TimeZoneInfo? timeZone;
@@ -157,16 +155,4 @@ public static class AccountingHelpers
         => account.Iban is { } iban ? Iban(iban)
             : account.AccountNumber is { } number ? $"••••{number[^Math.Min(4, number.Length)..]} · {account.RoutingNumber}"
             : null;
-}
-
-/// <summary>The tabs of the finances page.</summary>
-public enum AccountingTab
-{
-    Overview,
-    Entries,
-    Receipts,
-    Invoices,
-    Reconcile,
-    Reports,
-    Settings,
 }

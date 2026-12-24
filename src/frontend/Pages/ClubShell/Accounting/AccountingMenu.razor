@@ -1,0 +1,74 @@
+@inherits AccountingComponentBase
+
+@* The menu of the accounting: next to the page where there is room, else a button with the open page that shows the list (accounting-menu.css). *@
+
+@{
+    var current = AccountingPages.Info(Page);
+}
+
+<nav class="acc-nav no-print" aria-label="@L["Page_Title"]">
+    <button type="button" class="acc-nav__toggle" aria-expanded="@(open ? "true" : "false")" aria-controls="acc-nav-list" @onclick="() => open = !open" @ref="toggle">
+        <MudIcon Icon="@current.Icon" Size="Size.Small" />
+        <span class="acc-nav__text">@L[current.Label]</span>
+        <MudIcon Icon="@(open ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" Size="Size.Small" />
+    </button>
+    <div id="acc-nav-list" class="acc-nav__list @(open ? "acc-nav__list--open" : null)">
+        @foreach (var (title, pages) in AccountingPages.Groups)
+        {
+            <div class="acc-nav__group">
+                @if (title is not null)
+                {
+                    <div class="acc-nav__title">@L[title]</div>
+                }
+                @foreach (var item in pages.Where(p => IsVisible(p.Page)))
+                {
+                    var (count, hint) = Badge(item.Page);
+                    <a class="acc-nav__link" href="@AccountingPages.Url(ClubId, item.Page)" aria-current="@(item.Page == Page ? "page" : null)" @onclick="Close" @key="item.Page">
+                        <MudIcon Icon="@item.Icon" Size="Size.Small" />
+                        <span class="acc-nav__text">@L[item.Label]</span>
+                        @if (count > 0)
+                        {
+                            <span class="acc-nav__count" title="@hint">@count</span>
+                        }
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public int ClubId { get; set; }
+
+    /// <summary>The open page.</summary>
+    [Parameter, EditorRequired] public AccountingPage Page { get; set; }
+
+    [Parameter, EditorRequired] public Func<AccountingPage, bool> IsVisible { get; set; } = null!;
+
+    /// <summary>Only matters where there is no room for the menu next to the page.</summary>
+    private bool open;
+
+    private ElementReference toggle;
+
+    private int OpenClaims => Store.Basics?.CanManage == true ? Store.Summary?.OpenExpenseClaims ?? 0 : 0;
+
+    /// <summary>What waits on a page.</summary>
+    private (int Count, string? Hint) Badge(AccountingPage page) => page switch
+    {
+        AccountingPage.Receipts => (Store.Inbox.Count + OpenClaims, null),
+        AccountingPage.Reconcile => (Store.Proposals.Count + (Store.Summary?.OpenBankLinesTotal ?? 0), null),
+        AccountingPage.Invoices when Store.Invoices?.OverdueCount is > 0 and var overdue
+            => (overdue, string.Format(L[overdue == 1 ? "Overview_OverdueOne" : "Overview_Overdue"], overdue)),
+        _ => (0, null),
+    };
+
+    /// <summary>The list closes with the link that had the focus: the button keeps it (it can't be focused while the menu is always visible).</summary>
+    private async Task Close()
+    {
+        if (!open)
+            return;
+
+        open = false;
+        await toggle.FocusAsync(preventScroll: true);
+    }
+}

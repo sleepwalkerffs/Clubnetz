@@ -6,7 +6,7 @@
 
 @inherits AccountingComponentBase
 
-@* The setup of the books: fiscal years (open, close, audit), money accounts, categories and cost centers. *@
+@* The setup of the books, a page each: fiscal years (open, close, audit), money accounts, categories with the cost centers. *@
 
 @{
     var basics = Store.Basics;
@@ -14,7 +14,7 @@
     var canAudit = basics?.CanAudit == true;
 }
 
-@if (basics is not null)
+@if (basics is not null && Page == AccountingPage.Years)
 {
     <SectionCard Emoji="📅" Title="@L["Years_Title"]" Subtitle="@L["Years_Subtitle"]">
         <Actions>
@@ -68,9 +68,10 @@
             </div>
         </ChildContent>
     </SectionCard>
+}
 
-    <AccountingOptionsCard />
-
+@if (basics is not null && Page == AccountingPage.Accounts)
+{
     <SectionCard Emoji="🏦" Title="@L["Accounts_Title"]" Subtitle="@L["Accounts_Subtitle"]">
         <Actions>
             @if (canManage)
@@ -98,7 +99,10 @@
             </div>
         </ChildContent>
     </SectionCard>
+}
 
+@if (basics is not null && Page == AccountingPage.Categories)
+{
     <SectionCard Emoji="🗂️" Title="@L["Categories_Title"]" Subtitle="@L[AccountingHelpers.Regional("Categories_Subtitle")]">
         <Actions>
             @if (canManage)
@@ -169,6 +173,9 @@
 }
 
 @code {
+    /// <summary>The part to show: the fiscal years, the money accounts or the categories.</summary>
+    [Parameter, EditorRequired] public AccountingPage Page { get; set; }
+
     [Inject] private IDialogService DialogService { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<SharedLocale> SharedLocale { get; set; } = null!;
