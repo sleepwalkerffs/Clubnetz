@@ -10,7 +10,7 @@ public interface IAuditHttpClient
 
     public Task<HttpResult<FileDownload>> Export(AuditEventFilter filter, CancellationToken cancellationToken = default);
 
-    public Task<HttpResult<AuditEventDetail>> GetEvent(long id, CancellationToken cancellationToken = default);
+    public Task<HttpResult<AuditEventDetail>> GetEvent(long id, int utcOffsetMinutes, CancellationToken cancellationToken = default);
 
     public Task<HttpResult<AuditFilterOptions>> GetOptions(CancellationToken cancellationToken = default);
 }

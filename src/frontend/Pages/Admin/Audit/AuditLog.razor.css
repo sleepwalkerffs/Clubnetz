@@ -98,6 +98,82 @@
     background: color-mix(in srgb, var(--mud-palette-error) 15%, transparent);
 }
 
+/* A request and what it changed: the changes hang below the command, indented under its title */
+.audit-group {
+    display: flex;
+    flex-direction: column;
+    padding: 0 8px 8px 56px;
+}
+
+.audit-group__toggle {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 8px;
+    background: var(--mud-palette-background-gray);
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--mud-palette-text-secondary);
+    text-align: left;
+    cursor: pointer;
+}
+
+.audit-group__toggle:hover {
+    color: var(--mud-palette-text-primary);
+}
+
+.audit-group__toggle:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 1px;
+}
+
+.audit-group__chevron {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.audit-group__chevron--open {
+    transform: rotate(180deg);
+}
+
+.audit-group__count {
+    flex-shrink: 0;
+    font-weight: 600;
+}
+
+.audit-group__summary {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.audit-row--child {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    border-top: none;
+}
+
+.audit-row--child .audit-row__emoji {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+}
+
+.audit-row--child .admin-row__title {
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .audit-group__chevron {
+        transition: none;
+    }
+}
+
 .audit-quick {
     display: flex;
     gap: 8px;
@@ -171,5 +247,14 @@
         width: 100%;
         justify-content: flex-start;
         padding-left: 48px;
+    }
+
+    /* Long titles wrap inside the row instead of dropping below the icon */
+    .admin-row.audit-row .admin-row__main {
+        flex-basis: 0;
+    }
+
+    .audit-group {
+        padding-left: 8px;
     }
 }
