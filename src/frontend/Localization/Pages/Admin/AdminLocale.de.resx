@@ -1053,4 +1053,37 @@
   <data name="SupportReopened" xml:space="preserve">
     <value>Die Anfrage ist wieder offen.</value>
   </data>
+  <data name="AuditYes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="AuditNo" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="AuditStoredValue" xml:space="preserve">
+    <value>Gespeicherter Wert: {0}</value>
+  </data>
+  <data name="AuditOpenEntry" xml:space="preserve">
+    <value>Eintrag öffnen</value>
+  </data>
+  <data name="AuditTimesInZone" xml:space="preserve">
+    <value>Zeiten werden in der Zeitzone des Vereins angezeigt ({0}).</value>
+  </data>
+  <data name="AuditNamesOfToday" xml:space="preserve">
+    <value>Namen sind die von heute; ein gelöschter Datensatz zeigt nur seine Nummer.</value>
+  </data>
+  <data name="AuditGroupChanges_One" xml:space="preserve">
+    <value>1 Änderung</value>
+  </data>
+  <data name="AuditGroupChanges_Many" xml:space="preserve">
+    <value>{0} Änderungen</value>
+  </data>
+  <data name="AuditGroupShow" xml:space="preserve">
+    <value>Änderungen dieser Anfrage anzeigen</value>
+  </data>
+  <data name="AuditGroupHide" xml:space="preserve">
+    <value>Änderungen dieser Anfrage ausblenden</value>
+  </data>
+  <data name="AuditNoFields" xml:space="preserve">
+    <value>Keine Felder aufgezeichnet</value>
+  </data>
 </root>

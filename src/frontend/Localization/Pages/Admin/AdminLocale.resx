@@ -1058,4 +1058,37 @@
   <data name="SupportReopened" xml:space="preserve">
     <value>The request is open again.</value>
   </data>
+  <data name="AuditYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="AuditNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="AuditStoredValue" xml:space="preserve">
+    <value>Stored value: {0}</value>
+  </data>
+  <data name="AuditOpenEntry" xml:space="preserve">
+    <value>Open entry</value>
+  </data>
+  <data name="AuditTimesInZone" xml:space="preserve">
+    <value>Times are shown in the club's time zone ({0}).</value>
+  </data>
+  <data name="AuditNamesOfToday" xml:space="preserve">
+    <value>Names are those of today; a deleted record only shows its number.</value>
+  </data>
+  <data name="AuditGroupChanges_One" xml:space="preserve">
+    <value>1 change</value>
+  </data>
+  <data name="AuditGroupChanges_Many" xml:space="preserve">
+    <value>{0} changes</value>
+  </data>
+  <data name="AuditGroupShow" xml:space="preserve">
+    <value>Show the changes of this request</value>
+  </data>
+  <data name="AuditGroupHide" xml:space="preserve">
+    <value>Hide the changes of this request</value>
+  </data>
+  <data name="AuditNoFields" xml:space="preserve">
+    <value>No fields recorded</value>
+  </data>
 </root>

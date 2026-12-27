@@ -127,41 +127,60 @@
             @if (detail.Changes.Count > 0)
             {
                 <div class="audit-section">@L["AuditChanges"]</div>
-                <div class="audit-changes">
-                    <div class="audit-changes__row audit-changes__row--head">
-                        <div>@L["AuditField"]</div>
-                        <div>@L["AuditOld"]</div>
-                        <div>@L["AuditNew"]</div>
-                    </div>
-                    @foreach (var change in detail.Changes)
-                    {
-                        <div class="audit-changes__row" @key="change.Field">
-                            <div class="audit-changes__field">@change.Field</div>
-                            <div class="audit-changes__old" data-label="@L["AuditOld"]">@Value(change.HasOld, change.Old)</div>
-                            <div class="audit-changes__new" data-label="@L["AuditNew"]">@Value(change.HasNew, change.New)</div>
-                        </div>
-                    }
-                </div>
+                @ChangesTable(detail.Changes)
             }
 
             @if (detail.Related.Count > 0)
             {
+                @* The whole request: the command first, then every record it changed with its fields, so nothing has to be opened one by one *@
                 <div class="audit-section">
                     @string.Format(CultureInfo.CurrentCulture, L["AuditSameRequest"], detail.Related.Count)
                     <button type="button" class="audit-link" @onclick="@(() => Filter(("request", e.CorrelationId)))">@L["AuditShowInList"]</button>
                 </div>
                 <div class="audit-related">
-                    @foreach (var related in detail.Related)
+                    @foreach (var related in InRequestOrder(detail.Related))
                     {
-                        <button type="button" class="audit-related__row" @key="related.Id" @onclick="() => Load(related.Id)">
-                            <span aria-hidden="true">@AuditDisplay.KindEmoji(related.Kind)</span>
-                            <span class="audit-related__title">@AuditDisplay.Title(related, L)</span>
-                            @if (related.Outcome != AuditOutcome.Succeeded)
-                            {
-                                <span class="audit-related__outcome">@L[$"AuditOutcome_{related.Outcome}"]</span>
-                            }
-                        </button>
+                        var item = related.Event;
+                        @if (related.Changes.Count == 0)
+                        {
+                            <button type="button" class="audit-related__row" @key="item.Id" @onclick="() => Load(item.Id)">
+                                <span aria-hidden="true">@AuditDisplay.KindEmoji(item.Kind)</span>
+                                <span class="audit-related__title">@AuditDisplay.Title(item, L)</span>
+                                @if (item.Outcome != AuditOutcome.Succeeded)
+                                {
+                                    <span class="audit-related__outcome">@L[$"AuditOutcome_{item.Outcome}"]</span>
+                                }
+                            </button>
+                        }
+                        else
+                        {
+                            <details class="audit-related__entry" @key="item.Id" open="@OpenByDefault(related)">
+                                <summary class="audit-related__row">
+                                    <span aria-hidden="true">@AuditDisplay.KindEmoji(item.Kind)</span>
+                                    <span class="audit-related__title">
+                                        @AuditDisplay.Title(item, L)
+                                        <span class="audit-related__preview">@AuditDisplay.Preview(related, L)</span>
+                                    </span>
+                                    <span class="audit-related__chevron" aria-hidden="true">▾</span>
+                                </summary>
+                                <div class="audit-related__body">
+                                    @ChangesTable(related.Changes)
+                                    <button type="button" class="audit-link audit-related__open" @onclick="() => Load(item.Id)">@L["AuditOpenEntry"] →</button>
+                                </div>
+                            </details>
+                        }
                     }
+                </div>
+            }
+
+            @if (HasReadableValues)
+            {
+                <div class="audit-note">
+                    @if (detail.TimeZoneId is not null)
+                    {
+                        <span>@string.Format(CultureInfo.CurrentCulture, L["AuditTimesInZone"], detail.TimeZoneId)</span>
+                    }
+                    <span>@L["AuditNamesOfToday"]</span>
                 </div>
             }
         }
@@ -215,17 +234,55 @@
         ApplyFilter(changes);
     }
 
-    private RenderFragment Value(bool has, string? value) => builder =>
-    {
-        if (!has)
-        {
-            builder.AddContent(0, "–");
-            return;
-        }
+    /// <summary>The command of the request first, then what it changed in the order it happened.</summary>
+    private static IEnumerable<AuditRelatedEvent> InRequestOrder(List<AuditRelatedEvent> related)
+        => related.OrderBy(r => r.Event.Kind == AuditEventKind.DataChange).ThenBy(r => r.Event.Id);
 
-        builder.OpenElement(1, "span");
-        builder.AddAttribute(2, "class", value is null ? "audit-changes__null" : "audit-changes__value");
-        builder.AddContent(3, value ?? "null");
-        builder.CloseElement();
-    };
+    /// <summary>Changed fields are what one looks for, so they are open; created and deleted records show one line until opened, unless there are only a few.</summary>
+    private bool OpenByDefault(AuditRelatedEvent related)
+        => related.Event.Action == "Modified" || detail!.Related.Count(r => r.Changes.Count > 0) <= 2;
+
+    private bool HasReadableValues
+        => detail is not null && detail.Changes.Concat(detail.Related.SelectMany(r => r.Changes)).Any(c => c.OldText is not null || c.NewText is not null);
+
+    private RenderFragment ChangesTable(List<AuditFieldChange> changes) => @<div class="audit-changes">
+        <div class="audit-changes__row audit-changes__row--head">
+            <div>@L["AuditField"]</div>
+            <div>@L["AuditOld"]</div>
+            <div>@L["AuditNew"]</div>
+        </div>
+        @foreach (var change in changes)
+        {
+            <div class="audit-changes__row" @key="change.Field">
+                <div class="audit-changes__field" title="@change.Field">@AuditDisplay.FieldName(change.Field)</div>
+                <div class="audit-changes__old" data-label="@L["AuditOld"]">@Value(change.HasOld, change.Old, change.OldText)</div>
+                <div class="audit-changes__new" data-label="@L["AuditNew"]">@Value(change.HasNew, change.New, change.NewText)</div>
+            </div>
+        }
+    </div>;
+
+    /// <summary>The readable value when there is one (the stored one is the tooltip), the stored value otherwise.</summary>
+    private RenderFragment Value(bool has, string? raw, string? text)
+    {
+        var shown = AuditDisplay.Value(raw, text, L);
+        // Markup, not a render tree builder: only markup of this file gets the scope of its stylesheet
+        return @<text>
+            @if (!has)
+            {
+                <span>–</span>
+            }
+            else if (raw is null)
+            {
+                <span class="audit-changes__null">null</span>
+            }
+            else if (shown == raw)
+            {
+                <span class="audit-changes__value">@raw</span>
+            }
+            else
+            {
+                <span class="audit-changes__value audit-changes__value--readable" title="@string.Format(CultureInfo.CurrentCulture, L["AuditStoredValue"], raw)">@shown</span>
+            }
+        </text>;
+    }
 }

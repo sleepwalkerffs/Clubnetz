@@ -49,6 +49,10 @@ public record AuditEventListItem
     public string? ClubName { get; init; }
     public string? EntityType { get; init; }
     public string? EntityId { get; init; }
+
+    /// <summary>What the record is called today (the name of the court, the member, ...). Looked up when the log is read, not stored: null for a deleted record or one without a name.</summary>
+    public string? EntityLabel { get; init; }
+
     public int? SubjectUserId { get; init; }
     public string? SubjectName { get; init; }
     public int? ActorUserId { get; init; }
@@ -67,10 +71,31 @@ public record AuditEventPage
 
     /// <summary>Null when there are no older entries.</summary>
     public string? NextCursor { get; init; }
+
+    /// <summary>
+    /// The older entries of the request the page ends in, so the list can show that request whole. The next page returns them again:
+    /// add them by id.
+    /// </summary>
+    public List<AuditEventListItem> RequestTail { get; init; } = [];
 }
 
-/// <summary>One field of a data change. Values are shown as text (JSON for anything that is not a string).</summary>
-public record AuditFieldChange(string Field, string? Old, string? New, bool HasOld, bool HasNew);
+/// <summary>
+/// One field of a data change. <see cref="Old"/> and <see cref="New"/> are what was stored (JSON for anything that is not a string),
+/// <see cref="OldText"/> and <see cref="NewText"/> the same for a reader: the name behind an id, times in the club's time zone, lists and
+/// amounts written out. They are null when there is nothing better to show than the stored value.
+/// </summary>
+public record AuditFieldChange(string Field, string? Old, string? New, bool HasOld, bool HasNew)
+{
+    public string? OldText { get; init; }
+    public string? NewText { get; init; }
+}
+
+/// <summary>Another entry of the same request or job, with its changed fields.</summary>
+public record AuditRelatedEvent
+{
+    public required AuditEventListItem Event { get; init; }
+    public required List<AuditFieldChange> Changes { get; init; }
+}
 
 public record AuditEventDetail
 {
@@ -81,8 +106,11 @@ public record AuditEventDetail
     public int? DurationMs { get; init; }
     public required List<AuditFieldChange> Changes { get; init; }
 
+    /// <summary>The time zone the times in the readable values are written in: the club's, or null for the viewer's own.</summary>
+    public string? TimeZoneId { get; init; }
+
     /// <summary>Everything else that happened in the same request or job (same correlation id), oldest first.</summary>
-    public required List<AuditEventListItem> Related { get; init; }
+    public required List<AuditRelatedEvent> Related { get; init; }
 }
 
 public record AuditFilterOptions

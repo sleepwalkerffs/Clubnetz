@@ -135,8 +135,9 @@
         {
             <div class="admin-list">
                 @{ DateOnly? day = null; }
-                @foreach (var e in AuditStore.Events)
+                @foreach (var group in AuditDisplay.Group(AuditStore.Events, byRequest: true))
                 {
+                    var e = group.Head;
                     var local = e.OccurredAt.ToLocalTime();
                     var eventDay = DateOnly.FromDateTime(local);
                     if (day != eventDay)
@@ -145,41 +146,31 @@
                         <div class="audit-day" @key="@($"day-{eventDay}")">@local.ToString("D", CultureInfo.CurrentCulture)</div>
                     }
 
-                    <div class="admin-row admin-row--clickable audit-row" @key="e.Id" role="button" tabindex="0"
-                         @onclick="() => OpenEvent(e.Id)" @onkeydown="@(k => k.Key is "Enter" or " " ? OpenEvent(e.Id) : Task.CompletedTask)">
-                        <span class="audit-row__emoji audit-row__emoji--@e.Outcome.ToString().ToLowerInvariant()" aria-hidden="true">@AuditDisplay.KindEmoji(e.Kind)</span>
-                        <div class="admin-row__main">
-                            <div class="admin-row__title">@AuditDisplay.Title(e, L)</div>
-                            <div class="admin-row__text">
-                                @local.ToString("t", CultureInfo.CurrentCulture) · @AuditDisplay.Actor(e, L)@if (e.ClubId is not null)
+                    @Row(e, false)
+
+                    @if (group.Changes.Count > 0)
+                    {
+                        @* What the request changed stays with it: one line that opens to the single records *@
+                        var open = IsOpen(e.CorrelationId);
+                        <div class="audit-group" @key="@($"group-{e.Id}")">
+                            <button type="button" class="audit-group__toggle" aria-expanded="@(open ? "true" : "false")"
+                                    title="@L[open ? "AuditGroupHide" : "AuditGroupShow"]" @onclick="() => Toggle(e.CorrelationId)">
+                                <span class="audit-group__chevron @(open ? "audit-group__chevron--open" : "")" aria-hidden="true">▾</span>
+                                <span class="audit-group__count">@(group.Changes.Count == 1 ? L["AuditGroupChanges_One"] : string.Format(CultureInfo.CurrentCulture, L["AuditGroupChanges_Many"], group.Changes.Count))</span>
+                                @if (!open)
                                 {
-                                    <text> · @(e.ClubName ?? $"#{e.ClubId}")</text>
+                                    <span class="audit-group__summary">@AuditDisplay.ChangeSummary(group.Changes, L)</span>
                                 }
-                                @if (e.Kind != AuditEventKind.DataChange && e.SubjectUserId is not null && e.SubjectUserId != e.ActorUserId)
-                                {
-                                    <text> · → @(e.SubjectName ?? $"#{e.SubjectUserId}")</text>
-                                }
-                            </div>
-                            @if (e.Kind == AuditEventKind.DataChange && e.Summary is not null && e.Action == "Modified")
+                            </button>
+                            @if (open)
                             {
-                                <div class="admin-row__text audit-row__summary">@e.Summary</div>
+                                @foreach (var change in group.Changes)
+                                {
+                                    @Row(change, true)
+                                }
                             }
                         </div>
-                        <div class="admin-row__aside">
-                            @if (e.Outcome != AuditOutcome.Succeeded)
-                            {
-                                <span class="admin-chip audit-chip--@e.Outcome.ToString().ToLowerInvariant()">@L[$"AuditOutcome_{e.Outcome}"]@(e.ErrorCode is null ? "" : $" · {AuditDisplay.ShortErrorCode(e.ErrorCode)}")</span>
-                            }
-                            @if (e.ImpersonatorUserId is not null)
-                            {
-                                <span class="admin-chip admin-chip--warn" title="@L["AuditImpersonatedBy"]">🎭 @(e.ImpersonatorName ?? $"#{e.ImpersonatorUserId}")</span>
-                            }
-                            @if (e.ApiKeyId is not null)
-                            {
-                                <span class="admin-chip admin-chip--info">🔑 @L["AuditApiKey"] #@e.ApiKeyId</span>
-                            }
-                        </div>
-                    </div>
+                    }
                 }
             </div>
 
@@ -365,6 +356,56 @@
 
     private static Task<IEnumerable<string>> Search(IEnumerable<string>? items, string? text)
         => Task.FromResult((items ?? []).Where(i => string.IsNullOrWhiteSpace(text) || i.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+    private readonly HashSet<Guid> toggledRequests = [];
+
+    /// <summary>The changes of a request are folded in, except when the list shows just that one request.</summary>
+    private bool IsOpen(Guid correlationId) => toggledRequests.Contains(correlationId) != (Correlation is not null);
+
+    private void Toggle(Guid correlationId)
+    {
+        if (!toggledRequests.Remove(correlationId))
+            toggledRequests.Add(correlationId);
+    }
+
+    private RenderFragment Row(AuditEventListItem e, bool inRequest) => @<div class="admin-row admin-row--clickable audit-row @(inRequest ? "audit-row--child" : "")" @key="e.Id" role="button" tabindex="0"
+         @onclick="() => OpenEvent(e.Id)" @onkeydown="@(k => k.Key is "Enter" or " " ? OpenEvent(e.Id) : Task.CompletedTask)">
+        <span class="audit-row__emoji audit-row__emoji--@e.Outcome.ToString().ToLowerInvariant()" aria-hidden="true">@AuditDisplay.KindEmoji(e.Kind)</span>
+        <div class="admin-row__main">
+            <div class="admin-row__title">@AuditDisplay.Title(e, L)</div>
+            @if (!inRequest)
+            {
+                <div class="admin-row__text">
+                    @e.OccurredAt.ToLocalTime().ToString("t", CultureInfo.CurrentCulture) · @AuditDisplay.Actor(e, L)@if (e.ClubId is not null)
+                    {
+                        <text> · @(e.ClubName ?? $"#{e.ClubId}")</text>
+                    }
+                    @if (e.Kind != AuditEventKind.DataChange && e.SubjectUserId is not null && e.SubjectUserId != e.ActorUserId)
+                    {
+                        <text> · → @(e.SubjectName ?? $"#{e.SubjectUserId}")</text>
+                    }
+                </div>
+            }
+            @if (e.Kind == AuditEventKind.DataChange && e.Summary is not null && e.Action == "Modified")
+            {
+                <div class="admin-row__text audit-row__summary">@e.Summary</div>
+            }
+        </div>
+        <div class="admin-row__aside">
+            @if (e.Outcome != AuditOutcome.Succeeded)
+            {
+                <span class="admin-chip audit-chip--@e.Outcome.ToString().ToLowerInvariant()">@L[$"AuditOutcome_{e.Outcome}"]@(e.ErrorCode is null ? "" : $" · {AuditDisplay.ShortErrorCode(e.ErrorCode)}")</span>
+            }
+            @if (e.ImpersonatorUserId is not null && !inRequest)
+            {
+                <span class="admin-chip admin-chip--warn" title="@L["AuditImpersonatedBy"]">🎭 @(e.ImpersonatorName ?? $"#{e.ImpersonatorUserId}")</span>
+            }
+            @if (e.ApiKeyId is not null && !inRequest)
+            {
+                <span class="admin-chip admin-chip--info">🔑 @L["AuditApiKey"] #@e.ApiKeyId</span>
+            }
+        </div>
+    </div>;
 
     private Task OpenEvent(long id) => ShowEvent(id);
 

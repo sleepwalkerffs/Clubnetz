@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Linq.Expressions;
-using System.Text.Json;
 using Bookennis.Api.Data;
+using Bookennis.Api.Infrastructure;
 using Bookennis.Api.Infrastructure.Audit;
 using Bookennis.Shared.Controller.Admin.Audit;
 using Fusonic.Extensions.Common.Entities;
@@ -15,14 +15,18 @@ namespace Bookennis.Api.Business.Admin.Audit;
 /// </summary>
 public record GetAuditEvents(AuditEventFilter Filter) : IQuery<AuditEventPage>
 {
-    public class Handler(AppDbContext context) : IRequestHandler<GetAuditEvents, AuditEventPage>
+    /// <summary>How many older entries of the last request of a page are added to it, so the list can show the request whole.</summary>
+    public const int MaxRequestTail = 100;
+
+    public class Handler(AppDbContext context, IUserLanguageAccessor languageAccessor) : IRequestHandler<GetAuditEvents, AuditEventPage>
     {
         public async Task<AuditEventPage> Handle(GetAuditEvents request, CancellationToken cancellationToken)
         {
             var filter = request.Filter;
             var pageSize = Math.Clamp(filter.PageSize, 1, AuditEventFilter.MaxPageSize);
 
-            var query = AuditQueryHelpers.Apply(context.AuditEvents.AsNoTracking(), filter);
+            var filtered = AuditQueryHelpers.Apply(context.AuditEvents.AsNoTracking(), filter);
+            var query = filtered;
 
             if (AuditCursor.TryParse(filter.Cursor, out var at, out var id))
                 query = query.Where(e => e.OccurredAt < at || (e.OccurredAt == at && e.Id < id));
@@ -36,22 +40,43 @@ public record GetAuditEvents(AuditEventFilter Filter) : IQuery<AuditEventPage>
             if (hasMore)
                 events.RemoveAt(events.Count - 1);
 
+            // The page may end in the middle of a request: the rest of that request comes along (and again with the next page)
+            var tail = new List<AuditEventListItem>();
+            if (hasMore && events[^1] is { } last && last.CorrelationId != Guid.Empty)
+            {
+                tail = await filtered.Where(e => e.CorrelationId == last.CorrelationId && (e.OccurredAt < last.OccurredAt || (e.OccurredAt == last.OccurredAt && e.Id < last.Id)))
+                                     .OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.Id)
+                                     .Take(MaxRequestTail)
+                                     .Select(AuditQueryHelpers.ToListItem)
+                                     .ToListAsync(cancellationToken);
+            }
+
+            var items = await AuditQueryHelpers.WithNames(context, [.. events, .. tail], new AuditViewer(languageAccessor.GetCultureInfo(), 0), cancellationToken);
+
             return new AuditEventPage
             {
-                Items = await AuditQueryHelpers.WithClubNames(context, events, cancellationToken),
+                Items = items.Take(events.Count).ToList(),
+                RequestTail = items.Skip(events.Count).ToList(),
                 NextCursor = hasMore ? AuditCursor.Format(events[^1].OccurredAt, events[^1].Id) : null
             };
         }
     }
 }
 
-/// <summary>One entry with the changed fields and everything else that happened in the same request or job.</summary>
-public record GetAuditEvent(long Id) : IQuery<AuditEventDetail>
+/// <summary>
+/// One entry with the changed fields and everything else that happened in the same request or job, each with its changed fields:
+/// the explorer shows a request as a whole. Ids and raw values come with what they mean (<see cref="AuditReadableValues"/>).
+/// </summary>
+/// <param name="Id">The entry.</param>
+/// <param name="UtcOffsetMinutes">The offset of the viewer's clock, for the times of entries without a club.</param>
+public record GetAuditEvent(long Id, int UtcOffsetMinutes = 0) : IQuery<AuditEventDetail>
 {
     private const int MaxRelated = 200;
 
-    public class Handler(AppDbContext context) : IRequestHandler<GetAuditEvent, AuditEventDetail>
+    public class Handler(AppDbContext context, IUserLanguageAccessor languageAccessor) : IRequestHandler<GetAuditEvent, AuditEventDetail>
     {
+        private static readonly Func<AuditEvent, AuditEventListItem> ToListItem = AuditQueryHelpers.ToListItem.Compile();
+
         public async Task<AuditEventDetail> Handle(GetAuditEvent request, CancellationToken cancellationToken)
         {
             var e = await context.AuditEvents.AsNoTracking().SingleOrDefaultAsync(x => x.Id == request.Id, cancellationToken)
@@ -61,10 +86,13 @@ public record GetAuditEvent(long Id) : IQuery<AuditEventDetail>
                                        .Where(x => x.CorrelationId == e.CorrelationId && x.Id != e.Id)
                                        .OrderBy(x => x.Id)
                                        .Take(MaxRelated)
-                                       .Select(AuditQueryHelpers.ToListItem)
                                        .ToListAsync(cancellationToken);
 
-            var items = await AuditQueryHelpers.WithClubNames(context, [AuditQueryHelpers.ToListItem.Compile()(e), .. related], cancellationToken);
+            List<AuditEvent> all = [e, .. related];
+            var sources = all.Select(x => new AuditSource(x.Id, x.ClubId, x.EntityType, x.EntityId, x.Changes)).ToList();
+            var readable = await AuditReadableValues.Load(context, sources, new AuditViewer(languageAccessor.GetCultureInfo(), request.UtcOffsetMinutes), cancellationToken);
+            var items = await AuditQueryHelpers.WithClubNames(context, all.Select(ToListItem).ToList(), cancellationToken);
+            items = items.Select(i => i with { EntityLabel = readable.EntityLabel(i.EntityType, i.EntityId) }).ToList();
 
             return new AuditEventDetail
             {
@@ -73,8 +101,9 @@ public record GetAuditEvent(long Id) : IQuery<AuditEventDetail>
                 IpAddress = e.IpAddress,
                 UserAgent = e.UserAgent,
                 DurationMs = e.DurationMs,
-                Changes = AuditQueryHelpers.ParseChanges(e.Changes),
-                Related = items.Skip(1).ToList()
+                Changes = readable.Changes(sources[0]),
+                TimeZoneId = readable.TimeZoneId(e.ClubId),
+                Related = items.Skip(1).Select((item, index) => new AuditRelatedEvent { Event = item, Changes = readable.Changes(sources[index + 1]) }).ToList()
             };
         }
     }
@@ -169,6 +198,18 @@ public static class AuditQueryHelpers
         Summary = e.Summary
     };
 
+    /// <summary>The names of the clubs and what the records of the entries are called today.</summary>
+    public static async Task<List<AuditEventListItem>> WithNames(AppDbContext context, List<AuditEventListItem> items, AuditViewer viewer, CancellationToken cancellationToken)
+    {
+        items = await WithClubNames(context, items, cancellationToken);
+        var sources = items.Where(i => i.EntityId is not null).Select(i => new AuditSource(i.Id, i.ClubId, i.EntityType, i.EntityId, null)).ToList();
+        if (sources.Count == 0)
+            return items;
+
+        var readable = await AuditReadableValues.Load(context, sources, viewer, cancellationToken);
+        return items.Select(i => i with { EntityLabel = readable.EntityLabel(i.EntityType, i.EntityId) }).ToList();
+    }
+
     /// <summary>The names of the clubs on the page. A deleted club has none, the explorer shows its id.</summary>
     public static async Task<List<AuditEventListItem>> WithClubNames(AppDbContext context, List<AuditEventListItem> items, CancellationToken cancellationToken)
     {
@@ -178,30 +219,6 @@ public static class AuditQueryHelpers
 
         var names = await context.Clubs.IgnoreQueryFilters().Where(c => ids.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
         return items.Select(i => i.ClubId is { } id && names.TryGetValue(id, out var name) ? i with { ClubName = name } : i).ToList();
-    }
-
-    public static List<AuditFieldChange> ParseChanges(string? json)
-    {
-        if (string.IsNullOrEmpty(json))
-            return [];
-
-        using var document = JsonDocument.Parse(json);
-        var result = new List<AuditFieldChange>();
-        foreach (var field in document.RootElement.EnumerateObject())
-        {
-            var hasOld = field.Value.TryGetProperty("old", out var old);
-            var hasNew = field.Value.TryGetProperty("new", out var @new);
-            result.Add(new AuditFieldChange(field.Name, hasOld ? Text(old) : null, hasNew ? Text(@new) : null, hasOld, hasNew));
-        }
-
-        return result.OrderBy(c => c.Field, StringComparer.Ordinal).ToList();
-
-        static string? Text(JsonElement value) => value.ValueKind switch
-        {
-            JsonValueKind.Null => null,
-            JsonValueKind.String => value.GetString(),
-            _ => value.GetRawText()
-        };
     }
 }
 

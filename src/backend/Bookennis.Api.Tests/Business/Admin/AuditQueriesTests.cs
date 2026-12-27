@@ -91,7 +91,167 @@ public class AuditQueriesTests(TestFixture fixture) : PlatformTestBase(fixture)
             new AuditFieldChange("Inactive", null, null, true, false),
             new AuditFieldChange("Name", "Court 1", "Center", true, true),
             new AuditFieldChange("SortOrder", null, "3", false, true));
-        detail.Related.Select(r => r.Action).Should().Equal("UpdateCourt");
+        detail.Related.Select(r => r.Event.Action).Should().Equal("UpdateCourt");
+        detail.Related.Single().Changes.Should().BeEmpty();
+        detail.TimeZoneId.Should().Be("Europe/Vienna");
+    }
+
+    [Fact]
+    public async Task GetAuditEvent_ShowsNamesForIds_AndTimesInTheClubsTimeZone()
+    {
+        var data = Query(ctx =>
+        {
+            var test = ctx.TestData();
+            return (ClubId: test.Club.Id, ClubName: test.Club.Name, Court1: test.Court1.Id, Court1Name: test.Court1.Name, Court2: test.Court2.Id, Court2Name: test.Court2.Name,
+                    Member: test.Member1.Id, MemberName: ctx.Users.Single(u => u.Id == test.Member1.UserId).FullName, User: test.Admin.Id, UserName: test.Admin.FullName);
+        });
+        await Write(new AuditEvent
+        {
+            Action = AuditChangeCollector.Modified, Kind = AuditEventKind.DataChange, ClubId = data.ClubId, EntityType = "TeamMatch", EntityId = "10",
+            Changes = $$"""
+                      {
+                        "ClubId": {"new": {{data.ClubId}}},
+                        "CourtId": {"old": {{data.Court1}}, "new": 987654},
+                        "CourtIds": {"old": [], "new": [{{data.Court1}}, {{data.Court2}}, 987654]},
+                        "CourtTimes": {"new": [{"courtId": {{data.Court1}}, "from": "2026-12-21T08:00:00+00:00", "to": "2026-12-21T12:30:00+00:00"}]},
+                        "DecidedByMemberId": {"new": {{data.Member}}},
+                        "UserId": {"new": {{data.User}}},
+                        "EndsAt": {"old": null, "new": "2026-07-01T16:00:00+00:00"},
+                        "Day": {"new": "2026-12-24"},
+                        "Interval.From": {"old": "2026-12-21T08:00:00+00:00", "new": "2026-12-21T09:00:00+00:00"},
+                        "Interval.To": {"old": "2026-12-21T09:00:00+00:00", "new": "2026-12-21T10:00:00+00:00"},
+                        "IsHome": {"new": true},
+                        "LineupSize": {"new": 6},
+                        "PriceCents": {"new": 1250},
+                        "Opponent": {"new": "TC Example"}
+                      }
+                      """
+        });
+        var id = await QueryAsync(ctx => Task.FromResult(ctx.AuditEvents.Single(e => e.EntityType == "TeamMatch").Id));
+
+        // No request, so the default language (German); the club is in Vienna: UTC+1 in winter, UTC+2 in summer
+        var changes = (await SendAsync(new GetAuditEvent(id))).Changes.ToDictionary(c => c.Field);
+
+        changes["ClubId"].NewText.Should().Be($"{data.ClubName} (#{data.ClubId})");
+        changes["CourtId"].OldText.Should().Be($"{data.Court1Name} (#{data.Court1})");
+        changes["CourtId"].NewText.Should().BeNull("a deleted record has no name, its id is shown");
+        changes["CourtId"].New.Should().Be("987654");
+        changes["CourtIds"].OldText.Should().BeNull();
+        changes["CourtIds"].NewText.Should().Be($"{data.Court1Name}, {data.Court2Name}, #987654");
+        changes["CourtIds"].New.Should().StartWith("[", "the stored value stays as it was");
+        changes["CourtTimes"].NewText.Should().Be($"{data.Court1Name} · 21.12.2026 09:00–13:30");
+        changes["DecidedByMemberId"].NewText.Should().Be($"{data.MemberName} (#{data.Member})");
+        changes["UserId"].NewText.Should().Be($"{data.UserName} (#{data.User})");
+        changes["EndsAt"].NewText.Should().Be("01.07.2026 18:00");
+        changes["EndsAt"].OldText.Should().BeNull();
+        changes["Day"].NewText.Should().Be("24.12.2026");
+        changes.Should().NotContainKeys("Interval.From", "Interval.To");
+        changes["Interval"].Should().Be(new AuditFieldChange("Interval", "2026-12-21T08:00:00+00:00 – 2026-12-21T09:00:00+00:00", "2026-12-21T09:00:00+00:00 – 2026-12-21T10:00:00+00:00", true, true)
+        {
+            OldText = "21.12.2026 09:00–10:00",
+            NewText = "21.12.2026 10:00–11:00"
+        });
+        changes["IsHome"].NewText.Should().BeNull();
+        changes["LineupSize"].NewText.Should().BeNull("a number that points to nothing stays a number");
+        changes["PriceCents"].NewText.Should().Contain("12,50");
+        changes["Opponent"].NewText.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetAuditEvent_LeavesOutFieldsOfAnotherShape_AndGuessesNoCurrencyForBilling()
+    {
+        var clubId = Query(ctx => ctx.TestData().Club.Id);
+        var correlation = Guid.NewGuid();
+        await Write(new AuditEvent
+        {
+            Action = AuditChangeCollector.Modified, Kind = AuditEventKind.DataChange, ClubId = clubId, CorrelationId = correlation, EntityType = "ClubBillingInvoice", EntityId = "1",
+            Changes = """{"Odd": 5, "AmountCents": {"old": 100, "new": 200}}"""
+        });
+        await Write(new AuditEvent { Action = "Odd", Kind = AuditEventKind.DataChange, ClubId = clubId, CorrelationId = correlation, EntityType = "Court", Changes = "[1, 2]" });
+        var id = await QueryAsync(ctx => Task.FromResult(ctx.AuditEvents.Single(e => e.EntityType == "ClubBillingInvoice").Id));
+
+        var detail = await SendAsync(new GetAuditEvent(id));
+
+        detail.Changes.Should().Equal(new AuditFieldChange("AmountCents", "100", "200", true, true));
+        detail.Related.Single().Changes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetAuditEvent_WithoutAClub_ShowsTimesInTheViewersTime()
+    {
+        await Write(new AuditEvent
+        {
+            Action = AuditChangeCollector.Modified, Kind = AuditEventKind.DataChange, EntityType = "User", EntityId = "1",
+            Changes = """{"LastLoginAt": {"new": "2026-12-21T08:00:00+00:00"}}"""
+        });
+        var id = await QueryAsync(ctx => Task.FromResult(ctx.AuditEvents.Single(e => e.EntityType == "User" && e.EntityId == "1").Id));
+
+        var detail = await SendAsync(new GetAuditEvent(id, UtcOffsetMinutes: -300));
+
+        detail.TimeZoneId.Should().BeNull();
+        detail.Changes.Single().NewText.Should().Be("21.12.2026 03:00");
+    }
+
+    [Fact]
+    public async Task GetAuditEvent_ReturnsTheRestOfTheRequest_WithItsChangesAndNames()
+    {
+        var (clubId, courtId, courtName) = Query(ctx => (ctx.TestData().Club.Id, ctx.TestData().Court1.Id, ctx.TestData().Court1.Name));
+        var correlation = Guid.NewGuid();
+        await Write(new AuditEvent { Action = "UpdateTeamMatch", Kind = AuditEventKind.Command, CorrelationId = correlation, ClubId = clubId });
+        await Write(new AuditEvent
+        {
+            Action = AuditChangeCollector.Deleted, Kind = AuditEventKind.DataChange, CorrelationId = correlation, ClubId = clubId, EntityType = "Booking", EntityId = "4711",
+            Changes = "{\"CourtId\": {\"old\": " + courtId + "}}"
+        });
+        await Write(new AuditEvent
+        {
+            Action = AuditChangeCollector.Modified, Kind = AuditEventKind.DataChange, CorrelationId = correlation, ClubId = clubId, EntityType = "Court", EntityId = courtId.ToString(),
+            Changes = """{"SortOrder": {"old": 1, "new": 2}}"""
+        });
+        var id = await QueryAsync(ctx => Task.FromResult(ctx.AuditEvents.Single(e => e.Action == "UpdateTeamMatch").Id));
+
+        var detail = await SendAsync(new GetAuditEvent(id));
+
+        detail.Changes.Should().BeEmpty();
+        detail.Related.Select(r => r.Event.EntityType).Should().Equal("Booking", "Court");
+        detail.Related[0].Event.EntityLabel.Should().BeNull("a booking has no name");
+        detail.Related[0].Changes.Single().OldText.Should().Be($"{courtName} (#{courtId})");
+        detail.Related[1].Event.EntityLabel.Should().Be(courtName);
+        detail.Related[1].Changes.Should().Equal(new AuditFieldChange("SortOrder", "1", "2", true, true));
+    }
+
+    [Fact]
+    public async Task GetAuditEvents_NamesTheRecords_AndCompletesTheRequestThePageEndsIn()
+    {
+        var (clubId, courtId, courtName) = Query(ctx => (ctx.TestData().Club.Id, ctx.TestData().Court1.Id, ctx.TestData().Court1.Name));
+        var correlation = Guid.NewGuid();
+        await Write(new AuditEvent { Action = "Before", Kind = AuditEventKind.Command, ClubId = clubId, OccurredAt = Now.AddMinutes(-1), CorrelationId = Guid.NewGuid() });
+        for (var i = 0; i < 3; i++)
+        {
+            await Write(new AuditEvent
+            {
+                Action = AuditChangeCollector.Modified, Kind = AuditEventKind.DataChange, ClubId = clubId, CorrelationId = correlation, EntityType = "Court",
+                EntityId = (i == 0 ? courtId : 900000 + i).ToString()
+            });
+        }
+        await Write(new AuditEvent { Action = "UpdateCourts", Kind = AuditEventKind.Command, ClubId = clubId, CorrelationId = correlation });
+
+        AuditEventFilter Filter(string? cursor) => new() { ClubId = clubId, PageSize = 2, Cursor = cursor };
+        var first = await SendAsync(new GetAuditEvents(Filter(null)));
+
+        first.Items.Select(i => i.Action).Should().Equal("UpdateCourts", AuditChangeCollector.Modified);
+        first.RequestTail.Should().HaveCount(2, "the page ends in the middle of the request: its older entries come along");
+        first.RequestTail.Should().OnlyContain(i => i.CorrelationId == correlation);
+        first.Items.Concat(first.RequestTail).Where(i => i.EntityId == courtId.ToString()).Should().ContainSingle().Which.EntityLabel.Should().Be(courtName);
+        first.Items.Concat(first.RequestTail).Where(i => i.EntityId != courtId.ToString()).Should().OnlyContain(i => i.EntityLabel == null);
+
+        // The cursor does not move with the tail: the next page brings those entries again, then the rest
+        var second = await SendAsync(new GetAuditEvents(Filter(first.NextCursor)));
+        second.Items.Select(i => i.Id).Should().Equal(first.RequestTail.Select(i => i.Id));
+        var third = await SendAsync(new GetAuditEvents(Filter(second.NextCursor)));
+        third.Items.Select(i => i.Action).Should().Equal("Before");
+        third.RequestTail.Should().BeEmpty();
+        third.NextCursor.Should().BeNull();
     }
 
     [Fact]

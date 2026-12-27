@@ -34,14 +34,13 @@ public class AuditStore(IAuditHttpClient auditHttpClient) : SemaphoreStore, IAud
             currentFilter = filter;
             filter.Cursor = null;
             EventsLoaded = false;
-            var offset = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
-            var countsTask = auditHttpClient.GetCounts(filter, offset, cancellationToken);
+            var countsTask = auditHttpClient.GetCounts(filter, UtcOffsetMinutes, cancellationToken);
             var result = await auditHttpClient.GetEvents(filter, cancellationToken);
             var counts = await countsTask;
             Counts = counts is { Success: true } ? counts.Dto : null;
             if (result is { Success: true, Dto: not null })
             {
-                Events = result.Dto.Items;
+                Events = Merge([], result.Dto);
                 nextCursor = result.Dto.NextCursor;
                 EventsLoaded = true;
                 OnEventsChanged?.Invoke();
@@ -58,13 +57,25 @@ public class AuditStore(IAuditHttpClient auditHttpClient) : SemaphoreStore, IAud
             var result = await auditHttpClient.GetEvents(currentFilter, cancellationToken);
             if (result is { Success: true, Dto: not null })
             {
-                Events = [.. Events, .. result.Dto.Items];
+                Events = Merge(Events, result.Dto);
                 nextCursor = result.Dto.NextCursor;
                 OnEventsChanged?.Invoke();
             }
         }, nameof(LoadMore));
 
     public AuditEventCounts? Counts { get; private set; }
+
+    private static int UtcOffsetMinutes => (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
+    /// <summary>
+    /// A page comes with the rest of the request it ends in (<see cref="AuditEventPage.RequestTail"/>), which the next page brings again:
+    /// every entry once, newest first.
+    /// </summary>
+    private static List<AuditEventListItem> Merge(List<AuditEventListItem> loaded, AuditEventPage page)
+        => loaded.Concat(page.Items).Concat(page.RequestTail)
+                 .DistinctBy(e => e.Id)
+                 .OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.Id)
+                 .ToList();
 
     public Task<HttpResult<FileDownload>> Export(AuditEventFilter filter)
         => auditHttpClient.Export(filter);
@@ -74,7 +85,7 @@ public class AuditStore(IAuditHttpClient auditHttpClient) : SemaphoreStore, IAud
         AuditEventDetail? detail = null;
         await RunInLoadingContextAsync(async cancellationToken =>
         {
-            var result = await auditHttpClient.GetEvent(id, cancellationToken);
+            var result = await auditHttpClient.GetEvent(id, UtcOffsetMinutes, cancellationToken);
             if (result is { Success: true, Dto: not null })
                 detail = result.Dto;
         }, nameof(LoadEvent));
