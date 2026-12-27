@@ -9,7 +9,11 @@ public class ReceiptReadingSettings
 {
     public string? Region { get; set; }
 
-    public string Model { get; set; } = "eu.anthropic.claude-haiku-5-5";
+    /// <summary>
+    /// Haiku 4.5: AWS opens newer models (5.5) only to accounts with months of usage. Moving on is this setting alone,
+    /// e.g. "eu.anthropic.claude-haiku-5-5".
+    /// </summary>
+    public string Model { get; set; } = "eu.anthropic.claude-haiku-4-5-20251001-v1:0";
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Region);
 }

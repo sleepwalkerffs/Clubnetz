@@ -121,7 +121,7 @@
     <value>Set up the accounting</value>
   </data>
   <data name="SetUp_Done" xml:space="preserve">
-    <value>The accounting is set up. Enter the opening balances under Setup.</value>
+    <value>The accounting is set up. Enter the opening balances under Setup, Fiscal years.</value>
   </data>
   <data name="Overview_Income" xml:space="preserve">
     <value>Income</value>
@@ -619,7 +619,7 @@
     <value>e.g. Youth, Herren 1, court renovation</value>
   </data>
   <data name="Tab_Reconcile" xml:space="preserve">
-    <value>Reconcile</value>
+    <value>Bank reconciliation</value>
   </data>
   <data name="Overview_Proposals" xml:space="preserve">
     <value>{0} suggested entries wait for you</value>
@@ -748,7 +748,7 @@
     <value>Choose the bank account first.</value>
   </data>
   <data name="Bank_NoAccount" xml:space="preserve">
-    <value>Add a bank account under Setup to import statements.</value>
+    <value>Add a bank account under Setup, Money accounts to import statements.</value>
   </data>
   <data name="Bank_Empty" xml:space="preserve">
     <value>Every line is matched</value>
@@ -1226,7 +1226,7 @@
     <value>Choose a money account of the kind “payment provider”: online payments wait at Stripe until the payout.</value>
   </data>
   <data name="Automation_NoProvider" xml:space="preserve">
-    <value>Add a money account of the kind “payment provider” under Setup first.</value>
+    <value>Add a money account of the kind “payment provider” under Setup, Money accounts first.</value>
   </data>
   <data name="SetUp_Subtitle_Us" xml:space="preserve">
     <value>Income and expenses and an overview of the money accounts, for the board and the annual meeting</value>
@@ -1340,7 +1340,7 @@ Ashburn, VA 20147</value>
   <data name="VatReport_Note" xml:space="preserve"><value>Calculated from the gross amounts you booked. Reverse charge and purchases from other EU countries are not included, and VAT on expenses only counts if your club may deduct it. Nothing is sent to the tax office.</value></data>
   <data name="Categories_VatHint" xml:space="preserve"><value>New lines with this category start with this rate.</value></data>
   <data name="Categories_Donation" xml:space="preserve"><value>Donations</value></data>
-  <data name="Categories_DonationHint" xml:space="preserve"><value>Entries with this category are listed under Reports, Donations.</value></data>
+  <data name="Categories_DonationHint" xml:space="preserve"><value>Entries with this category are listed under Planning &amp; tax, Donations.</value></data>
   <data name="Accounts_LedgerNumber" xml:space="preserve"><value>Ledger number</value></data>
   <data name="Accounts_LedgerNumberHint" xml:space="preserve"><value>For the DATEV export, e.g. 1200. Your tax adviser knows it.</value></data>
   <data name="InvoiceSettings_VatNumber" xml:space="preserve"><value>VAT number</value></data>
@@ -1540,4 +1540,8 @@ Ashburn, VA 20147</value>
   <data name="Donations_CertificateCancelled" xml:space="preserve"><value>Certificate {0}, cancelled</value></data>
   <data name="My_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="My_DeleteTitle" xml:space="preserve"><value>Delete receipt?</value></data>
+  <data name="Group_Daily" xml:space="preserve"><value>Day to day</value></data>
+  <data name="Group_Planning" xml:space="preserve"><value>Planning &amp; tax</value></data>
+  <data name="TaxLimits_Failed" xml:space="preserve"><value>The tax limits could not be loaded. Please try again.</value></data>
+  <data name="TaxLimits_NoneReadOnly" xml:space="preserve"><value>No limits are watched.</value></data>
 </root>

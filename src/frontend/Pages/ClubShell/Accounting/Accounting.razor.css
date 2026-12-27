@@ -99,16 +99,15 @@
     color: var(--mud-palette-text-primary);
     font: inherit;
     text-align: left;
-    cursor: pointer;
+    text-decoration: none;
 }
 
-.acc-page ::deep button.acc-todo:hover {
+.acc-page ::deep a.acc-todo:hover {
     border-color: var(--mud-palette-primary);
 }
 
 .acc-page ::deep .acc-todo--warn {
     border-color: var(--mud-palette-warning);
-    cursor: default;
 }
 
 .acc-page ::deep .acc-todo__emoji {

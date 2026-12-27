@@ -469,7 +469,7 @@
     <value>sell, price, guest, hour, credit, single, Verkauf, Preis, Gast, Gäste, Einzelstunde, Guthaben</value>
   </data>
   <data name="Keywords_finances" xml:space="preserve">
-    <value>accounting, invoice, receipt, bank, bank statement, import, cash, books, report, fiscal year, audit, treasurer, income, expense, Buchhaltung, Rechnung, Beleg, Kontoauszug, Kassa, Kasse, Kassier, Bericht, Geschäftsjahr, Rechnungsprüfer, Einnahmen, Ausgaben</value>
+    <value>accounting, cash, books, treasurer, audit, Buchhaltung, Kassa, Kasse, Kassier, Rechnungsprüfer</value>
   </data>
   <data name="Keywords_profile" xml:space="preserve">
     <value>settings, logo, opening hours, prime time, courts, season, play mode, weather, location, region, Einstellungen, Öffnungszeiten, Hauptzeit, Plätze, Saison, Spielmodus, Wetter, Standort</value>
@@ -494,4 +494,19 @@
   </data>
   <data name="MyReceipts" xml:space="preserve"><value>Send receipts</value></data>
   <data name="Keywords_my-receipts" xml:space="preserve"><value>receipt invoice expenses refund money back bought photo treasurer</value></data>
+  <data name="Keywords_finances-entries" xml:space="preserve"><value>booking, journal, income, expense, transfer, Buchung, Journal, Einnahme, Ausgabe, Umbuchung</value></data>
+  <data name="Keywords_finances-receipts" xml:space="preserve"><value>receipt, bill, photo, upload, inbox, refund, Beleg, Foto, hochladen, Eingang, Erstattung, Auslage</value></data>
+  <data name="Keywords_finances-reconcile" xml:space="preserve"><value>bank, bank statement, import, match, csv, camt, suggestions, Bank, Kontoauszug, Import, Abgleich, zuordnen, Vorschläge</value></data>
+  <data name="Keywords_finances-invoices" xml:space="preserve"><value>invoice, reminder, overdue, sponsor, Rechnung, Mahnung, überfällig, Sponsor</value></data>
+  <data name="Keywords_finances-budget" xml:space="preserve"><value>plan, planning, forecast, Voranschlag, Planung, planen, Haushalt</value></data>
+  <data name="Keywords_finances-tax-limits" xml:space="preserve"><value>tax, limit, canteen, small business, warning, Steuer, Steuergrenze, Grenze, Kantine, Kleinunternehmer, Freibetrag</value></data>
+  <data name="Keywords_finances-vat" xml:space="preserve"><value>vat, tax, input tax, return, Umsatzsteuer, Mehrwertsteuer, Vorsteuer, UVA, Voranmeldung, Zahllast</value></data>
+  <data name="Keywords_finances-donations" xml:space="preserve"><value>donation, donor, certificate, Spende, Spender, Spendenbestätigung, Zuwendungsbestätigung</value></data>
+  <data name="Keywords_finances-income" xml:space="preserve"><value>report, annual report, result, profit, loss, excel, datev, tax adviser, export, Bericht, Jahresbericht, Ergebnis, Gewinn, Verlust, Steuerberater, Export</value></data>
+  <data name="Keywords_finances-assets" xml:space="preserve"><value>report, balance, cash book, money, Bericht, Kontostand, Kassabuch, Kassenbuch, Vermögen, Geld</value></data>
+  <data name="Keywords_finances-cost-centers" xml:space="preserve"><value>report, department, project, Bericht, Kostenstelle, Abteilung, Projekt</value></data>
+  <data name="Keywords_finances-years" xml:space="preserve"><value>fiscal year, close, audit, opening balance, Geschäftsjahr, abschließen, Jahresabschluss, Rechnungsprüfer, Prüfung, Anfangsbestand</value></data>
+  <data name="Keywords_finances-accounts" xml:space="preserve"><value>bank account, cash, iban, setup, Bankkonto, Kassa, Kasse, Einrichtung</value></data>
+  <data name="Keywords_finances-categories" xml:space="preserve"><value>category, tax sphere, cost center, chart of accounts, setup, Kategorie, Steuerbereich, Kostenstelle, Kontenplan, Einrichtung</value></data>
+  <data name="Keywords_finances-options" xml:space="preserve"><value>vat, datev, receipts, setup, Umsatzsteuer, Belege auslesen, Einrichtung, Optionen</value></data>
 </root>
