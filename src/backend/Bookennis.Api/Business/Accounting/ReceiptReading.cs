@@ -35,7 +35,7 @@ public interface IReceiptReader
 
 /// <summary>
 /// Claude on Amazon Bedrock (bedrock-runtime) through the EU geo inference profile (<see cref="ReceiptReadingSettings.Model"/> starts with "eu."):
-/// the receipt is processed in an EU region and not stored. Bedrock's newer Messages endpoint (bedrock-mantle) has no EU profile for the model.
+/// the receipt is processed in an EU region and not stored. Bedrock's newer Messages endpoint (bedrock-mantle) has no EU profiles.
 /// The credentials come from the environment of the server (AWS_BEARER_TOKEN_BEDROCK or the usual AWS ones), never from the settings.
 /// </summary>
 public sealed class BedrockReceiptReader(AppSettings settings, ILogger<BedrockReceiptReader> logger) : IReceiptReader, IDisposable
@@ -64,6 +64,8 @@ public sealed class BedrockReceiptReader(AppSettings settings, ILogger<BedrockRe
         ["required"] = JsonSerializer.SerializeToElement(new[] { "date", "total", "supplier", "text", "vatPercent", "categoryId" }),
         ["additionalProperties"] = JsonSerializer.SerializeToElement(false),
     };
+
+    private static readonly string[] ModelsWithoutEffort = ["haiku-4-5", "sonnet-4-5", "sonnet-4-2025"];
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -101,7 +103,7 @@ public sealed class BedrockReceiptReader(AppSettings settings, ILogger<BedrockRe
                 Model = settings.ReceiptReading.Model,
                 MaxTokens = 4000,
                 System = SystemPrompt,
-                OutputConfig = new OutputConfig { Effort = Effort.Low, Format = new JsonOutputFormat { Schema = Schema } },
+                OutputConfig = OutputFor(settings.ReceiptReading.Model),
                 Messages = [new UserMessageParam { Content = new List<ContentBlockParam> { file, new TextBlockParam { Text = prompt.ToString() } } }],
             }, timeout.Token);
 
@@ -152,6 +154,15 @@ public sealed class BedrockReceiptReader(AppSettings settings, ILogger<BedrockRe
     {
         client?.Dispose();
         clientLock.Dispose();
+    }
+
+    /// <summary>The answer as JSON, with little effort where the model knows the setting: the 4.5 models and older refuse a request that has it.</summary>
+    public static OutputConfig OutputFor(string model)
+    {
+        var format = new JsonOutputFormat { Schema = Schema };
+        return ModelsWithoutEffort.Any(m => model.Contains(m, StringComparison.OrdinalIgnoreCase))
+            ? new OutputConfig { Format = format }
+            : new OutputConfig { Effort = Effort.Low, Format = format };
     }
 
     private static Dictionary<string, object> Nullable(string type, string description)

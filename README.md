@@ -216,7 +216,7 @@ Members can pay their clubhouse tab in the app. This is switched off until a Sum
 Clubnetz can suggest the date, amount, supplier and category of a receipt. It uses Claude on [Amazon Bedrock](https://aws.amazon.com/bedrock/) and is switched off until a region is configured; every club then decides for itself (*Accounting → Setup*).
 
 1. Switch on access to the model in your AWS account and set a budget alarm. Every receipt that is read costs a little.
-2. Set `ReceiptReading:Region` (environment variable `ReceiptReading__Region`) to a region that offers the model, for clubs in the EU one inside the EU. `ReceiptReading:Model` changes the model (default `anthropic.claude-haiku-5-5`).
+2. Set `ReceiptReading:Region` (environment variable `ReceiptReading__Region`) to a region that offers the model, for clubs in the EU one inside the EU. `ReceiptReading:Model` changes the model (default `eu.anthropic.claude-haiku-4-5-20251001-v1:0`, which stays in EU regions). AWS opens newer models such as `eu.anthropic.claude-haiku-5-5` only to accounts with some months of usage.
 3. Give the server the AWS credentials through the usual AWS environment variables or `AWS_BEARER_TOKEN_BEDROCK`. Never commit them.
 
 Before you switch it on, check the data processing agreement with AWS and the privacy policy: the texts in the app name Amazon Bedrock and Anthropic.

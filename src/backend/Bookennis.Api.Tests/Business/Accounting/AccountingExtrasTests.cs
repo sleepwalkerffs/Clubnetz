@@ -356,6 +356,22 @@ public class AccountingExtrasTests(TestFixture fixture) : TestBase(fixture)
         new BedrockReceiptReader(settings, Microsoft.Extensions.Logging.Abstractions.NullLogger<BedrockReceiptReader>.Instance).IsAvailable.Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData("eu.anthropic.claude-haiku-4-5-20251001-v1:0", false)]
+    [InlineData("eu.anthropic.claude-sonnet-4-5-20250929-v1:0", false)]
+    [InlineData("eu.anthropic.claude-haiku-5-5", true)]
+    public void Reader_SendsTheEffort_OnlyToModelsThatKnowIt(string model, bool sent)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(BedrockReceiptReader.OutputFor(model));
+
+        json.Contains("\"effort\"").Should().Be(sent);
+        json.Should().Contain("json_schema");
+    }
+
+    [Fact]
+    public void Reader_StaysInTheEu_ByDefault()
+        => new Config.ReceiptReadingSettings().Model.Should().StartWith("eu.anthropic.");
+
     [Fact]
     public async Task Lists_SentAsNull_AreEmptyOrRefused_NeverAnError()
     {
