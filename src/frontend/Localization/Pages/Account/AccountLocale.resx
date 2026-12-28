@@ -809,4 +809,13 @@
   </data>
   <data name="Notif_Type_ExpenseClaim" xml:space="preserve"><value>Receipts for the treasurer</value></data>
   <data name="Notif_Hint_ExpenseClaim" xml:space="preserve"><value>The treasurer answered a receipt you sent. Treasurers: a member sent a receipt. Push only.</value></data>
+  <data name="Notif_Group_Clubnetz" xml:space="preserve">
+    <value>Clubnetz</value>
+  </data>
+  <data name="Notif_Type_ProductUpdate" xml:space="preserve">
+    <value>New features</value>
+  </data>
+  <data name="Notif_Hint_ProductUpdate" xml:space="preserve">
+    <value>A short note when Clubnetz gets new features. The email only goes to people who run a club.</value>
+  </data>
 </root>

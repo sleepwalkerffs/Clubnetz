@@ -1,0 +1,13 @@
+{
+  "audience": "members",
+  "link": "booking",
+  "order": 100,
+  "en": {
+    "title": "More room for booking on your phone",
+    "text": "On phones the header of the booking page shrinks to one row when you scroll the plan, the times stay in view when you scroll sideways, and the names have more room."
+  },
+  "de": {
+    "title": "Mehr Platz beim Buchen am Handy",
+    "text": "Am Handy schrumpft der Kopf der Buchungsseite auf eine Zeile, sobald du im Plan scrollst. Die Uhrzeiten bleiben beim seitlichen Scrollen sichtbar und die Namen haben mehr Raum."
+  }
+}

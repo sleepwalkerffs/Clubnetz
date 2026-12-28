@@ -1,0 +1,138 @@
+@page "/clubs/{ClubId:int}/whats-new"
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Localization.Components.Billing
+@using Bookennis.Client.Localization.Pages.WhatsNew
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.WhatsNew
+@using Bookennis.Shared.Controller.WhatsNew
+
+@implements IDisposable
+
+@* "What's new": the published release notes, for each reader the entries of their role in this club. Opening the page marks them as read. *@
+<PageTitle>@Locale["Title"]</PageTitle>
+
+<div class="whatsnew-page">
+    <div class="whatsnew-hero">
+        <div class="whatsnew-hero__eyebrow">Clubnetz</div>
+        <div class="whatsnew-hero__title">@Locale["Title"] ✨</div>
+        <div class="whatsnew-hero__subtitle">@Locale["Subtitle"]</div>
+    </div>
+
+    @if (!Store.IsLoaded)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        var releases = Store.Releases
+            .Select(r => (Release: r, Entries: WhatsNewVisibility.VisibleEntries(r, ClubProfileStore)))
+            .Where(r => r.Entries.Count > 0)
+            .ToList();
+
+        @if (releases.Count == 0)
+        {
+            <div class="whatsnew-empty">
+                <span class="whatsnew-empty__emoji" aria-hidden="true">🌱</span>
+                <span>@Locale["Empty"]</span>
+            </div>
+        }
+
+        @foreach (var (release, entries) in releases)
+        {
+            var forMembers = WhatsNewPost.EntriesForMembers(release, ClubProfileStore);
+            <SectionCard @key="release.Id" Emoji="🚀" Title="@ReleaseTitle(release)" Subtitle="@release.PublishedAt.ToLocalTime().ToString("D", CultureInfo.CurrentCulture)">
+                <Actions>
+                    @if (unreadIds.Contains(release.Id))
+                    {
+                        <span class="whatsnew-new">@Locale["New"]</span>
+                    }
+                    @if (CanTellMembers && forMembers.Count > 0)
+                    {
+                        <MudTooltip Text="@Locale["TellMembers_Hint"]">
+                            <MudButton Href="@($"/clubs/{ClubId}/news/new?fromRelease={release.Id}")" Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Campaign">
+                                @Locale["TellMembers"]
+                            </MudButton>
+                        </MudTooltip>
+                    }
+                </Actions>
+                <ChildContent>
+                    <div class="whatsnew-entries">
+                        @foreach (var entry in entries)
+                        {
+                            var moduleMissing = WhatsNewVisibility.IsModuleMissing(entry, ClubProfileStore);
+                            <div class="whatsnew-entry" @key="entry.Key">
+                                <div class="whatsnew-entry__title">@WhatsNewVisibility.Title(entry)</div>
+                                @if (IsStaff || entry.Module is not null)
+                                {
+                                    <div class="whatsnew-entry__tags">
+                                        @if (IsStaff)
+                                        {
+                                            <span class="whatsnew-tag">@Locale[$"Audience_{entry.Audience}"]</span>
+                                        }
+                                        @if (entry.Module is { } module)
+                                        {
+                                            <span class="whatsnew-tag @(moduleMissing ? "whatsnew-tag--missing" : null)">
+                                                @string.Format(CultureInfo.CurrentCulture, Locale[moduleMissing ? "ModuleMissing" : "Module"], ModulesLocale[$"Module_{module}"])
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                                <div class="whatsnew-entry__text">@WhatsNewVisibility.Text(entry)</div>
+                                @if (moduleMissing)
+                                {
+                                    <MudLink Href="@($"/clubs/{ClubId}/billing")" Typo="Typo.body2" Class="whatsnew-entry__link">@Locale["AddModule"] →</MudLink>
+                                }
+                                else if (entry.Link is not null && entry.Link != "whats-new")
+                                {
+                                    <MudLink Href="@($"/clubs/{ClubId}/{entry.Link}")" Typo="Typo.body2" Class="whatsnew-entry__link">@Locale["TryIt"] →</MudLink>
+                                }
+                            </div>
+                        }
+                    </div>
+                </ChildContent>
+            </SectionCard>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int ClubId { get; set; }
+
+    [Inject] private IWhatsNewStore Store { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IStringLocalizer<WhatsNewLocale> Locale { get; set; } = null!;
+    [Inject] private IStringLocalizer<ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    /// <summary>What was unread when the page opened keeps its "New" mark for this visit, although opening the page marks it as read.</summary>
+    private HashSet<int> unreadIds = [];
+
+    /// <summary>The staff see who else reads an entry (members, staff, admins); members only see what is for them anyway.</summary>
+    private bool IsStaff => ClubProfileStore.IsSupportMode || ClubProfileStore.Roles.Any(r => r != Bookennis.Shared.Controller.Shared.MemberRole.User && r != Bookennis.Shared.Controller.Shared.MemberRole.Guest);
+
+    /// <summary>Who may write club news can turn the news for members into a post (not in support mode: there is no author).</summary>
+    private bool CanTellMembers => !ClubProfileStore.IsSupportMode && ClubProfileStore.HasPermission(Bookennis.Shared.Controller.Permissions.Permission.AnnouncementsManage);
+
+    private string ReleaseTitle(WhatsNewReleaseDto release)
+        => WhatsNewVisibility.HasVersion(release.Version) ? $"Clubnetz {release.Version}" : Locale["ReleaseWithoutVersion"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnChanged += OnChanged;
+        ClubProfileStore.OnClubProfileChanged += OnChanged;
+
+        await Store.Load();
+        unreadIds = Store.Releases.Where(r => r.IsUnread).Select(r => r.Id).ToHashSet();
+        if (unreadIds.Count > 0)
+            await Store.MarkSeen();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Store.OnChanged -= OnChanged;
+        ClubProfileStore.OnClubProfileChanged -= OnChanged;
+    }
+}

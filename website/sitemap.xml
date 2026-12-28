@@ -121,6 +121,11 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/hilfe/" />
   </url>
   <url>
+    <loc>https://clubnetz.app/de/neuigkeiten/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/whats-new/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/neuigkeiten/" />
+  </url>
+  <url>
     <loc>https://clubnetz.app/de/open-source/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/open-source/" />
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/open-source/" />
@@ -269,5 +274,10 @@
     <loc>https://clubnetz.app/tutorials/set-up-your-club/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/tutorials/set-up-your-club/" />
     <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/anleitungen/verein-einrichten/" />
+  </url>
+  <url>
+    <loc>https://clubnetz.app/whats-new/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://clubnetz.app/whats-new/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://clubnetz.app/de/neuigkeiten/" />
   </url>
 </urlset>

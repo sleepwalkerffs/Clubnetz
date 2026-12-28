@@ -1,0 +1,15 @@
+{
+  "audience": "admins",
+  "module": "MemberManagement",
+  "link": "members/import",
+  "highlight": true,
+  "order": 40,
+  "en": {
+    "title": "Import your member list",
+    "text": "Bring your members over from another program: upload an Excel or CSV file, check the guessed columns and the preview of every row, then import. Children end up in their parent's family, and people who are already members stay untouched. Invitations to set a password are a separate step."
+  },
+  "de": {
+    "title": "Mitgliederliste importieren",
+    "text": "Übernimm eure Mitglieder aus einem anderen Programm: Excel- oder CSV-Datei hochladen, die erkannten Spalten und die Vorschau jeder Zeile prüfen, importieren. Kinder landen in der Familie ihrer Eltern, bestehende Mitglieder bleiben unverändert. Die Einladungen zum Setzen des Passworts sind ein eigener Schritt."
+  }
+}

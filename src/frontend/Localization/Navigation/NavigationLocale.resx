@@ -509,4 +509,16 @@
   <data name="Keywords_finances-accounts" xml:space="preserve"><value>bank account, cash, iban, setup, Bankkonto, Kassa, Kasse, Einrichtung</value></data>
   <data name="Keywords_finances-categories" xml:space="preserve"><value>category, tax sphere, cost center, chart of accounts, setup, Kategorie, Steuerbereich, Kostenstelle, Kontenplan, Einrichtung</value></data>
   <data name="Keywords_finances-options" xml:space="preserve"><value>vat, datev, receipts, setup, Umsatzsteuer, Belege auslesen, Einrichtung, Optionen</value></data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="WhatsNew_Chip" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="WhatsNew_Unread" xml:space="preserve">
+    <value>There is something new</value>
+  </data>
+  <data name="Keywords_whats-new" xml:space="preserve">
+    <value>news, changes, release notes, update, features, changelog, Neuigkeiten, Änderungen, Neuerungen, Funktionen</value>
+  </data>
 </root>

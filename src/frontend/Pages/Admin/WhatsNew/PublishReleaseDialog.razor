@@ -1,0 +1,90 @@
+@using System.Globalization
+@using Bookennis.Client.Services.HttpClients.WhatsNew
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.WhatsNew
+
+@* The final button: publish a release (or announce a published one). In the app always; the email to the people who run a club and
+   the push notification are options, each goes out once per release. *@
+<MudDialog>
+    <DialogContent>
+        <div class="d-flex flex-column gap-3">
+            <MudText Typo="Typo.h6" Style="overflow-wrap: anywhere;">@Title</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                @string.Format(CultureInfo.CurrentCulture, L[Release.PublishedAt is null ? "WhatsNew_Publish_InApp" : "WhatsNew_Publish_AlreadyInApp"], Release.Entries.Count(e => e.IsIncluded))
+            </MudText>
+
+            @if (Release.EmailSentAt is null)
+            {
+                <div>
+                    <MudCheckBox T="bool" @bind-Value="sendEmail" Color="Color.Primary" Dense="true" Disabled="@(EmailRecipientCount == 0)"
+                                 Label="@string.Format(CultureInfo.CurrentCulture, L["WhatsNew_Publish_Email"], EmailRecipientCount)" />
+                    <MudText Typo="Typo.caption" Class="mud-text-secondary d-block ml-8">@L["WhatsNew_Publish_EmailHint"]</MudText>
+                </div>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">✉️ @L["WhatsNew_Publish_EmailDone"]</MudText>
+            }
+
+            @if (Release.PushSentAt is not null)
+            {
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">🔔 @L["WhatsNew_Publish_PushDone"]</MudText>
+            }
+            else if (IsPushConfigured)
+            {
+                <MudSelect T="ReleasePushAudience" @bind-Value="push" Label="@L["WhatsNew_Publish_Push"]" Variant="Variant.Outlined" HelperText="@L["WhatsNew_Publish_PushHint"]">
+                    <MudSelectItem Value="ReleasePushAudience.None">@L["WhatsNew_Push_None"]</MudSelectItem>
+                    <MudSelectItem Value="ReleasePushAudience.Staff">@L["WhatsNew_Push_Staff"]</MudSelectItem>
+                    <MudSelectItem Value="ReleasePushAudience.Members">@L["WhatsNew_Push_Members"]</MudSelectItem>
+                </MudSelect>
+            }
+
+            <MudAlert Severity="Severity.Info" Dense="true">@L["WhatsNew_Publish_Once"]</MudAlert>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => MudDialog.Cancel()" Variant="Variant.Text">@SharedLocale["Cancel"]</MudButton>
+        <MudButton OnClick="Publish" Disabled="@(saving || NothingToDo)" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Campaign">
+            @L[Release.PublishedAt is null ? "WhatsNew_PublishNow" : "WhatsNew_SendNow"]
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired] public AdminReleaseDto Release { get; set; } = null!;
+    [Parameter, EditorRequired] public string Title { get; set; } = null!;
+    [Parameter] public int EmailRecipientCount { get; set; }
+    [Parameter] public bool IsPushConfigured { get; set; }
+
+    [Inject] private IAdminReleasesHttpClient HttpClient { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<Bookennis.Client.Localization.SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+
+    /// <summary>Off by default: mail to many people is a decision, not a default.</summary>
+    private bool sendEmail;
+    private ReleasePushAudience push = ReleasePushAudience.None;
+    private bool saving;
+
+    /// <summary>A published release has nothing left to do without email or push.</summary>
+    private bool NothingToDo => Release.PublishedAt is not null && !sendEmail && push == ReleasePushAudience.None;
+
+    private async Task Publish()
+    {
+        saving = true;
+        var result = await HttpClient.Publish(Release.Id, new PublishReleaseModel { SendEmail = sendEmail, Push = push });
+        saving = false;
+        if (result.Success)
+        {
+            Snackbar.Add(L[Release.PublishedAt is null ? "WhatsNew_PublishedNow" : "WhatsNew_Announced"], Severity.Success);
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        else
+        {
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+        }
+    }
+}

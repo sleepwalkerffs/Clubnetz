@@ -1,0 +1,14 @@
+{
+  "audience": "staff",
+  "link": "whats-new",
+  "highlight": true,
+  "order": 20,
+  "en": {
+    "title": "Updates by email, and a post for your members",
+    "text": "When Clubnetz gets new features, everyone with a role in a club can get a short email about them; you can switch it off in your profile under Notifications. On the What's new page, \"Tell my members\" turns the news for members into a club news post that you can change before sending."
+  },
+  "de": {
+    "title": "Neuigkeiten per E-Mail und als Beitrag für Mitglieder",
+    "text": "Wenn Clubnetz neue Funktionen bekommt, kann jeder mit einer Funktion im Verein eine kurze E-Mail dazu bekommen; du kannst sie im Profil unter „Benachrichtigungen“ abschalten. Auf der Seite „Neuigkeiten“ macht „Mitgliedern mitteilen“ aus den Neuigkeiten für Mitglieder einen News-Beitrag, den du vor dem Senden anpassen kannst."
+  }
+}

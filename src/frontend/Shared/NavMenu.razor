@@ -12,6 +12,7 @@
 @using Bookennis.Client.Components.Navigation
 @using Bookennis.Client.Components.Shared
 @using Bookennis.Client.Services.Store.Search
+@using Bookennis.Client.Services.Store.WhatsNew
 @using Bookennis.Shared.Controller.Shared
 @using Bookennis.Shared.Controller.Billing
 @using Bookennis.Shared.Utils
@@ -98,6 +99,19 @@
                             <MudNavLink Href="/admin" Icon="@Icons.Material.Filled.AdminPanelSettings">@Locale["AdminPanel"]</MudNavLink>
                         </Authorized>
                     </AuthorizeView>
+                    @if (ClubProfileStore.SelectedClub is not null)
+                    {
+                        var unread = WhatsNewVisibility.Unread(WhatsNewStore, ClubProfileStore).Count;
+                        <MudNavLink Href="@WhatsNewVisibility.Url(ClubProfileStore.SelectedClubId)" Icon="@Icons.Material.Filled.AutoAwesome">
+                            <span class="bookennis-nav-link-row">
+                                <span class="bookennis-nav-link-row__text">@Locale["WhatsNew"]</span>
+                                @if (unread > 0)
+                                {
+                                    <span class="bookennis-nav-chip" aria-label="@Locale["WhatsNew_Unread"]">@Locale["WhatsNew_Chip"]</span>
+                                }
+                            </span>
+                        </MudNavLink>
+                    }
                     @if (CanContactSupport)
                     {
                         <MudNavLink OnClick="@OpenSupport" Icon="@Icons.Material.Filled.SupportAgent">@Locale["Support"]</MudNavLink>
@@ -135,6 +149,8 @@
     private ISearchStore SearchStore { get; set; } = null!;
     [Inject]
     private IPushStore PushStore { get; set; } = null!;
+    [Inject]
+    private IWhatsNewStore WhatsNewStore { get; set; } = null!;
     [Inject]
     private IStringLocalizer<NavigationLocale> Locale { get; set; } = null!;
     [Inject]
@@ -215,6 +231,7 @@
             return Sections.SelectMany(s => s.Items.Select(i => ToPage(i, null)))
                 .Concat(StaffGroups.SelectMany(g => g.Items.Where(i => !i.Upsell).Select(i => ToPage(i, g.Title))))
                 .Concat(AccountingSearchPages)
+                .Append(ToPage(new NavItem(WhatsNewVisibility.Url(ClubProfileStore.SelectedClubId), Icons.Material.Filled.AutoAwesome, Locale["WhatsNew"]), null))
                 .ToList();
         }
     }
@@ -489,6 +506,7 @@
         base.OnInitialized();
         ClubProfileStore.OnClubProfileChanged += OnClubProfileChanged;
         BadgesStore.OnMyDisplayBadgeChanged += StateHasChanged;
+        WhatsNewStore.OnChanged += OnWhatsNewChanged;
         NavigationManager.LocationChanged += OnLocationChanged;
         LoadGroups();
         ExpandCurrentGroup();
@@ -499,6 +517,9 @@
         // The rights and modules of the club arrive after the first render: only now is the group of the open page known
         ExpandCurrentGroup();
         StateHasChanged();
+        // The mark at "What's new": loaded once, the page and the card of "My club" keep it up to date
+        if (!WhatsNewStore.IsLoaded && !WhatsNewStore.IsLoading)
+            _ = WhatsNewStore.Load();
         if (ClubProfileStore.MemberId > 0 && HasBadges)
         {
             try
@@ -511,6 +532,8 @@
             }
         }
     }
+
+    private void OnWhatsNewChanged() => InvokeAsync(StateHasChanged);
 
     private void NavigateToProfile() => NavigationManager.NavigateToProfile();
 
@@ -531,6 +554,7 @@
     {
         ClubProfileStore.OnClubProfileChanged -= OnClubProfileChanged;
         BadgesStore.OnMyDisplayBadgeChanged -= StateHasChanged;
+        WhatsNewStore.OnChanged -= OnWhatsNewChanged;
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }

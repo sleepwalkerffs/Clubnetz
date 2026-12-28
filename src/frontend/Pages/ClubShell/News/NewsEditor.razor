@@ -11,6 +11,7 @@
 @using Bookennis.Shared.Controller.ClubAnnouncements
 @using Bookennis.Shared.Controller.Shared
 
+@using Bookennis.Client.Services.Store.WhatsNew
 @implements IDisposable
 
 <PageTitle>@Locale[IsNew ? "NewAnnouncement" : "EditAnnouncement"]</PageTitle>
@@ -191,8 +192,13 @@ else
     [Parameter] public int ClubId { get; set; }
     [Parameter] public int? ClubAnnouncementId { get; set; }
 
+    /// <summary>A new post that starts with the news of this release of Clubnetz (see <see cref="PrefillFromRelease"/>).</summary>
+    [SupplyParameterFromQuery(Name = "fromRelease")] public int? FromRelease { get; set; }
+
     [Inject] private IClubAnnouncementsStore Store { get; set; } = null!;
     [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private Bookennis.Client.Services.Store.WhatsNew.IWhatsNewStore WhatsNewStore { get; set; } = null!;
+    [Inject] private IStringLocalizer<Bookennis.Client.Localization.Pages.WhatsNew.WhatsNewLocale> WhatsNewLocale { get; set; } = null!;
     [Inject] private NavigationManager NavigationManager { get; set; } = null!;
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private IStringLocalizer<NewsLocale> Locale { get; set; } = null!;
@@ -261,6 +267,7 @@ else
             isPinned = false;
             expiresOn = null;
             previewHtml = null;
+            await PrefillFromRelease();
             loaded = true;
             return;
         }
@@ -280,6 +287,27 @@ else
         {
             NavigationManager.NavigateTo(NewsHelpers.NewsUrl(ClubId));
         }
+    }
+
+    /// <summary>
+    /// "Tell my members" on the page "What's new": the post starts with what a release brought for members. Only a draft, the writer
+    /// changes it as they like and decides whether it is sent.
+    /// </summary>
+    private async Task PrefillFromRelease()
+    {
+        if (FromRelease is not { } releaseId)
+            return;
+
+        if (!WhatsNewStore.IsLoaded)
+            await WhatsNewStore.Load();
+        var release = WhatsNewStore.Releases.FirstOrDefault(r => r.Id == releaseId);
+        var entries = release is null ? [] : WhatsNewPost.EntriesForMembers(release, ClubProfileStore);
+        if (entries.Count == 0)
+            return;
+
+        title = WhatsNewPost.Title(WhatsNewLocale);
+        body = WhatsNewPost.Body(WhatsNewLocale, entries);
+        SchedulePreview();
     }
 
     private void OnBodyChanged(string? value)

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="Subtitle" xml:space="preserve">
+    <value>What has changed in Clubnetz, picked for your role in the club.</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Nothing new yet. New features show up here as soon as they are released.</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="ReleaseWithoutVersion" xml:space="preserve">
+    <value>Latest changes</value>
+  </data>
+  <data name="Audience_Members" xml:space="preserve">
+    <value>For all members</value>
+  </data>
+  <data name="Audience_Staff" xml:space="preserve">
+    <value>For the club team</value>
+  </data>
+  <data name="Audience_Admins" xml:space="preserve">
+    <value>For admins</value>
+  </data>
+  <data name="Module" xml:space="preserve">
+    <value>Module: {0}</value>
+  </data>
+  <data name="ModuleMissing" xml:space="preserve">
+    <value>Needs the module {0}</value>
+  </data>
+  <data name="AddModule" xml:space="preserve">
+    <value>See the modules</value>
+  </data>
+  <data name="TryIt" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="TellMembers" xml:space="preserve">
+    <value>Tell my members</value>
+  </data>
+  <data name="TellMembers_Hint" xml:space="preserve">
+    <value>Creates a club news draft with what is new for members. You can change it before you publish it.</value>
+  </data>
+  <data name="Card_Title" xml:space="preserve">
+    <value>New in Clubnetz</value>
+  </data>
+  <data name="Card_More" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="Card_Open" xml:space="preserve">
+    <value>See what's new</value>
+  </data>
+  <data name="Card_Dismiss" xml:space="preserve">
+    <value>Got it</value>
+  </data>
+  <data name="Post_Title" xml:space="preserve">
+    <value>New in our club app</value>
+  </data>
+  <data name="Post_Intro" xml:space="preserve">
+    <value>Our club app has been updated. This is new for you:</value>
+  </data>
+</root>

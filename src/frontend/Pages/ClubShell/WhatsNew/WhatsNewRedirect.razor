@@ -1,0 +1,26 @@
+@page "/whats-new"
+@using Bookennis.Client.Services
+@using Bookennis.Client.Services.Store.Profile
+@using Bookennis.Client.Services.Store.WhatsNew
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize]
+
+@* The link of the email and of the push notification: they go to people of many clubs, so the address has none. Opens the page in the
+   reader's own club. *@
+<PageTitle>Clubnetz</PageTitle>
+<MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+
+@code {
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private IProfileStore ProfileStore { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!ProfileStore.IsProfileLoaded)
+            await ProfileStore.LoadProfileAsync();
+
+        // Without a club the start page shows what to do next
+        NavigationManager.NavigateTo(ProfileStore is { IsProfileLoaded: true, HasClubsAssigned: true } ? WhatsNewVisibility.Url(ProfileStore.FavoriteClubId) : "/", replace: true);
+    }
+}

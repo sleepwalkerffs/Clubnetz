@@ -205,6 +205,10 @@ recurringJobs.AddOrUpdate<Bookennis.Api.Business.Billing.ClubBillingJob>(Bookenn
 recurringJobs.AddOrUpdate<Bookennis.Api.Business.Admin.PlatformAdministratorsJob>(Bookennis.Api.Business.Admin.PlatformAdministratorsJob.JobId, job => job.Run(), Bookennis.Api.Business.Admin.PlatformAdministratorsJob.Schedule);
 recurringJobs.Trigger(Bookennis.Api.Business.Admin.PlatformAdministratorsJob.JobId);
 
+// The release notes of this build ("What's new") become drafts for the admin panel: after every start
+recurringJobs.AddOrUpdate<Bookennis.Api.Business.WhatsNew.ReleaseNotesImportJob>(Bookennis.Api.Business.WhatsNew.ReleaseNotesImportJob.JobId, job => job.Run(), Bookennis.Api.Business.WhatsNew.ReleaseNotesImportJob.Schedule);
+recurringJobs.Trigger(Bookennis.Api.Business.WhatsNew.ReleaseNotesImportJob.JobId);
+
 // Audit entries older than the retention period
 recurringJobs.AddOrUpdate<Bookennis.Api.Infrastructure.Audit.AuditRetentionJob>(Bookennis.Api.Infrastructure.Audit.AuditRetentionJob.JobId, job => job.Run(), Bookennis.Api.Infrastructure.Audit.AuditRetentionJob.Schedule);
 

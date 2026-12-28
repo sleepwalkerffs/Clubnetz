@@ -1,0 +1,13 @@
+{
+  "audience": "members",
+  "link": "whats-new",
+  "order": 10,
+  "en": {
+    "title": "See what's new in Clubnetz",
+    "text": "New features no longer arrive unnoticed: \"What's new\" in the menu lists what changed for you, in your language and with a link to try it. A \"New\" mark shows when there is something you have not seen yet."
+  },
+  "de": {
+    "title": "Neuigkeiten in Clubnetz",
+    "text": "Neue Funktionen kommen nicht mehr unbemerkt: „Neuigkeiten“ im Menü zeigt, was sich für dich geändert hat, in deiner Sprache und mit einem Link zum Ausprobieren. Die Markierung „Neu“ zeigt, wenn es etwas gibt, das du noch nicht gesehen hast."
+  }
+}

@@ -1,0 +1,73 @@
+@using Bookennis.Client.Localization.Pages.WhatsNew
+@using Bookennis.Client.Services.Store.ClubProfile
+@using Bookennis.Client.Services.Store.WhatsNew
+
+@implements IDisposable
+
+@* What is new in Clubnetz since the member last looked, on top of "My club": the highlights for their role, a link to the page and
+   "Got it". Shows nothing when there is nothing unread. *@
+@if (Unread is { Count: > 0 } entries)
+{
+    <div class="whatsnew-card" role="region" aria-label="@Locale["Card_Title"]">
+        <span class="whatsnew-card__emoji" aria-hidden="true">✨</span>
+        <div class="whatsnew-card__main">
+            <div class="whatsnew-card__title">@Locale["Card_Title"]</div>
+            <ul class="whatsnew-card__list">
+                @foreach (var entry in entries.Take(MaxEntries))
+                {
+                    <li @key="entry.Key">@WhatsNewVisibility.Title(entry)</li>
+                }
+            </ul>
+            @if (entries.Count > MaxEntries)
+            {
+                <div class="whatsnew-card__more">@string.Format(System.Globalization.CultureInfo.CurrentCulture, Locale["Card_More"], entries.Count - MaxEntries)</div>
+            }
+        </div>
+        <div class="whatsnew-card__actions">
+            <MudButton Href="@WhatsNewVisibility.Url(ClubId)" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small">@Locale["Card_Open"]</MudButton>
+            <MudButton OnClick="Dismiss" Variant="Variant.Text" Size="Size.Small" Disabled="@dismissing">@Locale["Card_Dismiss"]</MudButton>
+        </div>
+    </div>
+}
+
+@code {
+    private const int MaxEntries = 3;
+
+    [Parameter, EditorRequired] public int ClubId { get; set; }
+
+    [Inject] private IWhatsNewStore Store { get; set; } = null!;
+    [Inject] private IClubProfileStore ClubProfileStore { get; set; } = null!;
+    [Inject] private IStringLocalizer<WhatsNewLocale> Locale { get; set; } = null!;
+
+    private bool dismissing;
+
+    /// <summary>The unread entries for this reader, highlights first.</summary>
+    private List<Bookennis.Shared.Controller.WhatsNew.WhatsNewEntryDto> Unread
+        => WhatsNewVisibility.Unread(Store, ClubProfileStore)
+            .SelectMany(r => WhatsNewVisibility.VisibleEntries(r, ClubProfileStore))
+            .OrderByDescending(e => e.IsHighlight)
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.OnChanged += OnChanged;
+        ClubProfileStore.OnClubProfileChanged += OnChanged;
+        if (!Store.IsLoaded)
+            await Store.Load();
+    }
+
+    private async Task Dismiss()
+    {
+        dismissing = true;
+        await Store.MarkSeen();
+        dismissing = false;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Store.OnChanged -= OnChanged;
+        ClubProfileStore.OnClubProfileChanged -= OnChanged;
+    }
+}

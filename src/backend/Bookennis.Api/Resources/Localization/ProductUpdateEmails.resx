@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Subject" xml:space="preserve">
+    <value>What's new in Clubnetz</value>
+  </data>
+  <data name="SubjectVersion" xml:space="preserve">
+    <value>What's new in Clubnetz {0}</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>What's new in Clubnetz</value>
+  </data>
+  <data name="TitleVersion" xml:space="preserve">
+    <value>New in Clubnetz {0}</value>
+  </data>
+  <data name="Greeting" xml:space="preserve">
+    <value>Hello {0},</value>
+  </data>
+  <data name="GreetingNoName" xml:space="preserve">
+    <value>Hello,</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>We have updated Clubnetz. Here is what is new for you and your club:</value>
+  </data>
+  <data name="Label_Members" xml:space="preserve">
+    <value>For your members</value>
+  </data>
+  <data name="Button" xml:space="preserve">
+    <value>See what's new</value>
+  </data>
+  <data name="Note_TellMembers" xml:space="preserve">
+    <value>Want to tell your members? On the What's new page, "Tell my members" turns the news for members into a club news post that you can change and send.</value>
+  </data>
+  <data name="Note_Why" xml:space="preserve">
+    <value>You get this email because you have a role in a club on Clubnetz. Members without a role do not get it.</value>
+  </data>
+  <data name="Note_Off" xml:space="preserve">
+    <value>You can switch it off in your profile under Notifications ("New features").</value>
+  </data>
+</root>

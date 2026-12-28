@@ -80,6 +80,9 @@ public static class ServicesConfiguration
         container.Register<CourtPurchaseHoldReleaseJob>();
         container.Register<Business.Billing.ClubBillingJob>();
         container.Register<Business.Admin.PlatformAdministratorsJob>();
+        container.Register<Business.WhatsNew.ReleaseNotesImportJob>();
+        container.RegisterSingleton<Business.WhatsNew.IReleaseNotesSource, Business.WhatsNew.EmbeddedReleaseNotesSource>();
+        container.Register<Business.WhatsNew.IProductReleaseNotifier, Business.WhatsNew.ProductReleaseNotifier>();
         container.Register<ClubhouseTabPaymentJob>();
         container.Register<WeatherRefreshJob>();
         container.Register<Bookennis.Api.Business.Demo.DemoReset>();

@@ -72,6 +72,7 @@ public static class AddStores
         builder.Services.AddSingleton<ILegalStore, LegalStore>();
         builder.Services.AddSingleton<IDemoStore, DemoStore>();
         builder.Services.AddSingleton<INotificationPreferencesStore, NotificationPreferencesStore>();
+        builder.Services.AddSingleton<Bookennis.Client.Services.Store.WhatsNew.IWhatsNewStore, Bookennis.Client.Services.Store.WhatsNew.WhatsNewStore>();
         builder.Services.AddSingleton<IMembershipPlansStore, MembershipPlansStore>();
         builder.Services.AddSingleton<IMembershipsStore, MembershipsStore>();
         builder.Services.AddSingleton<IMembershipPaymentsStore, MembershipPaymentsStore>();

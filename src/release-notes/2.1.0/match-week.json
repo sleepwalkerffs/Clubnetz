@@ -1,0 +1,13 @@
+{
+  "audience": "members",
+  "link": "matches",
+  "order": 30,
+  "en": {
+    "title": "All matches of the week",
+    "text": "A weekly overview shows every match of the club, home and away. You can print it or copy it as text. It appears in the menu once your club has teams in the current season."
+  },
+  "de": {
+    "title": "Alle Spiele der Woche",
+    "text": "Eine Wochenübersicht zeigt alle Spiele des Vereins, daheim und auswärts. Du kannst sie drucken oder als Text kopieren. Sie erscheint im Menü, sobald euer Verein in der aktuellen Saison Mannschaften hat."
+  }
+}

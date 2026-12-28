@@ -191,6 +191,26 @@ public static class AddHttpClients
            .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
 
         services
+           .AddHttpClient<Bookennis.Client.Services.HttpClients.WhatsNew.IAdminReleasesHttpClient, Bookennis.Client.Services.HttpClients.WhatsNew.AdminReleasesHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl! + "Admin/Releases/");
+                }
+            )
+           .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
+
+        services
+           .AddHttpClient<Bookennis.Client.Services.HttpClients.WhatsNew.IWhatsNewHttpClient, Bookennis.Client.Services.HttpClients.WhatsNew.WhatsNewHttpClient>(
+                (serviceProvider, client) =>
+                {
+                    var apiUrl = serviceProvider.GetRequiredService<NavigationManager>().BaseApiUrl();
+                    client.BaseAddress = new Uri(apiUrl!);
+                }
+            )
+           .AddHttpMessageHandler<RedirectToLoginOnUnauthorizedHandler>();
+
+        services
            .AddHttpClient<IAdminSupportHttpClient, AdminSupportHttpClient>(
                 (serviceProvider, client) =>
                 {

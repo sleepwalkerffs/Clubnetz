@@ -13,6 +13,9 @@ public record AdminOverviewResult
 
     /// <summary>The accounts with the role Administrator. Read only: they come from the setting Platform__AdministratorEmails.</summary>
     public List<AdminRecentUser> PlatformAdministrators { get; init; } = [];
+
+    /// <summary>The versions of the release notes ("What's new") that are still drafts; "unreleased" = not released yet.</summary>
+    public List<string> UnpublishedReleases { get; init; } = [];
 }
 
 public record AdminRecentUser

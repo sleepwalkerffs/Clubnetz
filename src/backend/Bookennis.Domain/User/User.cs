@@ -79,6 +79,9 @@ public class User : IdentityUser<int>, IEntity
     public Country Country { get; private set; }
     public DateTimeOffset? ProfileCompletionBannerDismissedAt { get; private set; }
 
+    /// <summary>When the user last opened "What's new": releases published later are unread. <c>null</c> = never.</summary>
+    public DateTimeOffset? WhatsNewSeenAt { get; private set; }
+
     /// <summary>When the user confirmed the privacy policy at registration. <c>null</c> for users that registered before it was asked.</summary>
     public DateTimeOffset? PrivacyPolicyAcceptedAt { get; private set; }
 
@@ -112,6 +115,10 @@ public class User : IdentityUser<int>, IEntity
 
     public void DismissProfileCompletionBanner()
         => ProfileCompletionBannerDismissedAt ??= DateTimeOffset.UtcNow;
+
+    /// <summary>Marks everything on the "What's new" page as seen.</summary>
+    public void MarkWhatsNewSeen(DateTimeOffset now)
+        => WhatsNewSeenAt = now;
 
     public void AcceptPrivacyPolicy()
         => PrivacyPolicyAcceptedAt = DateTimeOffset.UtcNow;
