@@ -1,0 +1,14 @@
+{
+  "audience": "members",
+  "link": "my-teams",
+  "highlight": true,
+  "order": 20,
+  "en": {
+    "title": "Your team matches at a glance",
+    "text": "Under \"My teams\" you say Yes, Maybe or No to a match, for yourself or your children, and get a reminder five days ahead. Captains set the lineup with substitutes and publish it to the team. When you finish early, \"We're done\" frees the courts or tables for others."
+  },
+  "de": {
+    "title": "Deine Mannschaftsspiele im Blick",
+    "text": "Unter „Meine Mannschaften“ sagst du für dich oder deine Kinder Ja, Vielleicht oder Nein zu einem Spiel und wirst fünf Tage vorher erinnert. Mannschaftsführer legen die Aufstellung mit Ersatzspielern fest und veröffentlichen sie für die Mannschaft. Seid ihr früher fertig, gibt „Wir sind fertig“ die Plätze oder Tische für andere frei."
+  }
+}

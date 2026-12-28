@@ -380,7 +380,8 @@ public record ExportPersonalData : IQuery<PersonalDataExport>
                     user.Country,
                     user.EmailConfirmed,
                     hasProfilePicture,
-                    user.PrivacyPolicyAcceptedAt),
+                    user.PrivacyPolicyAcceptedAt,
+                    user.WhatsNewSeenAt),
                 members.ConvertAll(m => new PersonalDataMembership(
                     m.ClubName,
                     m.MemberType,
@@ -499,7 +500,8 @@ public record PersonalDataAccount(
     Country Country,
     bool EmailConfirmed,
     bool HasProfilePicture,
-    DateTimeOffset? PrivacyPolicyAcceptedAt);
+    DateTimeOffset? PrivacyPolicyAcceptedAt,
+    DateTimeOffset? WhatsNewSeenAt);
 
 public record PersonalDataMembership(string Club, MemberType MemberType, MemberRole[] Roles, List<PersonalDataSeason> Seasons, MyClubCard[] PinnedCards);
 

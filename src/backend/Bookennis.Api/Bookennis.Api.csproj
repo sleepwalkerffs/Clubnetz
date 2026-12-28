@@ -104,6 +104,8 @@
     <EmbeddedResource Include="Resources\EmailTemplates\*.md" WithCulture="false" />
     <!-- The font of the invoice PDF (Lato, SIL Open Font License, see Resources/Fonts/OFL.txt): the servers have no fonts of their own -->
     <EmbeddedResource Include="Resources\Fonts\*.ttf" WithCulture="false" />
+    <!-- The release notes ("What's new") of this build, read by EmbeddedReleaseNotesSource -->
+    <EmbeddedResource Include="..\..\release-notes\**\*.json" WithCulture="false" LogicalName="ReleaseNotes/%(RecursiveDir)%(Filename)%(Extension)" Link="ReleaseNotes\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="Resources\Localization\View.Emails.BookingDeleted.resx">

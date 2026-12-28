@@ -1110,6 +1110,43 @@ The treasurer keeps the club's books in Clubnetz (phase 1 of issue #30: the ledg
 
 - A live bank connection (PSD2) and a balance sheet: left out on purpose. BMD/RZL exports: waiting for a sample file.
 
+## What's New (Release Notes for the Clubs)
+
+### Overview
+
+- How clubs and members hear about new features: every user-visible change ships with a short entry in `src/release-notes/`, the app shows the entries under **What's new** (`/clubs/{id}/whats-new`), and the operator decides in the admin panel (`/admin/whats-new`) when a release is published and whether an email and a push notification go out. GitHub releases are for people who host or build Clubnetz; clubs never have to read them.
+- **Every change a club or member can see needs an entry**: add `src/release-notes/unreleased/<key>.json` in the same pull request (format in `src/release-notes/README.md`). Write it for the reader, not for developers: what they can do now and where, in English and German ("du"), title at most 90 and text at most 600 characters. Pure refactorings, fixes nobody noticed and admin panel changes need none.
+- **Nothing is announced automatically.** A new version arrives as a draft; publishing is always a click of the platform administrator. Exceptions that publish by themselves, in the app only (never email or push): the public demo and installations with `Platform__AutoPublishReleaseNotes=true` (for people who host Clubnetz themselves).
+
+### Files (`src/release-notes/<version>/<key>.json`)
+
+- One file per entry; the file name is the **key** and is unique across all versions (letters, digits, `-`). `unreleased/` holds what was merged since the last release; `scripts/release-notes/release.cs` moves it to `<version>/`, writes `_release.json` (`{ "date": "yyyy-MM-dd" }`) and the Markdown for the GitHub release.
+- Fields: `audience` (`members` = everybody, `staff` = the people who run the club, `admins`), optional `permissions` (names of `Permission`, any of them is enough), optional `module` (name of `ClubModule`), optional `link` (page below `/clubs/{id}/`, e.g. `my-teams`), `highlight`, `order`, and `en` / `de` with `title` and `text`.
+- The files are embedded into the API (`Bookennis.Api.csproj`, logical name `ReleaseNotes/<version>/<file>.json`; the Docker image only has `src/`). `ReleaseNotes.Parse` is strict: an unknown property, permission or module, a missing language or a too long text fails the import and `ReleaseNotesFilesTests`.
+- Folders named `Releases` are ignored by `.gitignore`: the code lives in folders named `WhatsNew`.
+
+### Domain and handlers (`Bookennis.Domain/WhatsNew`, `Business/WhatsNew`)
+
+- `ProductRelease` (version, `ReleasedOn`, `PublishedAt`, `PublishedByUserId`, `EmailSentAt`, `EmailRecipientCount`, `PushSentAt`) with `ProductReleaseEntry` (key, audience, permissions, module, link, texts in both languages, `IsHighlight`, `IsIncluded`, `IsEdited`). Not tenant specific: the same for every club.
+- `ImportReleaseNotes` (`ReleaseNotesImportJob`, triggered at every start and after the reset of the demo): upserts by key. The files are the source for who an entry is for; texts follow the files **until the operator edited the entry** (`IsEdited`). When `unreleased` gets its version the release is renamed and keeps its state. Entries whose file is gone are removed from drafts only, and only in versions the running build knows (an older build after a rollback leaves newer drafts alone); a published release never loses or hands over an entry, and an entry that joins a published release starts hidden (`IsIncluded = false`) until the operator switches it on.
+- `PublishProductRelease(ReleaseId, UserId, SendEmail, Push)`: publishes (in the app), and sends the email and the push notification **each at most once per release** (`EmailSentAt` / `PushSentAt` are saved before sending, and only when there is somebody to write to and push is configured). Called for a published release it only sends what was not sent yet. `UnpublishProductRelease` takes it back to a draft; what was sent stays sent. `UpdateProductReleaseEntry` edits texts, highlight and "shown"; `SendProductReleaseTestEmail` sends the email in both languages to the administrator who asks.
+- **Who is told** (`ProductReleaseRecipients`): the email only goes to the people who run a club (the staff roles plus the auditor, not the clubhouse host) of clubs that are not deactivated, with a confirmed address, not blocked, and not opted out (`NotificationType.ProductUpdate`), each address once. Members never get an email from the platform: the club tells them ("Tell my members"). Push is the operator's choice per release: nobody, the staff, or all members (members only hear the entries for members).
+- `GetWhatsNewReleases(UserId)` returns the last 12 published releases with their included entries, the same for everybody, in both languages. A release is unread when it was published after `User.WhatsNewSeenAt` (never opened: after the user registered). `MarkWhatsNewSeen` sets it.
+- Email: `ProductUpdateEmail.cshtml`, texts in `ProductUpdateEmails(.de).resx`, sent in batches of 50 (`SendProductReleaseEmailBatch`, `[OutOfBand]`). The link is `/whats-new` without a club; `WhatsNewRedirect.razor` opens the page in the reader's club.
+
+### API / Authorization
+
+- `api/WhatsNew` (`ApplicationUser`, cookie): `GET`, `POST Seen`. Drafts are never returned.
+- `api/Admin/Releases` (`ApplicationAdministrator`): `GET`, `PUT {id}/Entries/{entryId}`, `POST {id}/Publish`, `POST {id}/Unpublish`, `POST {id}/TestEmail`.
+
+### FE
+
+- `IWhatsNewStore` (singleton) holds the releases; `WhatsNewVisibility` picks what a reader sees with the profile of the open club: audience, any of the permissions, and the module (a feature of a module the club does not have is only shown to admins, with a link to the modules). This is a filter for relevance, not security: the notes are public. **Keep its `StaffRoles` equal to `ProductReleaseRecipients.StaffRoles`.**
+- `Pages/ClubShell/WhatsNew/WhatsNew.razor` marks everything as seen when opened; `NavMenu` shows "What's new" in the account section with a "New" chip; `WhatsNewCard` on top of My Club lists the unread entries (highlights first) with "Got it".
+- **Tell my members**: users with `AnnouncementsManage` get a button per release that opens the news editor with a draft (`NewsEditor` `?fromRelease=<id>`, `WhatsNewPost`): title and Markdown of the entries for members, in the language of the writer. Nothing is posted or sent without the club.
+- Admin panel: `Pages/Admin/WhatsNew/AdminWhatsNew.razor` (drafts first, edit dialog, publish dialog with the number of email recipients, test email, back to draft). The dashboard reminds of drafts (`AdminOverviewResult.UnpublishedReleases`).
+- Website: `scripts/website/build.cs` renders the released versions into `/whats-new/` and `/de/neuigkeiten/` (`{{changelog}}`); run it after a release.
+
 ## Privacy (GDPR) & Legal Pages
 
 - `Pages/Legal`: `/legal/imprint` and `/legal/privacy` (public, `NoNavigationLayout`), texts in `LegalLocale(.de).resx` (`LegalSection` renders lines starting with "- " as a list). The operator details differ per installation and are never committed: they come from the `Legal` section of the server settings (`AppSettings.Legal`, e.g. the environment variable `Legal__OperatorName`), are served by the anonymous `GET api/Legal` (`GetLegalSettings`) and loaded once by `ILegalStore`; the pages show a warning while the operator is not configured. Update `LegalDocument.LastUpdated` when the texts change. `LegalLinks` is shown in `AuthShell` and at the bottom of the `NavMenu`.

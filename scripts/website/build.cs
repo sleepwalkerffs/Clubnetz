@@ -373,6 +373,7 @@ string Expand(string html, Page page)
     html = Regex.Replace(html, @"\{\{videos(?::([a-z0-9,-]+))?\}\}", m => VideoCards(lang, m.Groups[1].Success ? m.Groups[1].Value.Split(',') : null));
     html = Regex.Replace(html, @"\{\{video:([a-z0-9-]+)\}\}", m => VideoCards(lang, [m.Groups[1].Value]));
     html = html.Replace("{{prices}}", PriceTables(lang));
+    html = html.Replace("{{changelog}}", Changelog(lang));
     html = html.Replace("{{courttiers}}", CourtTiers(lang));
     // The least a year can cost (structured data): the license and one court
     html = Regex.Replace(html, @"\{\{plain:lowest\}\}", _ => (YearCents(1, 0, "") / 100m).ToString("0.##", CultureInfo.InvariantCulture));
@@ -383,6 +384,54 @@ string Expand(string html, Page page)
     html = Regex.Replace(html, @"\{\{example:(\d+):(\d+):([a-z]*)\}\}", m =>
         PriceExample(lang, int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), m.Groups[3].Value));
     return html;
+}
+
+// ---------- what's new ----------
+
+// The released notes of src/release-notes (the same files the app shows under "What's new"), newest first. The folder
+// "unreleased" is left out: it is not released yet.
+string Changelog(string lang)
+{
+    var notes = Path.Combine(root, "src", "release-notes");
+    var releases = new List<(string Version, DateOnly Date, List<JsonObject> Entries)>();
+    foreach (var dir in Directory.Exists(notes) ? Directory.EnumerateDirectories(notes) : [])
+    {
+        var version = Path.GetFileName(dir);
+        var releaseFile = Path.Combine(dir, "_release.json");
+        if (version == "unreleased" || !File.Exists(releaseFile))
+            continue;
+
+        var date = DateOnly.ParseExact((string)JsonNode.Parse(File.ReadAllText(releaseFile))!["date"]!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var entries = Directory.EnumerateFiles(dir, "*.json").Where(f => !Path.GetFileName(f).StartsWith('_'))
+            .Select(f => (File: Path.GetFileNameWithoutExtension(f), Node: JsonNode.Parse(File.ReadAllText(f))!.AsObject()))
+            .OrderBy(e => (int?)e.Node["order"] ?? 0).ThenBy(e => e.File, StringComparer.Ordinal)
+            .Select(e => e.Node).ToList();
+        if (entries.Count > 0)
+            releases.Add((version, date, entries));
+    }
+
+    if (releases.Count == 0)
+        return $"<p class=\"soft\">{E(T(lang, "changelogEmpty"))}</p>";
+
+    var culture = CultureInfo.GetCultureInfo(lang == "de" ? "de-AT" : "en-GB");
+    var b = new StringBuilder();
+    foreach (var (version, date, entries) in releases.OrderByDescending(r => r.Date).ThenByDescending(r => r.Version, StringComparer.Ordinal))
+    {
+        b.AppendLine($"<article class=\"release\" id=\"v{E(version.Replace('.', '-'))}\">");
+        b.AppendLine($"    <header class=\"release__head\"><h2>Clubnetz {E(version)}</h2><time datetime=\"{date:yyyy-MM-dd}\">{E(date.ToString("d MMMM yyyy", culture))}</time></header>");
+        b.AppendLine("    <ul class=\"release__list\">");
+        foreach (var entry in entries)
+        {
+            var text = entry[lang]!.AsObject();
+            var audience = (string?)entry["audience"] ?? "members";
+            b.AppendLine($"        <li><h3>{E((string)text["title"]!)}</h3><p class=\"release__for\">{E(T(lang, "changelogFor-" + audience))}</p><p>{E((string)text["text"]!)}</p></li>");
+        }
+
+        b.AppendLine("    </ul>");
+        b.AppendLine("</article>");
+    }
+
+    return b.ToString().TrimEnd();
 }
 
 // ---------- prices ----------

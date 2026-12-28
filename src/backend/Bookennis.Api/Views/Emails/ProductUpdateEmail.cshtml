@@ -1,0 +1,28 @@
+@using Bookennis.Api.Business.WhatsNew;
+@model ProductUpdateEmailViewModel
+@*
+    What is new in a release, for the people who run a club (ProductReleaseNotifier). A platform email: the texts around the entries come
+    from Resources/Localization/ProductUpdateEmails(.de).resx, the entries from the release notes (src/release-notes), both already in the
+    language of the recipient. Every value is encoded.
+*@
+@{
+    Layout = "~/Views/Emails/_EmailLayout.cshtml";
+    ViewData["Title"] = Model.Title;
+    ViewData["Emoji"] = Model.Emoji;
+}
+<p>@Model.Greeting</p>
+<p>@Model.Intro</p>
+@foreach (var item in Model.Items)
+{
+    <h3>@item.Title</h3>
+    @if (item.Label is not null)
+    {
+        <p class="text-secondary">@item.Label</p>
+    }
+    <p>@item.Text</p>
+}
+<p><a class="btn" href="@Model.ButtonUrl">@Model.ButtonText</a></p>
+@foreach (var note in Model.Notes)
+{
+    <p class="text-secondary">@note</p>
+}

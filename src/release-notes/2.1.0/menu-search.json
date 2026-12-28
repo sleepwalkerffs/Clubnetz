@@ -1,0 +1,12 @@
+{
+  "audience": "staff",
+  "order": 90,
+  "en": {
+    "title": "Search on top of the menu",
+    "text": "Press Ctrl+K (Cmd+K on a Mac) and type: the search finds pages in English and German, and content such as members, news, events, teams, invoices and accounting entries. Everyone only finds what they are allowed to see."
+  },
+  "de": {
+    "title": "Suche oben im Menü",
+    "text": "Drücke Strg+K (Cmd+K am Mac) und tippe los: Die Suche findet Seiten auf Deutsch und Englisch und Inhalte wie Mitglieder, News, Termine, Mannschaften, Rechnungen und Buchungen der Buchhaltung. Jeder findet nur, was er sehen darf."
+  }
+}

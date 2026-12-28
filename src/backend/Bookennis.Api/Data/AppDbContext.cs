@@ -141,6 +141,7 @@ public class AppDbContext : IdentityDbContext<User, UserRole, int>
     public DbSet<ClubUsageSnapshot> ClubUsageSnapshots => Set<ClubUsageSnapshot>();
     public DbSet<Domain.Support.SupportRequest> SupportRequests => Set<Domain.Support.SupportRequest>();
     public DbSet<Domain.Members.Import.ClubJoinInvitation> ClubJoinInvitations => Set<Domain.Members.Import.ClubJoinInvitation>();
+    public DbSet<Domain.WhatsNew.ProductRelease> ProductReleases => Set<Domain.WhatsNew.ProductRelease>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

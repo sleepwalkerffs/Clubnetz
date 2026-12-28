@@ -26,6 +26,7 @@ public partial class RecurringJobRegistrationTests
     [InlineData(typeof(Bookennis.Api.Business.Accounting.AccountingAutomationJob))]
     [InlineData(typeof(Bookennis.Api.Infrastructure.Audit.AuditRetentionJob))]
     [InlineData(typeof(Bookennis.Api.Business.Demo.DemoResetJob))]
+    [InlineData(typeof(Bookennis.Api.Business.WhatsNew.ReleaseNotesImportJob))]
     public void RecurringJob_IsRegisteredInTheContainer(Type jobType)
     {
         var container = new Container();

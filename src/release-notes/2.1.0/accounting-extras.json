@@ -1,0 +1,18 @@
+{
+  "audience": "staff",
+  "permissions": [
+    "AccountingManage"
+  ],
+  "module": "Accounting",
+  "link": "finances",
+  "highlight": true,
+  "order": 70,
+  "en": {
+    "title": "Budget, VAT, tax limits and exports",
+    "text": "Accounting grew a lot: a budget per category compared with the books, VAT with a report, tax limits with a warning from 80 %, donation certificates, and exports for the tax adviser (DATEV, journal as CSV, all receipts of a year as ZIP). Receipts sent by members arrive prefilled for booking."
+  },
+  "de": {
+    "title": "Budget, USt., Steuergrenzen und Exporte",
+    "text": "Die Buchhaltung ist stark gewachsen: Budget je Kategorie im Vergleich mit den Büchern, Umsatzsteuer mit Auswertung, Steuergrenzen mit Warnung ab 80 %, Spendenbestätigungen und Exporte für die Steuerberatung (DATEV, Journal als CSV, alle Belege eines Jahres als ZIP). Von Mitgliedern eingereichte Belege kommen vorausgefüllt zum Buchen an."
+  }
+}

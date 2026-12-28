@@ -1,0 +1,18 @@
+{
+  "audience": "staff",
+  "permissions": [
+    "TeamsManage",
+    "YouthTeamsManage"
+  ],
+  "link": "teams",
+  "highlight": true,
+  "order": 10,
+  "en": {
+    "title": "Plan championship matches",
+    "text": "Plan the matches of your teams with opponent, time and lineup size. A home match books its courts or tables right away, and each one can have its own time. Before saving you see which bookings the match would replace; their players are told."
+  },
+  "de": {
+    "title": "Meisterschaftsspiele planen",
+    "text": "Plane die Spiele eurer Mannschaften mit Gegner, Zeit und Aufstellungsgröße. Ein Heimspiel bucht seine Plätze oder Tische sofort, jeder davon kann eine eigene Zeit haben. Vor dem Speichern siehst du, welche Buchungen das Spiel ersetzen würde; deren Spieler werden informiert."
+  }
+}

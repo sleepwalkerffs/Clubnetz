@@ -1,0 +1,77 @@
+@using Bookennis.Client.Services.HttpClients.WhatsNew
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.WhatsNew
+
+@* One entry of the release notes: both languages, highlight, shown or not. Who reads it (audience, rights, module) and its link come
+   from the file and are not changed here. *@
+<MudDialog>
+    <DialogContent>
+        <MudForm @ref="form">
+            <div class="d-flex flex-column gap-3">
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">@Entry.Key · @L[$"WhatsNew_Audience_{Entry.Audience}"]@(Entry.Module is { } module ? $" · {ModulesLocale[$"Module_{module}"].Value}" : null)</MudText>
+                <MudTextField @bind-Value="titleEn" Label="@L["WhatsNew_TitleEn"]" Variant="Variant.Outlined" Required="true" MaxLength="@ReleaseEntryLimits.MaxTitleLength" Counter="@ReleaseEntryLimits.MaxTitleLength" Immediate="true" />
+                <MudTextField @bind-Value="textEn" Label="@L["WhatsNew_TextEn"]" Variant="Variant.Outlined" Required="true" Lines="4" AutoGrow="true" MaxLength="@ReleaseEntryLimits.MaxTextLength" Counter="@ReleaseEntryLimits.MaxTextLength" Immediate="true" />
+                <MudTextField @bind-Value="titleDe" Label="@L["WhatsNew_TitleDe"]" Variant="Variant.Outlined" Required="true" MaxLength="@ReleaseEntryLimits.MaxTitleLength" Counter="@ReleaseEntryLimits.MaxTitleLength" Immediate="true" />
+                <MudTextField @bind-Value="textDe" Label="@L["WhatsNew_TextDe"]" Variant="Variant.Outlined" Required="true" Lines="4" AutoGrow="true" MaxLength="@ReleaseEntryLimits.MaxTextLength" Counter="@ReleaseEntryLimits.MaxTextLength" Immediate="true" />
+                <MudSwitch T="bool" @bind-Value="isIncluded" Color="Color.Primary" Label="@L["WhatsNew_Included"]" Class="ma-0" />
+                <MudSwitch T="bool" @bind-Value="isHighlight" Color="Color.Primary" Label="@L["WhatsNew_Highlight"]" Class="ma-0" />
+                <MudText Typo="Typo.caption" Class="mud-text-secondary">@L["WhatsNew_EditHint"]</MudText>
+            </div>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => MudDialog.Cancel()" Variant="Variant.Text">@SharedLocale["Cancel"]</MudButton>
+        <MudButton OnClick="Save" Disabled="saving" Variant="Variant.Filled" Color="Color.Primary">@SharedLocale["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, EditorRequired] public int ReleaseId { get; set; }
+    [Parameter, EditorRequired] public AdminReleaseEntryDto Entry { get; set; } = null!;
+
+    [Inject] private IAdminReleasesHttpClient HttpClient { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<Bookennis.Client.Localization.SharedLocale> SharedLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<Bookennis.Client.Localization.Components.Billing.ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    private MudForm form = null!;
+    private string titleEn = string.Empty;
+    private string textEn = string.Empty;
+    private string titleDe = string.Empty;
+    private string textDe = string.Empty;
+    private bool isHighlight;
+    private bool isIncluded;
+    private bool saving;
+
+    protected override void OnInitialized()
+    {
+        titleEn = Entry.TitleEn;
+        textEn = Entry.TextEn;
+        titleDe = Entry.TitleDe;
+        textDe = Entry.TextDe;
+        isHighlight = Entry.IsHighlight;
+        isIncluded = Entry.IsIncluded;
+    }
+
+    private async Task Save()
+    {
+        await form.Validate();
+        if (!form.IsValid)
+            return;
+
+        saving = true;
+        var result = await HttpClient.UpdateEntry(ReleaseId, Entry.Id, new UpdateReleaseEntryModel
+        {
+            TitleEn = titleEn.Trim(), TextEn = textEn.Trim(), TitleDe = titleDe.Trim(), TextDe = textDe.Trim(), IsHighlight = isHighlight, IsIncluded = isIncluded,
+        });
+        saving = false;
+        if (result.Success)
+            MudDialog.Close(DialogResult.Ok(true));
+        else
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+}

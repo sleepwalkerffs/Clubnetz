@@ -2394,3 +2394,71 @@ footer {
     border: 1px dashed var(--line);
     color: var(--text-soft);
 }
+
+/* What's new: the release notes (generated from src/release-notes) */
+.releases {
+    display: grid;
+    gap: 28px;
+    max-width: 780px;
+}
+
+.release {
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.release__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+}
+
+.release__head time {
+    color: var(--text-soft);
+    font-size: 0.95rem;
+}
+
+.release__list {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.release__list li {
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+}
+
+.release__list li:first-child {
+    border-top: 0;
+}
+
+.release__list li:last-child {
+    padding-bottom: 0;
+}
+
+.release__list h3 {
+    font-size: 1.05rem;
+}
+
+.release__for {
+    margin-top: 2px;
+    color: var(--accent-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.release__list p:last-child {
+    margin-top: 6px;
+    color: var(--text-soft);
+}
+
+@media (max-width: 600px) {
+    .release {
+        padding: 18px;
+    }
+}

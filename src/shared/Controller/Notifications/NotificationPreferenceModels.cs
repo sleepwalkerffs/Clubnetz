@@ -15,6 +15,7 @@ public enum NotificationType
     TeamPractice = 9,
     TeamMatch = 10,
     ExpenseClaim = 11,
+    ProductUpdate = 12,
 }
 
 /// <summary>The channels the user is notified on for one type of notification.</summary>

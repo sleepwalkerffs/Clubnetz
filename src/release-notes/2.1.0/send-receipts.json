@@ -1,0 +1,17 @@
+{
+  "audience": "members",
+  "permissions": [
+    "ReceiptsSubmit"
+  ],
+  "module": "Accounting",
+  "link": "my-receipts",
+  "order": 50,
+  "en": {
+    "title": "Send receipts from your phone",
+    "text": "Bought something for the club? Take a photo of the receipt under \"Send receipts\", answer the treasurer's questions there and follow what happens with it."
+  },
+  "de": {
+    "title": "Belege mit dem Handy einreichen",
+    "text": "Etwas für den Verein gekauft? Fotografiere den Beleg unter „Belege einreichen“, beantworte dort Rückfragen der Kassierin oder des Kassiers und verfolge, was damit passiert."
+  }
+}

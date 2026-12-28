@@ -1,0 +1,209 @@
+@page "/admin/whats-new"
+@using System.Globalization
+@using Bookennis.Client.Components.Shared
+@using Bookennis.Client.Services.HttpClients.WhatsNew
+@using Bookennis.Client.Utils
+@using Bookennis.Shared.Controller.WhatsNew
+
+@* The release notes ("What's new"): they come from the files in src/release-notes with every deployment and stay drafts until they are
+   published here. Publishing shows them in the app; the email to the people who run a club and the push notification are options. *@
+<PageTitle>@L["AdminPanel"] - @L["WhatsNew"]</PageTitle>
+
+<div class="admin-page">
+    <AdminHero Emoji="📣" Eyebrow="@L["PlatformAdministration"]" Title="@L["WhatsNew"]" Subtitle="@L["WhatsNew_Subtitle"]" />
+
+    @if (list is null)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        @if (list.PublishesAutomatically)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true">@L["WhatsNew_Automatic"]</MudAlert>
+        }
+
+        @if (list.Releases.Count == 0)
+        {
+            <div class="admin-list-card">
+                <div class="admin-empty">
+                    <div class="admin-empty__emoji" aria-hidden="true">📭</div>
+                    <div>@L["WhatsNew_Empty"]</div>
+                </div>
+            </div>
+        }
+
+        @foreach (var release in list.Releases)
+        {
+            var included = release.Entries.Count(e => e.IsIncluded);
+            <SectionCard @key="release.Id" Emoji="@(release.PublishedAt is null ? "📝" : "🚀")" Title="@ReleaseTitle(release)" Subtitle="@Status(release)">
+                <ChildContent>
+                    <div class="admin-chips mb-3">
+                        @if (release.PublishedAt is null)
+                        {
+                            <span class="admin-chip admin-chip--warn">@L["WhatsNew_Draft"]</span>
+                        }
+                        else
+                        {
+                            <span class="admin-chip admin-chip--ok">✓ @L["WhatsNew_Published"]</span>
+                        }
+                        @if (release.EmailSentAt is { } emailSentAt)
+                        {
+                            <span class="admin-chip admin-chip--info">✉️ @string.Format(CultureInfo.CurrentCulture, L["WhatsNew_EmailSent"], release.EmailRecipientCount ?? 0, emailSentAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</span>
+                        }
+                        @if (release.PushSentAt is { } pushSentAt)
+                        {
+                            <span class="admin-chip admin-chip--info">🔔 @string.Format(CultureInfo.CurrentCulture, L["WhatsNew_PushSent"], pushSentAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))</span>
+                        }
+                    </div>
+
+                    <div class="admin-list release-entries">
+                        @foreach (var entry in release.Entries)
+                        {
+                            <div class="admin-row admin-row--clickable @(entry.IsIncluded ? null : "release-entry--off")" role="button" tabindex="0" @key="entry.Id"
+                                 @onclick="() => Edit(release, entry)" @onkeydown="e => OnRowKey(e, release, entry)">
+                                <div class="admin-row__main">
+                                    <div class="admin-row__title">@(entry.IsHighlight ? "⭐ " : null)@Title(entry)</div>
+                                    <div class="admin-row__text release-entry__text">@Text(entry)</div>
+                                </div>
+                                <div class="admin-row__aside">
+                                    <span class="admin-chip">@L[$"WhatsNew_Audience_{entry.Audience}"]</span>
+                                    @if (entry.Module is { } module)
+                                    {
+                                        <span class="admin-chip">@ModulesLocale[$"Module_{module}"]</span>
+                                    }
+                                    @if (entry.IsEdited)
+                                    {
+                                        <span class="admin-chip admin-chip--info">@L["WhatsNew_Edited"]</span>
+                                    }
+                                    @if (!entry.IsIncluded)
+                                    {
+                                        <span class="admin-chip admin-chip--warn">@L["WhatsNew_Hidden"]</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="release-actions">
+                        <MudButton OnClick="() => SendTestEmail(release)" Disabled="busy" Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.ForwardToInbox">@L["WhatsNew_TestEmail"]</MudButton>
+                        <MudSpacer />
+                        @if (release.PublishedAt is null)
+                        {
+                            <MudButton OnClick="() => Publish(release)" Disabled="@(busy || included == 0)" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Campaign">@L["WhatsNew_Publish"]</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton OnClick="() => Unpublish(release)" Disabled="busy" Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Undo">@L["WhatsNew_Unpublish"]</MudButton>
+                            @if (release.EmailSentAt is null || (release.PushSentAt is null && list.IsPushConfigured))
+                            {
+                                <MudButton OnClick="() => Publish(release)" Disabled="busy" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Campaign">@L["WhatsNew_Announce"]</MudButton>
+                            }
+                        }
+                    </div>
+                </ChildContent>
+            </SectionCard>
+        }
+
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">@L["WhatsNew_Source"]</MudText>
+    }
+</div>
+
+@code {
+    [Inject] private IAdminReleasesHttpClient HttpClient { get; set; } = null!;
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private IStringLocalizer<AdminLocale> L { get; set; } = null!;
+    [Inject] private IStringLocalizer<BackendErrorCodeLocale> BackendLocale { get; set; } = null!;
+    [Inject] private IStringLocalizer<Bookennis.Client.Localization.Components.Billing.ModulesLocale> ModulesLocale { get; set; } = null!;
+
+    private AdminReleaseList? list;
+    private bool busy;
+
+    private static bool IsGerman => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
+
+    private static string Title(WhatsNewEntryDto entry) => IsGerman ? entry.TitleDe : entry.TitleEn;
+
+    private static string Text(WhatsNewEntryDto entry) => IsGerman ? entry.TextDe : entry.TextEn;
+
+    private string ReleaseTitle(AdminReleaseDto release) => release.Version == "unreleased" ? L["WhatsNew_Unreleased"] : $"Clubnetz {release.Version}";
+
+    private string Status(AdminReleaseDto release)
+    {
+        if (release.PublishedAt is { } publishedAt)
+        {
+            var date = publishedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+            return release.PublishedByName is null
+                ? string.Format(CultureInfo.CurrentCulture, L["WhatsNew_PublishedAt"], date)
+                : string.Format(CultureInfo.CurrentCulture, L["WhatsNew_PublishedAtBy"], date, release.PublishedByName);
+        }
+
+        return release.Version == "unreleased" ? L["WhatsNew_UnreleasedHint"] : L["WhatsNew_DraftHint"];
+    }
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        var result = await HttpClient.GetReleases();
+        if (result is { Success: true, Dto: not null })
+            list = result.Dto;
+        else
+            Snackbar.ShowErrorDetails(result, BackendLocale);
+    }
+
+    private async Task OnRowKey(KeyboardEventArgs e, AdminReleaseDto release, AdminReleaseEntryDto entry)
+    {
+        if (e.Key is "Enter" or " ")
+            await Edit(release, entry);
+    }
+
+    private async Task Edit(AdminReleaseDto release, AdminReleaseEntryDto entry)
+    {
+        var parameters = new DialogParameters<ReleaseEntryDialog> { { d => d.ReleaseId, release.Id }, { d => d.Entry, entry } };
+        var dialog = await DialogService.ShowAsync<ReleaseEntryDialog>(L["WhatsNew_EditEntry"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true });
+        if (await dialog.Result is { Canceled: false })
+            await Load();
+    }
+
+    private async Task Publish(AdminReleaseDto release)
+    {
+        var parameters = new DialogParameters<PublishReleaseDialog>
+        {
+            { d => d.Release, release }, { d => d.Title, ReleaseTitle(release) }, { d => d.EmailRecipientCount, list!.EmailRecipientCount }, { d => d.IsPushConfigured, list.IsPushConfigured },
+        };
+        var dialog = await DialogService.ShowAsync<PublishReleaseDialog>(L[release.PublishedAt is null ? "WhatsNew_Publish" : "WhatsNew_Announce"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true });
+        if (await dialog.Result is { Canceled: false })
+            await Load();
+    }
+
+    private Task Unpublish(AdminReleaseDto release)
+        => Run(() => HttpClient.Unpublish(release.Id), "WhatsNew_Unpublished");
+
+    private Task SendTestEmail(AdminReleaseDto release)
+        => Run(() => HttpClient.SendTestEmail(release.Id), "WhatsNew_TestEmailSent");
+
+    private async Task Run(Func<Task<Bookennis.Client.Services.HttpClients.HttpResult>> action, string successText)
+    {
+        busy = true;
+        try
+        {
+            var result = await action();
+            if (result.Success)
+            {
+                Snackbar.Add(L[successText], Severity.Success);
+                await Load();
+            }
+            else
+            {
+                Snackbar.ShowErrorDetails(result, BackendLocale);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

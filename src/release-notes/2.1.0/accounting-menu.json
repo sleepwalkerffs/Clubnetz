@@ -1,0 +1,17 @@
+{
+  "audience": "staff",
+  "permissions": [
+    "AccountingRead"
+  ],
+  "module": "Accounting",
+  "link": "finances",
+  "order": 60,
+  "en": {
+    "title": "Accounting has its own menu",
+    "text": "The accounting pages moved out of nested tabs into a menu of their own. Every page has its own address, so you can bookmark it, send a link and find it with the menu search."
+  },
+  "de": {
+    "title": "Die Buchhaltung hat ein eigenes Menü",
+    "text": "Die Seiten der Buchhaltung sind aus den verschachtelten Reitern in ein eigenes Menü gewandert. Jede Seite hat eine eigene Adresse: Du kannst sie als Lesezeichen speichern, verlinken und über die Menüsuche finden."
+  }
+}

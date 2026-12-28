@@ -91,7 +91,7 @@ public sealed class DemoReset(AppSettings appSettings, ILogger<DemoReset> logger
 }
 
 /// <summary>The nightly reset of the demo, registered only when <see cref="DemoSettings.Enabled"/> is on.</summary>
-public class DemoResetJob(DemoReset reset)
+public class DemoResetJob(DemoReset reset, IMediator mediator)
 {
     public const string JobId = "demo-reset";
 
@@ -102,5 +102,10 @@ public class DemoResetJob(DemoReset reset)
         return $"{time.Minute} {time.Hour} * * *";
     }
 
-    public Task Run() => reset.Run(CancellationToken.None);
+    public async Task Run()
+    {
+        await reset.Run(CancellationToken.None);
+        // The reset emptied every table, also the release notes: the demo shows them again (and publishes them by itself)
+        await mediator.Send(new WhatsNew.ImportReleaseNotes());
+    }
 }

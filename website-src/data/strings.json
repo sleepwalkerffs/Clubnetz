@@ -33,7 +33,11 @@
     "moduleTextMemberManagement": "roles and permissions, membership plans and fees, email export and API keys",
     "moduleTextOnlinePayments": "members pay fees online, buy court time and pay their clubhouse tab in the app",
     "moduleTextAccounting": "the club's books: entries, receipts, bank import, invoices and reports",
-    "noVideos": "The first tutorials are being recorded. Until then, the help explains every step, and the demo lets you try everything yourself."
+    "noVideos": "The first tutorials are being recorded. Until then, the help explains every step, and the demo lets you try everything yourself.",
+    "changelogEmpty": "Nothing released yet.",
+    "changelogFor-members": "For all members",
+    "changelogFor-staff": "For the people who run the club",
+    "changelogFor-admins": "For club admins"
   },
   "de": {
     "languageName": "Deutsch",
@@ -69,6 +73,10 @@
     "moduleTextMemberManagement": "Rollen und Rechte, Mitgliedschaften und Beiträge, E-Mail-Export und API-Schlüssel",
     "moduleTextOnlinePayments": "Mitglieder zahlen Beiträge online, kaufen Platzzeit und bezahlen ihre Clubheim-Rechnung in der App",
     "moduleTextAccounting": "die Buchhaltung des Vereins: Buchungen, Belege, Bankimport, Rechnungen und Berichte",
-    "noVideos": "Die ersten Anleitungen werden gerade aufgenommen. Bis dahin erklärt die Hilfe jeden Schritt, und in der Demo könnt ihr alles selbst ausprobieren."
+    "noVideos": "Die ersten Anleitungen werden gerade aufgenommen. Bis dahin erklärt die Hilfe jeden Schritt, und in der Demo könnt ihr alles selbst ausprobieren.",
+    "changelogEmpty": "Noch nichts veröffentlicht.",
+    "changelogFor-members": "Für alle Mitglieder",
+    "changelogFor-staff": "Für alle, die den Verein führen",
+    "changelogFor-admins": "Für Vereins-Admins"
   }
 }

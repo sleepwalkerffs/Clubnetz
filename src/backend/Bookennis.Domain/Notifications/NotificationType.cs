@@ -26,4 +26,10 @@ public enum NotificationType
 
     /// <summary>A member sent a receipt (to the treasurer), or the treasurer decided about it (to the member). Push only.</summary>
     ExpenseClaim = 11,
+
+    /// <summary>
+    /// What is new in Clubnetz, once per release (see What's new): the email only goes to the people who run a club, the push to them or to
+    /// every member, as the operator chooses when publishing.
+    /// </summary>
+    ProductUpdate = 12,
 }

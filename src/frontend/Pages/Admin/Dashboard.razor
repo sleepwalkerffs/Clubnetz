@@ -29,6 +29,21 @@
     {
         var overview = AdminStore.Overview;
 
+        @* Release notes nobody sees yet: one click to the page with the Publish button *@
+        @if (overview.UnpublishedReleases.Count > 0)
+        {
+            <MudAlert Severity="Severity.Info" Icon="@Icons.Material.Filled.Campaign">
+                <div class="d-flex flex-wrap align-center gap-2">
+                    <div>
+                        <b>@L["WhatsNew_DashboardTitle"]</b><br />
+                        @string.Format(CultureInfo.CurrentCulture, L["WhatsNew_DashboardText"], string.Join(", ", overview.UnpublishedReleases.Select(v => v == "unreleased" ? L["WhatsNew_Unreleased"].Value : v)))
+                    </div>
+                    <MudSpacer />
+                    <MudButton Href="/admin/whats-new" Variant="Variant.Outlined" Size="Size.Small" Color="Color.Primary">@L["WhatsNew_DashboardOpen"]</MudButton>
+                </div>
+            </MudAlert>
+        }
+
         <MudGrid Spacing="3">
             <MudItem xs="6" md="3">
                 <StatTile Icon="@Icons.Material.Filled.Stadium" Color="#059669"

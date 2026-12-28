@@ -1086,4 +1086,160 @@
   <data name="AuditNoFields" xml:space="preserve">
     <value>Keine Felder aufgezeichnet</value>
   </data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>Neuigkeiten</value>
+  </data>
+  <data name="WhatsNew_Subtitle" xml:space="preserve">
+    <value>Versionshinweise für die Vereine. Sie kommen mit jedem Deployment als Entwurf; niemand sieht sie, bis du veröffentlichst.</value>
+  </data>
+  <data name="WhatsNew_Automatic" xml:space="preserve">
+    <value>Diese Installation veröffentlicht neue Versionen von selbst, nur in der App (keine E-Mail, kein Push).</value>
+  </data>
+  <data name="WhatsNew_Empty" xml:space="preserve">
+    <value>Noch keine Versionshinweise.</value>
+  </data>
+  <data name="WhatsNew_Unreleased" xml:space="preserve">
+    <value>Noch nicht veröffentlicht</value>
+  </data>
+  <data name="WhatsNew_UnreleasedHint" xml:space="preserve">
+    <value>Entwurf · seit der letzten Version dazugekommen; bekommt die Versionsnummer mit der nächsten Version</value>
+  </data>
+  <data name="WhatsNew_DraftHint" xml:space="preserve">
+    <value>Entwurf · noch sieht ihn niemand</value>
+  </data>
+  <data name="WhatsNew_Draft" xml:space="preserve">
+    <value>Entwurf</value>
+  </data>
+  <data name="WhatsNew_Published" xml:space="preserve">
+    <value>Veröffentlicht</value>
+  </data>
+  <data name="WhatsNew_PublishedAt" xml:space="preserve">
+    <value>Veröffentlicht {0}</value>
+  </data>
+  <data name="WhatsNew_PublishedAtBy" xml:space="preserve">
+    <value>Veröffentlicht {0} von {1}</value>
+  </data>
+  <data name="WhatsNew_EmailSent" xml:space="preserve">
+    <value>E-Mail an {0} Personen · {1}</value>
+  </data>
+  <data name="WhatsNew_PushSent" xml:space="preserve">
+    <value>Push gesendet · {0}</value>
+  </data>
+  <data name="WhatsNew_Audience_Members" xml:space="preserve">
+    <value>Mitglieder</value>
+  </data>
+  <data name="WhatsNew_Audience_Staff" xml:space="preserve">
+    <value>Vereinsteam</value>
+  </data>
+  <data name="WhatsNew_Audience_Admins" xml:space="preserve">
+    <value>Admins</value>
+  </data>
+  <data name="WhatsNew_Edited" xml:space="preserve">
+    <value>Bearbeitet</value>
+  </data>
+  <data name="WhatsNew_Hidden" xml:space="preserve">
+    <value>Ausgeblendet</value>
+  </data>
+  <data name="WhatsNew_TestEmail" xml:space="preserve">
+    <value>Test-E-Mail an mich</value>
+  </data>
+  <data name="WhatsNew_TestEmailSent" xml:space="preserve">
+    <value>Test-E-Mail gesendet, auf Englisch und Deutsch.</value>
+  </data>
+  <data name="WhatsNew_Publish" xml:space="preserve">
+    <value>Veröffentlichen …</value>
+  </data>
+  <data name="WhatsNew_Announce" xml:space="preserve">
+    <value>Ankündigen …</value>
+  </data>
+  <data name="WhatsNew_Unpublish" xml:space="preserve">
+    <value>Zurück zum Entwurf</value>
+  </data>
+  <data name="WhatsNew_Unpublished" xml:space="preserve">
+    <value>Die Version ist wieder ein Entwurf.</value>
+  </data>
+  <data name="WhatsNew_Source" xml:space="preserve">
+    <value>Die Einträge kommen aus src/release-notes. Ein Eintrag, den du hier bearbeitest, behält deinen Text.</value>
+  </data>
+  <data name="WhatsNew_EditEntry" xml:space="preserve">
+    <value>Eintrag bearbeiten</value>
+  </data>
+  <data name="WhatsNew_TitleEn" xml:space="preserve">
+    <value>Titel (Englisch)</value>
+  </data>
+  <data name="WhatsNew_TextEn" xml:space="preserve">
+    <value>Text (Englisch)</value>
+  </data>
+  <data name="WhatsNew_TitleDe" xml:space="preserve">
+    <value>Titel (Deutsch)</value>
+  </data>
+  <data name="WhatsNew_TextDe" xml:space="preserve">
+    <value>Text (Deutsch)</value>
+  </data>
+  <data name="WhatsNew_Included" xml:space="preserve">
+    <value>Diesen Eintrag anzeigen</value>
+  </data>
+  <data name="WhatsNew_Highlight" xml:space="preserve">
+    <value>Highlight (zuerst in der E-Mail und auf „Mein Verein“)</value>
+  </data>
+  <data name="WhatsNew_EditHint" xml:space="preserve">
+    <value>Wer einen Eintrag liest und wohin er verlinkt, steht in seiner Datei.</value>
+  </data>
+  <data name="WhatsNew_Publish_InApp" xml:space="preserve">
+    <value>Die {0} Einträge erscheinen unter „Neuigkeiten“ für alle, für die sie gedacht sind, mit einer Markierung im Menü und einer Karte auf „Mein Verein“.</value>
+  </data>
+  <data name="WhatsNew_Publish_AlreadyInApp" xml:space="preserve">
+    <value>Die {0} Einträge sind schon in der App. Du kannst sie noch ankündigen.</value>
+  </data>
+  <data name="WhatsNew_Publish_Email" xml:space="preserve">
+    <value>Zusätzlich die E-Mail an {0} Personen senden, die einen Verein führen</value>
+  </data>
+  <data name="WhatsNew_Publish_EmailHint" xml:space="preserve">
+    <value>Admins, Vorstandsrollen, Trainer und Rechnungsprüfer aktiver Vereine, in ihrer Sprache. Mitglieder bekommen keine E-Mail.</value>
+  </data>
+  <data name="WhatsNew_Publish_EmailDone" xml:space="preserve">
+    <value>Die E-Mail zu dieser Version wurde gesendet.</value>
+  </data>
+  <data name="WhatsNew_Publish_Push" xml:space="preserve">
+    <value>Push-Benachrichtigung</value>
+  </data>
+  <data name="WhatsNew_Publish_PushHint" xml:space="preserve">
+    <value>Nur an Geräte, die Benachrichtigungen erlauben und „Neue Funktionen“ eingeschaltet haben.</value>
+  </data>
+  <data name="WhatsNew_Publish_PushDone" xml:space="preserve">
+    <value>Die Push-Benachrichtigung zu dieser Version wurde gesendet.</value>
+  </data>
+  <data name="WhatsNew_Push_None" xml:space="preserve">
+    <value>Keine Push-Benachrichtigung</value>
+  </data>
+  <data name="WhatsNew_Push_Staff" xml:space="preserve">
+    <value>Personen, die einen Verein führen</value>
+  </data>
+  <data name="WhatsNew_Push_Members" xml:space="preserve">
+    <value>Alle Mitglieder</value>
+  </data>
+  <data name="WhatsNew_Publish_Once" xml:space="preserve">
+    <value>E-Mail und Push gehen pro Version einmal hinaus und lassen sich nicht zurückholen.</value>
+  </data>
+  <data name="WhatsNew_PublishNow" xml:space="preserve">
+    <value>Veröffentlichen</value>
+  </data>
+  <data name="WhatsNew_SendNow" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="WhatsNew_PublishedNow" xml:space="preserve">
+    <value>Veröffentlicht.</value>
+  </data>
+  <data name="WhatsNew_Announced" xml:space="preserve">
+    <value>Gesendet.</value>
+  </data>
+  <data name="WhatsNew_DashboardTitle" xml:space="preserve">
+    <value>Versionshinweise warten</value>
+  </data>
+  <data name="WhatsNew_DashboardText" xml:space="preserve">
+    <value>Noch nicht veröffentlicht: {0}</value>
+  </data>
+  <data name="WhatsNew_DashboardOpen" xml:space="preserve">
+    <value>Prüfen und veröffentlichen</value>
+  </data>
 </root>

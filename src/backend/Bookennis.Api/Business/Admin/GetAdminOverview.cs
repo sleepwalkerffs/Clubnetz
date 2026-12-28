@@ -45,6 +45,12 @@ public record GetAdminOverview : IQuery<AdminOverviewResult>
                 BookingsLast30Days = await context.Bookings.CountAsync(b => b.Interval.From >= since && b.Interval.From <= now, cancellationToken),
                 UpcomingBookings = await context.Bookings.CountAsync(b => b.Interval.From > now, cancellationToken),
                 RecentUsers = recentUsers,
+                // Release notes nobody sees yet: the dashboard reminds the operator to publish them
+                UnpublishedReleases = await context.ProductReleases
+                    .Where(r => r.PublishedAt == null && r.Entries.Any(e => e.IsIncluded))
+                    .OrderBy(r => r.Id)
+                    .Select(r => r.Version)
+                    .ToListAsync(cancellationToken),
                 PlatformAdministrators = await (from role in context.UserRoles
                                                 join user in context.Users on role.UserId equals user.Id
                                                 where role.RoleId == (int)Bookennis.Domain.User.UserRoles.Administrator

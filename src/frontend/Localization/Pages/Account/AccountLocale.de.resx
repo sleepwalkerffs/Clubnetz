@@ -809,4 +809,13 @@
   </data>
   <data name="Notif_Type_ExpenseClaim" xml:space="preserve"><value>Belege für den Kassier</value></data>
   <data name="Notif_Hint_ExpenseClaim" xml:space="preserve"><value>Der Kassier hat auf einen Beleg von dir geantwortet. Für Kassiere: Ein Mitglied hat einen Beleg geschickt. Nur Push.</value></data>
+  <data name="Notif_Group_Clubnetz" xml:space="preserve">
+    <value>Clubnetz</value>
+  </data>
+  <data name="Notif_Type_ProductUpdate" xml:space="preserve">
+    <value>Neue Funktionen</value>
+  </data>
+  <data name="Notif_Hint_ProductUpdate" xml:space="preserve">
+    <value>Eine kurze Nachricht, wenn Clubnetz neue Funktionen bekommt. Die E-Mail geht nur an Personen, die einen Verein führen.</value>
+  </data>
 </root>

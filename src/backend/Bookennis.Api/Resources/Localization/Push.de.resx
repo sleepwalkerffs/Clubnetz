@@ -147,4 +147,10 @@
   <data name="ExpenseClaimBooked_Title" xml:space="preserve"><value>Dein Beleg wurde verbucht</value></data>
   <data name="ExpenseClaimRejected_Title" xml:space="preserve"><value>Dein Beleg wurde abgelehnt</value></data>
   <data name="ExpenseClaim_Body" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="ProductUpdate_Title" xml:space="preserve">
+    <value>Neu in Clubnetz</value>
+  </data>
+  <data name="ProductUpdate_TitleVersion" xml:space="preserve">
+    <value>Neu in Clubnetz {0}</value>
+  </data>
 </root>

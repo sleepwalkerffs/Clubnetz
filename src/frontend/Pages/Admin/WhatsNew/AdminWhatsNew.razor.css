@@ -1,0 +1,22 @@
+.release-entries {
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.release-entry--off {
+    opacity: 0.55;
+}
+
+.release-entry__text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.release-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}

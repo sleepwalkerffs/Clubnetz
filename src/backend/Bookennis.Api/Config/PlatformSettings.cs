@@ -15,4 +15,11 @@ public class PlatformSettings
     /// to the welcome email. Not set = the platform administrators get the news instead.
     /// </summary>
     public string? SupportEmail { get; set; }
+
+    /// <summary>
+    /// <c>Platform__AutoPublishReleaseNotes</c>: new release notes ("What's new") are shown to the users as soon as the app starts with them,
+    /// in the app only, without email or push. Off = they stay drafts until a platform administrator publishes them in the admin panel.
+    /// For installations whose operator does not want to press a button after every update.
+    /// </summary>
+    public bool AutoPublishReleaseNotes { get; set; }
 }

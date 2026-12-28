@@ -151,6 +151,10 @@ public class TestFixture : SimpleInjectorTestFixture
                 container.Register<ISumUpAccessTokens, SumUpAccessTokens>();
                 container.Register<IClubhouseTabPaymentSettlement, ClubhouseTabPaymentSettlement>();
 
+                // What's new: no release note files and nobody is told, unless a test builds the handler with its own
+                container.RegisterInstance<Bookennis.Api.Business.WhatsNew.IReleaseNotesSource>(new Business.WhatsNew.WhatsNewTestData.Source());
+                container.RegisterSingleton(() => Substitute.For<Bookennis.Api.Business.WhatsNew.IProductReleaseNotifier>());
+
                 // Weather: MET Norway is never called in tests
                 container.RegisterSingleton(() => Substitute.For<IWeatherProvider>());
             }

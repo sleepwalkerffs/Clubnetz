@@ -1,0 +1,13 @@
+{
+  "audience": "admins",
+  "link": "profile",
+  "order": 80,
+  "en": {
+    "title": "Your club logo",
+    "text": "Upload your logo in the club settings. It replaces the initials in the club switcher and in the list of clubs."
+  },
+  "de": {
+    "title": "Euer Vereinslogo",
+    "text": "Lade euer Logo in den Vereinseinstellungen hoch. Es ersetzt die Initialen im Vereinswechsler und in der Vereinsliste."
+  }
+}
