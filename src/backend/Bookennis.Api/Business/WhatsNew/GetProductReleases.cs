@@ -102,8 +102,11 @@ public record GetWhatsNewReleases(int UserId) : IQuery<WhatsNewResult>
     }
 }
 
-/// <summary>The user opened "What's new" (or closed its card): everything published until now counts as read.</summary>
-public record MarkWhatsNewSeen(int UserId) : ICommand
+/// <summary>
+/// The user opened "What's new" (or closed its card): everything published until <see cref="Until"/> counts as read. The app sends the
+/// newest release it showed, so that one published in the meantime stays new; without it everything until now is read.
+/// </summary>
+public record MarkWhatsNewSeen(int UserId, DateTimeOffset? Until = null) : ICommand
 {
     public class Handler(AppDbContext context) : IRequestHandler<MarkWhatsNewSeen>
     {
@@ -111,7 +114,7 @@ public record MarkWhatsNewSeen(int UserId) : ICommand
         {
             var user = await context.Users.SingleOrDefaultAsync(u => u.Id == request.UserId, cancellationToken)
                        ?? throw new EntityNotFoundException(typeof(Domain.User.User), request.UserId);
-            user.MarkWhatsNewSeen(DateTimeOffset.UtcNow);
+            user.MarkWhatsNewSeen(DateTimeOffset.UtcNow, request.Until);
             await context.SaveChangesAsync(cancellationToken);
             return default;
         }

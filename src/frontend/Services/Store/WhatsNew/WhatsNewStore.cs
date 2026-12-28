@@ -23,7 +23,7 @@ public interface IWhatsNewStore : ISemaphoreStore
 
     Task Load();
 
-    /// <summary>Everything published until now counts as read (the dot in the menu and the card on "My club" go away).</summary>
+    /// <summary>The loaded releases count as read (the mark in the menu and the card on "My club" go away).</summary>
     Task<HttpResult> MarkSeen();
 }
 
@@ -52,7 +52,8 @@ public sealed class WhatsNewStore(IWhatsNewHttpClient httpClient) : SemaphoreSto
     public Task<HttpResult> MarkSeen()
         => RunInSavingContextAsync(async cancellationToken =>
         {
-            var result = await httpClient.MarkSeen(cancellationToken);
+            // Only what is on the screen: a release published since the load stays new
+            var result = await httpClient.MarkSeen(releases.Count > 0 ? releases.Max(r => r.PublishedAt) : (DateTimeOffset?)null, cancellationToken);
             if (result.Success)
             {
                 releases = releases.Select(r => r with { IsUnread = false }).ToList();

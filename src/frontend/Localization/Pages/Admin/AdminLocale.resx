@@ -1125,7 +1125,7 @@
     <value>Published {0} by {1}</value>
   </data>
   <data name="WhatsNew_EmailSent" xml:space="preserve">
-    <value>Email to {0} people · {1}</value>
+    <value>Emails sent: {0} · {1}</value>
   </data>
   <data name="WhatsNew_PushSent" xml:space="preserve">
     <value>Push sent · {0}</value>
@@ -1197,7 +1197,7 @@
     <value>The {0} entries are already in the app. You can still announce them.</value>
   </data>
   <data name="WhatsNew_Publish_Email" xml:space="preserve">
-    <value>Also send the email to {0} people who run a club</value>
+    <value>Also send the email to the people who run a club ({0})</value>
   </data>
   <data name="WhatsNew_Publish_EmailHint" xml:space="preserve">
     <value>Admins, board roles, trainers and auditors of active clubs, in their language. Members get no email.</value>

@@ -16,8 +16,8 @@ public class WhatsNewController(IMediator mediator, IUserAccessor userAccessor) 
     public Task<WhatsNewResult> Get(CancellationToken cancellationToken)
         => mediator.Send(new GetWhatsNewReleases(userAccessor.GetUserId()), cancellationToken);
 
-    /// <summary>Everything published until now counts as read.</summary>
+    /// <summary>Everything published until <paramref name="until"/> (the newest release the app showed; without it: until now) counts as read.</summary>
     [HttpPost("Seen")]
-    public Task MarkSeen(CancellationToken cancellationToken)
-        => mediator.Send(new MarkWhatsNewSeen(userAccessor.GetUserId()), cancellationToken);
+    public Task MarkSeen([FromQuery] DateTimeOffset? until, CancellationToken cancellationToken)
+        => mediator.Send(new MarkWhatsNewSeen(userAccessor.GetUserId(), until), cancellationToken);
 }

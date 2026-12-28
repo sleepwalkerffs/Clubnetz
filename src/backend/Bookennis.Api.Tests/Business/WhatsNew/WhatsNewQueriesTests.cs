@@ -86,6 +86,27 @@ public class WhatsNewQueriesTests(TestFixture fixture) : PlatformTestBase(fixtur
     }
 
     [Fact]
+    public async Task MarkSeen_OnlyCoversWhatTheUserHadOnTheScreen_AndNeverMovesBack()
+    {
+        var (shown, publishedMeanwhile) = await QueryAsync(async ctx =>
+            (await AddRelease(ctx, "2.1.0", DateTimeOffset.UtcNow.AddMinutes(-10), "shown"),
+                await AddRelease(ctx, "2.2.0", DateTimeOffset.UtcNow.AddMinutes(-1), "meanwhile")));
+        var shownAt = (await SendAsync(new GetWhatsNewReleases(TestDataSeed.UserId))).Releases.Single(r => r.Id == shown).PublishedAt;
+
+        // The app sends the time as it got it, with the offset of the server's time zone
+        await SendAsync(new MarkWhatsNewSeen(TestDataSeed.UserId, shownAt.ToOffset(TimeSpan.FromHours(1))));
+        var afterShown = await SendAsync(new GetWhatsNewReleases(TestDataSeed.UserId));
+        await SendAsync(new MarkWhatsNewSeen(TestDataSeed.UserId, DateTimeOffset.UtcNow.AddDays(1)));
+        var future = await QueryAsync(ctx => ctx.Users.Where(u => u.Id == TestDataSeed.UserId).Select(u => u.WhatsNewSeenAt).SingleAsync());
+        await SendAsync(new MarkWhatsNewSeen(TestDataSeed.UserId, shownAt));
+        var afterOlder = await QueryAsync(ctx => ctx.Users.Where(u => u.Id == TestDataSeed.UserId).Select(u => u.WhatsNewSeenAt).SingleAsync());
+
+        afterShown.Releases.Where(r => r.IsUnread).Select(r => r.Id).Should().Equal([publishedMeanwhile], "it was published after the page was loaded");
+        future.Should().BeOnOrBefore(DateTimeOffset.UtcNow, "nobody can mark releases of the future as read");
+        afterOlder.Should().Be(future, "an older page in another tab does not bring the mark back");
+    }
+
+    [Fact]
     public async Task WhatsNew_ShowsTheLastTwelveReleases()
     {
         await QueryAsync(async ctx =>

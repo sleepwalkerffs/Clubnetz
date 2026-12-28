@@ -116,9 +116,17 @@ public class User : IdentityUser<int>, IEntity
     public void DismissProfileCompletionBanner()
         => ProfileCompletionBannerDismissedAt ??= DateTimeOffset.UtcNow;
 
-    /// <summary>Marks everything on the "What's new" page as seen.</summary>
-    public void MarkWhatsNewSeen(DateTimeOffset now)
-        => WhatsNewSeenAt = now;
+    /// <summary>
+    /// Marks "What's new" as seen: everything published until <paramref name="until"/> (the newest release the user had on the screen),
+    /// or until now. A release published while the page was open stays new, and the mark never moves back.
+    /// </summary>
+    public void MarkWhatsNewSeen(DateTimeOffset now, DateTimeOffset? until = null)
+    {
+        // The database only takes UTC; the app sends the time with the offset it got
+        var seen = (until is { } shown && shown < now ? shown : now).ToUniversalTime();
+        if (WhatsNewSeenAt is null || seen > WhatsNewSeenAt)
+            WhatsNewSeenAt = seen;
+    }
 
     public void AcceptPrivacyPolicy()
         => PrivacyPolicyAcceptedAt = DateTimeOffset.UtcNow;

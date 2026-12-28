@@ -76,7 +76,7 @@ public class WhatsNewSecurityTests(ApiSecurityFixture app)
     {
         var other = await app.Db(context => context.Users.Where(u => u.Id == app.OtherMemberOfA.UserId).Select(u => u.WhatsNewSeenAt).SingleAsync());
 
-        var response = await Send(HttpMethod.Post, "/api/WhatsNew/Seen", await app.Login(app.MemberOfA));
+        var response = await Send(HttpMethod.Post, "/api/WhatsNew/Seen?until=" + Uri.EscapeDataString(DateTimeOffset.UtcNow.ToString("O")), await app.Login(app.MemberOfA));
 
         response.Status.Should().Be(HttpStatusCode.OK);
         (await app.Db(context => context.Users.Where(u => u.Id == app.MemberOfA.UserId).Select(u => u.WhatsNewSeenAt).SingleAsync())).Should().NotBeNull();

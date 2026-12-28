@@ -9,7 +9,8 @@ namespace Bookennis.Client.Services.HttpClients.WhatsNew;
 public interface IWhatsNewHttpClient
 {
     public Task<HttpResult<WhatsNewResult>> Get(CancellationToken cancellationToken = default);
-    public Task<HttpResult> MarkSeen(CancellationToken cancellationToken = default);
+    /// <param name="until">The newest release on the screen: what was published after it stays new.</param>
+    public Task<HttpResult> MarkSeen(DateTimeOffset? until, CancellationToken cancellationToken = default);
 }
 
 public class WhatsNewHttpClient(HttpClient httpClient, JsonSerializerOptions jsonOptions) : IWhatsNewHttpClient
@@ -17,8 +18,11 @@ public class WhatsNewHttpClient(HttpClient httpClient, JsonSerializerOptions jso
     public async Task<HttpResult<WhatsNewResult>> Get(CancellationToken cancellationToken = default)
         => await (await httpClient.GetAsync("WhatsNew", cancellationToken)).AsHttpResult<WhatsNewResult>(jsonOptions, cancellationToken);
 
-    public async Task<HttpResult> MarkSeen(CancellationToken cancellationToken = default)
-        => await (await httpClient.PostAsync("WhatsNew/Seen", null, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+    public async Task<HttpResult> MarkSeen(DateTimeOffset? until, CancellationToken cancellationToken = default)
+    {
+        var url = until is { } shown ? $"WhatsNew/Seen?until={Uri.EscapeDataString(shown.ToString("O", CultureInfo.InvariantCulture))}" : "WhatsNew/Seen";
+        return await (await httpClient.PostAsync(url, null, cancellationToken)).AsHttpResult(jsonOptions, cancellationToken);
+    }
 }
 
 /// <summary>The release notes in the admin panel (<c>api/Admin/Releases</c>).</summary>

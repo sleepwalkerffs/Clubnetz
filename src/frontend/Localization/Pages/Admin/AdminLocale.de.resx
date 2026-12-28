@@ -1120,7 +1120,7 @@
     <value>Veröffentlicht {0} von {1}</value>
   </data>
   <data name="WhatsNew_EmailSent" xml:space="preserve">
-    <value>E-Mail an {0} Personen · {1}</value>
+    <value>Gesendete E-Mails: {0} · {1}</value>
   </data>
   <data name="WhatsNew_PushSent" xml:space="preserve">
     <value>Push gesendet · {0}</value>
@@ -1192,7 +1192,7 @@
     <value>Die {0} Einträge sind schon in der App. Du kannst sie noch ankündigen.</value>
   </data>
   <data name="WhatsNew_Publish_Email" xml:space="preserve">
-    <value>Zusätzlich die E-Mail an {0} Personen senden, die einen Verein führen</value>
+    <value>Zusätzlich die E-Mail an alle senden, die einen Verein führen ({0})</value>
   </data>
   <data name="WhatsNew_Publish_EmailHint" xml:space="preserve">
     <value>Admins, Vorstandsrollen, Trainer und Rechnungsprüfer aktiver Vereine, in ihrer Sprache. Mitglieder bekommen keine E-Mail.</value>
